@@ -2283,13 +2283,15 @@ html.dark .beda-routine-switch-btn:disabled {
   cursor: not-allowed;
 }
 
-html.dark .beda-routine-overlay .beda-step {
+html.dark .beda-routine-overlay .beda-step,
+html.dark .beda-mission-overlay .beda-step {
   background: #252e34;
   border: 1px solid #3f4a52;
   color: #f4ebe2;
 }
 
-html.dark .beda-routine-overlay .beda-quest-row.is-done {
+html.dark .beda-routine-overlay .beda-quest-row.is-done,
+html.dark .beda-mission-overlay .beda-quest-row.is-done {
   color: #a89f96;
 }
 
@@ -2297,34 +2299,51 @@ html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-routine-step-title
   color: #a89f96;
 }
 
-html.dark .beda-routine-overlay .beda-step.is-pending {
+html.dark .beda-routine-overlay .beda-step.is-pending,
+html.dark .beda-mission-overlay .beda-step.is-pending {
   opacity: 0.72;
 }
 
-html.dark .beda-routine-overlay .beda-check {
+html.dark .beda-routine-overlay .beda-check,
+html.dark .beda-mission-overlay .beda-check {
   border-color: #5a6a74;
   background: #12181c;
   color: #b8f0ea;
 }
 
-html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check {
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check,
+html.dark .beda-mission-overlay .beda-quest-row.is-done .beda-check {
   border-color: #5fb8af;
   background: #1e3836;
   color: #b8f0ea;
 }
 
 html.dark .beda-routine-overlay .beda-step-empty,
-html.dark .beda-routine-overlay .beda-session-note {
+html.dark .beda-routine-overlay .beda-session-note,
+html.dark .beda-mission-overlay .beda-step-empty,
+html.dark .beda-mission-overlay .beda-session-note {
   color: #b8aca0;
 }
 
-html.dark .beda-routine-overlay .beda-quest-link {
+html.dark .beda-routine-overlay .beda-quest-link,
+html.dark .beda-mission-overlay .beda-quest-link {
   color: #6fd9d0;
 }
 
-html.dark .beda-routine-overlay .beda-sheet-x {
+html.dark .beda-routine-overlay .beda-sheet-x,
+html.dark .beda-mission-overlay .beda-sheet-x {
   background: #3a3238;
   color: #f0d4dc;
+}
+
+html.dark .beda-mission-overlay .beda-mission-card h3 {
+  color: #f4ebe2;
+}
+
+html.dark .beda-mission-overlay .beda-session.is-closed .beda-step {
+  background: #1f272c;
+  border-color: #343f46;
+  color: #9a9088;
 }
 
 html.dark .beda-routine-create {
@@ -8983,6 +9002,24 @@ html.dark .beda-chest-plus,
   100% { background-position: -100% 0; }
 }
 
+html.dark .beda-sheet-skeleton-label,
+html.dark .beda-sheet-skeleton-chip,
+html.dark .beda-sheet-skeleton-toggle,
+html.dark .beda-sheet-skeleton-note,
+html.dark .beda-sheet-skeleton-tabs,
+html.dark .beda-sheet-skeleton-row,
+html.dark .beda-sheet-skeleton-bar,
+html.dark .beda-sheet-skeleton-photo,
+html.dark .beda-sheet-skeleton-tile {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.08)
+  );
+  background-size: 200% 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beda-sheet-skeleton-label,
   .beda-sheet-skeleton-chip,
@@ -8995,6 +9032,18 @@ html.dark .beda-chest-plus,
   .beda-sheet-skeleton-tile {
     animation: none;
     background: #ece3e7;
+  }
+
+  html.dark .beda-sheet-skeleton-label,
+  html.dark .beda-sheet-skeleton-chip,
+  html.dark .beda-sheet-skeleton-toggle,
+  html.dark .beda-sheet-skeleton-note,
+  html.dark .beda-sheet-skeleton-tabs,
+  html.dark .beda-sheet-skeleton-row,
+  html.dark .beda-sheet-skeleton-bar,
+  html.dark .beda-sheet-skeleton-photo,
+  html.dark .beda-sheet-skeleton-tile {
+    background: rgba(255, 255, 255, 0.1);
   }
 }
 

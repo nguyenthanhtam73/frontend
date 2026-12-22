@@ -42,6 +42,8 @@ describe("BeDa journal sheet", () => {
     }
     assert.equal(html.includes("data-testid=\"beda-journal-symptom-"), false);
     assert.equal(BEDA_JOURNAL_SYMPTOM_IDS.length > 0, true);
+    assert.equal(html.includes('data-testid="beda-journal-need-tags"'), false);
+    assert.equal(html.includes("hoặc viết ghi chú ngắn"), false);
   });
 
   it("shows skeleton and hides submit while loading", () => {
@@ -56,5 +58,8 @@ describe("BeDa journal sheet", () => {
     assert.match(css, /--beda-room-sheet-frame/);
     assert.match(css, /\.beda-journal-overlay \.beda-journal-sheet\.beda-sheet[\s\S]*height:\s*var\(--beda-room-sheet-frame\)/);
     assert.match(css, /\.beda-journal-sheet-body[\s\S]*padding:[^;]*28px/);
+    assert.match(css, /html\.dark \.beda-mission-overlay \.beda-step/);
+    assert.match(css, /html\.dark \.beda-mission-overlay \.beda-sheet-x/);
+    assert.match(css, /html\.dark \.beda-sheet-skeleton-label[\s\S]*rgba\(255,\s*255,\s*255,\s*0\.08\)/);
   });
 });

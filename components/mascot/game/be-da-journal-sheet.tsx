@@ -264,7 +264,6 @@ export function BeDaJournalSheet({
             <JournalForm
               draft={draft}
               submitError={submitError}
-              validation={validation}
               t={t}
               symptomsOpen={symptomsOpen}
               onToggleSymptomsOpen={() => setSymptomsOpen((v) => !v)}
@@ -321,7 +320,6 @@ export function BeDaJournalSheet({
 function JournalForm({
   draft,
   submitError,
-  validation,
   t,
   symptomsOpen,
   onToggleSymptomsOpen,
@@ -337,7 +335,6 @@ function JournalForm({
 }: {
   draft: BedaJournalDraft;
   submitError: string | null;
-  validation: ReturnType<typeof validateJournalDraft>;
   t: ReturnType<typeof useTranslations<"mascot">>;
   symptomsOpen: boolean;
   onToggleSymptomsOpen: () => void;
@@ -432,7 +429,6 @@ function JournalForm({
         placeholder={t("game.journalNotePlaceholder")}
         onChange={(event) => onNoteChange(event.target.value)}
       />
-      <JournalNeedTagsHint invalid={!validation.ok && validation.reason === "need_tags"} t={t} />
       <JournalPhotoBlock
         draft={draft}
         t={t}
@@ -452,15 +448,6 @@ function ChevronDown({ className }: { className?: string }) {
     <svg viewBox="0 0 20 20" className={className} aria-hidden>
       <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
-  );
-}
-
-function JournalNeedTagsHint({ invalid, t }: { invalid: boolean; t: ReturnType<typeof useTranslations<"mascot">> }) {
-  if (!invalid) return null;
-  return (
-    <p className="beda-journal-hint" data-testid="beda-journal-need-tags">
-      {t("game.journalNeedTags")}
-    </p>
   );
 }
 
