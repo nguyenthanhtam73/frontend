@@ -132,6 +132,10 @@ html.dark .beda-draw-wait {
   z-index: 42;
 }
 
+.beda-scene.is-pixi .beda-shelf {
+  z-index: 44;
+}
+
 .beda-game:has(.beda-lobby[data-engine="pixi"]),
 .beda-lobby[data-engine="pixi"],
 .beda-lobby[data-engine="pixi"] .beda-pixi-host,
@@ -340,13 +344,50 @@ html.dark .beda-draw-wait {
 
 .beda-shelf {
   position: absolute;
+  z-index: 44;
   right: 7%;
   top: 22%;
   width: min(34vw, 150px);
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transition: transform 120ms ease;
+}
+
+.beda-shelf-plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 10px;
   border-radius: 6px;
   background: #d99c86;
   box-shadow: 0 4px 0 #b9826a;
+  pointer-events: none;
+}
+
+.beda-shelf .beda-bottle {
+  pointer-events: none;
+}
+
+.beda-shelf:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.beda-shelf:active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.beda-shelf:focus-visible {
+  outline: 3px solid #2b8c86;
+  outline-offset: 4px;
 }
 
 .beda-bottle {
@@ -2620,6 +2661,313 @@ html.dark .beda-journal-submit {
 
 @media (min-width: 768px) {
   .beda-journal-overlay .beda-journal-sheet.beda-sheet {
+    width: min(420px, calc(100% - 24px));
+    border-radius: 22px;
+  }
+}
+
+.beda-cabinet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+.beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  --beda-sheet-max: min(72dvh, 520px);
+  width: min(440px, calc(100% - 24px));
+  max-height: var(--beda-sheet-max);
+  margin: 0;
+  padding: 14px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  color: #2b1e16;
+  background: #fffaf5;
+}
+
+.beda-cabinet-sheet-top {
+  flex: none;
+  padding: 0 14px 6px;
+}
+
+.beda-cabinet-sheet-top .beda-sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2b1e16;
+}
+
+.beda-cabinet-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 14px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.beda-cabinet-sheet-foot {
+  flex: none;
+  padding: 10px 14px 14px;
+  border-top: 1px solid rgba(43, 30, 22, 0.08);
+  background: #fffaf5;
+}
+
+.beda-cabinet-lead {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.beda-cabinet-muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6b5a50;
+}
+
+.beda-cabinet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beda-cabinet-row {
+  border-radius: 14px;
+  border: 1px solid rgba(43, 30, 22, 0.1);
+  background: #fff;
+  padding: 10px 12px;
+}
+
+.beda-cabinet-row-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.beda-cabinet-row-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #594a41;
+  word-break: break-word;
+}
+
+.beda-cabinet-row-notes {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #594a41;
+  word-break: break-word;
+}
+
+.beda-cabinet-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.beda-cabinet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beda-cabinet-input,
+.beda-cabinet-form select {
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(43, 30, 22, 0.14);
+  background: #fff;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: #2b1e16;
+  box-shadow: none;
+  outline: none;
+}
+
+.beda-cabinet-textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.beda-cabinet-input::placeholder,
+.beda-cabinet-textarea::placeholder {
+  color: #594a41;
+  opacity: 1;
+}
+
+.beda-cabinet-inline-error {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #b42318;
+}
+
+.beda-cabinet-primary,
+.beda-cabinet-secondary,
+.beda-cabinet-danger,
+.beda-cabinet-danger-ghost,
+.beda-cabinet-link-cta {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+}
+
+.beda-cabinet-primary {
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
+  box-shadow: 0 4px 0 #053330;
+}
+
+.beda-cabinet-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.beda-cabinet-secondary {
+  background: #fff;
+  border: 1px solid rgba(43, 30, 22, 0.14);
+  color: #2b1e16;
+}
+
+.beda-cabinet-danger {
+  background: #c93d4a;
+  color: #fff;
+}
+
+.beda-cabinet-danger-ghost {
+  min-height: 44px;
+  width: auto;
+  padding: 0 12px;
+  background: transparent;
+  color: #9f1239;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.beda-cabinet-foot-row {
+  display: flex;
+  gap: 8px;
+}
+
+.beda-cabinet-foot-row .beda-cabinet-secondary,
+.beda-cabinet-foot-row .beda-cabinet-primary {
+  flex: 1;
+  width: auto;
+}
+
+.beda-cabinet-delete-confirm {
+  width: 100%;
+  font-size: 12px;
+}
+
+.beda-cabinet-delete-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.beda-cabinet-delete-actions .beda-cabinet-secondary,
+.beda-cabinet-delete-actions .beda-cabinet-danger {
+  flex: 1;
+  width: auto;
+  min-height: 44px;
+}
+
+.beda-cabinet-link-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  text-decoration: none;
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
+}
+
+html.dark .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet,
+html.dark .beda-cabinet-sheet-foot {
+  background: #1c2429;
+  color: #f4ebe2;
+  border-color: #3a454c;
+}
+
+html.dark .beda-cabinet-sheet-top .beda-sheet-head h2 {
+  color: #f4ebe2;
+}
+
+html.dark .beda-cabinet-muted,
+html.dark .beda-cabinet-row-meta,
+html.dark .beda-cabinet-row-notes {
+  color: #d4c8be;
+}
+
+html.dark .beda-cabinet-row {
+  background: #252e34;
+  border-color: #4a565e;
+}
+
+html.dark .beda-cabinet-row-name {
+  color: #f4ebe2;
+}
+
+html.dark .beda-cabinet-overlay .beda-sheet-x {
+  background: #3a3238;
+  color: #f0d4dc;
+}
+
+html.dark .beda-cabinet-input,
+html.dark .beda-cabinet-form select,
+html.dark .beda-cabinet-secondary {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-cabinet-input::placeholder,
+html.dark .beda-cabinet-textarea::placeholder {
+  color: #d4c8be;
+  opacity: 1;
+}
+
+html.dark .beda-cabinet-danger-ghost {
+  color: #fca5a5;
+}
+
+html.dark .beda-cabinet-primary,
+html.dark .beda-cabinet-link-cta {
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet {
     width: min(420px, calc(100% - 24px));
     border-radius: 22px;
   }

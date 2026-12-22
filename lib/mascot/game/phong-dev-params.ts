@@ -1,5 +1,7 @@
 export type PhongJournalPreview = "form" | "today";
 
+export type PhongCabinetPreview = "list" | "empty" | "add" | "error";
+
 export type PhongDevParams = {
   state: "empty" | "filled";
   open: boolean;
@@ -9,6 +11,8 @@ export type PhongDevParams = {
   height: number | null;
   journalOpen: boolean;
   journalPreview: PhongJournalPreview;
+  cabinetOpen: boolean;
+  cabinetPreview: PhongCabinetPreview;
   /** Show a speech bubble on room dev shots (iPad QA). */
   speechBubble: boolean;
 };
@@ -22,6 +26,8 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   height: null,
   journalOpen: false,
   journalPreview: "form",
+  cabinetOpen: false,
+  cabinetPreview: "list",
   speechBubble: false,
 };
 
@@ -40,6 +46,15 @@ export function phongDevParamsFromSearch(
   const journalRaw = get("journal");
   const journalPreview: PhongJournalPreview =
     journalRaw === "today" ? "today" : "form";
+  const cabinetRaw = get("cabinet");
+  const cabinetPreview: PhongCabinetPreview =
+    cabinetRaw === "empty"
+      ? "empty"
+      : cabinetRaw === "add"
+        ? "add"
+        : cabinetRaw === "error"
+          ? "error"
+          : "list";
   return {
     state: get("routine") === "filled" ? "filled" : "empty",
     open: get("open") === "1" || get("sheet") === "1",
@@ -49,6 +64,8 @@ export function phongDevParamsFromSearch(
     height: h && !Number.isNaN(Number(h)) ? Number(h) : null,
     journalOpen: get("journalOpen") === "1",
     journalPreview,
+    cabinetOpen: get("cabinetOpen") === "1",
+    cabinetPreview,
     speechBubble: get("bubble") === "1" || get("speech") === "1",
   };
 }

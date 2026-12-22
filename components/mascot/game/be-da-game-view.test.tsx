@@ -561,6 +561,8 @@ describe("Bé Da game screen", () => {
     assert.equal(html.includes("Create a routine"), false);
     assert.equal(html.includes('href="/routine"'), false);
     assert.match(html, /data-testid="beda-mirror-sink"/);
+    assert.match(html, /data-testid="beda-shelf"/);
+    assert.match(html, /aria-label="Mở tủ mỹ phẩm"/);
     assert.match(html, /data-testid="beda-cabinet"/);
     assert.match(html, /aria-label="Tủ đồ"/);
     assert.match(html, /\/mascot\/props\/wardrobe\.svg/);
@@ -568,6 +570,16 @@ describe("Bé Da game screen", () => {
     assert.match(html, /beda-bed-head/);
     assert.match(html, /beda-bed-mattress/);
     assertNoScores(html);
+  });
+
+  it("opens the in-room cosmetic cabinet sheet from the wall shelf prop", () => {
+    const html = renderGame({
+      cabinetSheetInitiallyOpen: true,
+      cabinetDevPreview: { mode: "empty" },
+    });
+    assert.match(html, /data-testid="beda-cabinet-overlay"/);
+    assert.match(html, /data-testid="beda-cabinet-sheet"/);
+    assert.match(html, /Tủ mỹ phẩm/);
   });
 
   it("shows a ready quest chest with a dot and a closed chest", () => {
@@ -750,11 +762,15 @@ describe("Bé Da game screen", () => {
     assert.match(scene, /isolation:\s*isolate/);
     const sceneZ = zIndex(scene);
     assert.equal(sceneZ, 1);
-    // Props step to 48, above the sheet's own 7. Isolation is what keeps the sheet on top.
-    assert.match(walk, /roomPropCovers\(feet, base\) \? "48" : "36"/);
-    assert.ok(48 > sceneZ);
+    // Props step to 36/48; the cosmetic shelf bumps +1 so it stays tappable over the mirror.
+    assert.match(walk, /roomPropCovers\(feet, base\) \? 48 : 36/);
+    assert.match(walk, /beda-shelf.*layer \+ 1/s);
+    assert.ok(49 > sceneZ);
     const overlays: [string, string][] = [
       [css, ".beda-sheet"],
+      [css, ".beda-cabinet-overlay"],
+      [css, ".beda-journal-overlay"],
+      [css, ".beda-routine-overlay"],
       [css, ".beda-wardrobe-backdrop"],
       [css, ".beda-care-sheet"],
       [css, ".beda-toast"],

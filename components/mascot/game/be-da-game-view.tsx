@@ -21,6 +21,10 @@ import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
 import {
+  BeDaCabinetSheet,
+  type BedaCabinetDevPreview,
+} from "@/components/mascot/game/be-da-cabinet-sheet";
+import {
   BeDaJournalSheet,
   type BedaJournalDevPreview,
 } from "@/components/mascot/game/be-da-journal-sheet";
@@ -134,6 +138,8 @@ export function BeDaGameView({
   routineSheetInitiallyEdit = false,
   journalSheetInitiallyOpen = false,
   journalDevPreview,
+  cabinetSheetInitiallyOpen = false,
+  cabinetDevPreview,
   bubbleKind,
   progress,
   showPrettyLine,
@@ -248,6 +254,9 @@ export function BeDaGameView({
   /** Dev/screenshots: open the skin journal sheet on first paint. */
   journalSheetInitiallyOpen?: boolean;
   journalDevPreview?: BedaJournalDevPreview;
+  /** Dev/screenshots: open the in-room cosmetic cabinet sheet on first paint. */
+  cabinetSheetInitiallyOpen?: boolean;
+  cabinetDevPreview?: BedaCabinetDevPreview;
   bubbleKind: GameBubbleKind;
   progress: number | null;
   showPrettyLine: boolean;
@@ -365,6 +374,7 @@ export function BeDaGameView({
   const rootRef = useRef<HTMLDivElement>(null);
   const [routineSheetOpen, setRoutineSheetOpen] = useState(routineSheetInitiallyOpen);
   const [journalSheetOpen, setJournalSheetOpen] = useState(journalSheetInitiallyOpen);
+  const [cabinetSheetOpen, setCabinetSheetOpen] = useState(cabinetSheetInitiallyOpen);
   const [coinGoal, setCoinGoal] = useState<number | null>(null);
   const [coinGold, setCoinGold] = useState(false);
   const ticking = useCoinTicker(coinsValue, coinGoal);
@@ -389,6 +399,7 @@ export function BeDaGameView({
     closingWardrobe.current = true;
     setRoutineSheetOpen(false);
     setJournalSheetOpen(false);
+    setCabinetSheetOpen(false);
     setMissionSheet(false);
     onTab("care");
     const marked = (history.state as { bedaWardrobe?: boolean } | null)?.bedaWardrobe === true;
@@ -576,20 +587,30 @@ export function BeDaGameView({
             sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
             setRoutineSheetOpen(false);
             setJournalSheetOpen(false);
+            setCabinetSheetOpen(false);
             onTab("quests");
             setMissionSheet(true);
           }}
           onOpenRoutine={() => {
             setMissionSheet(false);
             setJournalSheetOpen(false);
+            setCabinetSheetOpen(false);
             onTab("care");
             setRoutineSheetOpen(true);
           }}
           onOpenJournal={() => {
             setMissionSheet(false);
             setRoutineSheetOpen(false);
+            setCabinetSheetOpen(false);
             onTab("care");
             setJournalSheetOpen(true);
+          }}
+          onOpenCabinet={() => {
+            setMissionSheet(false);
+            setRoutineSheetOpen(false);
+            setJournalSheetOpen(false);
+            onTab("care");
+            setCabinetSheetOpen(true);
           }}
         />
       )}
@@ -743,6 +764,14 @@ export function BeDaGameView({
         />
       ) : null}
 
+      {cabinetSheetOpen && !spaOpen && !chestOpen ? (
+        <BeDaCabinetSheet
+          open
+          devPreview={cabinetDevPreview}
+          onClose={() => setCabinetSheetOpen(false)}
+        />
+      ) : null}
+
       {routineSheetOpen && !spaOpen && !chestOpen ? (
         <BeDaRoutineSheet
           open
@@ -881,16 +910,22 @@ export function BeDaGameView({
                   setMissionSheet(false);
                   onTab("care");
                   setRoutineSheetOpen(true);
+                  setJournalSheetOpen(false);
+                  setCabinetSheetOpen(false);
                   return;
                 }
                 if (item.id === "quests" && !spaOpen) {
                   sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
                   setRoutineSheetOpen(false);
+                  setJournalSheetOpen(false);
+                  setCabinetSheetOpen(false);
                   onTab("quests");
                   setMissionSheet(true);
                   return;
                 }
                 setRoutineSheetOpen(false);
+                setJournalSheetOpen(false);
+                setCabinetSheetOpen(false);
                 setMissionSheet(false);
                 onTab(item.id);
               }}
@@ -932,6 +967,7 @@ function Room({
   onOpenMissions,
   onOpenRoutine,
   onOpenJournal,
+  onOpenCabinet,
   loiText = null,
   plainRoom = false,
   holdFrame = false,
@@ -957,6 +993,7 @@ function Room({
   onOpenMissions: () => void;
   onOpenRoutine: () => void;
   onOpenJournal: () => void;
+  onOpenCabinet: () => void;
   loiText?: string | null;
   plainRoom?: boolean;
   holdFrame?: boolean;
@@ -1068,12 +1105,19 @@ function Room({
         <i className="beda-mullion-h" />
       </div>
       <div className="beda-window-bar" aria-hidden />
-      <div className="beda-shelf" aria-hidden>
-        <i className="beda-bottle" style={{ left: "8%", height: 30, background: "#9fd8d2" }} />
-        <i className="beda-bottle" style={{ left: "32%", height: 22, background: "#f8b6c8", animationDelay: "0.4s" }} />
-        <i className="beda-bottle" style={{ left: "54%", height: 26, background: "#ffe08a", animationDelay: "0.8s" }} />
-        <i className="beda-bottle" style={{ left: "76%", height: 34, background: "#c9b8f2", animationDelay: "1.1s" }} />
-      </div>
+      <button
+        type="button"
+        className="beda-shelf"
+        data-testid="beda-shelf"
+        aria-label={t("game.cabinetShelfAria")}
+        onClick={onOpenCabinet}
+      >
+        <span className="beda-shelf-plank" aria-hidden />
+        <i className="beda-bottle" style={{ left: "8%", height: 30, background: "#9fd8d2" }} aria-hidden />
+        <i className="beda-bottle" style={{ left: "32%", height: 22, background: "#f8b6c8", animationDelay: "0.4s" }} aria-hidden />
+        <i className="beda-bottle" style={{ left: "54%", height: 26, background: "#ffe08a", animationDelay: "0.8s" }} aria-hidden />
+        <i className="beda-bottle" style={{ left: "76%", height: 34, background: "#c9b8f2", animationDelay: "1.1s" }} aria-hidden />
+      </button>
       <button
         type="button"
         className="beda-mirror-sink"

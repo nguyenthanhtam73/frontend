@@ -45,4 +45,19 @@ describe("phongDevParamsFromSearch", () => {
     const bubble = phongDevParamsFromSearch({ bubble: "1", w: "820" });
     assert.equal(bubble.speechBubble, true);
   });
+
+  it("parses cosmetic cabinet preview query params", () => {
+    const open = phongDevParamsFromSearch({ cabinetOpen: "1", cabinet: "list" });
+    assert.equal(open.cabinetOpen, true);
+    assert.equal(open.cabinetPreview, "list");
+
+    const empty = phongDevParamsFromSearch({ cabinetOpen: "1", cabinet: "empty" });
+    assert.equal(empty.cabinetPreview, "empty");
+
+    const add = phongDevParamsFromSearch({ cabinet: "add", cabinetOpen: "1" });
+    assert.equal(add.cabinetPreview, "add");
+
+    const error = phongDevParamsFromSearch({ cabinet: "error", cabinetOpen: "1" });
+    assert.equal(error.cabinetPreview, "error");
+  });
 });

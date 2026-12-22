@@ -4,8 +4,10 @@ import { useEffect, useMemo } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
+import type { BedaCabinetDevPreview } from "@/components/mascot/game/be-da-cabinet-sheet";
 import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
+import { MOCK_CABINET_PRODUCTS } from "@/lib/mascot/game/beda-cabinet";
 import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
@@ -79,9 +81,18 @@ function journalDevPreview(dev: PhongDevParams): BedaJournalDevPreview | undefin
   return undefined;
 }
 
+function cabinetDevPreview(dev: PhongDevParams): BedaCabinetDevPreview | undefined {
+  if (!dev.cabinetOpen) return undefined;
+  if (dev.cabinetPreview === "error") return { mode: "load_error" };
+  if (dev.cabinetPreview === "empty") return { mode: "empty" };
+  if (dev.cabinetPreview === "add") return { mode: "add" };
+  return { mode: "list", products: MOCK_CABINET_PRODUCTS };
+}
+
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble } = dev;
+  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble, cabinetOpen } = dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
+  const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -136,6 +147,8 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           routineSheetInitiallyEdit={initiallyEdit}
           journalSheetInitiallyOpen={journalOpen}
           journalDevPreview={journalPreview}
+          cabinetSheetInitiallyOpen={cabinetOpen}
+          cabinetDevPreview={cabinetPreview}
           onSaveRoutineEdit={async () => true}
           bubbleKind={speechBubble ? "wash" : "washed"}
           progress={null}
