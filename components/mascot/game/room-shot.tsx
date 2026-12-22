@@ -75,12 +75,12 @@ function journalDevPreview(dev: PhongDevParams): BedaJournalDevPreview | undefin
   if (dev.journalPreview === "today") {
     return { mode: "today", entries: mockJournalEntries(bedaJournalTodayKey()) };
   }
-  if (dev.journalOpen) return { mode: "form" };
+  if (dev.journalPreview === "form" || dev.journalOpen) return { mode: "form" };
   return undefined;
 }
 
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height, journalOpen } = dev;
+  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble } = dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
 
   useEffect(() => {
@@ -137,7 +137,7 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           journalSheetInitiallyOpen={journalOpen}
           journalDevPreview={journalPreview}
           onSaveRoutineEdit={async () => true}
-          bubbleKind="washed"
+          bubbleKind={speechBubble ? "wash" : "washed"}
           progress={null}
           showPrettyLine={false}
           chestOpen={false}

@@ -9,6 +9,8 @@ export type PhongDevParams = {
   height: number | null;
   journalOpen: boolean;
   journalPreview: PhongJournalPreview;
+  /** Show a speech bubble on room dev shots (iPad QA). */
+  speechBubble: boolean;
 };
 
 export const PHONG_DEV_DEFAULTS: PhongDevParams = {
@@ -20,6 +22,7 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   height: null,
   journalOpen: false,
   journalPreview: "form",
+  speechBubble: false,
 };
 
 /** Parse `/dev/phong` query from Next `searchParams`. */
@@ -46,5 +49,6 @@ export function phongDevParamsFromSearch(
     height: h && !Number.isNaN(Number(h)) ? Number(h) : null,
     journalOpen: get("journalOpen") === "1",
     journalPreview,
+    speechBubble: get("bubble") === "1" || get("speech") === "1",
   };
 }

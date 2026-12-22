@@ -29,6 +29,8 @@ import { noteCheckInLoi } from "@/lib/mascot/loi-noi";
 import { mascotQueryKey } from "@/lib/mascot/query-key";
 import type { MascotSnapshot } from "@/lib/mascot/model";
 import { formatCheckDate } from "@/lib/progress/format-check-date";
+import { prepareCheckInPhoto, type PrepareCheckInPhotoError } from "@/lib/check-in/prepare-check-in-photo";
+import { CHECKIN_PHOTO_MAX_MB } from "@/lib/check-in/photo-upload-validation";
 import { toPublicCopy } from "@/lib/check-in/public-copy";
 import { routineTodayQueryKey } from "@/lib/routine/today-query";
 import { useSkillStore } from "@/lib/stores/skill-store";
@@ -58,7 +60,10 @@ export function BeDaJournalSheet({
   const [draft, setDraft] = useState<BedaJournalDraft>(() => emptyBedaJournalDraft());
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [photoPreparing, setPhotoPreparing] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const checkInCopy = useTranslations("checkIn");
 
   const progressQuery = useQuery({
     queryKey: bedaJournalProgressQueryKey,
@@ -82,13 +87,32 @@ export function BeDaJournalSheet({
   const history = recentJournalHistory(entries, today, 7);
   const showForm = shouldShowJournalFormAfterLoad({ loadError, checkedInToday });
   const validation = validateJournalDraft(draft);
-  const canSubmit = validation.ok && !submitting;
+  const canSubmit = validation.ok && !submitting && !photoPreparing;
 
   useEffect(() => {
     if (!open) return;
     setSubmitError(null);
-    if (!devPreview) setDraft(emptyBedaJournalDraft());
+    if (!devPreview) {
+      setDraft(emptyBedaJournalDraft());
+      setPhotoError(null);
+      setPhotoPreparing(false);
+    }
   }, [open, devPreview]);
+
+  const handlePhotoSelected = async (file: File) => {
+    setPhotoPreparing(true);
+    setPhotoError(null);
+    try {
+      const prepared = await prepareCheckInPhoto(file);
+      if ("error" in prepared) {
+        setPhotoError(checkInPhotoErrorMessage(checkInCopy, prepared.error));
+        return;
+      }
+      setDraft((cur) => ({ ...cur, photoFile: prepared.file }));
+    } finally {
+      setPhotoPreparing(false);
+    }
+  };
 
   const toggleCondition = (id: string) => {
     setDraft((cur) => {
@@ -219,9 +243,14 @@ export function BeDaJournalSheet({
               onToggleCondition={toggleCondition}
               onToggleSymptom={toggleSymptom}
               onNoteChange={(userNote) => setDraft((cur) => ({ ...cur, userNote }))}
+              photoPreparing={photoPreparing}
+              photoError={photoError}
               onPickPhoto={() => photoInputRef.current?.click()}
-              onPhotoSelected={(file) => setDraft((cur) => ({ ...cur, photoFile: file }))}
-              onClearPhoto={() => setDraft((cur) => ({ ...cur, photoFile: null }))}
+              onPhotoSelected={(file) => void handlePhotoSelected(file)}
+              onClearPhoto={() => {
+                setPhotoError(null);
+                setDraft((cur) => ({ ...cur, photoFile: null }));
+              }}
             />
           ) : todayEntry ? (
             <JournalTodaySummary entry={todayEntry} history={history} locale={locale} t={t} />
@@ -267,6 +296,8 @@ function JournalForm({
   onToggleSymptom,
   onNoteChange,
   onPickPhoto,
+  photoPreparing,
+  photoError,
   onPhotoSelected,
   onClearPhoto,
 }: {
@@ -274,6 +305,8 @@ function JournalForm({
   submitError: string | null;
   validation: ReturnType<typeof validateJournalDraft>;
   t: ReturnType<typeof useTranslations<"mascot">>;
+  photoPreparing: boolean;
+  photoError: string | null;
   photoInputRef: React.RefObject<HTMLInputElement | null>;
   onToggleCondition: (id: string) => void;
   onToggleSymptom: (id: string) => void;
@@ -342,6 +375,8 @@ function JournalForm({
       <JournalPhotoBlock
         draft={draft}
         t={t}
+        photoPreparing={photoPreparing}
+        photoError={photoError}
         photoInputRef={photoInputRef}
         onPickPhoto={onPickPhoto}
         onPhotoSelected={onPhotoSelected}
@@ -363,6 +398,8 @@ function JournalNeedTagsHint({ invalid, t }: { invalid: boolean; t: ReturnType<t
 function JournalPhotoBlock({
   draft,
   t,
+  photoPreparing,
+  photoError,
   photoInputRef,
   onPickPhoto,
   onPhotoSelected,
@@ -370,29 +407,43 @@ function JournalPhotoBlock({
 }: {
   draft: BedaJournalDraft;
   t: ReturnType<typeof useTranslations<"mascot">>;
+  photoPreparing: boolean;
+  photoError: string | null;
   photoInputRef: React.RefObject<HTMLInputElement | null>;
   onPickPhoto: () => void;
   onPhotoSelected: (file: File) => void;
   onClearPhoto: () => void;
 }) {
+  const checkIn = useTranslations("checkIn");
   return (
     <div className="beda-journal-photo-row">
       <input
         ref={photoInputRef}
         type="file"
         accept="image/*"
-        capture="user"
         className="beda-journal-photo-input"
         data-testid="beda-journal-photo-input"
+        disabled={photoPreparing}
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) onPhotoSelected(file);
           event.target.value = "";
         }}
       />
-      <button type="button" className="beda-journal-photo-btn" data-testid="beda-journal-photo-btn" onClick={onPickPhoto}>
-        {t("game.journalAddPhoto")}
+      <button
+        type="button"
+        className="beda-journal-photo-btn"
+        data-testid="beda-journal-photo-btn"
+        disabled={photoPreparing}
+        onClick={onPickPhoto}
+      >
+        {photoPreparing ? checkIn("photoPreparing") : t("game.journalAddPhoto")}
       </button>
+      {photoError ? (
+        <p className="beda-journal-inline-error beda-journal-photo-error" role="alert">
+          {photoError}
+        </p>
+      ) : null}
       {draft.photoFile ? (
         <button type="button" className="beda-journal-photo-clear" onClick={onClearPhoto}>
           {t("game.journalClearPhoto")}
@@ -480,10 +531,31 @@ function JournalTodaySummary({
   );
 }
 
-function translateTag(t: ReturnType<typeof useTranslations<"checkIn">>, key: string): string {
+function translateTag(
+  checkInMessages: ReturnType<typeof useTranslations<"checkIn">>,
+  key: string,
+): string {
   try {
-    return t(key as "conditions.dry");
+    return checkInMessages(key as "conditions.dry");
   } catch {
     return key;
+  }
+}
+
+function checkInPhotoErrorMessage(
+  messages: ReturnType<typeof useTranslations<"checkIn">>,
+  code: PrepareCheckInPhotoError,
+): string {
+  switch (code) {
+    case "empty":
+      return messages("photoErrorEmpty");
+    case "invalid_type":
+      return messages("photoErrorInvalidTypeShort");
+    case "too_large":
+      return messages("photoErrorTooLargeShort", { maxMb: CHECKIN_PHOTO_MAX_MB });
+    case "heic_convert_failed":
+      return messages("photoErrorHeicConvert");
+    default:
+      return messages("photoErrorInvalidTypeShort");
   }
 }

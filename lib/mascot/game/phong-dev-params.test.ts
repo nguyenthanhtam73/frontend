@@ -41,5 +41,8 @@ describe("phongDevParamsFromSearch", () => {
     assert.equal(done.journalPreview, "today");
     assert.equal(done.journalOpen, true);
     assert.equal(done.theme, "dark");
+
+    const bubble = phongDevParamsFromSearch({ bubble: "1", w: "820" });
+    assert.equal(bubble.speechBubble, true);
   });
 });
