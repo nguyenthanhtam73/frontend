@@ -290,13 +290,13 @@ html.dark .beda-draw-wait {
   box-shadow: 0 4px 0 #d77b9a;
 }
 
-/* Before/after frame on the wall — between window and mirror. */
+/* Before/after frame on the wall — between window and mirror, below quest card. */
 .beda-progress-frame {
   position: absolute;
   z-index: 44;
-  left: 54%;
-  top: 19%;
-  width: clamp(60px, 20vw, 78px);
+  left: 48%;
+  top: calc(234px + env(safe-area-inset-top, 0px));
+  width: clamp(44px, 16vw, 68px);
   min-width: 44px;
   min-height: 44px;
   padding: 0;
@@ -307,6 +307,22 @@ html.dark .beda-draw-wait {
   transform: translateX(-50%);
   transform-origin: 50% 50%;
   transition: transform 120ms ease;
+}
+
+@media (max-width: 400px) {
+  .beda-progress-frame {
+    left: 45%;
+    top: calc(276px + env(safe-area-inset-top, 0px));
+    width: clamp(44px, 14vw, 62px);
+  }
+}
+
+@media (min-width: 768px) {
+  .beda-progress-frame {
+    left: 50%;
+    top: calc(252px + env(safe-area-inset-top, 0px));
+    width: clamp(60px, 9vw, 78px);
+  }
 }
 
 .beda-progress-frame img {
@@ -3110,8 +3126,18 @@ html.dark .beda-cabinet-link-cta {
 }
 
 .beda-progress-range-tab.is-locked {
-  opacity: 0.55;
   cursor: not-allowed;
+  color: #3f3229;
+  background: #efe6dc;
+  border-color: #8f7f72;
+  box-shadow: inset 0 0 0 1px rgba(63, 50, 41, 0.08);
+}
+
+.beda-progress-range-lock {
+  margin-right: 4px;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.92;
 }
 
 .beda-progress-lead {
@@ -3189,11 +3215,12 @@ html.dark .beda-cabinet-link-cta {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #7a6558;
+  color: #5c4a3e;
 }
 
 .beda-progress-stat strong {
   font-size: 18px;
+  font-weight: 800;
   color: #2b1e16;
 }
 
@@ -3274,13 +3301,25 @@ html.dark .beda-cabinet-link-cta {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #1a5c56;
+  color: #145a54;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e8fbf8;
 }
 
 .beda-progress-score {
   margin-left: auto;
   font-weight: 800;
-  color: #1a5c56;
+  color: #145a54;
+}
+
+.beda-progress-photo-card figcaption span:not(.beda-progress-photo-tag):not(.beda-progress-score) {
+  color: #4a382e;
+  font-weight: 700;
+}
+
+.beda-progress-milestone > span {
+  color: #5c4a3e;
 }
 
 .beda-progress-primary,
@@ -3310,44 +3349,76 @@ html.dark .beda-cabinet-link-cta {
 
 html.dark .beda-progress-overlay .beda-progress-sheet.beda-sheet,
 html.dark .beda-progress-sheet-foot {
-  background: #1a1410;
-  color: #f8f0e8;
-  border-color: #3d3228;
+  background: #1c2429;
+  color: #f5ece6;
+  border-color: #3a454c;
 }
 
 html.dark .beda-progress-sheet-top .beda-sheet-head h2,
+html.dark .beda-progress-lead {
+  color: #f5ece6;
+}
+
 html.dark .beda-progress-subtitle,
-html.dark .beda-progress-lead,
 html.dark .beda-progress-muted,
 html.dark .beda-progress-trend,
 html.dark .beda-progress-series,
 html.dark .beda-progress-delta {
-  color: #f0e4d8;
+  color: #e5d8cf;
 }
 
 html.dark .beda-progress-overlay .beda-sheet-x {
-  color: #f8f0e8;
-  background: rgba(255, 255, 255, 0.08);
+  color: #f0d4dc;
+  background: #3a3238;
 }
 
 html.dark .beda-progress-range-tab {
-  background: #241c16;
-  border-color: #4d3f34;
-  color: #f0e4d8;
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
 }
 
 html.dark .beda-progress-range-tab.is-on {
-  border-color: #3cb8ad;
-  background: #123b37;
-  color: #b8fff6;
+  border-color: #5fb8af;
+  background: #1e3836;
+  color: #b8f0ea;
+}
+
+html.dark .beda-progress-range-tab.is-locked {
+  color: #d4c8be;
+  background: #1e262c;
+  border-color: #6a7a84;
+  box-shadow: inset 0 0 0 1px rgba(212, 200, 190, 0.12);
 }
 
 html.dark .beda-progress-stat,
 html.dark .beda-progress-photo-card,
 html.dark .beda-progress-select {
-  background: #241c16;
-  border-color: #4d3f34;
-  color: #f0e4d8;
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f5ece6;
+}
+
+html.dark .beda-progress-stat-label,
+html.dark .beda-progress-milestone > span {
+  color: #d4c8be;
+}
+
+html.dark .beda-progress-stat strong {
+  color: #f5ece6;
+}
+
+html.dark .beda-progress-photo-card figcaption span:not(.beda-progress-photo-tag):not(.beda-progress-score) {
+  color: #e5d8cf;
+}
+
+html.dark .beda-progress-photo-tag {
+  color: #b8f0ea;
+  background: #1e3836;
+}
+
+html.dark .beda-progress-score {
+  color: #b8f0ea;
 }
 
 html.dark .beda-progress-error p {
@@ -3357,6 +3428,12 @@ html.dark .beda-progress-error p {
 html.dark .beda-progress-primary {
   background: linear-gradient(#0f6b63, #0b534d);
   color: #fff;
+}
+
+html.dark .beda-progress-retry {
+  background: #252e34;
+  border-color: #5fb8af;
+  color: #b8f0ea;
 }
 
 @media (min-width: 768px) {

@@ -273,6 +273,7 @@ function ProgressRangeTabs({
             }
             onClick={() => onPick(key)}
           >
+            {isLocked ? <span className="beda-progress-range-lock" aria-hidden>🔒</span> : null}
             {t(`game.progressRange.${key}` as "game.progressRange.30")}
           </button>
         );
