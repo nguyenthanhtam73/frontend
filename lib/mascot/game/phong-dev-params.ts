@@ -1,0 +1,39 @@
+export type PhongDevParams = {
+  state: "empty" | "filled";
+  open: boolean;
+  initiallyEdit: boolean;
+  theme: "light" | "dark";
+  width: number | null;
+  height: number | null;
+};
+
+export const PHONG_DEV_DEFAULTS: PhongDevParams = {
+  state: "empty",
+  open: false,
+  initiallyEdit: false,
+  theme: "light",
+  width: null,
+  height: null,
+};
+
+/** Parse `/dev/phong` query from Next `searchParams`. */
+export function phongDevParamsFromSearch(
+  searchParams: Record<string, string | string[] | undefined>,
+): PhongDevParams {
+  const get = (key: string): string | undefined => {
+    const raw = searchParams[key];
+    if (typeof raw === "string") return raw;
+    if (Array.isArray(raw)) return raw[0];
+    return undefined;
+  };
+  const w = get("w");
+  const h = get("h");
+  return {
+    state: get("routine") === "filled" ? "filled" : "empty",
+    open: get("open") === "1" || get("sheet") === "1",
+    initiallyEdit: get("edit") === "1",
+    theme: get("theme") === "dark" ? "dark" : "light",
+    width: w && !Number.isNaN(Number(w)) ? Number(w) : null,
+    height: h && !Number.isNaN(Number(h)) ? Number(h) : null,
+  };
+}

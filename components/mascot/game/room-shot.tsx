@@ -1,51 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
+import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
+import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
 import type { RoutineDTO } from "@/lib/types/routine";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
 
 const client = new QueryClient();
 const NO_CLIPS: readonly string[] = [];
-
-type PhongDevParams = {
-  state: "empty" | "filled";
-  open: boolean;
-  initiallyEdit: boolean;
-  theme: "light" | "dark";
-  width: number | null;
-  height: number | null;
-};
-
-function phongDevParamsFromSearch(): PhongDevParams {
-  if (typeof window === "undefined") {
-    return {
-      state: "empty",
-      open: false,
-      initiallyEdit: false,
-      theme: "light",
-      width: null,
-      height: null,
-    };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const w = params.get("w");
-  const h = params.get("h");
-  return {
-    state: params.get("routine") === "filled" ? "filled" : "empty",
-    open: params.get("open") === "1" || params.get("sheet") === "1",
-    initiallyEdit: params.get("edit") === "1",
-    theme: params.get("theme") === "dark" ? "dark" : "light",
-    width: w ? Number(w) : null,
-    height: h ? Number(h) : null,
-  };
-}
 
 const MOCK_ROUTINE: RoutineDTO = {
   user_id: "dev",
@@ -61,18 +30,16 @@ const MOCK_ROUTINE: RoutineDTO = {
   ],
 };
 
-export function RoomShot() {
-  const [devParams, setDevParams] = useState<PhongDevParams>(phongDevParamsFromSearch);
-
-  useEffect(() => {
-    setDevParams(phongDevParamsFromSearch());
-  }, []);
-
-  const { state, open, initiallyEdit, theme, width, height } = devParams;
+export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
+  const { state, open, initiallyEdit, theme, width, height } = dev;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "";
+    };
   }, [theme]);
 
   useEffect(() => {

@@ -47,6 +47,33 @@ import type { ManualQuickConcern } from "@/lib/onboarding/constants";
 
 export type BedaRoutineManualEditBody = ReturnType<typeof buildBedaManualEditPayload>;
 
+function RoutineEditIcon({ kind }: { kind: "up" | "down" | "close" }) {
+  if (kind === "close") {
+    return (
+      <svg viewBox="0 0 24 24" className="beda-routine-edit-ico" aria-hidden>
+        <path
+          d="M7 7l10 10M17 7 7 17"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" className="beda-routine-edit-ico" aria-hidden>
+      <path
+        d={kind === "up" ? "M6 15l6-7 6 7" : "M6 9l6 7 6-7"}
+        stroke="currentColor"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
 export function BeDaRoutineSheet({
   open,
   locale,
@@ -311,7 +338,10 @@ export function BeDaRoutineSheet({
             </div>
           ) : null}
           {hasSteps && editMode ? (
-            <p className="beda-routine-progress" data-testid="beda-routine-progress">
+            <p
+              className="beda-routine-progress beda-routine-progress-below-tabs"
+              data-testid="beda-routine-progress"
+            >
               {t("game.routineProgress", progress)}
             </p>
           ) : null}
@@ -485,46 +515,44 @@ export function BeDaRoutineSheet({
                         setEditHint(null);
                       }}
                     />
-                    <div className="beda-routine-edit-actions">
-                      <button
-                        type="button"
-                        className="beda-routine-edit-act"
-                        data-testid="beda-routine-edit-up"
-                        disabled={!canMoveEditStep(index, editDraft.length, -1)}
-                        aria-label={t("game.routineEditMoveUp")}
-                        onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, -1))}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        className="beda-routine-edit-act"
-                        data-testid="beda-routine-edit-down"
-                        disabled={!canMoveEditStep(index, editDraft.length, 1)}
-                        aria-label={t("game.routineEditMoveDown")}
-                        onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, 1))}
-                      >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
-                        className="beda-routine-edit-act is-danger"
-                        data-testid="beda-routine-edit-delete"
-                        disabled={!canDeleteEditStep(editDraft, otherSteps)}
-                        aria-label={t("game.routineEditRemove")}
-                        onClick={() => {
-                          const result = deleteEditStep(editDraft, step.editKey, otherSteps);
-                          if (!result.ok) {
-                            setEditHint(t("game.routineEditMinSteps"));
-                            return;
-                          }
-                          setEditDraft(result.steps);
-                          setEditHint(null);
-                        }}
-                      >
-                        ✕
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className="beda-routine-edit-act"
+                      data-testid="beda-routine-edit-up"
+                      disabled={!canMoveEditStep(index, editDraft.length, -1)}
+                      aria-label={t("game.routineEditMoveUp")}
+                      onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, -1))}
+                    >
+                      <RoutineEditIcon kind="up" />
+                    </button>
+                    <button
+                      type="button"
+                      className="beda-routine-edit-act"
+                      data-testid="beda-routine-edit-down"
+                      disabled={!canMoveEditStep(index, editDraft.length, 1)}
+                      aria-label={t("game.routineEditMoveDown")}
+                      onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, 1))}
+                    >
+                      <RoutineEditIcon kind="down" />
+                    </button>
+                    <button
+                      type="button"
+                      className="beda-routine-edit-act is-danger"
+                      data-testid="beda-routine-edit-delete"
+                      disabled={!canDeleteEditStep(editDraft, otherSteps)}
+                      aria-label={t("game.routineEditRemove")}
+                      onClick={() => {
+                        const result = deleteEditStep(editDraft, step.editKey, otherSteps);
+                        if (!result.ok) {
+                          setEditHint(t("game.routineEditMinSteps"));
+                          return;
+                        }
+                        setEditDraft(result.steps);
+                        setEditHint(null);
+                      }}
+                    >
+                      <RoutineEditIcon kind="close" />
+                    </button>
                   </li>
                 ))}
               </ol>

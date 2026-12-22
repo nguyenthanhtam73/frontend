@@ -49,6 +49,7 @@ try {
   const browser = await playwright.chromium.launch();
   for (const shot of shots) {
     const page = await browser.newPage({ viewport: { width: shot.w, height: shot.h } });
+    await page.emulateMedia({ colorScheme: shot.theme });
     const qs = new URLSearchParams({
       routine: "filled",
       open: "1",
@@ -62,6 +63,58 @@ try {
     });
     await page.waitForSelector('[data-testid="beda-routine-editing"]', { timeout: 30_000 });
     await page.waitForSelector('[data-testid="beda-routine-edit-save"]', { timeout: 10_000 });
+    await page.waitForSelector('[data-testid="beda-routine-edit-new-input"]', { timeout: 10_000 });
+    await page.waitForSelector('[data-testid="beda-routine-edit-quick"]', { timeout: 10_000 });
+    if (shot.theme === "dark") {
+      await page.waitForFunction(
+        () => document.documentElement.classList.contains("dark"),
+        { timeout: 10_000 },
+      );
+    } else {
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains("dark"),
+        { timeout: 10_000 },
+      );
+    }
+    const sheetTheme = await page.evaluate(() => {
+      const sheet = document.querySelector('[data-testid="beda-routine-sheet"]');
+      if (!sheet) return { ok: false as const, reason: "missing sheet" };
+      const bg = getComputedStyle(sheet).backgroundColor;
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return { ok: false as const, reason: `unparsed bg ${bg}` };
+      const r = Number(m[1]);
+      const g = Number(m[2]);
+      const b = Number(m[3]);
+      const lum = (r + g + b) / 3;
+      return { ok: true as const, lum, bg };
+    });
+    if (!sheetTheme.ok) throw new Error(`${shot.name}: ${sheetTheme.reason}`);
+    if (shot.theme === "dark" && sheetTheme.lum > 120) {
+      throw new Error(`${shot.name}: expected dark sheet, got ${sheetTheme.bg} (lum ${sheetTheme.lum})`);
+    }
+    if (shot.theme === "light" && sheetTheme.lum < 200) {
+      throw new Error(`${shot.name}: expected light sheet, got ${sheetTheme.bg} (lum ${sheetTheme.lum})`);
+    }
+    const visibility = await page.evaluate(() => {
+      const vh = window.innerHeight;
+      const addEl = document.querySelector('[data-testid="beda-routine-edit-new-input"]');
+      const quickEl = document.querySelector('[data-testid="beda-routine-edit-quick"]');
+      const saveEl = document.querySelector('[data-testid="beda-routine-edit-save"]');
+      const cancelEl = document.querySelector('[data-testid="beda-routine-edit-cancel"]');
+      const r0 = addEl ? addEl.getBoundingClientRect() : { top: -1, bottom: -1, width: 0 };
+      const r1 = quickEl ? quickEl.getBoundingClientRect() : { top: -1, bottom: -1, width: 0 };
+      const r2 = saveEl ? saveEl.getBoundingClientRect() : { top: -1, bottom: -1, width: 0 };
+      const r3 = cancelEl ? cancelEl.getBoundingClientRect() : { top: -1, bottom: -1, width: 0 };
+      return {
+        addInput: r0.top >= 0 && r0.bottom <= vh + 1 && r0.width > 0,
+        quick: r1.top >= 0 && r1.bottom <= vh + 1 && r1.width > 0,
+        save: r2.top >= 0 && r2.bottom <= vh + 1 && r2.width > 0,
+        cancel: r3.top >= 0 && r3.bottom <= vh + 1 && r3.width > 0,
+      };
+    });
+    if (!visibility.addInput || !visibility.quick || !visibility.save || !visibility.cancel) {
+      throw new Error(`${shot.name}: footer/add not visible: ${JSON.stringify(visibility)}`);
+    }
     const overflow = await page.evaluate(() => {
       const el = document.querySelector(".beda-game");
       const target = el ?? document.documentElement;
