@@ -102,7 +102,7 @@ export function describeAccountEmailIssue(value: string): AccountEmailIssue | nu
   if (raw.trim() === "") return "empty";
   const email = normalizeAccountEmail(value).toLowerCase();
   if (email === "") return "empty";
-  if (hasNonAscii(raw) || hasControlOrWhitespace(email) || !ASCII_MAILBOX.test(email)) {
+  if (hasNonAscii(raw.trim()) || hasControlOrWhitespace(email) || !ASCII_MAILBOX.test(email)) {
     return "ascii";
   }
   if (!emailStructureValid(email)) return "format";

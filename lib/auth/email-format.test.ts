@@ -13,6 +13,10 @@ describe("account email format", () => {
     assert.equal(normalizeAccountEmail("  ten@gmail.com  "), "ten@gmail.com");
     assert.equal(isValidAccountEmail("  ten@gmail.com  "), true);
     assert.equal(isValidAccountEmail("\ta.b+tag@sub.domain.vn\n"), true);
+    assert.equal(isValidAccountEmail("\u00a0ten@gmail.com\u00a0"), true);
+    assert.equal(isValidAccountEmail("\u3000ten@gmail.com\u3000"), true);
+    assert.equal(describeAccountEmailIssue("\u00a0ten@gmail.com\u00a0"), null);
+    assert.equal(describeAccountEmailIssue("\u3000ten@gmail.com\u3000"), null);
   });
 
   it("accepts a dotted domain and a letter TLD of at least 2", () => {

@@ -18,7 +18,6 @@ import { getAccessToken, setAuthTokens } from "@/lib/auth-token";
 import {
   describeAccountEmailIssue,
   isRegisterInvalidEmailResponse,
-  isValidAccountEmail,
   normalizeAccountEmail,
   type AccountEmailIssue,
 } from "@/lib/auth/email-format";
