@@ -837,6 +837,21 @@ describe("Bé Da game screen", () => {
       /\.beda-hall-overlay,\s*\n\.beda-routine-overlay[\s\S]*align-items:\s*center/,
     );
     assert.ok(zIndex(block(css, ".beda-intro-reset")) < 1200);
+    const wardrobeSheetZ = zIndex(block(css, ".beda-sheet"));
+    assert.equal(wardrobeSheetZ, 1201);
+    const aboveWardrobe: [string, string][] = [
+      [css, ".beda-seed-shade"],
+      [css, ".beda-tree-shade"],
+      [css, ".beda-toast"],
+    ];
+    for (const [file, selector] of aboveWardrobe) {
+      const z = zIndex(block(file, selector));
+      assert.equal(z, 1250, `${selector} should sit above wardrobe (1201)`);
+      assert.ok(z > wardrobeSheetZ, `${selector} z-index ${z} should be above wardrobe ${wardrobeSheetZ}`);
+      assert.ok(z < 1300, `${selector} z-index ${z} should stay below admin dialogs (1300)`);
+    }
+    const toastWearZ = zIndex(block(css, ".beda-toast.is-wear,\n.beda-toast.is-error"));
+    assert.equal(toastWearZ, 1250);
     const overlays: [string, string][] = [
       [css, ".beda-toast"],
       [css, ".beda-hud"],

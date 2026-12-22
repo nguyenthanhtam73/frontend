@@ -4300,7 +4300,7 @@ html.dark .beda-progress-retry {
 
 .beda-toast {
   position: absolute;
-  z-index: 9;
+  z-index: 1250;
   top: calc(168px + env(safe-area-inset-top));
   left: 50%;
   display: flex;
@@ -4320,7 +4320,7 @@ html.dark .beda-progress-retry {
 
 .beda-toast.is-wear,
 .beda-toast.is-error {
-  z-index: 12;
+  z-index: 1250;
   width: max-content;
   max-width: calc(100% - 32px);
   white-space: nowrap;
@@ -8044,7 +8044,7 @@ html.dark .beda-chest-plus,
 
 .beda-tree-shade {
   position: absolute;
-  z-index: 30;
+  z-index: 1250;
   inset: 0;
   display: grid;
   place-items: center;
@@ -8194,7 +8194,7 @@ html.dark .beda-chest-plus,
 
 .beda-seed-shade {
   position: absolute;
-  z-index: 30;
+  z-index: 1250;
   inset: 0;
   display: grid;
   align-items: end;
