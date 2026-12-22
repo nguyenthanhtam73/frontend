@@ -250,8 +250,9 @@ describe("Bé Da game screen", () => {
     assert.match(visibleText(html), /Bạn/);
     assert.equal((html.match(/data-sample="true"/g) ?? []).length, 6);
     assert.equal(html.includes("@"), false);
-    assert.match(html, /Sảnh 1 · 7\/28 người/);
+    assert.match(html, /Sảnh 1 · 7\/28/);
     assert.match(html, /data-testid="beda-hall"/);
+    assert.match(html, /beda-hall-chip/);
     assert.match(html, /data-lobby-mode="sample"/);
     assert.match(html, /Ẩn bạn này/);
     assert.match(html, /Bạn sẽ không thấy bạn này nữa/);
@@ -501,7 +502,7 @@ describe("Bé Da game screen", () => {
       hallFull: true,
       nextHall: 2,
     });
-    assert.match(html, /Sảnh 1 · 28\/28 người/);
+    assert.match(html, /Sảnh 1 · 28\/28/);
     assert.match(html, /Sảnh 1 đầy\?/);
     assert.match(html, /Sang Sảnh 2/);
     assert.match(html, /data-testid="beda-hall-switch"/);

@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { apiBaseUrl } from "@/lib/api";
+import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import { clampLobbyPoint, LOBBY_PLAYER_SPOT, lobbyYouArrival } from "@/lib/mascot/game/lobby";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
 import {
+  LOBBY_HALLS_PATH,
   LOBBY_NICKNAME_KEY,
   applyLobbyMessage,
   clearLobbyAccessCookie,
@@ -26,11 +28,21 @@ import {
   lobbySocketUrl,
   nextOpenHall,
   normalizeNickname,
+  parseLobbyHallsBody,
   type HallSnapshot,
   type LobbyClientFrame,
   type LobbyFacing,
   type LobbyServerMessage,
 } from "@/lib/mascot/game/lobby-live";
+import {
+  applyHallSwitchMessage,
+  beginHallSwitch,
+  hallSwitchBlocked,
+  initialHallSwitchUi,
+  mergeHallCounts,
+  setHallPickerOpen,
+  type HallSwitchUi,
+} from "@/lib/mascot/game/lobby-hall-ui";
 import { LobbyConnection, type LobbySocketLike } from "@/lib/mascot/game/lobby-socket";
 
 const HIDE_KEY = "beda-lobby-hide";
@@ -63,6 +75,8 @@ export function useLobbyPresence(options: {
   const [nicknameError, setNicknameError] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
+  const [hallUi, setHallUi] = useState<HallSwitchUi>(initialHallSwitchUi);
+  const [clock, setClock] = useState(() => Date.now());
   const [you, setYou] = useState<LobbyYou>(() => ({
     x: LOBBY_PLAYER_SPOT.x,
     y: LOBBY_PLAYER_SPOT.y,
@@ -132,6 +146,7 @@ export function useLobbyPresence(options: {
       connRef.current?.stop();
       connRef.current = null;
       setLive(false);
+      setHallUi(initialHallSwitchUi());
       return;
     }
     const plan = readCookiePlan();
@@ -186,6 +201,7 @@ export function useLobbyPresence(options: {
         lobbyRef.current = 0;
       }
       setHall((prev) => applyLobbyMessage(prev, message));
+      setHallUi((prev) => applyHallSwitchMessage(prev, message, Date.now()));
     };
 
     void (async () => {
@@ -218,6 +234,13 @@ export function useLobbyPresence(options: {
       setLive(false);
     };
   }, [active]);
+
+  useEffect(() => {
+    if (hallUi.cooldownUntil <= clock) return;
+    const wait = hallUi.cooldownUntil - Date.now() + 25;
+    const id = window.setTimeout(() => setClock(Date.now()), Math.max(0, wait));
+    return () => window.clearTimeout(id);
+  }, [hallUi.cooldownUntil, clock]);
 
   useEffect(() => {
     if (!live) return;
@@ -330,9 +353,42 @@ export function useLobbyPresence(options: {
   }
 
   function switchHall(lobby: number) {
-    if (lobby < 1) return;
+    if (lobby < 1 || hallSwitchBlocked(hallUi, Date.now())) return;
     lobbyRef.current = lobby;
+    setHallUi((prev) => beginHallSwitch(prev));
     connRef.current?.send({ op: "switch", lobby });
+  }
+
+  function switchLeastFull() {
+    if (hallSwitchBlocked(hallUi, Date.now())) return;
+    setHallUi((prev) => beginHallSwitch(prev));
+    connRef.current?.send({ op: "switch", mode: "least_full" });
+  }
+
+  async function refreshHallCounts() {
+    const token = (await ensureFreshAccessToken(apiBaseUrl)) ?? getAccessToken();
+    if (!token) return;
+    try {
+      const body = await apiGet<unknown>(LOBBY_HALLS_PATH, { toastOnError: false });
+      const halls = parseLobbyHallsBody(body);
+      if (halls.length === 0) return;
+      setHall((prev) => ({ ...prev, counts: mergeHallCounts(halls, prev.counts) }));
+    } catch {
+      /* REST list is optional when WS counts are live */
+    }
+  }
+
+  function openHallPicker() {
+    setHallUi((prev) => setHallPickerOpen(prev, true));
+    void refreshHallCounts();
+  }
+
+  function closeHallPicker() {
+    setHallUi((prev) => setHallPickerOpen(prev, false));
+  }
+
+  function dismissHallNotice() {
+    setHallUi((prev) => ({ ...prev, notice: null }));
   }
 
   return {
@@ -340,8 +396,13 @@ export function useLobbyPresence(options: {
     hall: occupancy.lobby,
     count: occupancy.count,
     cap: occupancy.cap,
+    counts: hall.counts,
     full: hallIsFull(hall, live),
     nextHall: nextOpenHall(hall, live),
+    hallPickerOpen: hallUi.pickerOpen,
+    hallSwitching: hallUi.switching,
+    hallSwitchBlocked: hallSwitchBlocked(hallUi, clock),
+    hallNotice: hallUi.notice,
     actors,
     you: { ...you, nickname },
     nicknameError,
@@ -350,6 +411,11 @@ export function useLobbyPresence(options: {
     emote,
     hide,
     switchHall,
+    switchLeastFull,
+    openHallPicker,
+    closeHallPicker,
+    dismissHallNotice,
+    refreshHallCounts,
   };
 }
 
