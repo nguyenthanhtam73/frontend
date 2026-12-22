@@ -94,9 +94,11 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       const baseBox = bubble.getBoundingClientRect();
       const journalBox =
         frame.querySelector<HTMLElement>(".beda-journal-prop")?.getBoundingClientRect() ?? null;
-      const props = [...frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-shelf, .beda-mirror-sink, .beda-sink")].map(
-        (item) => item.getBoundingClientRect(),
-      );
+      const props = [
+        ...frame.querySelectorAll<HTMLElement>(
+          ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-shelf, .beda-sink",
+        ),
+      ].map((item) => item.getBoundingClientRect());
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
       const label = el.querySelector(".beda-pretty")?.getBoundingClientRect() ?? null;
       const shifted = (dx: number, dy: number) => ({
@@ -173,9 +175,14 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
 
     const placeDepth = (el: HTMLElement) => {
       const feet = el.getBoundingClientRect().bottom;
-      for (const item of frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-shelf, .beda-mirror-sink, .beda-sink")) {
+      for (const item of frame.querySelectorAll<HTMLElement>(
+        ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-shelf, .beda-sink",
+      )) {
         const base = item.getBoundingClientRect().bottom;
-        item.style.zIndex = roomPropCovers(feet, base) ? "48" : "36";
+        const layer = roomPropCovers(feet, base) ? 48 : 36;
+        /* Cosmetic shelf shares the mirror corner; stay above mirror for a 44px tap target. */
+        const z = item.classList.contains("beda-shelf") ? layer + 1 : layer;
+        item.style.zIndex = String(z);
       }
     };
 

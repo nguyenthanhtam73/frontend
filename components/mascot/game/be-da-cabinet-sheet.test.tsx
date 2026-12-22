@@ -26,18 +26,18 @@ function render(extra: Partial<Parameters<typeof BeDaCabinetSheet>[0]> = {}) {
 }
 
 describe("BeDa cabinet sheet", () => {
-  it("shows populated list with status badges in dev preview", () => {
+  it("shows populated list with real product fields in dev preview", () => {
     const html = render({
       devPreview: { mode: "list", products: MOCK_CABINET_PRODUCTS },
     });
     assert.match(html, /data-testid="beda-cabinet-sheet"/);
     assert.match(html, /data-cabinet-view="list"/);
     assert.match(html, /data-testid="beda-cabinet-list"/);
-    assert.match(html, /Tủ mỹ phẩm/);
-    assert.match(html, /Đang dùng/);
-    assert.match(html, /Hết/);
-    assert.match(html, /Ngừng dùng/);
-    assert.match(html, /data-testid="beda-cabinet-status-select"/);
+    assert.match(html, /Sữa rửa mặt gel dịu/);
+    assert.match(html, /Serum dịu/);
+    assert.match(html, /data-testid="beda-cabinet-delete"/);
+    assert.equal(html.includes("data-testid=\"beda-cabinet-status-select\""), false);
+    assert.equal(html.includes("usage_status"), false);
   });
 
   it("shows empty state with add CTA in dev preview", () => {
@@ -58,21 +58,26 @@ describe("BeDa cabinet sheet", () => {
     assert.equal(html.includes("data-testid=\"beda-cabinet-empty\""), false);
   });
 
-  it("shows add form in dev preview and preserves fields markup", () => {
+  it("shows add form without required brand marker", () => {
     const html = render({ devPreview: { mode: "add" } });
     assert.match(html, /data-cabinet-view="add"/);
     assert.match(html, /data-testid="beda-cabinet-add-form"/);
-    assert.match(html, /data-testid="beda-cabinet-name"/);
+    assert.match(html, /data-testid="beda-cabinet-brand"/);
+    assert.equal((html.match(/text-destructive"> \*/g) ?? []).length, 1, "only product name is required");
     assert.match(html, /data-testid="beda-cabinet-add-submit"/);
+    const disabled = html.match(/data-testid="beda-cabinet-add-submit"[^>]*disabled/);
+    assert.ok(disabled, "empty name keeps submit disabled until user types");
   });
 
-  it("uses overlay z-index and sticky footer like other in-room sheets", () => {
+  it("uses overlay z-index, contrast tokens, and transparent shelf hit target", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(css, /\.beda-cabinet-overlay[\s\S]*z-index:\s*1200/);
-    assert.match(css, /\.beda-cabinet-overlay \.beda-cabinet-sheet[\s\S]*border-radius:\s*22px/);
-    assert.match(css, /\.beda-cabinet-sheet-body[\s\S]*overflow-y:\s*auto/);
-    assert.match(css, /\.beda-cabinet-primary[\s\S]*min-height:\s*48px/);
-    assert.match(css, /\.beda-shelf[\s\S]*min-height:\s*44px/);
-    assert.match(css, /\.beda-shelf[\s\S]*pointer-events:\s*auto/);
+    assert.match(css, /\.beda-cabinet-primary[\s\S]*#0f6b63/);
+    assert.match(css, /\.beda-cabinet-input::placeholder[\s\S]*#594a41/);
+    assert.match(css, /\.beda-shelf[\s\S]*top:\s*22%/);
+    assert.match(css, /\.beda-shelf[\s\S]*background:\s*transparent/);
+    assert.match(css, /\.beda-shelf[\s\S]*min-height:\s*44px|\.beda-shelf[\s\S]*height:\s*44px/);
+    assert.match(css, /\.beda-shelf-plank[\s\S]*height:\s*10px/);
+    assert.match(css, /html\.dark \.beda-cabinet-danger-ghost[\s\S]*#fca5a5/);
   });
 });

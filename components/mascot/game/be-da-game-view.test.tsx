@@ -762,9 +762,10 @@ describe("Bé Da game screen", () => {
     assert.match(scene, /isolation:\s*isolate/);
     const sceneZ = zIndex(scene);
     assert.equal(sceneZ, 1);
-    // Props step to 48, above the sheet's own 7. Isolation is what keeps the sheet on top.
-    assert.match(walk, /roomPropCovers\(feet, base\) \? "48" : "36"/);
-    assert.ok(48 > sceneZ);
+    // Props step to 36/48; the cosmetic shelf bumps +1 so it stays tappable over the mirror.
+    assert.match(walk, /roomPropCovers\(feet, base\) \? 48 : 36/);
+    assert.match(walk, /beda-shelf.*layer \+ 1/s);
+    assert.ok(49 > sceneZ);
     const overlays: [string, string][] = [
       [css, ".beda-sheet"],
       [css, ".beda-cabinet-overlay"],

@@ -1,10 +1,5 @@
 import type { WardrobeProductInsight } from "@/lib/cabinet/product-insight";
 
-/** Shelf lifecycle — optional on GET/PATCH `/api/v1/wardrobe/products`. */
-export type WardrobeUsageStatus = "active" | "empty" | "stopped";
-
-export const WARDROBE_USAGE_STATUSES: readonly WardrobeUsageStatus[] = ["active", "empty", "stopped"];
-
 /** GET /api/v1/wardrobe — `data` envelope. */
 export type WardrobeProductDTO = {
   id: string;
@@ -20,8 +15,6 @@ export type WardrobeProductDTO = {
   insight?: WardrobeProductInsight;
   /** RFC3339. Present when `insight` is set. */
   insight_at?: string;
-  /** Omitted or unknown → treated as active in the UI. */
-  usage_status?: WardrobeUsageStatus;
 };
 
 export type WardrobeListDTO = {
@@ -34,7 +27,6 @@ export type CreateWardrobeProductInput = {
   category?: string;
   notes?: string;
   opened_at?: string;
-  usage_status?: WardrobeUsageStatus;
 };
 
 export type UpdateWardrobeProductInput = {
@@ -44,7 +36,6 @@ export type UpdateWardrobeProductInput = {
   notes?: string;
   /** YYYY-MM-DD; empty string clears the opened date. */
   opened_at?: string;
-  usage_status?: WardrobeUsageStatus;
 };
 
 /** Free shelf create cap — must match backend usage.FreeWardrobeProductLimit. */

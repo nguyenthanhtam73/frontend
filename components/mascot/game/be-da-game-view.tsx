@@ -1112,6 +1112,7 @@ function Room({
         aria-label={t("game.cabinetShelfAria")}
         onClick={onOpenCabinet}
       >
+        <span className="beda-shelf-plank" aria-hidden />
         <i className="beda-bottle" style={{ left: "8%", height: 30, background: "#9fd8d2" }} aria-hidden />
         <i className="beda-bottle" style={{ left: "32%", height: 22, background: "#f8b6c8", animationDelay: "0.4s" }} aria-hidden />
         <i className="beda-bottle" style={{ left: "54%", height: 26, background: "#ffe08a", animationDelay: "0.8s" }} aria-hidden />

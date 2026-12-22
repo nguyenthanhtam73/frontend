@@ -9,15 +9,12 @@ import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
 import { useWardrobeQuery } from "@/lib/hooks/use-wardrobe";
 import {
   buildCreateWardrobeBody,
-  buildStatusPatchBody,
   emptyBedaCabinetAddDraft,
-  productUsageStatus,
   shouldShowCabinetListAfterLoad,
   validateBedaCabinetAddDraft,
   type BedaCabinetAddDraft,
 } from "@/lib/mascot/game/beda-cabinet";
-import type { WardrobeProductDTO, WardrobeUsageStatus } from "@/lib/types/wardrobe";
-import { WARDROBE_USAGE_STATUSES } from "@/lib/types/wardrobe";
+import type { WardrobeProductDTO } from "@/lib/types/wardrobe";
 import { Link } from "@/i18n/navigation";
 
 import { WardrobeCategorySelect, WardrobeField, wardrobeInputClass } from "@/components/cabinet/wardrobe-product-fields";
@@ -45,10 +42,8 @@ export function BeDaCabinetSheet({
   );
   const [addDraft, setAddDraft] = useState<BedaCabinetAddDraft>(() => emptyBedaCabinetAddDraft());
   const [addError, setAddError] = useState<string | null>(null);
-  const [statusError, setStatusError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
-  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
   const [addBusy, setAddBusy] = useState(false);
 
@@ -73,7 +68,6 @@ export function BeDaCabinetSheet({
     if (!devPreview) {
       setAddDraft(emptyBedaCabinetAddDraft());
       setAddError(null);
-      setStatusError(null);
       setDeleteError(null);
       setPendingDeleteId(null);
     }
@@ -92,7 +86,7 @@ export function BeDaCabinetSheet({
 
   async function submitAdd() {
     if (!validation.ok) {
-      setAddError(validation.reason === "name" ? tc("nameRequired") : tc("brandRequired"));
+      setAddError(tc("nameRequired"));
       return;
     }
     if (devPreview) return;
@@ -114,20 +108,6 @@ export function BeDaCabinetSheet({
       setAddError(tc("addError"));
     } finally {
       setAddBusy(false);
-    }
-  }
-
-  async function changeStatus(product: WardrobeProductDTO, usage_status: WardrobeUsageStatus) {
-    if (devPreview) return;
-    if (productUsageStatus(product) === usage_status) return;
-    setStatusBusyId(product.id);
-    setStatusError(null);
-    try {
-      await wardrobe.updateProduct(product.id, buildStatusPatchBody(product, usage_status));
-    } catch {
-      setStatusError(t("game.cabinetStatusError"));
-    } finally {
-      setStatusBusyId(null);
     }
   }
 
@@ -228,11 +208,6 @@ export function BeDaCabinetSheet({
             </div>
           ) : (
             <ul className="beda-cabinet-list" data-testid="beda-cabinet-list">
-              {statusError ? (
-                <li className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-status-error">
-                  {statusError}
-                </li>
-              ) : null}
               {deleteError ? (
                 <li className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-delete-error">
                   {deleteError}
@@ -243,11 +218,8 @@ export function BeDaCabinetSheet({
                   key={product.id}
                   product={product}
                   tc={tc}
-                  t={t}
                   pendingDelete={pendingDeleteId === product.id}
-                  statusBusy={statusBusyId === product.id}
                   deleteBusy={deleteBusyId === product.id}
-                  onStatusChange={(status) => void changeStatus(product, status)}
                   onAskDelete={() => setPendingDeleteId(product.id)}
                   onCancelDelete={() => setPendingDeleteId(null)}
                   onConfirmDelete={() => void confirmDelete(product)}
@@ -332,7 +304,7 @@ function CabinetAddForm({
       <WardrobeField label={tc("fieldName")} htmlFor="beda-cabinet-name" required>
         <input
           id="beda-cabinet-name"
-          className={wardrobeInputClass}
+          className="beda-cabinet-input"
           value={draft.name}
           onChange={(e) => onChange({ ...draft, name: e.target.value })}
           placeholder={tc("placeholderName")}
@@ -340,10 +312,10 @@ function CabinetAddForm({
           data-testid="beda-cabinet-name"
         />
       </WardrobeField>
-      <WardrobeField label={tc("fieldBrand")} htmlFor="beda-cabinet-brand" required>
+      <WardrobeField label={tc("fieldBrand")} htmlFor="beda-cabinet-brand">
         <input
           id="beda-cabinet-brand"
-          className={wardrobeInputClass}
+          className="beda-cabinet-input"
           value={draft.brand}
           onChange={(e) => onChange({ ...draft, brand: e.target.value })}
           placeholder={tc("placeholderBrandOptional")}
@@ -361,7 +333,7 @@ function CabinetAddForm({
       <WardrobeField label={tc("fieldNotes")} htmlFor="beda-cabinet-notes">
         <textarea
           id="beda-cabinet-notes"
-          className={`${wardrobeInputClass} min-h-[4.5rem] resize-y`}
+          className="beda-cabinet-input beda-cabinet-textarea"
           rows={2}
           value={draft.notes}
           onChange={(e) => onChange({ ...draft, notes: e.target.value })}
@@ -373,36 +345,23 @@ function CabinetAddForm({
   );
 }
 
-function statusLabel(t: ReturnType<typeof useTranslations<"mascot">>, status: WardrobeUsageStatus) {
-  if (status === "empty") return t("game.cabinetStatusEmpty");
-  if (status === "stopped") return t("game.cabinetStatusStopped");
-  return t("game.cabinetStatusActive");
-}
-
 function CabinetProductRow({
   product,
   tc,
-  t,
   pendingDelete,
-  statusBusy,
   deleteBusy,
-  onStatusChange,
   onAskDelete,
   onCancelDelete,
   onConfirmDelete,
 }: {
   product: WardrobeProductDTO;
   tc: ReturnType<typeof useTranslations<"cabinet">>;
-  t: ReturnType<typeof useTranslations<"mascot">>;
   pendingDelete: boolean;
-  statusBusy: boolean;
   deleteBusy: boolean;
-  onStatusChange: (status: WardrobeUsageStatus) => void;
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
 }) {
-  const usage = productUsageStatus(product);
   const categoryLabel = product.category ? categoryLabelFor(tc, product.category) : null;
 
   return (
@@ -413,30 +372,11 @@ function CabinetProductRow({
           {product.brand?.trim() || tc("brandUnknown")}
           {categoryLabel ? ` · ${categoryLabel}` : null}
         </p>
-        <span
-          className={`beda-cabinet-status is-${usage}`}
-          data-testid="beda-cabinet-status-badge"
-        >
-          {statusLabel(t, usage)}
-        </span>
+        {product.notes?.trim() ? (
+          <p className="beda-cabinet-row-notes">{product.notes}</p>
+        ) : null}
       </div>
       <div className="beda-cabinet-row-actions">
-        <label className="beda-cabinet-status-label">
-          <span className="sr-only">{t("game.cabinetStatusLabel")}</span>
-          <select
-            className="beda-cabinet-status-select"
-            value={usage}
-            disabled={statusBusy || deleteBusy}
-            data-testid="beda-cabinet-status-select"
-            onChange={(e) => onStatusChange(e.target.value as WardrobeUsageStatus)}
-          >
-            {WARDROBE_USAGE_STATUSES.map((id) => (
-              <option key={id} value={id}>
-                {statusLabel(t, id)}
-              </option>
-            ))}
-          </select>
-        </label>
         {pendingDelete ? (
           <div className="beda-cabinet-delete-confirm" data-testid="beda-cabinet-delete-confirm">
             <p>{tc("deleteTitle")}</p>
@@ -465,7 +405,7 @@ function CabinetProductRow({
             type="button"
             className="beda-cabinet-danger-ghost"
             data-testid="beda-cabinet-delete"
-            disabled={statusBusy}
+            disabled={deleteBusy}
             aria-label={tc("deleteAria", { name: product.name })}
             onClick={onAskDelete}
           >

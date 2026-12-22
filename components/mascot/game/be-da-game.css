@@ -133,7 +133,7 @@ html.dark .beda-draw-wait {
 }
 
 .beda-scene.is-pixi .beda-shelf {
-  z-index: 43;
+  z-index: 44;
 }
 
 .beda-game:has(.beda-lobby[data-engine="pixi"]),
@@ -344,22 +344,37 @@ html.dark .beda-draw-wait {
 
 .beda-shelf {
   position: absolute;
-  z-index: 43;
+  z-index: 44;
   right: 7%;
-  top: calc(22% - 44px);
+  top: 22%;
   width: min(34vw, 150px);
   min-width: 44px;
-  min-height: 44px;
-  padding: 44px 0 0;
+  height: 44px;
+  padding: 0;
   border: 0;
   margin: 0;
-  border-radius: 6px;
-  background: #d99c86;
-  box-shadow: 0 4px 0 #b9826a;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
   pointer-events: auto;
   transform-origin: 50% 100%;
   transition: transform 120ms ease;
+}
+
+.beda-shelf-plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border-radius: 6px;
+  background: #d99c86;
+  box-shadow: 0 4px 0 #b9826a;
+  pointer-events: none;
+}
+
+.beda-shelf .beda-bottle {
+  pointer-events: none;
 }
 
 .beda-shelf:hover {
@@ -2749,40 +2764,19 @@ html.dark .beda-journal-submit {
 }
 
 .beda-cabinet-row-meta {
-  margin: 4px 0 8px;
+  margin: 4px 0 0;
   font-size: 12px;
   line-height: 1.35;
-  color: #6b5a50;
+  color: #594a41;
   word-break: break-word;
 }
 
-.beda-cabinet-status {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: 999px;
-  padding: 4px 10px;
-  border: 1px solid transparent;
-}
-
-.beda-cabinet-status.is-active {
-  background: #e8f8f4;
-  border-color: #5fb8af;
-  color: #1a5a52;
-}
-
-.beda-cabinet-status.is-empty {
-  background: #fff3e0;
-  border-color: #e6a84a;
-  color: #7a4a08;
-}
-
-.beda-cabinet-status.is-stopped {
-  background: #f3eef2;
-  border-color: #b8a0b0;
-  color: #4a3540;
+.beda-cabinet-row-notes {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #594a41;
+  word-break: break-word;
 }
 
 .beda-cabinet-row-actions {
@@ -2793,22 +2787,36 @@ html.dark .beda-journal-submit {
   margin-top: 8px;
 }
 
-.beda-cabinet-status-select {
+.beda-cabinet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beda-cabinet-input,
+.beda-cabinet-form select {
+  width: 100%;
   min-height: 44px;
   max-width: 100%;
-  flex: 1 1 140px;
   border-radius: 12px;
   border: 1px solid rgba(43, 30, 22, 0.14);
   background: #fff;
   padding: 8px 10px;
   font-size: 14px;
   color: #2b1e16;
+  box-shadow: none;
+  outline: none;
 }
 
-.beda-cabinet-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.beda-cabinet-textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.beda-cabinet-input::placeholder,
+.beda-cabinet-textarea::placeholder {
+  color: #594a41;
+  opacity: 1;
 }
 
 .beda-cabinet-inline-error {
@@ -2833,9 +2841,9 @@ html.dark .beda-journal-submit {
 }
 
 .beda-cabinet-primary {
-  background: linear-gradient(#4fbfb3, #2f9e96);
+  background: linear-gradient(#0f6b63, #0b534d);
   color: #fff;
-  box-shadow: 0 4px 0 #0d4a46;
+  box-shadow: 0 4px 0 #053330;
 }
 
 .beda-cabinet-primary:disabled {
@@ -2859,7 +2867,7 @@ html.dark .beda-journal-submit {
   width: auto;
   padding: 0 12px;
   background: transparent;
-  color: #b42318;
+  color: #9f1239;
   font-size: 13px;
   font-weight: 700;
 }
@@ -2899,7 +2907,7 @@ html.dark .beda-journal-submit {
   justify-content: center;
   margin-top: 10px;
   text-decoration: none;
-  background: linear-gradient(#4fbfb3, #2f9e96);
+  background: linear-gradient(#0f6b63, #0b534d);
   color: #fff;
 }
 
@@ -2915,8 +2923,9 @@ html.dark .beda-cabinet-sheet-top .beda-sheet-head h2 {
 }
 
 html.dark .beda-cabinet-muted,
-html.dark .beda-cabinet-row-meta {
-  color: #c8b8aa;
+html.dark .beda-cabinet-row-meta,
+html.dark .beda-cabinet-row-notes {
+  color: #d4c8be;
 }
 
 html.dark .beda-cabinet-row {
@@ -2933,29 +2942,28 @@ html.dark .beda-cabinet-overlay .beda-sheet-x {
   color: #f0d4dc;
 }
 
-html.dark .beda-cabinet-status-select,
+html.dark .beda-cabinet-input,
+html.dark .beda-cabinet-form select,
 html.dark .beda-cabinet-secondary {
   background: #252e34;
   border-color: #4a565e;
   color: #f4ebe2;
 }
 
-html.dark .beda-cabinet-status.is-active {
-  background: #1e3836;
-  border-color: #5fb8af;
-  color: #b8f0ea;
+html.dark .beda-cabinet-input::placeholder,
+html.dark .beda-cabinet-textarea::placeholder {
+  color: #d4c8be;
+  opacity: 1;
 }
 
-html.dark .beda-cabinet-status.is-empty {
-  background: #3a2e1e;
-  border-color: #c9963d;
-  color: #ffd89a;
+html.dark .beda-cabinet-danger-ghost {
+  color: #fca5a5;
 }
 
-html.dark .beda-cabinet-status.is-stopped {
-  background: #322a32;
-  border-color: #8a6d80;
-  color: #e8d4de;
+html.dark .beda-cabinet-primary,
+html.dark .beda-cabinet-link-cta {
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
 }
 
 @media (min-width: 768px) {
