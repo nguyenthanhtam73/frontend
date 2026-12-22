@@ -1113,7 +1113,10 @@ function Room({
       data-testid="beda-room"
       data-walk-mask={ROOM_WALK_MASK}
     >
-      <span className="beda-tap" data-testid="beda-tap" aria-hidden />
+      <span className="beda-move-dest" data-testid="beda-move-dest" aria-hidden>
+        <span className="beda-move-dest__ripple" aria-hidden />
+        <span className="beda-move-dest__ring" aria-hidden />
+      </span>
       {pixi ? (
         <BeDaPixiStage
           scene="room"

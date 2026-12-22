@@ -20,6 +20,8 @@ import {
   roomWanderGoal,
   sealRoomNav,
 } from "@/lib/mascot/game/room-walk";
+import { ensureDomMoveDest, paintDomMoveDest } from "@/lib/mascot/game/dom-move-destination";
+import { isWalkingTo, travelEndpoint } from "@/lib/mascot/game/move-destination";
 import {
   blendFeet,
   createTravel,
@@ -198,8 +200,18 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       sealRoomNav(grid, (box.top - scene.top) / scene.height);
     };
 
+    const moveDest = ensureDomMoveDest(frame);
+    let rippleKey = 0;
     let shownPose: FootPose = footPose(0, false, false, null, 1);
     let settle = 1;
+    const syncMoveDest = (nextTravel: Travel, replay?: boolean) => {
+      const target = isWalkingTo(nextTravel) ? travelEndpoint(nextTravel) : null;
+      if (replay) rippleKey += 1;
+      paintDomMoveDest(moveDest, target, {
+        reduced,
+        rippleKey: replay ? rippleKey : undefined,
+      });
+    };
     const paint = (moving: boolean, rawDt: number) => {
       const el = heroRef.current;
       if (!el) return;
@@ -239,23 +251,14 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       placeBubble(el);
       placeCaption(el, moving, rawDt);
       placeDepth(el);
-    };
-
-    const ripple = (x: number, y: number) => {
-      const mark = frame.querySelector<HTMLElement>(".beda-tap");
-      if (!mark) return;
-      mark.style.left = `${x * 100}%`;
-      mark.style.top = `${y * 100}%`;
-      mark.classList.remove("is-on");
-      void mark.offsetWidth;
-      mark.classList.add("is-on");
+      syncMoveDest(travel);
     };
 
     const aim = (x: number, y: number) => {
       if (!grid || holdRef.current) return;
       applySeal();
-      ripple(x, y);
       travel = queueTap(travel, grid, { x, y });
+      syncMoveDest(travel, true);
       idleFor = 0;
       kick();
     };
@@ -307,6 +310,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
 
     const onReduce = () => {
       reduced = media.matches;
+      syncMoveDest(travel);
     };
     media.addEventListener("change", onReduce);
 
@@ -395,6 +399,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
 
     return () => {
       dead = true;
+      paintDomMoveDest(moveDest, null, { reduced });
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       media.removeEventListener("change", onReduce);

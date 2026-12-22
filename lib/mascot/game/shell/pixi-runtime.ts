@@ -31,6 +31,13 @@ import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib
 import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
 import { SHEET_ANCHOR_Y, actorClip } from "@/lib/mascot/game/actor-sheet";
 import {
+  aimPixiMoveDest,
+  clearPixiMoveDest,
+  createPixiMoveDest,
+  paintPixiMoveDest,
+} from "@/lib/mascot/game/pixi-move-destination";
+import { routeEndpoint } from "@/lib/mascot/game/move-destination";
+import {
   createShellLife,
   destroyShellLife,
   attachIfMounted,
@@ -130,6 +137,8 @@ export async function startPixiShell(options: {
   let layoutPark: (worldW: number, worldH: number) => void = () => {};
   const feet = new Container();
   viewport.addChild(feet);
+  const moveDest = createPixiMoveDest();
+  viewport.addChild(moveDest.root);
 
   const figures = new Map<string, Figure>();
   const book = emptyRemoteBook();
@@ -486,9 +495,12 @@ export async function startPixiShell(options: {
       const goal = snapOutsideFountain(nearestWalkable(grid, point.x, point.y));
       route = findRoute(grid, walker, goal);
       walker.goal = route.shift() ?? null;
+      const anchor = routeEndpoint(walker.goal, route);
+      if (anchor) aimPixiMoveDest(moveDest, snapOutsideFountain(anchor));
     } else {
       route = [];
       walker.goal = point;
+      aimPixiMoveDest(moveDest, point);
     }
     owned = true;
   };
@@ -622,6 +634,17 @@ export async function startPixiShell(options: {
       }
       if (walker.goal) walker.goal = snapOutsideFountain(walker.goal);
       if (!walker.goal && route.length > 0) walker.goal = route.shift() ?? null;
+      if (lobby) {
+        const anchor = routeEndpoint(walker.goal, route);
+        if (anchor) {
+          moveDest.anchor = snapOutsideFountain(anchor);
+          paintPixiMoveDest(moveDest, worldW, worldH, now, reduced);
+        } else {
+          clearPixiMoveDest(moveDest);
+        }
+      } else {
+        clearPixiMoveDest(moveDest);
+      }
       if (options.onWalk) {
         if (walker.goal) {
           if (now - lastSend > 480) {
