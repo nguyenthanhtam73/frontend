@@ -61,5 +61,17 @@ describe("BeDa journal sheet", () => {
     assert.match(css, /html\.dark \.beda-mission-overlay \.beda-step/);
     assert.match(css, /html\.dark \.beda-mission-overlay \.beda-sheet-x/);
     assert.match(css, /html\.dark \.beda-sheet-skeleton-label[\s\S]*rgba\(255,\s*255,\s*255,\s*0\.08\)/);
+    assert.match(css, /--beda-room-sheet-frame:[\s\S]*100dvh - var\(--beda-hud-clearance\)/);
+  });
+
+  it("keeps symptoms collapsed with selected badge visible", () => {
+    const html = render({
+      devPreview: {
+        mode: "form",
+        symptomsPreview: { panelOpen: false, symptomIds: ["itching"] },
+      },
+    });
+    assert.equal(html.includes('data-testid="beda-journal-symptoms"'), false);
+    assert.match(html, /data-testid="beda-journal-symptoms-count"/);
   });
 });

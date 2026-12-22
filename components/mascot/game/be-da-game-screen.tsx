@@ -18,6 +18,7 @@ import {
 } from "@/lib/mascot/game/beda-routine-create";
 import {
   BEDA_SHEET_CACHE,
+  bedaSheetUserScope,
   readBedaSheetMemoryCache,
   writeBedaSheetMemoryCache,
 } from "@/lib/mascot/game/beda-sheet-cache";
@@ -105,6 +106,11 @@ import {
   sessionOpen,
   type RoutineSession,
 } from "@/lib/routine/session-window";
+import {
+  optimisticRoutineTodayTick,
+  readRoutineTodayQuery,
+  writeRoutineTodayQuery,
+} from "@/lib/routine/routine-today-query-client";
 import { routineTickBody, routineTodayQueryKey } from "@/lib/routine/today-query";
 import type { RoutineDTO, RoutineStepDTO } from "@/lib/types/routine";
 
@@ -158,7 +164,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     if (shopQuery.data) return shopClosetItems(shopQuery.data);
     return closetFromOwned(mascotQuery.data?.ownedItems ?? []);
   }, [shopQuery.data, mascotQuery.data]);
-  const sheetScope = user?.id ?? "guest";
+  const sheetScope = bedaSheetUserScope(user?.id);
   const cachedRoutine = useMemo(
     () => readBedaSheetMemoryCache<RoutineDTO>(BEDA_SHEET_CACHE.routineToday, sheetScope),
     [sheetScope],
@@ -168,13 +174,13 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     [sheetScope],
   );
   const routineQuery = useQuery({
-    queryKey: [...routineTodayQueryKey, sheetScope],
+    queryKey: routineTodayQueryKey,
     queryFn: async () => {
       const data = await apiGet<RoutineDTO>("/api/v1/routines", { toastOnError: false });
       writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.routineToday, data, sheetScope);
       return data;
     },
-    enabled: hasAuth,
+    enabled: hasAuth && !!sheetScope,
     staleTime: 60_000,
     retry: 1,
     ...(cachedRoutine ? { initialData: cachedRoutine } : {}),
@@ -182,13 +188,13 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     refetchOnWindowFocus: false,
   });
   const skinProfileQuery = useQuery({
-    queryKey: [...skinProfileQueryKey, sheetScope],
+    queryKey: skinProfileQueryKey,
     queryFn: async () => {
       const data = await fetchSkinProfile();
       writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.skinProfile, data, sheetScope);
       return data;
     },
-    enabled: hasAuth,
+    enabled: hasAuth && !!sheetScope,
     staleTime: 60_000,
     retry: 1,
     ...(cachedProfile ? { initialData: cachedProfile } : {}),
@@ -278,8 +284,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   }, [routineQuery.data]);
   const commitTicks = useCallback(
     async (next: RoutineDTO, stepId?: string) => {
-      const previous = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey);
-      queryClient.setQueryData(routineTodayQueryKey, next);
+      const previous = optimisticRoutineTodayTick(queryClient, next);
       if (stepId) {
         setPendingRoutineSteps((cur) => new Set(cur).add(stepId));
       }
@@ -289,7 +294,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         const stored = saved
           ? { ...saved, morning: keepAffiliate(next.morning, saved.morning), evening: keepAffiliate(next.evening, saved.evening) }
           : next;
-        queryClient.setQueryData(routineTodayQueryKey, stored);
+        writeRoutineTodayQuery(queryClient, stored);
+        writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.routineToday, stored, sheetScope);
         const woke =
           isSessionComplete(stored.morning) ||
           isSessionComplete(stored.evening) ||
@@ -300,7 +306,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         await queryClient.invalidateQueries({ queryKey: routineTodayQueryKey });
         await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
       } catch {
-        queryClient.setQueryData(routineTodayQueryKey, previous);
+        writeRoutineTodayQuery(queryClient, previous);
         setRoutineTickError(tMascot("game.routineTickError"));
       } finally {
         if (stepId) {
@@ -312,12 +318,12 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         }
       }
     },
-    [queryClient, tMascot],
+    [queryClient, sheetScope, tMascot],
   );
   const toggleCareStep = useCallback(
     (step: { id: string; section: "morning" | "evening" }) => {
       if (!sessionOpen(step.section)) return;
-      const current = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey) ?? routineQuery.data;
+      const current = readRoutineTodayQuery(queryClient) ?? routineQuery.data;
       if (!current) return;
       const next: RoutineDTO = {
         ...current,
@@ -354,7 +360,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           setRoutineCreateError(tMascot("game.routineCreateError"));
           return;
         }
-        queryClient.setQueryData(routineTodayQueryKey, result.routine);
+        writeRoutineTodayQuery(queryClient, result.routine);
+        writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.routineToday, result.routine, sheetScope);
         await queryClient.invalidateQueries({ queryKey: routineTodayQueryKey });
         await queryClient.invalidateQueries({ queryKey: skinProfileQueryKey });
         await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
@@ -368,6 +375,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       routineCreateLoading,
       routineQuery.data,
       routineQuery.isError,
+      sheetScope,
       skinProfileQuery.data,
       skinProfileQuery.isError,
       tMascot,
@@ -378,7 +386,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       if (routineSaveEditLoading) return false;
       setRoutineSaveEditLoading(true);
       setRoutineSaveEditError(null);
-      const previous = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey);
+      const previous = readRoutineTodayQuery(queryClient);
       try {
         const saved = await apiPost<RoutineDTO>("/api/v1/routines", body, { toastOnError: false });
         if (!saved) {
@@ -390,7 +398,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           morning: keepAffiliate(previous?.morning ?? saved.morning, saved.morning),
           evening: keepAffiliate(previous?.evening ?? saved.evening, saved.evening),
         };
-        queryClient.setQueryData(routineTodayQueryKey, stored);
+        writeRoutineTodayQuery(queryClient, stored);
+        writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.routineToday, stored, sheetScope);
         await queryClient.invalidateQueries({ queryKey: routineTodayQueryKey });
         await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
         await queryClient.invalidateQueries({ queryKey: usageQueryKey });
@@ -402,11 +411,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         setRoutineSaveEditLoading(false);
       }
     },
-    [queryClient, routineSaveEditLoading, tMascot],
+    [queryClient, routineSaveEditLoading, sheetScope, tMascot],
   );
 
   const finishCareSteps = useCallback(() => {
-    const current = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey) ?? routineQuery.data;
+    const current = readRoutineTodayQuery(queryClient) ?? routineQuery.data;
     if (!current) return;
     const done = (steps: RoutineStepDTO[]) => steps.map((item) => ({ ...item, completed: true }));
     const morningOpen = sessionOpen("morning");

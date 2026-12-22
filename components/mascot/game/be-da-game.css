@@ -5,7 +5,11 @@
   --beda-hud-clearance: calc(58px + env(safe-area-inset-top, 0px));
   --beda-room-overlay-z: 1200;
   --beda-room-sheet-max: min(78dvh, 660px);
-  --beda-room-sheet-frame: min(560px, var(--beda-room-sheet-max));
+  --beda-room-sheet-frame: min(
+    560px,
+    var(--beda-room-sheet-max),
+    calc(100dvh - var(--beda-hud-clearance) - var(--beda-nav-reserve) - 20px)
+  );
   --beda-sheet-max: var(--beda-room-sheet-max);
   position: fixed;
   top: 0;

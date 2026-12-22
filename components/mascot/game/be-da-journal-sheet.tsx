@@ -26,10 +26,10 @@ import {
   validateJournalDraft,
   type BedaJournalDraft,
 } from "@/lib/mascot/game/beda-journal";
-import { journalSymptomsDefaultExpanded } from "@/lib/mascot/game/beda-journal-ui";
 import {
   BEDA_SHEET_CACHE,
   bedaSheetAwaitingFirstPayload,
+  bedaSheetUserScope,
   readBedaSheetMemoryCache,
   writeBedaSheetMemoryCache,
 } from "@/lib/mascot/game/beda-sheet-cache";
@@ -47,7 +47,11 @@ import type { ProgressEntryDTO, ProgressTimelineDTO } from "@/lib/types/progress
 import type { CreateSkinCheckResponseDTO } from "@/lib/types/skin-check";
 
 export type BedaJournalDevPreview =
-  | { mode: "form" }
+  | {
+      mode: "form";
+      /** Unit-test hook: fixed symptoms panel + selected chips without live query. */
+      symptomsPreview?: { panelOpen: boolean; symptomIds: string[] };
+    }
   | { mode: "today"; entries: ProgressEntryDTO[] }
   | { mode: "load_error" };
 
@@ -67,13 +71,20 @@ export function BeDaJournalSheet({
   const skillMode = useSkillStore((s) => s.mode);
   const today = bedaJournalTodayKey();
   const userId = useAuthStore((s) => s.user?.id);
-  const sheetScope = userId ?? "guest";
+  const sheetScope = bedaSheetUserScope(userId);
   const cachedTimeline = useMemo(
     () => readBedaSheetMemoryCache<ProgressTimelineDTO>(BEDA_SHEET_CACHE.journalProgress, sheetScope),
     [sheetScope],
   );
-  const [draft, setDraft] = useState<BedaJournalDraft>(() => emptyBedaJournalDraft());
-  const [symptomsOpen, setSymptomsOpen] = useState(false);
+  const [draft, setDraft] = useState<BedaJournalDraft>(() => {
+    if (devPreview?.mode === "form" && devPreview.symptomsPreview) {
+      return { ...emptyBedaJournalDraft(), symptoms: [...devPreview.symptomsPreview.symptomIds] };
+    }
+    return emptyBedaJournalDraft();
+  });
+  const [symptomsOpen, setSymptomsOpen] = useState(
+    () => devPreview?.mode === "form" && devPreview.symptomsPreview?.panelOpen === true,
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [photoPreparing, setPhotoPreparing] = useState(false);
@@ -82,13 +93,13 @@ export function BeDaJournalSheet({
   const checkInCopy = useTranslations("checkIn");
 
   const progressQuery = useQuery({
-    queryKey: [...bedaJournalProgressQueryKey, sheetScope],
+    queryKey: bedaJournalProgressQueryKey,
     queryFn: async () => {
       const data = await fetchBedaJournalTimeline();
       writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.journalProgress, data, sheetScope);
       return data;
     },
-    enabled: open && !devPreview,
+    enabled: open && !devPreview && !!sheetScope,
     staleTime: 60_000,
     retry: false,
     refetchOnWindowFocus: false,
@@ -114,19 +125,24 @@ export function BeDaJournalSheet({
   useEffect(() => {
     if (!open) return;
     setSubmitError(null);
-    if (!devPreview) {
+    if (devPreview?.mode === "form") {
+      const preview = devPreview.symptomsPreview;
+      if (preview) {
+        setDraft({ ...emptyBedaJournalDraft(), symptoms: [...preview.symptomIds] });
+        setSymptomsOpen(preview.panelOpen);
+      } else {
+        setDraft(emptyBedaJournalDraft());
+        setSymptomsOpen(false);
+      }
+      setPhotoError(null);
+      setPhotoPreparing(false);
+    } else if (!devPreview) {
       setDraft(emptyBedaJournalDraft());
       setPhotoError(null);
       setPhotoPreparing(false);
       setSymptomsOpen(false);
     }
   }, [open, devPreview]);
-
-  useEffect(() => {
-    if (journalSymptomsDefaultExpanded(draft.symptoms)) {
-      setSymptomsOpen(true);
-    }
-  }, [draft.symptoms]);
 
   const handlePhotoSelected = async (file: File) => {
     setPhotoPreparing(true);

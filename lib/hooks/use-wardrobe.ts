@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
+import { applyWardrobeProductInsight } from "@/lib/api/wardrobe-insight-cache";
 import {
   createWardrobeProduct,
   deleteWardrobeProduct,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/api/wardrobe";
 import {
   BEDA_SHEET_CACHE,
+  bedaSheetUserScope,
   readBedaSheetMemoryCache,
   writeBedaSheetMemoryCache,
 } from "@/lib/mascot/game/beda-sheet-cache";
@@ -39,13 +41,7 @@ export function useRequestWardrobeInsight() {
   return useCallback(
     async (id: string): Promise<WardrobeProductDTO> => {
       const product = await requestWardrobeProductInsight(id);
-      queryClient.setQueryData<WardrobeListDTO>(wardrobeQueryKey, (current) => {
-        if (!current) return current;
-        return {
-          ...current,
-          products: current.products.map((item) => (item.id === product.id ? product : item)),
-        };
-      });
+      applyWardrobeProductInsight(queryClient, product);
       return product;
     },
     [queryClient],
@@ -57,20 +53,20 @@ export function useWardrobeQuery() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const hasAuth = !!user || !!getAccessToken();
-  const scope = user?.id ?? "guest";
+  const sheetScope = bedaSheetUserScope(user?.id);
   const cachedList = useMemo(
-    () => readBedaSheetMemoryCache<WardrobeListDTO>(BEDA_SHEET_CACHE.wardrobeList, scope),
-    [scope],
+    () => readBedaSheetMemoryCache<WardrobeListDTO>(BEDA_SHEET_CACHE.wardrobeList, sheetScope),
+    [sheetScope],
   );
 
   const listQuery = useQuery({
-    queryKey: [...wardrobeQueryKey, scope],
+    queryKey: wardrobeQueryKey,
     queryFn: async () => {
       const data = await fetchWardrobe();
-      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.wardrobeList, data, scope);
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.wardrobeList, data, sheetScope);
       return data;
     },
-    enabled: hasAuth,
+    enabled: hasAuth && !!sheetScope,
     retry: 1,
     staleTime: 60_000,
     ...(cachedList ? { initialData: cachedList } : {}),

@@ -22,6 +22,7 @@ import {
 import {
   BEDA_SHEET_CACHE,
   bedaSheetAwaitingFirstPayload,
+  bedaSheetUserScope,
   readBedaSheetMemoryCache,
   writeBedaSheetMemoryCache,
 } from "@/lib/mascot/game/beda-sheet-cache";
@@ -60,7 +61,7 @@ export function BeDaProgressSheet({
   const [beforeEntryId, setBeforeEntryId] = useState<string | null>(null);
   const [afterEntryId, setAfterEntryId] = useState<string | null>(null);
   const userId = useAuthStore((s) => s.user?.id);
-  const sheetScope = userId ?? "guest";
+  const sheetScope = bedaSheetUserScope(userId);
   const cacheNs = BEDA_SHEET_CACHE.progressTimeline(range);
   const cachedTimeline = useMemo(
     () => readBedaSheetMemoryCache<ProgressTimelineDTO>(cacheNs, sheetScope),
@@ -68,13 +69,13 @@ export function BeDaProgressSheet({
   );
 
   const progressQuery = useQuery({
-    queryKey: [...bedaProgressQueryKey(range), sheetScope],
+    queryKey: bedaProgressQueryKey(range),
     queryFn: async () => {
       const data = await fetchBedaProgressTimeline(range);
       writeBedaSheetMemoryCache(cacheNs, data, sheetScope);
       return data;
     },
-    enabled: open && !devPreview,
+    enabled: open && !devPreview && !!sheetScope,
     staleTime: 60_000,
     retry: false,
     refetchOnWindowFocus: false,

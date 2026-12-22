@@ -12,6 +12,7 @@ import {
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { useSkillStore } from "@/lib/stores/skill-store";
+import { clearBedaSheetCache } from "@/lib/mascot/game/beda-sheet-cache";
 import { setLocalPushEnabled } from "@/lib/web-push";
 
 /** Mirrors backend `dto.UserPublic` (+ subscription lifecycle from GET /me). */
@@ -135,6 +136,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     clearAccessToken();
+    clearBedaSheetCache();
     useOnboardingStore.getState().reset();
     useSessionStore.getState().setUserId(null);
     useSkillStore.getState().setMode(null);
