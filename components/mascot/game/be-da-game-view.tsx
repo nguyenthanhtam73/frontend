@@ -597,8 +597,9 @@ export function BeDaGameView({
             hall={hall}
             count={shownHallCount}
             cap={hallCap}
-            label={hallChipLabel(hallCounts, hall, shownHallCount, hallCap)}
+            label={hallChipLabel(hallCounts, hall, locale)}
             switching={hallSwitching}
+            expanded={hallPickerOpen}
             onOpen={onOpenHallPicker}
           />
         ) : (

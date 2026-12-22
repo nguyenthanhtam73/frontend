@@ -1318,13 +1318,53 @@ button.beda-chip[data-testid="beda-coins"],
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(8, 20, 24, 0.45);
+  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
 }
 
-.beda-hall-sheet {
-  width: 100%;
-  max-height: min(68vh, 420px);
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+/* Stay in the overlay flex column — do not use generic .beda-sheet absolute anchoring. */
+.beda-hall-overlay .beda-hall-sheet.beda-sheet {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  --beda-sheet-max: min(68dvh, 460px);
+  width: min(440px, calc(100% - 24px));
+  max-height: min(68dvh, 460px);
+  margin: 0;
+  padding: 14px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #2b1e16;
+}
+
+.beda-hall-sheet-top {
+  flex: none;
+  padding: 0 14px 4px;
+}
+
+.beda-hall-sheet-top .beda-sheet-head h2 {
+  color: #2b1e16;
+}
+
+.beda-hall-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.beda-hall-sheet-foot {
+  flex: none;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: #fffaf5;
+  border-top: 1px solid #efe0d6;
+  box-shadow: 0 -6px 16px rgba(43, 30, 22, 0.06);
 }
 
 .beda-hall-notice {
@@ -1332,11 +1372,12 @@ button.beda-chip[data-testid="beda-coins"],
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 16px 8px;
+  margin: 0 0 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 214, 120, 0.18);
-  color: #fff6e8;
+  background: #fff0d0;
+  color: #7a3b12;
+  border: 1px solid #e8c98a;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
@@ -1346,7 +1387,7 @@ button.beda-chip[data-testid="beda-coins"],
   flex: none;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: #7a3b12;
   font-size: 20px;
   line-height: 1;
   padding: 0 2px;
@@ -1355,10 +1396,8 @@ button.beda-chip[data-testid="beda-coins"],
 
 .beda-hall-list {
   margin: 0;
-  padding: 0 12px 8px;
+  padding: 0 0 8px;
   list-style: none;
-  overflow-y: auto;
-  max-height: min(36vh, 260px);
 }
 
 .beda-hall-row {
@@ -1369,21 +1408,22 @@ button.beda-chip[data-testid="beda-coins"],
   padding: 12px 14px;
   border: 0;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: #fff6ee;
+  color: #2b1e16;
   text-align: left;
   cursor: pointer;
   min-height: 44px;
+  font: inherit;
 }
 
 .beda-hall-row:disabled {
   cursor: default;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .beda-hall-row.is-here {
-  background: rgba(47, 158, 150, 0.32);
-  box-shadow: inset 0 0 0 2px rgba(143, 230, 223, 0.45);
+  background: #e4f5f2;
+  box-shadow: inset 0 0 0 2px #5fb8af;
 }
 
 .beda-hall-row-main {
@@ -1396,14 +1436,15 @@ button.beda-chip[data-testid="beda-coins"],
 
 .beda-hall-row-count {
   font-size: 13px;
-  opacity: 0.9;
+  font-weight: 800;
+  color: #5c4a3e;
 }
 
 .beda-hall-row-bar {
   display: block;
   height: 6px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.25);
+  background: #e8ddd4;
   overflow: hidden;
 }
 
@@ -1415,7 +1456,7 @@ button.beda-chip[data-testid="beda-coins"],
 }
 
 .beda-hall-row.is-full .beda-hall-row-fill {
-  background: linear-gradient(90deg, #ffb3b3, #e85d5d);
+  background: linear-gradient(90deg, #f0a8a8, #d44f4f);
 }
 
 .beda-hall-row-meta {
@@ -1432,23 +1473,27 @@ button.beda-chip[data-testid="beda-coins"],
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.12);
+}
+
+.beda-hall-badge.is-here {
+  background: #d4ede9;
+  color: #1a5c55;
 }
 
 .beda-hall-badge.is-friend {
-  background: rgba(255, 179, 212, 0.22);
-  color: #ffe8f4;
+  background: #ffe4f0;
+  color: #7a2d52;
 }
 
 .beda-hall-badge.is-full {
-  background: rgba(232, 93, 93, 0.25);
-  color: #ffd6d6;
+  background: #f5e8e8;
+  color: #6b4545;
 }
 
 .beda-hall-least {
   display: block;
-  width: calc(100% - 24px);
-  margin: 4px 12px 0;
+  width: 100%;
+  margin: 0;
   min-height: 48px;
   border: 0;
   border-radius: 999px;
@@ -1458,11 +1503,28 @@ button.beda-chip[data-testid="beda-coins"],
   font-weight: 800;
   box-shadow: 0 4px 0 #1c6b66;
   cursor: pointer;
+  font: inherit;
 }
 
 .beda-hall-least:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+html.dark .beda-hall-overlay .beda-hall-sheet.beda-sheet,
+html.dark .beda-hall-sheet-foot {
+  background: #fffaf5;
+  color: #2b1e16;
+}
+
+html.dark .beda-hall-overlay .beda-hall-sheet .beda-sheet-head h2,
+html.dark .beda-hall-row,
+html.dark .beda-hall-row-count {
+  color: #2b1e16;
+}
+
+html.dark .beda-hall-row-count {
+  color: #5c4a3e;
 }
 
 html.dark .beda-hall {
@@ -1489,9 +1551,8 @@ html.dark .beda-hall {
     font-size: 15px;
   }
 
-  .beda-hall-sheet {
-    width: min(420px, 92%);
-    margin: 0 auto 12px;
+  .beda-hall-overlay .beda-hall-sheet.beda-sheet {
+    width: min(420px, calc(100% - 24px));
     border-radius: 20px 20px 0 0;
   }
 }

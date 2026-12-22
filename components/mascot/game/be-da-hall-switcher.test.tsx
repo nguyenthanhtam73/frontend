@@ -55,5 +55,7 @@ describe("BeDa hall picker", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(css, /\.beda-hall[\s\S]*max-width/);
     assert.match(css, /@media \(max-width: 390px\)[\s\S]*\.beda-hall/);
+    assert.match(css, /\.beda-hall-sheet-foot/);
+    assert.match(css, /\.beda-hall-overlay \.beda-hall-sheet[\s\S]*flex-direction:\s*column/);
   });
 });

@@ -19,6 +19,7 @@ export function BeDaHallChip({
   label,
   disabled,
   switching,
+  expanded,
   onOpen,
 }: {
   hall: number;
@@ -27,6 +28,7 @@ export function BeDaHallChip({
   label?: string;
   disabled?: boolean;
   switching?: boolean;
+  expanded?: boolean;
   onOpen: () => void;
 }) {
   const t = useTranslations("mascot");
@@ -41,7 +43,7 @@ export function BeDaHallChip({
       data-switching={switching ? "true" : undefined}
       disabled={disabled}
       aria-haspopup="dialog"
-      aria-expanded={false}
+      aria-expanded={expanded === true}
       aria-label={t("game.hallChipAria", { text })}
       onClick={onOpen}
     >
@@ -111,29 +113,32 @@ export function BeDaHallPicker({
         onClick={(event) => event.stopPropagation()}
       >
         <span className="beda-sheet-handle" aria-hidden />
-        <div className="beda-sheet-head">
-          <h2>{t("game.hallPickerTitle")}</h2>
-          <button
-            type="button"
-            className="beda-sheet-x"
-            data-testid="beda-hall-sheet-close"
-            aria-label={t("game.careClose")}
-            onClick={onClose}
-          >
-            <svg viewBox="0 0 32 32" className="beda-ico-sm" aria-hidden>
-              <path d="M9 9l14 14M23 9 9 23" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-        {noticeText ? (
-          <p className="beda-hall-notice" data-testid="beda-hall-notice" role="status">
-            {noticeText}
-            <button type="button" className="beda-hall-notice-x" aria-label={t("game.careClose")} onClick={onDismissNotice}>
-              ×
+        <div className="beda-hall-sheet-top">
+          <div className="beda-sheet-head">
+            <h2>{t("game.hallPickerTitle")}</h2>
+            <button
+              type="button"
+              className="beda-sheet-x"
+              data-testid="beda-hall-sheet-close"
+              aria-label={t("game.careClose")}
+              onClick={onClose}
+            >
+              <svg viewBox="0 0 32 32" className="beda-ico-sm" aria-hidden>
+                <path d="M9 9l14 14M23 9 9 23" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
             </button>
-          </p>
-        ) : null}
-        <ul className="beda-hall-list">
+          </div>
+        </div>
+        <div className="beda-hall-sheet-body">
+          {noticeText ? (
+            <p className="beda-hall-notice" data-testid="beda-hall-notice" role="status">
+              {noticeText}
+              <button type="button" className="beda-hall-notice-x" aria-label={t("game.careClose")} onClick={onDismissNotice}>
+                ×
+              </button>
+            </p>
+          ) : null}
+          <ul className="beda-hall-list">
           {halls.map((row) => {
             const here = row.lobby === hall;
             const full = lobbyHallFull(row, hall);
@@ -176,23 +181,27 @@ export function BeDaHallPicker({
               </li>
             );
           })}
-        </ul>
-        <button
-          type="button"
-          className="beda-hall-least"
-          data-testid="beda-hall-least"
-          disabled={switchBlocked}
-          onClick={onLeastFull}
-        >
-          {switching ? t("game.hallSwitching") : t("game.hallLeastFull")}
-        </button>
+          </ul>
+        </div>
+        <div className="beda-hall-sheet-foot">
+          <button
+            type="button"
+            className="beda-hall-least"
+            data-testid="beda-hall-least"
+            disabled={switchBlocked}
+            onClick={onLeastFull}
+          >
+            {switching ? t("game.hallSwitching") : t("game.hallLeastFull")}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-/** Occupancy line for the chip when REST/WS has no label yet. */
-export function hallChipLabel(counts: readonly LobbyCount[], hall: number, count: number, cap: number): string | undefined {
+/** Vietnamese chip may mirror the server label; English always uses localized hallCompact. */
+export function hallChipLabel(counts: readonly LobbyCount[], hall: number, locale: string): string | undefined {
+  if (!locale.startsWith("vi")) return undefined;
   return lobbyCountFor(counts, hall)?.label;
 }
 
