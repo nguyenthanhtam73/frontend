@@ -1314,7 +1314,7 @@ button.beda-chip[data-testid="beda-coins"],
 .beda-hall-overlay {
   position: absolute;
   inset: 0;
-  z-index: 120;
+  z-index: 1200;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1553,7 +1553,6 @@ html.dark .beda-hall {
 
   .beda-hall-overlay .beda-hall-sheet.beda-sheet {
     width: min(420px, calc(100% - 24px));
-    border-radius: 20px 20px 0 0;
   }
 }
 

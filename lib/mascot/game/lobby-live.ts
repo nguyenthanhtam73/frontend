@@ -370,8 +370,14 @@ function readCounts(value: unknown): LobbyCount[] {
     const cap = num(row.cap);
     if (lobby == null || count == null || cap == null) continue;
     const label = typeof row.label === "string" && row.label.length > 0 ? row.label : undefined;
-    const hasFriend = Boolean(row.has_friend);
-    out.push({ lobby, count, cap, ...(label ? { label } : {}), ...(hasFriend ? { has_friend: true } : {}) });
+    const hasFriendKey = typeof row.has_friend === "boolean";
+    out.push({
+      lobby,
+      count,
+      cap,
+      ...(label ? { label } : {}),
+      ...(hasFriendKey ? { has_friend: row.has_friend === true } : {}),
+    });
   }
   return out;
 }

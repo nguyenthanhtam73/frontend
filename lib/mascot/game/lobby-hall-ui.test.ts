@@ -110,11 +110,46 @@ describe("lobby hall switch UI", () => {
     });
     assert.equal(halls.length, 1);
     assert.equal(halls[0]?.lobby, 3);
+    assert.equal(halls[0]?.has_friend, false);
+
+    const friendOff = parseLobbyMessage(
+      JSON.stringify({
+        op: "tick",
+        lobby: 1,
+        counts: [{ lobby: 1, count: 3, cap: 28, has_friend: false }],
+        upserts: [],
+        left: [],
+        events: [],
+      }),
+    );
+    assert.equal(friendOff.op, "tick");
+    if (friendOff.op !== "tick") return;
+    assert.equal(friendOff.counts[0]?.has_friend, false);
+
     const merged = mergeHallCounts(
       [{ lobby: 1, count: 4, cap: 28, has_friend: true }],
       [{ lobby: 1, count: 1, cap: 28, label: "old" }],
     );
     assert.equal(merged[0]?.count, 4);
     assert.equal(merged[0]?.has_friend, true);
+
+    const clearsFriend = mergeHallCounts(
+      [{ lobby: 1, count: 4, cap: 28, has_friend: false }],
+      [{ lobby: 1, count: 1, cap: 28, has_friend: true }],
+    );
+    assert.equal(clearsFriend[0]?.has_friend, false);
+
+    const dropsClosed = mergeHallCounts(
+      [{ lobby: 1, count: 2, cap: 28 }],
+      [
+        { lobby: 1, count: 1, cap: 28 },
+        { lobby: 5, count: 10, cap: 28, has_friend: true },
+      ],
+    );
+    assert.deepEqual(
+      dropsClosed.map((row) => row.lobby),
+      [1],
+    );
+    assert.equal(dropsClosed.some((row) => row.lobby === 5), false);
   });
 });

@@ -72,9 +72,13 @@ export function applyHallSwitchMessage(ui: HallSwitchUi, message: LobbyServerMes
   return ui;
 }
 
+/** Keeps only halls present in `primary`; merges row fields over `fallback` per lobby. */
 export function mergeHallCounts(primary: readonly LobbyCount[], fallback: readonly LobbyCount[]): LobbyCount[] {
-  const map = new Map<number, LobbyCount>();
-  for (const row of fallback) map.set(row.lobby, row);
-  for (const row of primary) map.set(row.lobby, { ...(map.get(row.lobby) ?? row), ...row });
-  return [...map.values()].sort((a, b) => a.lobby - b.lobby);
+  const prev = new Map(fallback.map((row) => [row.lobby, row]));
+  return primary
+    .map((row) => {
+      const old = prev.get(row.lobby);
+      return old ? { ...old, ...row } : { ...row };
+    })
+    .sort((a, b) => a.lobby - b.lobby);
 }
