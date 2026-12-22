@@ -113,7 +113,7 @@ describe("BeDa progress sheet", () => {
 
   it("exposes wall frame aria-label and overlay z-index in CSS", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
-    assert.match(css, /\.beda-progress-overlay[\s\S]*z-index:\s*1200/);
+    assert.match(css, /\.beda-progress-overlay[\s\S]*z-index:\s*var\(--beda-room-overlay-z,\s*1200\)/);
     assert.match(css, /\.beda-progress-frame[\s\S]*left:\s*48%/);
     assert.match(css, /@media \(max-width: 400px\)[\s\S]*\.beda-progress-frame[\s\S]*left:\s*62%/);
     assert.match(css, /\.beda-progress-range-tab\.is-locked[\s\S]*#3f3229/);

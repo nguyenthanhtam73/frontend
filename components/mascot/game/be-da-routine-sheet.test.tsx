@@ -119,7 +119,7 @@ describe("BeDa routine sheet", () => {
 
   it("uses overlay z-index above room chrome", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
-    assert.match(css, /\.beda-routine-overlay[\s\S]*z-index:\s*1200/);
+    assert.match(css, /\.beda-routine-overlay[\s\S]*z-index:\s*var\(--beda-room-overlay-z,\s*1200\)/);
     assert.match(css, /\.beda-routine-overlay \.beda-routine-sheet[\s\S]*border-radius:\s*22px/);
     assert.match(css, /\.beda-routine-sheet-body[\s\S]*flex:\s*1[\s\S]*overflow-y:\s*auto/);
     assert.match(css, /\.beda-routine-retry[\s\S]*min-height:\s*48px/);

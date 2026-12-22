@@ -664,6 +664,15 @@ describe("Bé Da game screen", () => {
     assert.equal(lobby.includes('data-testid="beda-intro-reset"'), false);
   });
 
+  it("hides the admin reset while any in-room sheet overlay is open", () => {
+    const withRoutine = renderGame({ introResetAdmin: true, routineSheetInitiallyOpen: true });
+    assert.equal(withRoutine.includes('data-testid="beda-intro-reset"'), false);
+    const withJournal = renderGame({ introResetAdmin: true, journalSheetInitiallyOpen: true });
+    assert.equal(withJournal.includes('data-testid="beda-intro-reset"'), false);
+    const withWardrobe = renderGame({ introResetAdmin: true, tab: "wardrobe" });
+    assert.equal(withWardrobe.includes('data-testid="beda-intro-reset"'), false);
+  });
+
   it("shows the room member count and a smaller live count", () => {
     const html = renderGame({
       spa: {
@@ -804,16 +813,47 @@ describe("Bé Da game screen", () => {
     assert.match(walk, /beda-shelf.*layer \+ 1/s);
     assert.match(walk, /beda-progress-frame/);
     assert.ok(49 > sceneZ);
-    const overlays: [string, string][] = [
-      [css, ".beda-sheet"],
-      [css, ".beda-cabinet-overlay"],
-      [css, ".beda-journal-overlay"],
-      [css, ".beda-progress-overlay"],
-      [css, ".beda-routine-overlay"],
-      [css, ".beda-wardrobe-backdrop"],
-      [css, ".beda-care-sheet"],
+    const roomOverlays = [
+      ".beda-care-sheet",
+      ".beda-hall-overlay",
+      ".beda-routine-overlay",
+      ".beda-journal-overlay",
+      ".beda-cabinet-overlay",
+      ".beda-progress-overlay",
+      ".beda-wardrobe-backdrop",
+      ".beda-chest",
+    ] as const;
+    for (const selector of roomOverlays) {
+      const overlayZ = roomOverlayZ(css, selector);
+      assert.ok(
+        overlayZ >= 1200,
+        `${selector} overlay z-index ${overlayZ} should be >= 1200 (above room HUD)`,
+      );
+      assert.ok(overlayZ > sceneZ, `${selector} should sit above the room scene (${sceneZ})`);
+    }
+    assert.ok(zIndex(block(css, ".beda-sheet")) >= 1200);
+    assert.match(
+      css,
+      /\.beda-hall-overlay,\s*\n\.beda-routine-overlay[\s\S]*align-items:\s*center/,
+    );
+    assert.ok(zIndex(block(css, ".beda-intro-reset")) < 1200);
+    const wardrobeSheetZ = zIndex(block(css, ".beda-sheet"));
+    assert.equal(wardrobeSheetZ, 1201);
+    const aboveWardrobe: [string, string][] = [
+      [css, ".beda-seed-shade"],
+      [css, ".beda-tree-shade"],
       [css, ".beda-toast"],
-      [css, ".beda-chest"],
+    ];
+    for (const [file, selector] of aboveWardrobe) {
+      const z = zIndex(block(file, selector));
+      assert.equal(z, 1250, `${selector} should sit above wardrobe (1201)`);
+      assert.ok(z > wardrobeSheetZ, `${selector} z-index ${z} should be above wardrobe ${wardrobeSheetZ}`);
+      assert.ok(z < 1300, `${selector} z-index ${z} should stay below admin dialogs (1300)`);
+    }
+    const toastWearZ = zIndex(block(css, ".beda-toast.is-wear,\n.beda-toast.is-error"));
+    assert.equal(toastWearZ, 1250);
+    const overlays: [string, string][] = [
+      [css, ".beda-toast"],
       [css, ".beda-hud"],
       [css, ".beda-nav"],
       [css, ".beda-seed-shade"],
@@ -845,4 +885,30 @@ function zIndex(rule: string): number {
   const found = rule.match(/z-index:\s*(\d+)/);
   assert.ok(found, `missing z-index in ${rule}`);
   return Number(found[1]);
+}
+
+const BEDA_ROOM_POPUP_OVERLAYS = new Set([
+  ".beda-hall-overlay",
+  ".beda-routine-overlay",
+  ".beda-journal-overlay",
+  ".beda-cabinet-overlay",
+  ".beda-progress-overlay",
+]);
+
+/** In-room overlays share a grouped rule with --beda-room-overlay-z. */
+function roomOverlayZ(css: string, selector: string): number {
+  if (BEDA_ROOM_POPUP_OVERLAYS.has(selector)) {
+    const grouped = css.match(
+      /\.beda-hall-overlay,[\s\S]*?z-index:\s*var\(--beda-room-overlay-z,\s*(\d+)\)/,
+    );
+    assert.ok(grouped, "grouped in-room overlay z-index");
+    return Number(grouped[1]);
+  }
+  const own = css.match(
+    new RegExp(
+      `${selector.replace(/\./g, "\\.")}[\\s\\S]*?z-index:\\s*var\\(--beda-room-overlay-z,\\s*(\\d+)\\)`,
+    ),
+  );
+  if (own) return Number(own[1]);
+  return zIndex(block(css, selector));
 }

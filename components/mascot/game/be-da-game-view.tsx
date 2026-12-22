@@ -395,6 +395,12 @@ export function BeDaGameView({
   const spaOpen = spa != null;
   const showLobby = tab === "lobby" && !chestOpen && !spaOpen;
   const wardrobeOpen = tab === "wardrobe" && !chestOpen && !spaOpen;
+  const inRoomSheetOpen =
+    missionSheet ||
+    routineSheetOpen ||
+    journalSheetOpen ||
+    cabinetSheetOpen ||
+    progressSheetOpen;
   const equipped = equippedGameLook(look, { admin: closetAdmin, ownedIds: new Set(ownedClipIds) });
   const [draft, setDraft] = useState(equipped);
   const [tryFlash, setTryFlash] = useState(0);
@@ -683,7 +689,7 @@ export function BeDaGameView({
         </>
       ) : null}
 
-      {introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen ? (
+      {introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen ? (
         <BeDaIntroReset onDone={onIntroReset} />
       ) : null}
 
