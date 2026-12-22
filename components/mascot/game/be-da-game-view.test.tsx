@@ -560,6 +560,9 @@ describe("Bé Da game screen", () => {
     assert.equal(html.includes("Tạo routine"), false);
     assert.equal(html.includes("Create a routine"), false);
     assert.equal(html.includes('href="/routine"'), false);
+    assert.match(html, /data-testid="beda-progress-frame"/);
+    assert.match(html, /aria-label="Xem da thay đổi"/);
+    assert.match(html, /\/mascot\/props\/khung_anh_truoc_sau_v2\.svg/);
     assert.match(html, /data-testid="beda-mirror-sink"/);
     assert.match(html, /data-testid="beda-shelf"/);
     assert.match(html, /aria-label="Mở tủ mỹ phẩm"/);
@@ -580,6 +583,40 @@ describe("Bé Da game screen", () => {
     assert.match(html, /data-testid="beda-cabinet-overlay"/);
     assert.match(html, /data-testid="beda-cabinet-sheet"/);
     assert.match(html, /Tủ mỹ phẩm/);
+  });
+
+  it("opens the in-room progress sheet when the wall frame prop is shown", () => {
+    const html = renderGame({
+      progressSheetInitiallyOpen: true,
+      progressDevPreview: {
+        mode: "populated",
+        data: {
+          range_days: 30,
+          to: "2026-06-01",
+          total: 2,
+          entries: [
+            {
+              id: "a",
+              check_date: "2026-05-20",
+              created_at: "2026-05-20T00:00:00Z",
+              image_urls: ["/u1.jpg"],
+              status: "completed",
+            },
+            {
+              id: "b",
+              check_date: "2026-05-01",
+              created_at: "2026-05-01T00:00:00Z",
+              image_urls: ["/u2.jpg"],
+              status: "completed",
+            },
+          ],
+          summary: { total_checks: 2, streak_days: 1 },
+        },
+      },
+    });
+    assert.match(html, /data-testid="beda-progress-overlay"/);
+    assert.match(html, /data-testid="beda-progress-sheet"/);
+    assert.match(html, /Xem da thay đổi/);
   });
 
   it("shows a ready quest chest with a dot and a closed chest", () => {
@@ -765,11 +802,13 @@ describe("Bé Da game screen", () => {
     // Props step to 36/48; the cosmetic shelf bumps +1 so it stays tappable over the mirror.
     assert.match(walk, /roomPropCovers\(feet, base\) \? 48 : 36/);
     assert.match(walk, /beda-shelf.*layer \+ 1/s);
+    assert.match(walk, /beda-progress-frame/);
     assert.ok(49 > sceneZ);
     const overlays: [string, string][] = [
       [css, ".beda-sheet"],
       [css, ".beda-cabinet-overlay"],
       [css, ".beda-journal-overlay"],
+      [css, ".beda-progress-overlay"],
       [css, ".beda-routine-overlay"],
       [css, ".beda-wardrobe-backdrop"],
       [css, ".beda-care-sheet"],

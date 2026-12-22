@@ -96,7 +96,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         frame.querySelector<HTMLElement>(".beda-journal-prop")?.getBoundingClientRect() ?? null;
       const props = [
         ...frame.querySelectorAll<HTMLElement>(
-          ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-shelf, .beda-sink",
+          ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-progress-frame, .beda-mirror-sink, .beda-shelf, .beda-sink",
         ),
       ].map((item) => item.getBoundingClientRect());
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
@@ -176,7 +176,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
     const placeDepth = (el: HTMLElement) => {
       const feet = el.getBoundingClientRect().bottom;
       for (const item of frame.querySelectorAll<HTMLElement>(
-        ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-shelf, .beda-sink",
+        ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-progress-frame, .beda-mirror-sink, .beda-shelf, .beda-sink",
       )) {
         const base = item.getBoundingClientRect().bottom;
         const layer = roomPropCovers(feet, base) ? 48 : 36;
