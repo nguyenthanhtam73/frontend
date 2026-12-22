@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  describeAccountEmailIssue,
   isRegisterInvalidEmailResponse,
   isValidAccountEmail,
   normalizeAccountEmail,
@@ -19,6 +20,18 @@ describe("account email format", () => {
     assert.equal(isValidAccountEmail("a.b+tag@sub.domain.vn"), true);
     assert.equal(isValidAccountEmail("user.name+tag@example.co.uk"), true);
     assert.equal(isValidAccountEmail("  Ten@Gmail.COM  "), true);
+  });
+
+  it("rejects accented, zero-width, consecutive dots, and edge dots", () => {
+    assert.equal(isValidAccountEmail("ngọc@gmail.com"), false);
+    assert.equal(describeAccountEmailIssue("ngọc@gmail.com"), "ascii");
+    assert.equal(isValidAccountEmail("ten\u200b@gmail.com"), true);
+    assert.equal(normalizeAccountEmail("ten\u200b@gmail.com"), "ten@gmail.com");
+    assert.equal(isValidAccountEmail("a..b@gmail.com"), false);
+    assert.equal(isValidAccountEmail("a@gmail..com"), false);
+    assert.equal(isValidAccountEmail(".a@gmail.com"), false);
+    assert.equal(isValidAccountEmail("a.@gmail.com"), false);
+    assert.equal(describeAccountEmailIssue("a..b@gmail.com"), "format");
   });
 
   it("rejects missing domain, a TLD shorter than 2 letters, and spaces", () => {

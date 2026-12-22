@@ -135,6 +135,13 @@ describe("register form above-the-fold layout", () => {
     assert.match(pageSrc, /captchaNotice \? " invisible" : ""/);
   });
 
+  it("shows password validation under the password field", () => {
+    const passwordField = sliceBetween('htmlFor="register-password"', "</Field>");
+    assert.match(passwordField, /id="register-password-error"/);
+    assert.match(passwordField, /isValidRegisterPassword/);
+    assert.match(passwordField, /t\("invalidPassword"\)/);
+  });
+
   it("shows the email hint only when there is an error", () => {
     assert.doesNotMatch(pageSrc, /\\u00a0/);
     assert.doesNotMatch(pageSrc, /min-h-5/);

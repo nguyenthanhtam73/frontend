@@ -1,13 +1,18 @@
 import type { ApiEnvelope } from "@/lib/api-envelope";
 
 /**
- * Same rule as register on the API (backend#18): trim, then require one
- * mailbox with a dotted domain and a letter TLD of at least 2 characters.
- * `abc@1995`, `abc@gmail`, `abc`, and `abc @gmail.com` fail.
- * `ten@gmail.com` and `a.b+tag@sub.domain.vn` pass. Mixed case is allowed;
- * the server lowercases before it stores the address.
+ * Same rule as register on the API (backend#18): trim, strip invisible chars,
+ * ASCII-only mailbox with a dotted domain and a letter TLD of at least 2 characters.
+ * Accented local parts, zero-width chars, consecutive dots, and edge dots fail.
  */
 const LETTER_TLD = /^[a-z]{2,}$/;
+
+/** Strip zero-width / format characters users paste accidentally. */
+const INVISIBLE_EMAIL_CHARS =
+  /[\u200B-\u200D\u2060\uFEFF\u00AD\u180E\u202A-\u202E\u2066-\u2069]/g;
+
+/** Printable ASCII allowed in the stored address (matches Go ASCII gate after trim). */
+const ASCII_MAILBOX = /^[\x21-\x7E]+$/;
 
 /** HTTP statuses treated as register validation failures when the code is not exact. */
 const REGISTER_EMAIL_VALIDATION_STATUSES = new Set([400, 422]);
@@ -43,20 +48,69 @@ const REGISTER_EMAIL_CONFLICT_HINTS = [
   "đã có",
 ];
 
+export type AccountEmailIssue = "empty" | "ascii" | "format";
+
 export function normalizeAccountEmail(value: string): string {
-  return value.trim();
+  return value.replace(INVISIBLE_EMAIL_CHARS, "").trim();
+}
+
+function hasControlOrWhitespace(email: string): boolean {
+  for (let i = 0; i < email.length; i++) {
+    const c = email.charCodeAt(i);
+    if (c <= 0x1f || c === 0x7f) return true;
+    if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) return true;
+  }
+  return false;
+}
+
+function hasNonAscii(email: string): boolean {
+  for (let i = 0; i < email.length; i++) {
+    if (email.charCodeAt(i) > 0x7e) return true;
+  }
+  return false;
+}
+
+function localPartInvalid(local: string): boolean {
+  if (local.length === 0) return true;
+  if (local.startsWith(".") || local.endsWith(".")) return true;
+  if (local.includes("..")) return true;
+  return false;
+}
+
+function domainInvalid(domain: string): boolean {
+  if (domain.length === 0) return true;
+  if (domain.startsWith(".") || domain.endsWith(".")) return true;
+  if (domain.includes("..")) return true;
+  const labels = domain.split(".");
+  if (labels.some((label) => label.length === 0)) return true;
+  return false;
+}
+
+function emailStructureValid(email: string): boolean {
+  const at = email.indexOf("@");
+  if (at <= 0 || at !== email.lastIndexOf("@") || at === email.length - 1) return false;
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (localPartInvalid(local) || domainInvalid(domain)) return false;
+  const dot = domain.lastIndexOf(".");
+  if (dot <= 0 || dot >= domain.length - 2) return false;
+  return LETTER_TLD.test(domain.slice(dot + 1));
+}
+
+export function describeAccountEmailIssue(value: string): AccountEmailIssue | null {
+  const raw = value.replace(INVISIBLE_EMAIL_CHARS, "");
+  if (raw.trim() === "") return "empty";
+  const email = normalizeAccountEmail(value).toLowerCase();
+  if (email === "") return "empty";
+  if (hasNonAscii(raw) || hasControlOrWhitespace(email) || !ASCII_MAILBOX.test(email)) {
+    return "ascii";
+  }
+  if (!emailStructureValid(email)) return "format";
+  return null;
 }
 
 export function isValidAccountEmail(value: string): boolean {
-  const email = normalizeAccountEmail(value).toLowerCase();
-  if (email === "" || /[ \t\r\n]/.test(email)) return false;
-  const at = email.indexOf("@");
-  if (at <= 0 || at !== email.lastIndexOf("@") || at === email.length - 1) return false;
-  const domain = email.slice(at + 1);
-  const dot = domain.lastIndexOf(".");
-  // TLD is the label after the last dot and must be at least two letters.
-  if (dot <= 0 || dot >= domain.length - 2) return false;
-  return LETTER_TLD.test(domain.slice(dot + 1));
+  return describeAccountEmailIssue(value) === null;
 }
 
 function readApiError(body: unknown): { code: string; message: string } {

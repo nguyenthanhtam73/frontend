@@ -49,7 +49,7 @@ describe("suggestEmailDomain", () => {
 
   it("keeps the local part as typed and lowercases only the domain", () => {
     assert.equal(suggestEmailDomain("  Ten.A+tag@GMal.COM  "), "Ten.A+tag@gmail.com");
-    assert.equal(suggestEmailDomain("nguyễn@gmial.com"), "nguyễn@gmail.com");
+    assert.equal(suggestEmailDomain("nguyễn@gmial.com"), null);
   });
 
   it("does not suggest when the domain already matches a provider", () => {
