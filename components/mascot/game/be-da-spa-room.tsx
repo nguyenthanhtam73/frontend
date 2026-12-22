@@ -229,6 +229,7 @@ export function BeDaSpaRoom({
   const stageRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [barOverflow, setBarOverflow] = useState(false);
+  const [stageLandscape, setStageLandscape] = useState(room.landscape === true);
   useEffect(() => {
     const el = barRef.current;
     if (!el) return;
@@ -257,7 +258,7 @@ export function BeDaSpaRoom({
     you: room.you ?? null,
     onWalk,
     enabled: room.entry !== "loading" && room.entry !== "error",
-    landscape: room.landscape === true,
+    onPlateFit: (fit) => setStageLandscape(fit.landscape),
   });
   const cap = room.cap || SPA_ROOM_CAP;
   const count = Math.min(cap, Math.max(0, room.count));
@@ -376,7 +377,7 @@ export function BeDaSpaRoom({
 
   return (
     <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
-    <div ref={frameRef} className={room.landscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
+    <div ref={frameRef} className={stageLandscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
         <BeDaFriendCard
           friendId={selectedGuest.id}
@@ -399,7 +400,7 @@ export function BeDaSpaRoom({
       <div ref={viewRef} className="beda-spa-view">
         {showActors ? <BeDaActorLayer /> : null}
       <div className="beda-spa-stage">
-        {room.landscape
+        {stageLandscape
           ? null
           : SPA_SEATS.map((seat) =>
               takenSeats.has(seat.id) ? null : (

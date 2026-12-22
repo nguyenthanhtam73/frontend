@@ -116,6 +116,8 @@ describe("move destination marker", () => {
     assert.match(roomWalkSrc, /syncMoveDest\(travel, true\)/);
     assert.match(lobbyMotionSrc, /ensureDomMoveDest\(world\)/);
     assert.match(lobbyMotionSrc, /syncMoveDest\(true\)/);
+    assert.match(lobbyMotionSrc, /ensureDomMoveDest\(stage\)/);
+    assert.match(lobbyMotionSrc, /coverSpaPlate/);
     assert.match(pixiSrc, /paintPixiMoveDest/);
     assert.match(pixiSrc, /routeEndpoint/);
   });

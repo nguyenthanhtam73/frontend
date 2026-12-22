@@ -55,9 +55,9 @@ export const LOBBY_FOUNTAIN: Obstacle = { x: 0.5113, y: 0.5094, rx: 0.078, ry: 0
 
 /**
  * Walkable spa floor in the room box below the top bar.
- * Same range Android uses: x 0.08–0.92, y 0.46–0.70.
+ * Portrait floor runs nearly to the rug edge; y 0.46–0.93 keeps a thin wall margin.
  */
-export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.7 };
+export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.93 };
 
 /** Fallback mat in that same room box. The spa hook measures the real mat. */
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };

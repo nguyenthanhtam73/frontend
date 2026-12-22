@@ -9,6 +9,7 @@ import { TreeGiftBox } from "@/components/mascot/game/be-da-gift-box";
 import { Link } from "@/i18n/navigation";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { formatRoomCoins } from "@/lib/mascot/game/room-shared";
+import { SPA_TREE_FOOT_Y, spaStackZ } from "@/lib/mascot/game/spa-room";
 import {
   TREE_STAGE_NAMES,
   nextTreeReward,
@@ -354,7 +355,14 @@ function TreeArt({
   const plant = frame?.plant ?? { scaleX: 1, scaleY: 1, opacity: 1 };
   const showNext = frame != null && frame.nextPlant.opacity > 0.02 && nextStage !== stage;
   return (
-    <div className="beda-tree-spot" data-testid="beda-tree-spot" data-stage={stage} data-open={open ? "1" : "0"} data-bloom={sparkle || softGlow ? "1" : "0"}>
+    <div
+      className="beda-tree-spot"
+      data-testid="beda-tree-spot"
+      data-stage={stage}
+      data-open={open ? "1" : "0"}
+      data-bloom={sparkle || softGlow ? "1" : "0"}
+      style={{ zIndex: spaStackZ(SPA_TREE_FOOT_Y) }}
+    >
       {toast && toastOpacity > 0.02 ? (
         <p className="beda-tree-toast" data-testid="beda-tree-toast" style={{ opacity: toastOpacity }}>
           {toast}

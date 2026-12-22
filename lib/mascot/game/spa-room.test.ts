@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import type { WirePerson } from "@/lib/mascot/game/lobby-live";
 import type { LobbySocketLike } from "@/lib/mascot/game/lobby-socket";
@@ -41,8 +43,12 @@ import {
   spaRoomGuests,
   spaRoomOnlineCount,
   spaRoomProblem,
-  compactSpaPlate,
+  coverSpaPlate,
   fitSpaPlate,
+  SPA_DEFAULT_SPAWN,
+  spaMinScale,
+  spaStageLandscape,
+  SPA_TREE_FOOT_Y,
   shouldCopyInviteLink,
   spaFootScale,
   spaNamePillBoxes,
@@ -103,6 +109,24 @@ function memoryStorage(seed: Record<string, string> = {}): Storage {
     },
   };
 }
+
+describe("spa room sheet chrome", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("../../../components/mascot/game/be-da-game.css", import.meta.url)),
+    "utf8",
+  );
+  const shared = readFileSync(
+    fileURLToPath(new URL("../../../components/mascot/game/be-da-room-shared.tsx", import.meta.url)),
+    "utf8",
+  );
+
+  it("locks beda-room-sheet height and shows quest/today skeletons while loading", () => {
+    assert.match(css, /\.beda-room-sheet[\s\S]*height:\s*var\(--beda-room-sheet-frame\)/);
+    assert.match(shared, /BedaRoomQuestSkeleton/);
+    assert.match(shared, /BedaRoomTodaySkeleton/);
+    assert.match(css, /\.beda-spa \.beda-zoom button[\s\S]*min-height:\s*44px/);
+  });
+});
 
 describe("spa join spots", () => {
   it("stands stacked members apart inside the floor and leaves a walk alone", () => {
@@ -314,19 +338,39 @@ describe("spa join spots", () => {
     assert.deepEqual(fitSpaPlate(0, 400), { width: 0, height: 0, landscape: false });
   });
 
-  it("keeps one figure size and a smaller room plate", () => {
+  it("covers the stage without the old compact shrink", () => {
     assert.equal(spaFootScale(0.2), 1);
     assert.equal(spaFootScale(0.95), 1);
-    const fitted = fitSpaPlate(390, 620);
-    const compact = compactSpaPlate(fitted);
-    assert.equal(compact.landscape, fitted.landscape);
-    assert.ok(compact.width < fitted.width);
-    assert.ok(compact.height < fitted.height);
-    assert.equal(compactSpaPlate({ width: 0, height: 0, landscape: false }).width, 0);
+    const availW = 390;
+    const availH = 620;
+    const contained = fitSpaPlate(availW, availH);
+    const cover = coverSpaPlate(availW, availH);
+    assert.equal(cover.landscape, false);
+    assert.ok(cover.width >= contained.width);
+    assert.ok(cover.height >= contained.height);
+    assert.ok(cover.width >= availW - 0.5 || cover.height >= availH - 0.5);
+    const min = spaMinScale(availW, availH, cover.width, cover.height);
+    assert.ok(min >= 1);
+    assert.ok(Math.abs(min - Math.max(availW / cover.width, availH / cover.height)) < 1e-6);
+    assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);
     assert.equal(shouldCopyInviteLink(false, null), true);
     assert.equal(shouldCopyInviteLink(false, "failed"), true);
+  });
+
+  it("picks landscape from the free stage aspect, not a fixed window hint", () => {
+    assert.equal(spaStageLandscape(820, 900), false);
+    assert.equal(spaStageLandscape(900, 600), true);
+    const plate = coverSpaPlate(1024, 500);
+    assert.equal(plate.landscape, true);
+  });
+
+  it("sorts the tree with foot depth and spawns away from the pot", () => {
+    assert.equal(spaStackZ(SPA_TREE_FOOT_Y), 680);
+    assert.ok(SPA_DEFAULT_SPAWN.x < 0.5);
+    assert.ok(SPA_DEFAULT_SPAWN.y >= SPA_BOUNDS.minY && SPA_DEFAULT_SPAWN.y <= SPA_BOUNDS.maxY);
+    assert.ok(SPA_DEFAULT_SPAWN.y > SPA_TREE_FOOT_Y + 0.12);
   });
 
   it("stands a landscape party on the CapCut slots, with Bạn on front-3", () => {

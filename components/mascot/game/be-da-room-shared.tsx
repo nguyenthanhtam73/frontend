@@ -6,6 +6,7 @@ import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import { webNudgeNote, type NudgeVoiceIndex } from "@/lib/mascot/game/nudge-voice";
+import { BedaRoomQuestSkeleton, BedaRoomTodaySkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import {
   canNudgeMember,
   formatRoomCoins,
@@ -60,10 +61,9 @@ export function RoomQuestCard({
   return (
     <section className="beda-quest-card" data-testid="beda-quest-card" aria-label={t("game.roomQuestTitle")}>
       <h2>{t("game.roomQuestTitle")}</h2>
+      {together.loading && !together.quest ? <BedaRoomQuestSkeleton /> : null}
       {together.quest ? (
         <p className="beda-quest-count">{t("game.roomQuestProgress", { count: together.quest.progress })}</p>
-      ) : together.loading ? (
-        <p className="beda-quest-count">{t("game.roomQuestLoading")}</p>
       ) : null}
       {together.quest ? (
         <div className="beda-quest-track" data-testid="beda-quest-bar">
@@ -177,7 +177,7 @@ export function RoomTodayList({
           {note}
         </p>
       ) : null}
-      {together.loading && together.today.length === 0 ? <p className="beda-quest-count">{t("game.roomQuestLoading")}</p> : null}
+      {together.loading && together.today.length === 0 ? <BedaRoomTodaySkeleton /> : null}
       {!together.loading && together.today.length === 0 && !together.todayMessage ? (
         <p className="beda-quest-count">{t("game.roomTodayEmpty")}</p>
       ) : null}

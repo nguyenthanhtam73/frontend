@@ -96,6 +96,32 @@ export function SeedBagSkeleton() {
   );
 }
 
+export function BedaRoomQuestSkeleton() {
+  return (
+    <div className="beda-sheet-skeleton beda-sheet-skeleton-room-quest" data-testid="beda-room-quest-skeleton" aria-hidden>
+      <span className="beda-sheet-skeleton-label" />
+      <span className="beda-sheet-skeleton-bar" />
+      <div className="beda-sheet-skeleton-grid beda-sheet-skeleton-grid-chest">
+        {GRID_KEYS.map((key) => (
+          <span key={key} className="beda-sheet-skeleton-tile is-chest" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function BedaRoomTodaySkeleton() {
+  return (
+    <ul className="beda-sheet-skeleton beda-sheet-skeleton-room-today" data-testid="beda-room-today-skeleton" aria-hidden>
+      {ROW_KEYS.map((key) => (
+        <li key={key}>
+          <span className="beda-sheet-skeleton-row is-tall" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function BedaStreakBoardSkeleton() {
   return (
     <ol className="beda-sheet-skeleton beda-sheet-skeleton-board" data-testid="beda-board-skeleton" aria-hidden>

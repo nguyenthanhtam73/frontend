@@ -226,7 +226,7 @@ describe("lobby walk", () => {
 
 describe("spa floor", () => {
   it("matches the Android room box walk range", () => {
-    assert.deepEqual(SPA_BOUNDS, { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.7 });
+    assert.deepEqual(SPA_BOUNDS, { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.93 });
   });
 
   it("clamps a walk into that floor", () => {
