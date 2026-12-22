@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { CareStep } from "@/components/mascot/game/be-da-game-view";
@@ -12,6 +12,20 @@ import {
   type QuickSkinPick,
 } from "@/lib/mascot/game/beda-routine-create";
 import {
+  addEditStepFromTitle,
+  bedaQuickPickLabels,
+  buildBedaManualEditPayload,
+  canAddEditStep,
+  canDeleteEditStep,
+  canMoveEditStep,
+  cloneStepsForEdit,
+  deleteEditStep,
+  moveEditStep,
+  renameEditStep,
+  validateBedaEditDraft,
+  type BedaEditStep,
+} from "@/lib/mascot/game/beda-routine-edit";
+import {
   routineSheetLoadFailed,
   routineSheetMayCreate,
 } from "@/lib/mascot/game/beda-routine-sheet-ui";
@@ -22,6 +36,7 @@ import {
   sessionSteps,
 } from "@/lib/mascot/game/beda-routine-ui";
 import { MANUAL_QUICK_SKIN_TYPES } from "@/lib/onboarding/constants";
+import { ROUTINE_MAX_STEPS_PER_SESSION } from "@/lib/routine/step-limits";
 import { routineAffiliateLink } from "@/lib/routine/affiliate-link";
 import { resolveStepDetails, skinTypeFromProfile } from "@/lib/routine/step-details";
 import { sessionGate, sessionOpen } from "@/lib/routine/session-window";
@@ -29,6 +44,8 @@ import type { SkinProfileResponse } from "@/lib/types/profile";
 import type { RoutineDTO } from "@/lib/types/routine";
 import type { SkinTypeCard } from "@/lib/stores/onboarding-store";
 import type { ManualQuickConcern } from "@/lib/onboarding/constants";
+
+export type BedaRoutineManualEditBody = ReturnType<typeof buildBedaManualEditPayload>;
 
 export function BeDaRoutineSheet({
   open,
@@ -44,11 +61,15 @@ export function BeDaRoutineSheet({
   createLoading,
   createError,
   skinTypeHint,
+  saveEditLoading,
+  saveEditError,
+  initiallyEdit = false,
   onClose,
   onToggleStep,
   onFinishSession,
   onCreate,
   onRetryLoad,
+  onSaveEdit,
 }: {
   open: boolean;
   locale: string;
@@ -63,21 +84,44 @@ export function BeDaRoutineSheet({
   createLoading?: boolean;
   createError?: string | null;
   skinTypeHint?: string | null;
+  saveEditLoading?: boolean;
+  saveEditError?: string | null;
+  initiallyEdit?: boolean;
   onClose: () => void;
   onToggleStep: (step: CareStep) => void;
   onFinishSession?: () => void;
   onCreate: (pick?: QuickSkinPick) => void | Promise<void>;
   onRetryLoad?: () => void;
+  onSaveEdit?: (body: BedaRoutineManualEditBody) => Promise<boolean>;
 }) {
   const t = useTranslations("mascot");
   const tOnb = useTranslations("onboarding");
   const [session, setSession] = useState(() => defaultRoutineSession());
   const [skinType, setSkinType] = useState<SkinTypeCard | null>(null);
   const [concerns, setConcerns] = useState<ManualQuickConcern[]>([]);
+  const [editMode, setEditMode] = useState(initiallyEdit);
+  const [editDraft, setEditDraft] = useState<BedaEditStep[]>(() => {
+    if (!initiallyEdit || !routine) return [];
+    return cloneStepsForEdit(sessionSteps(routine, defaultRoutineSession()));
+  });
+  const [newStepTitle, setNewStepTitle] = useState("");
+  const [editHint, setEditHint] = useState<string | null>(null);
+  const editSessionRef = useRef(session);
+
+  const resetEditFromRoutine = useCallback(() => {
+    if (!routine) {
+      setEditDraft([]);
+      return;
+    }
+    setEditDraft(cloneStepsForEdit(sessionSteps(routine, session)));
+    setNewStepTitle("");
+    setEditHint(null);
+  }, [routine, session]);
 
   useEffect(() => {
     if (!open) return;
     setSession(defaultRoutineSession());
+    setEditMode(initiallyEdit);
     const hint = skinTypeHint?.trim();
     if (hint && (MANUAL_QUICK_SKIN_TYPES as readonly string[]).includes(hint)) {
       setSkinType(hint as SkinTypeCard);
@@ -85,7 +129,16 @@ export function BeDaRoutineSheet({
       setSkinType(null);
     }
     setConcerns([]);
-  }, [open, skinTypeHint]);
+    setNewStepTitle("");
+    setEditHint(null);
+  }, [open, skinTypeHint, initiallyEdit]);
+
+  useEffect(() => {
+    if (!open || !editMode || !routine) return;
+    if (editSessionRef.current === session) return;
+    editSessionRef.current = session;
+    resetEditFromRoutine();
+  }, [session, open, editMode, routine, resetEditFromRoutine]);
 
   useEffect(() => {
     if (!open) return;
@@ -98,7 +151,11 @@ export function BeDaRoutineSheet({
 
   const hasSteps = routineHasSteps(routine ?? null);
   const steps = useMemo(() => sessionSteps(routine ?? null, session), [routine, session]);
-  const progress = sessionProgress(steps);
+  const otherSteps = useMemo(() => {
+    if (!routine) return [];
+    return session === "morning" ? routine.evening ?? [] : routine.morning ?? [];
+  }, [routine, session]);
+  const progress = sessionProgress(editMode ? editDraft : steps);
   const skinTypeForCopy = skinTypeFromProfile(profile) ?? skinType ?? undefined;
 
   const gate = sessionGate(session);
@@ -125,6 +182,55 @@ export function BeDaRoutineSheet({
 
   const showEmptyInvite = !loadsPending && !loadFailed && !hasSteps && !needsProfilePicker;
 
+  const editValidation = validateBedaEditDraft(editDraft, otherSteps);
+  const canAddMore = canAddEditStep(editDraft);
+  const quickPicks = bedaQuickPickLabels(session);
+
+  const enterEditMode = () => {
+    if (!routine) return;
+    editSessionRef.current = session;
+    setEditMode(true);
+    setEditDraft(cloneStepsForEdit(sessionSteps(routine, session)));
+    setNewStepTitle("");
+    setEditHint(null);
+  };
+
+  const cancelEdit = () => {
+    setEditMode(false);
+    setEditHint(null);
+    setNewStepTitle("");
+  };
+
+  const tryAddStep = (title: string) => {
+    const result = addEditStepFromTitle(editDraft, title);
+    if (!result.ok) {
+      if (result.reason === "empty") setEditHint(t("game.routineEditEmptyTitle"));
+      else if (result.reason === "max") {
+        setEditHint(t("game.routineEditMaxSteps", { max: ROUTINE_MAX_STEPS_PER_SESSION }));
+      }
+      return;
+    }
+    setEditDraft(result.steps);
+    setNewStepTitle("");
+    setEditHint(null);
+  };
+
+  const trySaveEdit = async () => {
+    if (!routine || !onSaveEdit) return;
+    setEditHint(null);
+    if (!editValidation.canSave) {
+      if (editValidation.hasEmptyTitles) setEditHint(t("game.routineEditEmptyTitle"));
+      else if (editValidation.belowMinTotal) setEditHint(t("game.routineEditMinSteps"));
+      return;
+    }
+    const body = buildBedaManualEditPayload(routine, session, editDraft);
+    const ok = await onSaveEdit(body);
+    if (ok) {
+      setEditMode(false);
+      setEditHint(null);
+    }
+  };
+
   if (!open) return null;
 
   return (
@@ -135,12 +241,24 @@ export function BeDaRoutineSheet({
         aria-modal="true"
         aria-label={t("game.routineScheduleTitle")}
         data-testid="beda-routine-sheet"
+        data-edit-mode={editMode ? "true" : "false"}
         onClick={(event) => event.stopPropagation()}
       >
         <span className="beda-sheet-handle" aria-hidden />
         <div className="beda-routine-sheet-top">
           <div className="beda-sheet-head">
-            <h2>{t("game.routineScheduleTitle")}</h2>
+            <h2>
+              {editMode ? (
+                <>
+                  {t("game.routineScheduleTitle")}
+                  <span className="beda-routine-editing-pill" data-testid="beda-routine-editing">
+                    {t("game.routineEditing")}
+                  </span>
+                </>
+              ) : (
+                t("game.routineScheduleTitle")
+              )}
+            </h2>
             <button
               type="button"
               className="beda-sheet-x"
@@ -165,7 +283,11 @@ export function BeDaRoutineSheet({
                     aria-selected={on}
                     className={on ? "beda-routine-switch-btn is-on" : "beda-routine-switch-btn"}
                     data-testid={`beda-routine-tab-${key}`}
-                    onClick={() => setSession(key)}
+                    disabled={editMode}
+                    onClick={() => {
+                      if (editMode) return;
+                      setSession(key);
+                    }}
                   >
                     {t(key === "morning" ? "game.routineSessionMorning" : "game.routineSessionEvening")}
                   </button>
@@ -173,7 +295,22 @@ export function BeDaRoutineSheet({
               })}
             </div>
           ) : null}
-          {hasSteps ? (
+          {hasSteps && !editMode ? (
+            <div className="beda-routine-edit-row">
+              <p className="beda-routine-progress" data-testid="beda-routine-progress">
+                {t("game.routineProgress", progress)}
+              </p>
+              <button
+                type="button"
+                className="beda-routine-edit-trigger"
+                data-testid="beda-routine-edit-start"
+                onClick={enterEditMode}
+              >
+                {t("game.routineEdit")}
+              </button>
+            </div>
+          ) : null}
+          {hasSteps && editMode ? (
             <p className="beda-routine-progress" data-testid="beda-routine-progress">
               {t("game.routineProgress", progress)}
             </p>
@@ -182,7 +319,7 @@ export function BeDaRoutineSheet({
 
         <div className="beda-routine-sheet-body">
           {routineLoading ? <p className="beda-routine-muted">{t("game.routineLoading")}</p> : null}
-          {tickError ? (
+          {tickError && !editMode ? (
             <p className="beda-routine-error" role="alert" data-testid="beda-routine-tick-error">
               {tickError}
             </p>
@@ -190,6 +327,16 @@ export function BeDaRoutineSheet({
           {createError ? (
             <p className="beda-routine-error" role="alert" data-testid="beda-routine-create-error">
               {createError}
+            </p>
+          ) : null}
+          {saveEditError && editMode ? (
+            <p className="beda-routine-error" role="alert" data-testid="beda-routine-edit-error">
+              {saveEditError}
+            </p>
+          ) : null}
+          {editHint ? (
+            <p className="beda-routine-error" role="alert" data-testid="beda-routine-edit-hint">
+              {editHint}
             </p>
           ) : null}
 
@@ -253,7 +400,7 @@ export function BeDaRoutineSheet({
             </div>
           ) : null}
 
-          {hasSteps ? (
+          {hasSteps && !editMode ? (
             <section
               className={sessionClosed ? "beda-session is-closed" : "beda-session"}
               data-testid={`beda-routine-session-${session}`}
@@ -318,6 +465,120 @@ export function BeDaRoutineSheet({
               </ol>
             </section>
           ) : null}
+
+          {hasSteps && editMode ? (
+            <section
+              className="beda-session beda-routine-edit-session"
+              data-testid={`beda-routine-edit-${session}`}
+            >
+              <ol className="beda-routine-edit-steps">
+                {editDraft.map((step, index) => (
+                  <li key={step.editKey} className="beda-routine-edit-row-wrap">
+                    <input
+                      type="text"
+                      className="beda-routine-edit-input"
+                      value={step.title}
+                      data-testid="beda-routine-edit-step-input"
+                      aria-label={step.title || t("game.routineEditAddPlaceholder")}
+                      onChange={(event) => {
+                        setEditDraft(renameEditStep(editDraft, step.editKey, event.target.value));
+                        setEditHint(null);
+                      }}
+                    />
+                    <div className="beda-routine-edit-actions">
+                      <button
+                        type="button"
+                        className="beda-routine-edit-act"
+                        data-testid="beda-routine-edit-up"
+                        disabled={!canMoveEditStep(index, editDraft.length, -1)}
+                        aria-label={t("game.routineEditMoveUp")}
+                        onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, -1))}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="beda-routine-edit-act"
+                        data-testid="beda-routine-edit-down"
+                        disabled={!canMoveEditStep(index, editDraft.length, 1)}
+                        aria-label={t("game.routineEditMoveDown")}
+                        onClick={() => setEditDraft(moveEditStep(editDraft, step.editKey, 1))}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="beda-routine-edit-act is-danger"
+                        data-testid="beda-routine-edit-delete"
+                        disabled={!canDeleteEditStep(editDraft, otherSteps)}
+                        aria-label={t("game.routineEditRemove")}
+                        onClick={() => {
+                          const result = deleteEditStep(editDraft, step.editKey, otherSteps);
+                          if (!result.ok) {
+                            setEditHint(t("game.routineEditMinSteps"));
+                            return;
+                          }
+                          setEditDraft(result.steps);
+                          setEditHint(null);
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="beda-routine-edit-add">
+                <p className="beda-routine-label">{t("game.routineEditAddPlaceholder")}</p>
+                <div className="beda-routine-chips beda-routine-edit-quick">
+                  {quickPicks.map((label) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="beda-routine-chip"
+                      data-testid="beda-routine-edit-quick"
+                      disabled={!canAddMore}
+                      onClick={() => tryAddStep(label)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="beda-routine-edit-add-row">
+                  <input
+                    type="text"
+                    className="beda-routine-edit-input"
+                    value={newStepTitle}
+                    placeholder={t("game.routineEditAddPlaceholder")}
+                    data-testid="beda-routine-edit-new-input"
+                    disabled={!canAddMore}
+                    onChange={(event) => setNewStepTitle(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        tryAddStep(newStepTitle);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="beda-routine-edit-add-btn"
+                    data-testid="beda-routine-edit-add"
+                    disabled={!canAddMore}
+                    onClick={() => tryAddStep(newStepTitle)}
+                  >
+                    {t("game.routineEditAddStep")}
+                  </button>
+                </div>
+                {!canAddMore ? (
+                  <p className="beda-routine-muted beda-routine-edit-limit">
+                    {t("game.routineEditMaxSteps", { max: ROUTINE_MAX_STEPS_PER_SESSION })}
+                  </p>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
         </div>
 
         <div className="beda-routine-sheet-foot">
@@ -330,6 +591,27 @@ export function BeDaRoutineSheet({
             >
               {t("game.tryAgain")}
             </button>
+          ) : hasSteps && editMode ? (
+            <div className="beda-routine-edit-foot">
+              <button
+                type="button"
+                className="beda-routine-edit-cancel"
+                data-testid="beda-routine-edit-cancel"
+                disabled={saveEditLoading}
+                onClick={cancelEdit}
+              >
+                {t("game.routineEditCancel")}
+              </button>
+              <button
+                type="button"
+                className="beda-routine-edit-save"
+                data-testid="beda-routine-edit-save"
+                disabled={saveEditLoading || !editValidation.canSave}
+                onClick={() => void trySaveEdit()}
+              >
+                {saveEditLoading ? t("game.routineLoading") : t("game.routineEditSave")}
+              </button>
+            </div>
           ) : hasSteps ? (
             <button
               type="button"

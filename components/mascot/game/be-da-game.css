@@ -1786,6 +1786,193 @@ html.dark .beda-hall {
   cursor: default;
 }
 
+.beda-routine-retry {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 2px solid #2f9e96;
+  border-radius: 999px;
+  background: #fffaf5;
+  color: #1c6b66;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #c5e8e4;
+  cursor: pointer;
+}
+
+.beda-routine-retry:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.beda-routine-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.beda-routine-edit-trigger {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #5fb8af;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c6b66;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-editing-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e4f5f2;
+  color: #1c6b66;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.beda-routine-edit-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beda-routine-edit-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.beda-routine-edit-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 2px solid #e8d9cc;
+  border-radius: 14px;
+  background: #fff;
+  color: #2b1e16;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.beda-routine-edit-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.beda-routine-edit-act {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 2px solid #e8d9cc;
+  border-radius: 12px;
+  background: #fff;
+  color: #2b1e16;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-edit-act:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.beda-routine-edit-act.is-danger {
+  border-color: #e8a8a8;
+  color: #a33;
+  background: #fff5f5;
+}
+
+.beda-routine-edit-add {
+  margin-top: 12px;
+}
+
+.beda-routine-edit-quick {
+  margin-bottom: 10px;
+}
+
+.beda-routine-edit-add-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.beda-routine-edit-add-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #5fb8af;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-edit-add-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.beda-routine-edit-limit {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.beda-routine-edit-foot {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.beda-routine-edit-cancel {
+  min-height: 48px;
+  border: 2px solid #d4c4b8;
+  border-radius: 999px;
+  background: #fff;
+  color: #5c4a3e;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-edit-save {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f9e96;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #1c6b66;
+  cursor: pointer;
+}
+
+.beda-routine-edit-save:disabled,
+.beda-routine-edit-cancel:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 html.dark .beda-routine-overlay .beda-routine-sheet.beda-sheet,
 html.dark .beda-routine-sheet-foot {
   background: #fffaf5;

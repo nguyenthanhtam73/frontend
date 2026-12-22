@@ -14,6 +14,39 @@ import "@/components/mascot/game/be-da-game.css";
 const client = new QueryClient();
 const NO_CLIPS: readonly string[] = [];
 
+type PhongDevParams = {
+  state: "empty" | "filled";
+  open: boolean;
+  initiallyEdit: boolean;
+  theme: "light" | "dark";
+  width: number | null;
+  height: number | null;
+};
+
+function phongDevParamsFromSearch(): PhongDevParams {
+  if (typeof window === "undefined") {
+    return {
+      state: "empty",
+      open: false,
+      initiallyEdit: false,
+      theme: "light",
+      width: null,
+      height: null,
+    };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const w = params.get("w");
+  const h = params.get("h");
+  return {
+    state: params.get("routine") === "filled" ? "filled" : "empty",
+    open: params.get("open") === "1" || params.get("sheet") === "1",
+    initiallyEdit: params.get("edit") === "1",
+    theme: params.get("theme") === "dark" ? "dark" : "light",
+    width: w ? Number(w) : null,
+    height: h ? Number(h) : null,
+  };
+}
+
 const MOCK_ROUTINE: RoutineDTO = {
   user_id: "dev",
   routine_date: "2026-06-01",
@@ -29,22 +62,13 @@ const MOCK_ROUTINE: RoutineDTO = {
 };
 
 export function RoomShot() {
-  const [state, setState] = useState<"empty" | "filled">("empty");
-  const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [width, setWidth] = useState<number | null>(null);
-  const [height, setHeight] = useState<number | null>(null);
+  const [devParams, setDevParams] = useState<PhongDevParams>(phongDevParamsFromSearch);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setState(params.get("routine") === "filled" ? "filled" : "empty");
-    setOpen(params.get("open") === "1" || params.get("sheet") === "1");
-    setTheme(params.get("theme") === "dark" ? "dark" : "light");
-    const w = params.get("w");
-    const h = params.get("h");
-    if (w) setWidth(Number(w));
-    if (h) setHeight(Number(h));
+    setDevParams(phongDevParamsFromSearch());
   }, []);
+
+  const { state, open, initiallyEdit, theme, width, height } = devParams;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -92,6 +116,8 @@ export function RoomShot() {
           skinProfile={null}
           profileLoading={false}
           routineSheetInitiallyOpen={open}
+          routineSheetInitiallyEdit={initiallyEdit}
+          onSaveRoutineEdit={async () => true}
           bubbleKind="washed"
           progress={null}
           showPrettyLine={false}

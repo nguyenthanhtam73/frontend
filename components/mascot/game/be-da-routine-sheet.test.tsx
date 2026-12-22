@@ -35,9 +35,11 @@ function render(extra: Partial<Parameters<typeof BeDaRoutineSheet>[0]> = {}) {
     routineLoading: false,
     profile: null,
     profileLoading: false,
+    initiallyEdit: false,
     onClose: () => undefined,
     onToggleStep: () => undefined,
     onCreate: () => undefined,
+    onSaveEdit: async () => true,
     ...extra,
   };
   return renderToStaticMarkup(
@@ -96,10 +98,31 @@ describe("BeDa routine sheet", () => {
     assert.equal(html.includes('data-testid="beda-routine-profile-pick"'), false);
   });
 
+  it("shows edit mode footer when initiallyEdit is set", () => {
+    const html = render({
+      routine: FILLED_ROUTINE,
+      initiallyEdit: true,
+      onSaveEdit: async () => true,
+    });
+    assert.match(html, /data-testid="beda-routine-editing"/);
+    assert.match(html, /data-testid="beda-routine-edit-cancel"/);
+    assert.match(html, /data-testid="beda-routine-edit-save"/);
+    assert.match(html, /Lưu thay đổi/);
+    assert.match(html, /data-testid="beda-routine-edit-step-input"/);
+  });
+
+  it("shows Chỉnh sửa trigger when routine exists", () => {
+    const html = render({ routine: FILLED_ROUTINE });
+    assert.match(html, /data-testid="beda-routine-edit-start"/);
+    assert.match(html, /Chỉnh sửa/);
+  });
+
   it("uses overlay z-index above room chrome", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(css, /\.beda-routine-overlay[\s\S]*z-index:\s*1200/);
     assert.match(css, /\.beda-routine-overlay \.beda-routine-sheet[\s\S]*border-radius:\s*22px/);
     assert.match(css, /\.beda-routine-sheet-body[\s\S]*flex:\s*1[\s\S]*overflow-y:\s*auto/);
+    assert.match(css, /\.beda-routine-retry[\s\S]*min-height:\s*48px/);
+    assert.match(css, /\.beda-routine-edit-act[\s\S]*min-height:\s*44px/);
   });
 });

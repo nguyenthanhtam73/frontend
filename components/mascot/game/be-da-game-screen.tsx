@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
+import type { BedaRoutineManualEditBody } from "@/components/mascot/game/be-da-routine-sheet";
 import { BeDaGameView, type GameTab, type GameToast } from "@/components/mascot/game/be-da-game-view";
 import { XuShopScreen } from "@/components/mascot/game/be-da-xu-shop";
 import { useRouter } from "@/i18n/navigation";
 import { apiGet, apiPost } from "@/lib/api-client";
+import { usageQueryKey } from "@/lib/api/usage";
 import { fetchMascot, mascotQueryKey } from "@/lib/api/mascot";
 import { fetchSkinProfile, skinProfileQueryKey } from "@/lib/api/profile";
 import {
@@ -171,6 +173,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   const [pendingRoutineSteps, setPendingRoutineSteps] = useState<Set<string>>(() => new Set());
   const [routineCreateLoading, setRoutineCreateLoading] = useState(false);
   const [routineCreateError, setRoutineCreateError] = useState<string | null>(null);
+  const [routineSaveEditLoading, setRoutineSaveEditLoading] = useState(false);
+  const [routineSaveEditError, setRoutineSaveEditError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<GameTab>("care");
   const [soundOn, setSoundOn] = useState(true);
@@ -344,6 +348,38 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       tMascot,
     ],
   );
+  const saveRoutineEdit = useCallback(
+    async (body: BedaRoutineManualEditBody): Promise<boolean> => {
+      if (routineSaveEditLoading) return false;
+      setRoutineSaveEditLoading(true);
+      setRoutineSaveEditError(null);
+      const previous = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey);
+      try {
+        const saved = await apiPost<RoutineDTO>("/api/v1/routines", body, { toastOnError: false });
+        if (!saved) {
+          setRoutineSaveEditError(tMascot("game.routineEditSaveError"));
+          return false;
+        }
+        const stored = {
+          ...saved,
+          morning: keepAffiliate(previous?.morning ?? saved.morning, saved.morning),
+          evening: keepAffiliate(previous?.evening ?? saved.evening, saved.evening),
+        };
+        queryClient.setQueryData(routineTodayQueryKey, stored);
+        await queryClient.invalidateQueries({ queryKey: routineTodayQueryKey });
+        await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
+        await queryClient.invalidateQueries({ queryKey: usageQueryKey });
+        return true;
+      } catch {
+        setRoutineSaveEditError(tMascot("game.routineEditSaveError"));
+        return false;
+      } finally {
+        setRoutineSaveEditLoading(false);
+      }
+    },
+    [queryClient, routineSaveEditLoading, tMascot],
+  );
+
   const finishCareSteps = useCallback(() => {
     const current = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey) ?? routineQuery.data;
     if (!current) return;
@@ -658,8 +694,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       pendingRoutineStepIds={pendingRoutineSteps}
       routineCreateLoading={routineCreateLoading}
       routineCreateError={routineCreateError}
+      routineSaveEditLoading={routineSaveEditLoading}
+      routineSaveEditError={routineSaveEditError}
       skinTypeHint={skinTypeFromProfile(skinProfileQuery.data) ?? null}
       onCreateRoutine={createRoutineInGame}
+      onSaveRoutineEdit={saveRoutineEdit}
       onToggleCareStep={toggleCareStep}
       onFinishCareSteps={finishCareSteps}
       bubbleKind={gameBubbleKind(quests)}

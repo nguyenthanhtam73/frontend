@@ -20,7 +20,10 @@ import { GameIcon, IconBack, type GameIconName } from "@/components/mascot/game/
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
-import { BeDaRoutineSheet } from "@/components/mascot/game/be-da-routine-sheet";
+import {
+  BeDaRoutineSheet,
+  type BedaRoutineManualEditBody,
+} from "@/components/mascot/game/be-da-routine-sheet";
 import type { QuickSkinPick } from "@/lib/mascot/game/beda-routine-create";
 import type { SkinProfileResponse } from "@/lib/types/profile";
 import type { RoutineDTO } from "@/lib/types/routine";
@@ -116,11 +119,15 @@ export function BeDaGameView({
   pendingRoutineStepIds,
   routineCreateLoading = false,
   routineCreateError = null,
+  routineSaveEditLoading = false,
+  routineSaveEditError = null,
   skinTypeHint = null,
   onCreateRoutine,
+  onSaveRoutineEdit,
   onToggleCareStep,
   onFinishCareSteps,
   routineSheetInitiallyOpen = false,
+  routineSheetInitiallyEdit = false,
   bubbleKind,
   progress,
   showPrettyLine,
@@ -221,12 +228,17 @@ export function BeDaGameView({
   pendingRoutineStepIds?: ReadonlySet<string>;
   routineCreateLoading?: boolean;
   routineCreateError?: string | null;
+  routineSaveEditLoading?: boolean;
+  routineSaveEditError?: string | null;
   skinTypeHint?: string | null;
   onCreateRoutine?: (pick?: QuickSkinPick) => void | Promise<void>;
+  onSaveRoutineEdit?: (body: BedaRoutineManualEditBody) => Promise<boolean>;
   onToggleCareStep?: (step: CareStep) => void;
   onFinishCareSteps?: () => void;
   /** Dev/screenshots: open the routine sheet on first paint. */
   routineSheetInitiallyOpen?: boolean;
+  /** Dev/screenshots: start in step-edit mode. */
+  routineSheetInitiallyEdit?: boolean;
   bubbleKind: GameBubbleKind;
   progress: number | null;
   showPrettyLine: boolean;
@@ -717,12 +729,16 @@ export function BeDaGameView({
           pendingStepIds={pendingRoutineStepIds}
           createLoading={routineCreateLoading}
           createError={routineCreateError}
+          saveEditLoading={routineSaveEditLoading}
+          saveEditError={routineSaveEditError}
           skinTypeHint={skinTypeHint}
+          initiallyEdit={routineSheetInitiallyEdit}
           onClose={() => setRoutineSheetOpen(false)}
           onToggleStep={(step) => onToggleCareStep?.(step)}
           onFinishSession={() => onFinishCareSteps?.()}
           onCreate={(pick) => onCreateRoutine?.(pick)}
           onRetryLoad={onRetryRoutineLoads}
+          onSaveEdit={(body) => onSaveRoutineEdit?.(body) ?? Promise.resolve(false)}
         />
       ) : null}
 
