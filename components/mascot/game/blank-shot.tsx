@@ -20,28 +20,16 @@ const client = new QueryClient();
 const NO_CLIPS: string[] = [];
 
 /** Local screenshots. The dev layout answers 404 in production. */
-function readBlankParams() {
-  if (typeof window === "undefined") {
-    return { scene: "load", theme: "light" as const, gender: "female" as const };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const who = params.get("gender");
-  return {
-    scene: params.get("scene") || "load",
-    theme: params.get("theme") === "dark" ? ("dark" as const) : ("light" as const),
-    gender: who === "nam" || who === "male" ? ("male" as const) : ("female" as const),
-  };
-}
-
 export function BlankShot() {
-  const [scene, setScene] = useState(() => readBlankParams().scene);
-  const [theme, setTheme] = useState<"light" | "dark">(() => readBlankParams().theme);
-  const [gender, setGender] = useState<"female" | "male">(() => readBlankParams().gender);
+  const [scene, setScene] = useState("load");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [gender, setGender] = useState<"female" | "male">("female");
   useEffect(() => {
-    const next = readBlankParams();
-    setScene(next.scene);
-    setTheme(next.theme);
-    setGender(next.gender);
+    const params = new URLSearchParams(window.location.search);
+    setScene(params.get("scene") || "load");
+    setTheme(params.get("theme") === "dark" ? "dark" : "light");
+    const who = params.get("gender");
+    setGender(who === "nam" || who === "male" ? "male" : "female");
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
