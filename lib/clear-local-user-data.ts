@@ -1,4 +1,5 @@
 import { clearAccessToken } from "@/lib/auth-token";
+import { clearBedaSheetMemoryCaches } from "@/lib/mascot/game/beda-sheet-cache";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { usePrivacyStore } from "@/lib/stores/privacy-store";
 import { useSessionStore } from "@/lib/stores/session-store";
@@ -15,6 +16,7 @@ export function clearLocalUserData(): void {
   useOnboardingStore.getState().reset();
   usePrivacyStore.getState().reset();
   useSessionStore.getState().setUserId(null);
+  clearBedaSheetMemoryCaches();
   useSkillStore.getState().setMode(null);
   // Drop local push pref + browser sub (API unsubscribe should run first via
   // clearPushSubscriptionOnLogout when a token is still available).

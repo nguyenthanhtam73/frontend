@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { BedaStreakBoardSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
@@ -22,6 +23,7 @@ export function StreakBoard({
   player,
   look,
   locale,
+  loading = false,
   onClose,
 }: {
   rows: readonly SpaBoardRow[];
@@ -32,6 +34,7 @@ export function StreakBoard({
   player: BeDaView;
   look: GameLook;
   locale: string;
+  loading?: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("mascot");
@@ -43,7 +46,11 @@ export function StreakBoard({
   return (
     <div className="beda-board-sheet" role="dialog" aria-modal="true" aria-label={t("game.spaBoard")} data-testid="beda-streak-sheet">
       <button type="button" className="beda-board-shade" aria-label={t("game.spaBoardClose")} onClick={onClose} />
-      <section className="beda-board-card" data-count={shown.length}>
+      <section
+        className="beda-board-card beda-board-card-stable"
+        data-count={shown.length}
+        data-board-view={loading ? "loading" : shown.length === 0 ? "empty" : "ready"}
+      >
         <span className="beda-board-handle" aria-hidden />
         <div className="beda-board-head">
           <div>
@@ -58,7 +65,9 @@ export function StreakBoard({
             ×
           </button>
         </div>
-        {shown.length === 0 ? (
+        {loading ? (
+          <BedaStreakBoardSkeleton />
+        ) : shown.length === 0 ? (
           <p className="beda-board-empty">{t("game.spaBoardEmpty")}</p>
         ) : (
           <ol className="beda-board-rows">

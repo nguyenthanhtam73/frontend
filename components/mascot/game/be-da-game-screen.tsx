@@ -16,7 +16,13 @@ import {
   createGameRoutine,
   type QuickSkinPick,
 } from "@/lib/mascot/game/beda-routine-create";
+import {
+  BEDA_SHEET_CACHE,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
 import { skinTypeFromProfile } from "@/lib/routine/step-details";
+import type { SkinProfileResponse } from "@/lib/types/profile";
 import { introResetHref } from "@/lib/mascot/intro";
 import { getAccessToken } from "@/lib/auth-token";
 import { useBeDaView } from "@/lib/hooks/use-mascot";
@@ -152,21 +158,40 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     if (shopQuery.data) return shopClosetItems(shopQuery.data);
     return closetFromOwned(mascotQuery.data?.ownedItems ?? []);
   }, [shopQuery.data, mascotQuery.data]);
+  const sheetScope = user?.id ?? "guest";
+  const cachedRoutine = useMemo(
+    () => readBedaSheetMemoryCache<RoutineDTO>(BEDA_SHEET_CACHE.routineToday, sheetScope),
+    [sheetScope],
+  );
+  const cachedProfile = useMemo(
+    () => readBedaSheetMemoryCache<SkinProfileResponse>(BEDA_SHEET_CACHE.skinProfile, sheetScope),
+    [sheetScope],
+  );
   const routineQuery = useQuery({
-    queryKey: routineTodayQueryKey,
-    queryFn: () => apiGet<RoutineDTO>("/api/v1/routines", { toastOnError: false }),
-    enabled: hasAuth,
-    staleTime: 0,
-    retry: 1,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: "always",
-  });
-  const skinProfileQuery = useQuery({
-    queryKey: skinProfileQueryKey,
-    queryFn: fetchSkinProfile,
+    queryKey: [...routineTodayQueryKey, sheetScope],
+    queryFn: async () => {
+      const data = await apiGet<RoutineDTO>("/api/v1/routines", { toastOnError: false });
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.routineToday, data, sheetScope);
+      return data;
+    },
     enabled: hasAuth,
     staleTime: 60_000,
     retry: 1,
+    ...(cachedRoutine ? { initialData: cachedRoutine } : {}),
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+  });
+  const skinProfileQuery = useQuery({
+    queryKey: [...skinProfileQueryKey, sheetScope],
+    queryFn: async () => {
+      const data = await fetchSkinProfile();
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.skinProfile, data, sheetScope);
+      return data;
+    },
+    enabled: hasAuth,
+    staleTime: 60_000,
+    retry: 1,
+    ...(cachedProfile ? { initialData: cachedProfile } : {}),
     refetchOnWindowFocus: false,
   });
   const [routineTickError, setRoutineTickError] = useState<string | null>(null);
@@ -684,10 +709,10 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       quests={quests}
       careSteps={careSteps}
       routineData={routineQuery.data ?? null}
-      routineLoading={routineQuery.isLoading}
+      routineLoading={routineQuery.isPending && routineQuery.data === undefined}
       routineLoadError={routineQuery.isError}
       skinProfile={skinProfileQuery.data ?? null}
-      profileLoading={skinProfileQuery.isLoading}
+      profileLoading={skinProfileQuery.isPending && skinProfileQuery.data === undefined}
       profileLoadError={skinProfileQuery.isError}
       onRetryRoutineLoads={retryRoutineSheetLoads}
       routineTickError={routineTickError}
@@ -818,6 +843,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       onIntroReset={() => router.push(introResetHref())}
       loiText={loiText}
       shopCloset={shopCloset}
+      wardrobeClosetLoading={hasAuth && mascotQuery.isPending && mascotQuery.data === undefined}
       onOpenShop={() => setShopOpen(true)}
       shopSlot={
         shopOpen ? (

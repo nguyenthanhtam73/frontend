@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
   createWardrobeProduct,
@@ -11,6 +11,11 @@ import {
   updateWardrobeProduct,
   wardrobeQueryKey,
 } from "@/lib/api/wardrobe";
+import {
+  BEDA_SHEET_CACHE,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
 import { usageQueryKey } from "@/lib/api/usage";
 import { getAccessToken } from "@/lib/auth-token";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -52,13 +57,24 @@ export function useWardrobeQuery() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const hasAuth = !!user || !!getAccessToken();
+  const scope = user?.id ?? "guest";
+  const cachedList = useMemo(
+    () => readBedaSheetMemoryCache<WardrobeListDTO>(BEDA_SHEET_CACHE.wardrobeList, scope),
+    [scope],
+  );
 
   const listQuery = useQuery({
-    queryKey: wardrobeQueryKey,
-    queryFn: fetchWardrobe,
+    queryKey: [...wardrobeQueryKey, scope],
+    queryFn: async () => {
+      const data = await fetchWardrobe();
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.wardrobeList, data, scope);
+      return data;
+    },
     enabled: hasAuth,
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 60_000,
+    ...(cachedList ? { initialData: cachedList } : {}),
+    refetchOnWindowFocus: false,
   });
 
   const createMutation = useMutation({

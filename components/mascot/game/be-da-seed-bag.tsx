@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { SeedBagSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { ApiError } from "@/lib/api-client";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
@@ -174,9 +175,15 @@ export function SeedBagLoader({
   if (!bag) {
     return (
       <div className="beda-seed-shade" role="dialog" aria-modal="true" data-testid="beda-seed-bag">
-        <section className="beda-seed-sheet">
-          <p>{error ?? t("game.seeds.loading")}</p>
-          <button type="button" onClick={onClose}>{t("game.back")}</button>
+        <section className="beda-seed-sheet beda-seed-sheet-stable" data-seed-view={error ? "error" : "loading"}>
+          {error ? (
+            <>
+              <p className="beda-seed-error" role="alert">{error}</p>
+              <button type="button" onClick={onClose}>{t("game.back")}</button>
+            </>
+          ) : (
+            <SeedBagSkeleton />
+          )}
         </section>
       </div>
     );

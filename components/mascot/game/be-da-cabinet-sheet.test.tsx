@@ -79,5 +79,7 @@ describe("BeDa cabinet sheet", () => {
     assert.match(css, /\.beda-shelf[\s\S]*min-height:\s*44px|\.beda-shelf[\s\S]*height:\s*44px/);
     assert.match(css, /\.beda-shelf-plank[\s\S]*height:\s*10px/);
     assert.match(css, /html\.dark \.beda-cabinet-danger-ghost[\s\S]*#fca5a5/);
+    assert.match(css, /\.beda-cabinet-sheet-foot[\s\S]*safe-area-inset-bottom/);
+    assert.match(css, /\.beda-cabinet-overlay \.beda-cabinet-sheet\.beda-sheet[\s\S]*height:\s*var\(--beda-room-sheet-frame\)/);
   });
 });

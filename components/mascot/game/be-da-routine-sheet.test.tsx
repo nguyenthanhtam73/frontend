@@ -69,6 +69,12 @@ describe("BeDa routine sheet", () => {
     assert.match(html, /data-testid="beda-routine-concern-acne"/);
   });
 
+  it("shows structured skeleton while routine loads", () => {
+    const html = render({ routine: undefined, routineLoading: true, profileLoading: true });
+    assert.match(html, /data-testid="beda-routine-skeleton"/);
+    assert.equal(html.includes('data-testid="beda-routine-create"'), false);
+  });
+
   it("shows Sáng/Tối tabs and steps when routine exists", () => {
     const html = render({ routine: FILLED_ROUTINE });
     assert.match(html, /data-testid="beda-routine-tab-morning"/);

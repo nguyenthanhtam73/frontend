@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { categoryLabelFor } from "@/components/cabinet/wardrobe-product-fields";
+import { BedaCabinetListSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
+import { bedaSheetAwaitingFirstPayload } from "@/lib/mascot/game/beda-sheet-cache";
 import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
 import { useWardrobeQuery } from "@/lib/hooks/use-wardrobe";
 import {
@@ -49,7 +51,7 @@ export function BeDaCabinetSheet({
 
   const useLive = !devPreview;
   const hasAuth = useLive ? wardrobe.hasAuth : true;
-  const loadPending = useLive && wardrobe.isLoading;
+  const awaitingPayload = useLive && bedaSheetAwaitingFirstPayload(wardrobe.data, wardrobe.isError);
   const loadError =
     devPreview?.mode === "load_error" || (useLive && wardrobe.isError);
   const showList = shouldShowCabinetListAfterLoad({ loadError });
@@ -135,7 +137,7 @@ export function BeDaCabinetSheet({
     ? "error"
     : view === "add"
       ? "add"
-      : loadPending
+      : awaitingPayload
         ? "loading"
         : products.length === 0 && showList
           ? "empty"
@@ -186,10 +188,8 @@ export function BeDaCabinetSheet({
                 {tc("signIn")}
               </Link>
             </div>
-          ) : loadPending ? (
-            <p className="beda-cabinet-muted" data-testid="beda-cabinet-loading">
-              {t("game.cabinetLoading")}
-            </p>
+          ) : awaitingPayload ? (
+            <BedaCabinetListSkeleton />
           ) : loadError ? (
             <div className="beda-cabinet-error" data-testid="beda-cabinet-load-error">
               <p>{t("game.cabinetLoadError")}</p>

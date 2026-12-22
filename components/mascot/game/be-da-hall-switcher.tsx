@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 
+import { BedaHallListSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
 import {
   lobbyCountFor,
@@ -138,6 +139,7 @@ export function BeDaHallPicker({
               </button>
             </p>
           ) : null}
+          {halls.length === 0 ? <BedaHallListSkeleton /> : null}
           <ul className="beda-hall-list">
           {halls.map((row) => {
             const here = row.lobby === hall;

@@ -11,6 +11,13 @@ import {
   todayJournalEntry,
   validateJournalDraft,
 } from "@/lib/mascot/game/beda-journal";
+import { journalSymptomsDefaultExpanded } from "@/lib/mascot/game/beda-journal-ui";
+import {
+  bedaSheetAwaitingFirstPayload,
+  clearBedaSheetMemoryCaches,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
 import type { ProgressEntryDTO } from "@/lib/types/progress";
 
 const entries: ProgressEntryDTO[] = [
@@ -74,6 +81,26 @@ describe("beda-journal", () => {
     const conditions = fd.get("conditions");
     assert.equal(typeof conditions, "string");
     assert.match(String(conditions), /dry/);
+  });
+
+  it("expands secondary symptoms when any are pre-selected", () => {
+    assert.equal(journalSymptomsDefaultExpanded([]), false);
+    assert.equal(journalSymptomsDefaultExpanded(["itching"]), true);
+  });
+
+  it("scopes sheet memory cache per user scope", () => {
+    clearBedaSheetMemoryCaches();
+    writeBedaSheetMemoryCache("test", { ok: 1 }, "user-a");
+    writeBedaSheetMemoryCache("test", { ok: 2 }, "user-b");
+    assert.deepEqual(readBedaSheetMemoryCache("test", "user-a"), { ok: 1 });
+    assert.deepEqual(readBedaSheetMemoryCache("test", "user-b"), { ok: 2 });
+    clearBedaSheetMemoryCaches();
+  });
+
+  it("detects first-payload loading for skeletons", () => {
+    assert.equal(bedaSheetAwaitingFirstPayload(undefined, false), true);
+    assert.equal(bedaSheetAwaitingFirstPayload({ entries: [] }, false), false);
+    assert.equal(bedaSheetAwaitingFirstPayload(undefined, true), false);
   });
 
   it("keeps error state from opening an empty form", () => {
