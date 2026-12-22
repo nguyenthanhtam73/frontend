@@ -8,6 +8,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = "/opt/cursor/artifacts/panel1b-routine-edit-fe";
 mkdirSync(outDir, { recursive: true });
 
+const viewShots: { name: string; w: number; h: number; theme: "light" | "dark" }[] = [
+  { name: "view-360-dark", w: 360, h: 800, theme: "dark" },
+  { name: "view-ipad-dark", w: 820, h: 1180, theme: "dark" },
+];
+
 const shots: { name: string; w: number; h: number; theme: "light" | "dark" }[] = [
   { name: "edit-360-light", w: 360, h: 800, theme: "light" },
   { name: "edit-360-dark", w: 360, h: 800, theme: "dark" },
@@ -131,8 +136,54 @@ try {
     await page.screenshot({ path: join(outDir, `${shot.name}.png`), fullPage: false });
     await page.close();
   }
+  for (const shot of viewShots) {
+    const page = await browser.newPage({ viewport: { width: shot.w, height: shot.h } });
+    await page.emulateMedia({ colorScheme: shot.theme });
+    const qs = new URLSearchParams({
+      routine: "filled",
+      open: "1",
+      theme: shot.theme,
+      w: String(shot.w),
+      h: String(shot.h),
+    });
+    await page.goto(`http://127.0.0.1:${port}/vi/dev/phong?${qs.toString()}`, {
+      waitUntil: "networkidle",
+    });
+    await page.waitForSelector('[data-testid="beda-routine-step"]', { timeout: 30_000 });
+    await page.waitForFunction(
+      () => document.documentElement.classList.contains("dark"),
+      { timeout: 10_000 },
+    );
+    const stepCard = await page.evaluate(() => {
+      const step = document.querySelector(".beda-routine-overlay .beda-step");
+      if (!step) return { ok: false, reason: "missing .beda-step" };
+      const bg = getComputedStyle(step).backgroundColor;
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return { ok: false, reason: `unparsed step bg ${bg}` };
+      const lum = (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3;
+      const title = document.querySelector(".beda-routine-step-title");
+      const titleColor = title ? getComputedStyle(title).color : "";
+      return { ok: lum < 100, lum, bg, titleColor };
+    });
+    if (!stepCard.ok) {
+      throw new Error(`${shot.name}: step card not dark enough: ${JSON.stringify(stepCard)}`);
+    }
+    const overflow = await page.evaluate(() => {
+      const el = document.querySelector(".beda-game");
+      const target = el ?? document.documentElement;
+      return { scrollWidth: target.scrollWidth, clientWidth: target.clientWidth };
+    });
+    if (overflow.scrollWidth > overflow.clientWidth) {
+      throw new Error(
+        `horizontal overflow on ${shot.name}: ${overflow.scrollWidth} > ${overflow.clientWidth}`,
+      );
+    }
+    await page.screenshot({ path: join(outDir, `${shot.name}.png`), fullPage: false });
+    await page.close();
+  }
+
   await browser.close();
-  console.log(`Saved ${shots.length} screenshots to ${outDir}`);
+  console.log(`Saved ${shots.length + viewShots.length} screenshots to ${outDir}`);
 } finally {
   server.kill("SIGTERM");
 }

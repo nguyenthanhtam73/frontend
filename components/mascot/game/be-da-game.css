@@ -1666,6 +1666,11 @@ html.dark .beda-hall {
   box-shadow: 0 2px 8px rgba(43, 30, 22, 0.12);
 }
 
+.beda-routine-switch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .beda-routine-progress {
   margin: 8px 0 0;
   font-size: 13px;
@@ -2029,6 +2034,71 @@ html.dark .beda-routine-switch-btn.is-on {
   background: #1c2429;
   color: #f4ebe2;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .beda-routine-switch-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+html.dark .beda-routine-overlay .beda-step {
+  background: #252e34;
+  border: 1px solid #3f4a52;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done {
+  color: #a89f96;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-routine-step-title {
+  color: #a89f96;
+}
+
+html.dark .beda-routine-overlay .beda-step.is-pending {
+  opacity: 0.72;
+}
+
+html.dark .beda-routine-overlay .beda-check {
+  border-color: #5a6a74;
+  background: #12181c;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check {
+  border-color: #5fb8af;
+  background: #1e3836;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-overlay .beda-step-empty,
+html.dark .beda-routine-overlay .beda-session-note {
+  color: #b8aca0;
+}
+
+html.dark .beda-routine-overlay .beda-quest-link {
+  color: #6fd9d0;
+}
+
+html.dark .beda-routine-overlay .beda-sheet-x {
+  background: #3a3238;
+  color: #f0d4dc;
+}
+
+html.dark .beda-routine-create {
+  background: #2f9e96;
+  color: #fff;
+  box-shadow: 0 4px 0 #0d4a46;
+}
+
+html.dark .beda-routine-overlay .beda-step-all {
+  background: #2f9e96;
+  color: #fff;
+}
+
+html.dark .beda-routine-overlay .beda-step-all:disabled {
+  background: #252e34;
+  color: #6fd9d0;
 }
 
 html.dark .beda-routine-muted,
