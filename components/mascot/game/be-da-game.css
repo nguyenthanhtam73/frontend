@@ -136,6 +136,10 @@ html.dark .beda-draw-wait {
   z-index: 44;
 }
 
+.beda-scene.is-pixi .beda-progress-frame {
+  z-index: 44;
+}
+
 .beda-game:has(.beda-lobby[data-engine="pixi"]),
 .beda-lobby[data-engine="pixi"],
 .beda-lobby[data-engine="pixi"] .beda-pixi-host,
@@ -284,6 +288,46 @@ html.dark .beda-draw-wait {
   border-radius: 8px;
   background: #f59ab8;
   box-shadow: 0 4px 0 #d77b9a;
+}
+
+/* Before/after frame on the wall — between window and mirror. */
+.beda-progress-frame {
+  position: absolute;
+  z-index: 44;
+  left: 54%;
+  top: 19%;
+  width: clamp(60px, 20vw, 78px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+  transform-origin: 50% 50%;
+  transition: transform 120ms ease;
+}
+
+.beda-progress-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.beda-progress-frame:hover {
+  transform: translateX(-50%) translateY(-2px) scale(1.03);
+}
+
+.beda-progress-frame:active {
+  transform: translateX(-50%) translateY(2px) scale(0.97);
+}
+
+.beda-progress-frame:focus-visible {
+  outline: 3px solid #2b8c86;
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 .beda-sun {
@@ -2968,6 +3012,355 @@ html.dark .beda-cabinet-link-cta {
 
 @media (min-width: 768px) {
   .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet {
+    width: min(420px, calc(100% - 24px));
+    border-radius: 22px;
+  }
+}
+
+.beda-progress-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+.beda-progress-overlay .beda-progress-sheet.beda-sheet {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  --beda-sheet-max: min(72dvh, 540px);
+  width: min(440px, calc(100% - 24px));
+  max-height: var(--beda-sheet-max);
+  margin: 0;
+  padding: 14px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  color: #2b1e16;
+  background: #fffaf5;
+}
+
+.beda-progress-sheet-top {
+  flex: none;
+  padding: 0 14px 8px;
+}
+
+.beda-progress-sheet-top .beda-sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2b1e16;
+}
+
+.beda-progress-subtitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5c4a3e;
+}
+
+.beda-progress-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 14px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.beda-progress-sheet-foot {
+  flex: none;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: #fffaf5;
+  border-top: 1px solid #efe0d6;
+  box-shadow: 0 -6px 16px rgba(43, 30, 22, 0.06);
+}
+
+.beda-progress-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.beda-progress-range-tab {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 2px solid #e7cfc6;
+  background: #fff;
+  color: #4a382e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beda-progress-range-tab.is-on {
+  border-color: #2f9e96;
+  background: #e8fbf8;
+  color: #1a5c56;
+}
+
+.beda-progress-range-tab.is-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.beda-progress-lead {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3d2f28;
+  font-weight: 700;
+}
+
+.beda-progress-muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5c4a3e;
+}
+
+.beda-progress-error p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.beda-progress-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beda-progress-skeleton-bar,
+.beda-progress-skeleton-photo {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f3e8de, #e8dcd2, #f3e8de);
+  background-size: 200% 100%;
+  animation: beda-progress-shimmer 1.2s ease-in-out infinite;
+}
+
+.beda-progress-skeleton-bar {
+  height: 14px;
+}
+
+.beda-progress-skeleton-bar.is-short {
+  width: 72%;
+}
+
+.beda-progress-skeleton-photo {
+  height: 140px;
+}
+
+@keyframes beda-progress-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.beda-progress-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.beda-progress-stat {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #efe0d6;
+}
+
+.beda-progress-stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7a6558;
+}
+
+.beda-progress-stat strong {
+  font-size: 18px;
+  color: #2b1e16;
+}
+
+.beda-progress-trend,
+.beda-progress-series,
+.beda-progress-delta {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #4a382e;
+}
+
+.beda-progress-milestones {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.beda-progress-milestone {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a6558;
+}
+
+.beda-progress-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #e7cfc6;
+  background: #fff;
+  color: #2b1e16;
+  font: inherit;
+  font-size: 14px;
+}
+
+.beda-progress-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.beda-progress-photo-card {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #e7cfc6;
+  background: #fff;
+}
+
+.beda-progress-photo-card.is-after {
+  border-color: #2f9e96;
+}
+
+.beda-progress-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #ece3e7;
+}
+
+.beda-progress-photo-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #4a382e;
+}
+
+.beda-progress-photo-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1a5c56;
+}
+
+.beda-progress-score {
+  margin-left: auto;
+  font-weight: 800;
+  color: #1a5c56;
+}
+
+.beda-progress-primary,
+.beda-progress-retry {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-progress-primary {
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
+}
+
+.beda-progress-retry {
+  background: #fff;
+  border: 2px solid #2f9e96;
+  color: #1a5c56;
+}
+
+html.dark .beda-progress-overlay .beda-progress-sheet.beda-sheet,
+html.dark .beda-progress-sheet-foot {
+  background: #1a1410;
+  color: #f8f0e8;
+  border-color: #3d3228;
+}
+
+html.dark .beda-progress-sheet-top .beda-sheet-head h2,
+html.dark .beda-progress-subtitle,
+html.dark .beda-progress-lead,
+html.dark .beda-progress-muted,
+html.dark .beda-progress-trend,
+html.dark .beda-progress-series,
+html.dark .beda-progress-delta {
+  color: #f0e4d8;
+}
+
+html.dark .beda-progress-overlay .beda-sheet-x {
+  color: #f8f0e8;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .beda-progress-range-tab {
+  background: #241c16;
+  border-color: #4d3f34;
+  color: #f0e4d8;
+}
+
+html.dark .beda-progress-range-tab.is-on {
+  border-color: #3cb8ad;
+  background: #123b37;
+  color: #b8fff6;
+}
+
+html.dark .beda-progress-stat,
+html.dark .beda-progress-photo-card,
+html.dark .beda-progress-select {
+  background: #241c16;
+  border-color: #4d3f34;
+  color: #f0e4d8;
+}
+
+html.dark .beda-progress-error p {
+  color: #fca5a5;
+}
+
+html.dark .beda-progress-primary {
+  background: linear-gradient(#0f6b63, #0b534d);
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .beda-progress-overlay .beda-progress-sheet.beda-sheet {
     width: min(420px, calc(100% - 24px));
     border-radius: 22px;
   }

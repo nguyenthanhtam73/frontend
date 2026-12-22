@@ -60,4 +60,20 @@ describe("phongDevParamsFromSearch", () => {
     const error = phongDevParamsFromSearch({ cabinet: "error", cabinetOpen: "1" });
     assert.equal(error.cabinetPreview, "error");
   });
+
+  it("parses in-room progress preview query params", () => {
+    const closed = phongDevParamsFromSearch({ progress: "populated" });
+    assert.equal(closed.progressOpen, false);
+    assert.equal(closed.progressPreview, "populated");
+
+    const open = phongDevParamsFromSearch({ progressOpen: "1", progress: "single" });
+    assert.equal(open.progressOpen, true);
+    assert.equal(open.progressPreview, "single");
+
+    const empty = phongDevParamsFromSearch({ progressOpen: "1", progress: "empty" });
+    assert.equal(empty.progressPreview, "empty");
+
+    const err = phongDevParamsFromSearch({ progressOpen: "1", progress: "error" });
+    assert.equal(err.progressPreview, "error");
+  });
 });

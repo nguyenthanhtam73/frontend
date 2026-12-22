@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import type { BedaCabinetDevPreview } from "@/components/mascot/game/be-da-cabinet-sheet";
 import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
+import type { BedaProgressDevPreview } from "@/components/mascot/game/be-da-progress-sheet";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { MOCK_CABINET_PRODUCTS } from "@/lib/mascot/game/beda-cabinet";
 import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
@@ -13,7 +14,7 @@ import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
 import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
-import type { ProgressEntryDTO } from "@/lib/types/progress";
+import type { ProgressEntryDTO, ProgressTimelineDTO } from "@/lib/types/progress";
 import type { RoutineDTO } from "@/lib/types/routine";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
@@ -89,10 +90,85 @@ function cabinetDevPreview(dev: PhongDevParams): BedaCabinetDevPreview | undefin
   return { mode: "list", products: MOCK_CABINET_PRODUCTS };
 }
 
+function mockProgressTimeline(mode: "populated" | "single" | "empty"): ProgressTimelineDTO {
+  const baseSummary = {
+    total_checks: mode === "empty" ? 1 : 4,
+    streak_days: 5,
+    comparison: { trend: "up" as const, headline_pct: 8 },
+  };
+  if (mode === "empty") {
+    return {
+      range_days: 30,
+      to: "2026-06-01",
+      total: 1,
+      entries: [
+        {
+          id: "dev-note",
+          check_date: "2026-05-30",
+          created_at: "2026-05-30T01:00:00Z",
+          image_urls: [],
+          status: "completed",
+          user_note: "Chưa có ảnh",
+        },
+      ],
+      summary: baseSummary,
+    };
+  }
+  const newest = {
+    id: "dev-after",
+    check_date: "2026-05-28",
+    created_at: "2026-05-28T08:00:00Z",
+    image_urls: ["/uploads/dev-after.jpg"],
+    status: "completed" as const,
+    gauges: { overall: 0.72, hydration: 0.7, clarity: 0.68, barrier: 0.71 },
+  };
+  const oldest = {
+    id: "dev-before",
+    check_date: "2026-05-01",
+    created_at: "2026-05-01T08:00:00Z",
+    image_urls: ["/uploads/dev-before.jpg"],
+    status: "completed" as const,
+    gauges: { overall: 0.58, hydration: 0.55, clarity: 0.54, barrier: 0.57 },
+  };
+  const entries =
+    mode === "single"
+      ? [newest]
+      : [
+          newest,
+          oldest,
+          {
+            id: "dev-mid",
+            check_date: "2026-05-14",
+            created_at: "2026-05-14T08:00:00Z",
+            image_urls: ["/uploads/dev-mid.jpg"],
+            status: "completed" as const,
+            gauges: { overall: 0.64 },
+          },
+        ];
+  return {
+    range_days: 30,
+    to: "2026-06-01",
+    total: entries.length,
+    entries,
+    summary: baseSummary,
+  };
+}
+
+function progressDevPreview(dev: PhongDevParams): BedaProgressDevPreview | undefined {
+  if (!dev.progressOpen) return undefined;
+  if (dev.progressPreview === "error") return { mode: "load_error" };
+  const data = mockProgressTimeline(dev.progressPreview === "single" ? "single" : dev.progressPreview === "empty" ? "empty" : "populated");
+  if (dev.progressPreview === "single") return { mode: "single", data };
+  if (dev.progressPreview === "empty") return { mode: "empty", data };
+  return { mode: "populated", data };
+}
+
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble, cabinetOpen } = dev;
+  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble, cabinetOpen, progressOpen } =
+    dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
   const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
+  const progressPreview = useMemo(() => progressDevPreview(dev), [dev]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -149,6 +225,8 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           journalDevPreview={journalPreview}
           cabinetSheetInitiallyOpen={cabinetOpen}
           cabinetDevPreview={cabinetPreview}
+          progressSheetInitiallyOpen={progressOpen}
+          progressDevPreview={progressPreview}
           onSaveRoutineEdit={async () => true}
           bubbleKind={speechBubble ? "wash" : "washed"}
           progress={null}

@@ -29,6 +29,10 @@ import {
   type BedaJournalDevPreview,
 } from "@/components/mascot/game/be-da-journal-sheet";
 import {
+  BeDaProgressSheet,
+  type BedaProgressDevPreview,
+} from "@/components/mascot/game/be-da-progress-sheet";
+import {
   BeDaRoutineSheet,
   type BedaRoutineManualEditBody,
 } from "@/components/mascot/game/be-da-routine-sheet";
@@ -140,6 +144,8 @@ export function BeDaGameView({
   journalDevPreview,
   cabinetSheetInitiallyOpen = false,
   cabinetDevPreview,
+  progressSheetInitiallyOpen = false,
+  progressDevPreview,
   bubbleKind,
   progress,
   showPrettyLine,
@@ -257,6 +263,9 @@ export function BeDaGameView({
   /** Dev/screenshots: open the in-room cosmetic cabinet sheet on first paint. */
   cabinetSheetInitiallyOpen?: boolean;
   cabinetDevPreview?: BedaCabinetDevPreview;
+  /** Dev/screenshots: open the in-room skin progress sheet on first paint. */
+  progressSheetInitiallyOpen?: boolean;
+  progressDevPreview?: BedaProgressDevPreview;
   bubbleKind: GameBubbleKind;
   progress: number | null;
   showPrettyLine: boolean;
@@ -375,6 +384,7 @@ export function BeDaGameView({
   const [routineSheetOpen, setRoutineSheetOpen] = useState(routineSheetInitiallyOpen);
   const [journalSheetOpen, setJournalSheetOpen] = useState(journalSheetInitiallyOpen);
   const [cabinetSheetOpen, setCabinetSheetOpen] = useState(cabinetSheetInitiallyOpen);
+  const [progressSheetOpen, setProgressSheetOpen] = useState(progressSheetInitiallyOpen);
   const [coinGoal, setCoinGoal] = useState<number | null>(null);
   const [coinGold, setCoinGold] = useState(false);
   const ticking = useCoinTicker(coinsValue, coinGoal);
@@ -400,6 +410,7 @@ export function BeDaGameView({
     setRoutineSheetOpen(false);
     setJournalSheetOpen(false);
     setCabinetSheetOpen(false);
+    setProgressSheetOpen(false);
     setMissionSheet(false);
     onTab("care");
     const marked = (history.state as { bedaWardrobe?: boolean } | null)?.bedaWardrobe === true;
@@ -588,6 +599,7 @@ export function BeDaGameView({
             setRoutineSheetOpen(false);
             setJournalSheetOpen(false);
             setCabinetSheetOpen(false);
+            setProgressSheetOpen(false);
             onTab("quests");
             setMissionSheet(true);
           }}
@@ -595,6 +607,7 @@ export function BeDaGameView({
             setMissionSheet(false);
             setJournalSheetOpen(false);
             setCabinetSheetOpen(false);
+            setProgressSheetOpen(false);
             onTab("care");
             setRoutineSheetOpen(true);
           }}
@@ -602,6 +615,7 @@ export function BeDaGameView({
             setMissionSheet(false);
             setRoutineSheetOpen(false);
             setCabinetSheetOpen(false);
+            setProgressSheetOpen(false);
             onTab("care");
             setJournalSheetOpen(true);
           }}
@@ -609,8 +623,17 @@ export function BeDaGameView({
             setMissionSheet(false);
             setRoutineSheetOpen(false);
             setJournalSheetOpen(false);
+            setProgressSheetOpen(false);
             onTab("care");
             setCabinetSheetOpen(true);
+          }}
+          onOpenProgress={() => {
+            setMissionSheet(false);
+            setRoutineSheetOpen(false);
+            setJournalSheetOpen(false);
+            setCabinetSheetOpen(false);
+            onTab("care");
+            setProgressSheetOpen(true);
           }}
         />
       )}
@@ -769,6 +792,21 @@ export function BeDaGameView({
           open
           devPreview={cabinetDevPreview}
           onClose={() => setCabinetSheetOpen(false)}
+        />
+      ) : null}
+
+      {progressSheetOpen && !spaOpen && !chestOpen ? (
+        <BeDaProgressSheet
+          open
+          locale={locale}
+          devPreview={progressDevPreview}
+          onClose={() => setProgressSheetOpen(false)}
+          onOpenJournal={() => {
+            setProgressSheetOpen(false);
+            setRoutineSheetOpen(false);
+            setCabinetSheetOpen(false);
+            setJournalSheetOpen(true);
+          }}
         />
       ) : null}
 
@@ -968,6 +1006,7 @@ function Room({
   onOpenRoutine,
   onOpenJournal,
   onOpenCabinet,
+  onOpenProgress,
   loiText = null,
   plainRoom = false,
   holdFrame = false,
@@ -994,6 +1033,7 @@ function Room({
   onOpenRoutine: () => void;
   onOpenJournal: () => void;
   onOpenCabinet: () => void;
+  onOpenProgress: () => void;
   loiText?: string | null;
   plainRoom?: boolean;
   holdFrame?: boolean;
@@ -1105,6 +1145,19 @@ function Room({
         <i className="beda-mullion-h" />
       </div>
       <div className="beda-window-bar" aria-hidden />
+      <button
+        type="button"
+        className="beda-progress-frame"
+        data-testid="beda-progress-frame"
+        aria-label={t("game.progressFrameAria")}
+        onClick={onOpenProgress}
+      >
+        <img
+          src={mascotAssetUrl("/mascot/props/khung_anh_truoc_sau_v2.svg")}
+          alt=""
+          decoding="async"
+        />
+      </button>
       <button
         type="button"
         className="beda-shelf"
