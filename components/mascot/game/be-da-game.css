@@ -310,10 +310,11 @@ html.dark .beda-draw-wait {
 }
 
 @media (max-width: 400px) {
+  /* Pink wall strip between quest (right ~53%) and mirror (left ~76%), below shelf. */
   .beda-progress-frame {
-    left: 45%;
-    top: calc(276px + env(safe-area-inset-top, 0px));
-    width: clamp(44px, 14vw, 62px);
+    left: 62%;
+    top: calc(262px + env(safe-area-inset-top, 0px));
+    width: clamp(44px, 14vw, 58px);
   }
 }
 

@@ -2,7 +2,12 @@ import playwright from "playwright";
 
 const port = Number(process.env.PHONG_DEV_PORT ?? "3199");
 
-async function frameTapGrid(width: number, height: number, bubble = false): Promise<number> {
+async function frameTapGrid(
+  width: number,
+  height: number,
+  options: { bubble?: boolean; routine?: "empty" | "filled" } = {},
+): Promise<number> {
+  const { bubble = false, routine = "empty" } = options;
   const browser = await playwright.chromium.launch();
   const page = await browser.newPage({ viewport: { width, height } });
   const qs = new URLSearchParams({
@@ -11,6 +16,7 @@ async function frameTapGrid(width: number, height: number, bubble = false): Prom
     progressOpen: "0",
     bubble: bubble ? "1" : "0",
   });
+  if (routine === "filled") qs.set("routine", "filled");
   await page.goto(`http://127.0.0.1:${port}/vi/dev/phong?${qs}`, {
     waitUntil: "networkidle",
   });
@@ -36,17 +42,24 @@ async function frameTapGrid(width: number, height: number, bubble = false): Prom
     }
   }
   await browser.close();
+  const tag = `${width}x${height}${bubble ? " bubble" : ""}${routine === "filled" ? " filled" : ""}`;
   if (hits !== rows * cols) {
-    throw new Error(`${width}x${height}${bubble ? " bubble" : ""}: frame tap grid ${hits}/${rows * cols}`);
+    throw new Error(`${tag}: frame tap grid ${hits}/${rows * cols}`);
   }
-  console.log(`progress frame tap grid ok ${width}x${height}${bubble ? " bubble" : ""} (${hits}/${rows * cols})`);
+  console.log(`progress frame tap grid ok ${tag} (${hits}/${rows * cols})`);
   return hits;
 }
 
-async function neighborStillTappable(width: number, height: number): Promise<void> {
+async function neighborStillTappable(
+  width: number,
+  height: number,
+  routine: "empty" | "filled" = "empty",
+): Promise<void> {
   const browser = await playwright.chromium.launch();
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto(`http://127.0.0.1:${port}/vi/dev/phong?w=${width}&h=${height}`, {
+  const qs = new URLSearchParams({ w: String(width), h: String(height) });
+  if (routine === "filled") qs.set("routine", "filled");
+  await page.goto(`http://127.0.0.1:${port}/vi/dev/phong?${qs}`, {
     waitUntil: "networkidle",
   });
   await page.waitForSelector('[data-testid="beda-progress-frame"]', { timeout: 60_000 });
@@ -55,6 +68,7 @@ async function neighborStillTappable(width: number, height: number): Promise<voi
     "beda-shelf",
     "beda-journal-prop",
     "beda-cabinet",
+    "beda-quest",
   ] as const;
   for (const id of targets) {
     const locator = page.locator(`[data-testid="${id}"]`);
@@ -69,22 +83,40 @@ async function neighborStillTappable(width: number, height: number): Promise<voi
       },
       { px: cx, py: cy, testId: id },
     );
-    if (!hit) throw new Error(`${width}x${height}: ${id} center not tappable`);
+    if (!hit) throw new Error(`${width}x${height}${routine === "filled" ? " filled" : ""}: ${id} center not tappable`);
   }
+  const door = page.locator(".beda-door");
+  const doorBox = await door.boundingBox();
+  if (!doorBox) throw new Error(`${width}x${height}: missing beda-door`);
+  const doorHit = await page.evaluate(
+    ({ px, py }) => {
+      const el = document.elementFromPoint(px, py);
+      return el?.closest(".beda-door") != null;
+    },
+    { px: doorBox.x + doorBox.width / 2, py: doorBox.y + doorBox.height / 2 },
+  );
+  if (!doorHit) throw new Error(`${width}x${height}: beda-door center not tappable`);
   await browser.close();
-  console.log(`neighbor taps ok ${width}x${height}`);
+  console.log(`neighbor taps ok ${width}x${height}${routine === "filled" ? " filled" : ""}`);
 }
 
-for (const bubble of [false, true]) {
-  await frameTapGrid(360, 800, bubble);
-  await frameTapGrid(390, 844, bubble);
-  await frameTapGrid(820, 1180, bubble);
-}
-for (const size of [
+const sizes = [
   [360, 800],
+  [375, 812],
   [390, 844],
   [820, 1180],
-] as const) {
-  await neighborStillTappable(size[0], size[1]);
+] as const;
+
+for (const routine of ["empty", "filled"] as const) {
+  for (const bubble of [false, true]) {
+    for (const [w, h] of sizes) {
+      await frameTapGrid(w, h, { bubble, routine });
+    }
+  }
+}
+for (const routine of ["empty", "filled"] as const) {
+  for (const [w, h] of sizes) {
+    await neighborStillTappable(w, h, routine);
+  }
 }
 console.log("progress frame tap verification passed");
