@@ -736,6 +736,11 @@ describe("game layout", () => {
     assert.equal(/inset 28px 0 46px/.test(css), false);
     assert.match(css, /\.beda-actions\s*\{[^}]*width:\s*max-content/);
     assert.equal(/\.beda-actions\s*\{[^}]*\bright:\s*12px/.test(css), false);
+    const friendCardDock =
+      css.match(/\.beda-lobby-chrome \.beda-friend-card,\s*\n\.beda-spa > \.beda-friend-card\s*\{[^}]*\}/)?.[0] ?? "";
+    assert.match(friendCardDock, /width:\s*min\(360px,\s*calc\(100% - 24px\)\)/);
+    assert.match(friendCardDock, /left:\s*50%/);
+    assert.equal(/left:\s*12px/.test(friendCardDock), false);
     assert.match(css, /\.beda-hero-wrap\s*\{[^}]*var\(--beda-nav-reserve\)/);
     assert.match(css, /\.beda-sheet\s*\{[^}]*var\(--beda-nav-reserve\)/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
