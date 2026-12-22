@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
+import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
+import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
 import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
+import type { ProgressEntryDTO } from "@/lib/types/progress";
 import type { RoutineDTO } from "@/lib/types/routine";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
@@ -30,8 +33,55 @@ const MOCK_ROUTINE: RoutineDTO = {
   ],
 };
 
+function mockJournalEntries(today: string): ProgressEntryDTO[] {
+  const prior = (offset: number) => {
+    const d = new Date(`${today}T12:00:00+07:00`);
+    d.setDate(d.getDate() - offset);
+    return d.toISOString().slice(0, 10);
+  };
+  return [
+    {
+      id: "dev-today",
+      check_date: today,
+      created_at: `${today}T01:30:00Z`,
+      user_note: "Da ổn, hơi căng buổi sáng",
+      tags: ["dry"],
+      symptoms: [],
+      image_urls: [],
+      status: "completed",
+      snippet: "Da cần thêm dưỡng ẩm nhẹ.",
+    },
+    {
+      id: "dev-1",
+      check_date: prior(1),
+      created_at: `${prior(1)}T01:00:00Z`,
+      tags: ["oily"],
+      image_urls: [],
+      status: "completed",
+      user_note: "Hơi bóng trán",
+    },
+    {
+      id: "dev-2",
+      check_date: prior(3),
+      created_at: `${prior(3)}T01:00:00Z`,
+      tags: ["sensitive"],
+      image_urls: [],
+      status: "completed",
+    },
+  ];
+}
+
+function journalDevPreview(dev: PhongDevParams): BedaJournalDevPreview | undefined {
+  if (dev.journalPreview === "today") {
+    return { mode: "today", entries: mockJournalEntries(bedaJournalTodayKey()) };
+  }
+  if (dev.journalPreview === "form" || dev.journalOpen) return { mode: "form" };
+  return undefined;
+}
+
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height } = dev;
+  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble } = dev;
+  const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -84,8 +134,10 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           profileLoading={false}
           routineSheetInitiallyOpen={open}
           routineSheetInitiallyEdit={initiallyEdit}
+          journalSheetInitiallyOpen={journalOpen}
+          journalDevPreview={journalPreview}
           onSaveRoutineEdit={async () => true}
-          bubbleKind="washed"
+          bubbleKind={speechBubble ? "wash" : "washed"}
           progress={null}
           showPrettyLine={false}
           chestOpen={false}

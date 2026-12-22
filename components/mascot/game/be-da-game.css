@@ -36,6 +36,11 @@
   pointer-events: none;
 }
 
+/* DOM fallback: the hero wrap is tall; let taps reach floor props (journal, closet). */
+.beda-scene:not(.is-pixi) .beda-hero-wrap.is-floor {
+  pointer-events: none;
+}
+
 .beda-scene.is-pixi .beda-pixi-host {
   z-index: 4;
   visibility: visible;
@@ -546,6 +551,44 @@ html.dark .beda-draw-wait {
   border-radius: 14px;
 }
 
+/* Open journal on the small table — between wardrobe and plant. */
+.beda-journal-prop {
+  position: absolute;
+  z-index: 42;
+  left: 47%;
+  bottom: 41.6%;
+  width: clamp(60px, 18%, 84px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  transition: transform 120ms ease;
+}
+
+.beda-journal-prop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.beda-journal-prop:hover {
+  transform: translateX(-50%) translateY(-2px) scale(1.02);
+}
+
+.beda-journal-prop:active {
+  transform: translateX(-50%) translateY(3px) scale(0.97);
+}
+
+.beda-journal-prop:focus-visible {
+  outline: 3px solid #2b8c86;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
 .beda-rug {
   width: 130%;
   height: 54px;
@@ -635,6 +678,16 @@ html.dark .beda-draw-wait {
   top: -10px;
   border-top: 0;
   border-bottom: 10px solid #fff;
+}
+
+@media (min-width: 768px) {
+  .beda-hero-wrap.is-floor .beda-bubble {
+    width: min(158px, 22vw);
+    max-width: min(158px, calc(100vw - 48px));
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 8px 10px;
+  }
 }
 
 .beda-floor-hint {
@@ -2171,6 +2224,402 @@ html.dark .beda-routine-progress {
 
 @media (min-width: 768px) {
   .beda-routine-overlay .beda-routine-sheet.beda-sheet {
+    width: min(420px, calc(100% - 24px));
+    border-radius: 22px;
+  }
+}
+
+.beda-journal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+.beda-journal-overlay .beda-journal-sheet.beda-sheet {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  --beda-sheet-max: min(72dvh, 520px);
+  width: min(440px, calc(100% - 24px));
+  max-height: var(--beda-sheet-max);
+  margin: 0;
+  padding: 14px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  color: #2b1e16;
+  background: #fffaf5;
+}
+
+.beda-journal-sheet-top {
+  flex: none;
+  padding: 0 14px 6px;
+}
+
+.beda-journal-sheet-top .beda-sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2b1e16;
+}
+
+.beda-journal-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 14px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.beda-journal-sheet-foot {
+  flex: none;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: #fffaf5;
+  border-top: 1px solid #efe0d6;
+  box-shadow: 0 -6px 16px rgba(43, 30, 22, 0.06);
+}
+
+.beda-journal-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5c4a3e;
+}
+
+.beda-journal-label {
+  margin: 10px 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7a6558;
+}
+
+.beda-journal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.beda-journal-chip {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 2px solid #e7cfc6;
+  background: #fff;
+  color: #4a382e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beda-journal-chip.is-on {
+  border-color: #2f9e96;
+  background: #e8fbf8;
+  color: #1a5c56;
+}
+
+.beda-journal-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid #e7cfc6;
+  background: #fff;
+  color: #2b1e16;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.beda-journal-hint,
+.beda-journal-muted {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #7a6558;
+}
+
+.beda-journal-inline-error,
+.beda-journal-error p {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff0f0;
+  border: 1px solid #e8a8a8;
+  color: #8a2e2e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.beda-journal-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.beda-journal-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.beda-journal-photo-btn,
+.beda-journal-photo-clear {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #e7cfc6;
+  background: #fff8f3;
+  color: #4a382e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-journal-photo-hint {
+  font-size: 12px;
+  color: #7a6558;
+}
+
+.beda-journal-submit {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#5fd4c8, #2f9e96);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #1d6b65;
+  cursor: pointer;
+}
+
+.beda-journal-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.beda-journal-today-card {
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid #efe0d6;
+  background: #fff;
+}
+
+.beda-journal-today-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.beda-journal-today-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #2b1e16;
+}
+
+.beda-journal-today-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a6558;
+}
+
+.beda-journal-thumb-wrap {
+  margin: 8px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.beda-journal-thumb {
+  display: block;
+  width: 100%;
+  max-height: 120px;
+  object-fit: cover;
+}
+
+.beda-journal-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.beda-journal-tag-list li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8fbf8;
+  color: #1a5c56;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.beda-journal-today-note,
+.beda-journal-today-snippet {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #4a382e;
+}
+
+.beda-journal-today-done-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #7a6558;
+}
+
+.beda-journal-history {
+  margin-top: 14px;
+}
+
+.beda-journal-history h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #2b1e16;
+}
+
+.beda-journal-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.beda-journal-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #efe0d6;
+  background: #fff;
+}
+
+.beda-journal-history-date {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7a6558;
+}
+
+.beda-journal-history-meta {
+  font-size: 14px;
+  color: #4a382e;
+}
+
+html.dark .beda-journal-overlay .beda-journal-sheet.beda-sheet,
+html.dark .beda-journal-sheet-foot {
+  background: #1c2429;
+  color: #f4ebe2;
+  border-color: #3a454c;
+}
+
+html.dark .beda-journal-sheet-top .beda-sheet-head h2,
+html.dark .beda-journal-today-head h3,
+html.dark .beda-journal-history h4 {
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-label {
+  color: #d4c8be;
+}
+
+html.dark .beda-journal-lead,
+html.dark .beda-journal-muted,
+html.dark .beda-journal-hint,
+html.dark .beda-journal-today-head span,
+html.dark .beda-journal-history-date,
+html.dark .beda-journal-today-done-hint,
+html.dark .beda-journal-photo-hint {
+  color: #c8b8aa;
+}
+
+html.dark .beda-journal-overlay .beda-sheet-x {
+  background: #3a3238;
+  color: #f0d4dc;
+}
+
+html.dark .beda-journal-chip {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-chip.is-on {
+  background: #1e3836;
+  border-color: #5fb8af;
+  color: #b8f0ea;
+}
+
+html.dark .beda-journal-textarea {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-today-card,
+html.dark .beda-journal-history-card {
+  background: #252e34;
+  border-color: #4a565e;
+}
+
+html.dark .beda-journal-today-note,
+html.dark .beda-journal-today-snippet,
+html.dark .beda-journal-history-meta {
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-tag-list li {
+  background: #1e3836;
+  color: #b8f0ea;
+}
+
+html.dark .beda-journal-inline-error,
+html.dark .beda-journal-error p {
+  background: #3a2222;
+  border-color: #7a4545;
+  color: #ffc9c9;
+}
+
+html.dark .beda-journal-photo-btn,
+html.dark .beda-journal-photo-clear {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-submit {
+  background: linear-gradient(#4fbfb3, #2a8a82);
+  box-shadow: 0 4px 0 #0d4a46;
+}
+
+@media (min-width: 768px) {
+  .beda-journal-overlay .beda-journal-sheet.beda-sheet {
     width: min(420px, calc(100% - 24px));
     border-radius: 22px;
   }

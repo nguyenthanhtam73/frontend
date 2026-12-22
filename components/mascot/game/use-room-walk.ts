@@ -88,11 +88,13 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       place("above", 0);
       el.style.setProperty("--bubble-y", "0px");
       const box = bubble.getBoundingClientRect();
-      const side = box.top < frameBox.top + pad ? "below" : "above";
-      place(side, 0);
+      let bubbleSide: "above" | "below" = box.top < frameBox.top + pad ? "below" : "above";
+      place(bubbleSide, 0);
       el.style.setProperty("--bubble-y", "0px");
       const baseBox = bubble.getBoundingClientRect();
-      const props = [...frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-mirror-sink, .beda-sink")].map(
+      const journalBox =
+        frame.querySelector<HTMLElement>(".beda-journal-prop")?.getBoundingClientRect() ?? null;
+      const props = [...frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-sink")].map(
         (item) => item.getBoundingClientRect(),
       );
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
@@ -112,17 +114,54 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         props.some((item) => overlaps(rect, item)) ||
         (figure != null && overlaps(rect, figure)) ||
         (label != null && overlaps(rect, label));
+      const hitsJournal = (rect: { left: number; right: number; top: number; bottom: number }) =>
+        journalBox != null && overlaps(rect, journalBox);
+      const wide = frameBox.width >= 700;
+      const dySteps = wide ? [0, -48, -96, -140, 72, 120, -168, 200] : [0, -36, -72, 64, 108, -108, 148];
+      const dxSteps = wide
+        ? [0, 64, -64, 128, -128, 192, -192, 256, -256]
+        : [0, 48, -48, 96, -96, 144, -144, 192, -192];
       let best: { dx: number; dy: number; score: number } | null = null;
-      for (const dy of [0, -36, -72, 64, 108, -108, 148]) {
-        for (const dx of [0, 48, -48, 96, -96, 144, -144, 192, -192]) {
+      for (const dy of dySteps) {
+        for (const dx of dxSteps) {
           const rect = shifted(dx, dy);
-          if (!onScreen(rect) || hitsFurniture(rect)) continue;
-          const score = Math.abs(dx) + Math.abs(dy);
+          if (!onScreen(rect) || hitsFurniture(rect) || hitsJournal(rect)) continue;
+          const score = Math.abs(dx) + Math.abs(dy) + (wide && bubbleSide === "below" ? 80 : 0);
           if (!best || score < best.score) best = { dx, dy, score };
         }
       }
-      place(side, best?.dx ?? 0);
-      el.style.setProperty("--bubble-y", `${best?.dy ?? 0}px`);
+      let dx = best?.dx ?? 0;
+      let dy = best?.dy ?? 0;
+      if (journalBox) {
+        let rect = shifted(dx, dy);
+        if (hitsJournal(rect)) {
+          const padJournal = 10;
+          const pushRight = journalBox.right - baseBox.left + padJournal;
+          const pushLeft = journalBox.left - baseBox.right - padJournal;
+          const candidates = [
+            { dx: pushRight, dy },
+            { dx: pushLeft, dy },
+            { dx: pushRight, dy: -80 },
+            { dx: pushLeft, dy: -80 },
+          ];
+          for (const pick of candidates) {
+            rect = shifted(pick.dx, pick.dy);
+            if (onScreen(rect) && !hitsJournal(rect) && !hitsFurniture(rect)) {
+              dx = pick.dx;
+              dy = pick.dy;
+              break;
+            }
+          }
+        }
+      }
+      if (wide && journalBox && hitsJournal(shifted(dx, dy))) {
+        bubbleSide = "above";
+        place(bubbleSide, dx);
+        el.style.setProperty("--bubble-y", `${dy - 24}px`);
+        return;
+      }
+      place(bubbleSide, dx);
+      el.style.setProperty("--bubble-y", `${dy}px`);
     };
 
     let stillFor = 0;
@@ -134,7 +173,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
 
     const placeDepth = (el: HTMLElement) => {
       const feet = el.getBoundingClientRect().bottom;
-      for (const item of frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-mirror-sink, .beda-sink")) {
+      for (const item of frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-sink")) {
         const base = item.getBoundingClientRect().bottom;
         item.style.zIndex = roomPropCovers(feet, base) ? "48" : "36";
       }
