@@ -12,6 +12,7 @@ import { RoomQuestCard, RoomTodayList, RoomTogetherDock } from "@/components/mas
 import { RoomTreeDock, RoomTreePlant, RoomTreeProvider } from "@/components/mascot/game/be-da-room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { useSpaMotion } from "@/components/mascot/game/use-lobby-motion";
+import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import { gameDress, type GameLook, type GamePose } from "@/lib/mascot/game/look";
@@ -377,35 +378,23 @@ export function BeDaSpaRoom({
     <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
     <div ref={frameRef} className={room.landscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
-        <div className="beda-actions beda-card beda-friend-card" data-testid="beda-actions" role="group" aria-label={selectedGuest.nickname}>
-          <p className="beda-card-name">{selectedGuest.nickname}</p>
-          <button type="button" className="beda-hide" data-testid="beda-hide-friend" onClick={() => onHide(selectedGuest.id)}>
-            {t("game.hideFriend")}
-          </button>
-          <p className="beda-hide-note">{t("game.hideFriendNote")}</p>
-          <div className="beda-action-row">
-            <button type="button" className="beda-action is-wave" onClick={() => onAction("wave")}>
-              <GameIcon name="wave" />
-              {t("game.wave")}
-            </button>
-            <button type="button" className="beda-action" onClick={() => onAction("heart")}>
-              <GameIcon name="heart" />
-              {t("game.heart")}
-            </button>
-            <button type="button" className="beda-action" onClick={() => onAction("outfit")}>
-              <GameIcon name="outfit" />
-              {t("game.outfit")}
-            </button>
-          </div>
-          <div className="beda-action-row is-gesture">
-            <button type="button" className="beda-action is-cheer" data-testid="beda-cheer" onClick={() => onAction("cheer")}>
-              {t("game.cheer")}
-            </button>
-            <button type="button" className="beda-action is-poke" data-testid="beda-poke" onClick={() => onAction("poke")}>
-              {t("game.poke")}
-            </button>
-          </div>
-        </div>
+        <BeDaFriendCard
+          friendId={selectedGuest.id}
+          nickname={selectedGuest.nickname}
+          onClose={() => onSelect("")}
+          onAction={onAction}
+          onHide={onHide}
+          extraActions={
+            <div className="beda-action-row is-gesture">
+              <button type="button" className="beda-action is-cheer" data-testid="beda-cheer" onClick={() => onAction("cheer")}>
+                {t("game.cheer")}
+              </button>
+              <button type="button" className="beda-action is-poke" data-testid="beda-poke" onClick={() => onAction("poke")}>
+                {t("game.poke")}
+              </button>
+            </div>
+          }
+        />
       ) : null}
       <div ref={viewRef} className="beda-spa-view">
         {showActors ? <BeDaActorLayer /> : null}

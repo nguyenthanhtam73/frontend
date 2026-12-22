@@ -8,6 +8,7 @@ import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
+import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
 import {
@@ -562,32 +563,13 @@ export function BeDaLobby({
           </form>
         ) : null}
         {selected ? (
-          <div className="beda-actions beda-card beda-friend-card" data-testid="beda-actions" role="group" aria-label={selected.nickname}>
-            <p className="beda-card-name">{selected.nickname}</p>
-            <button
-              type="button"
-              className="beda-hide"
-              data-testid="beda-hide-friend"
-              onClick={() => onHide(selected.id)}
-            >
-              {tLobby("game.hideFriend")}
-            </button>
-            <p className="beda-hide-note">{tLobby("game.hideFriendNote")}</p>
-            <div className="beda-action-row">
-              <button type="button" className="beda-action is-wave" onClick={() => onAction("wave")}>
-                <GameIcon name="wave" />
-                {tLobby("game.wave")}
-              </button>
-              <button type="button" className="beda-action" onClick={() => onAction("heart")}>
-                <GameIcon name="heart" />
-                {tLobby("game.heart")}
-              </button>
-              <button type="button" className="beda-action" onClick={() => onAction("outfit")}>
-                <GameIcon name="outfit" />
-                {tLobby("game.outfit")}
-              </button>
-            </div>
-          </div>
+          <BeDaFriendCard
+            friendId={selected.id}
+            nickname={selected.nickname}
+            onClose={() => onSelect("")}
+            onAction={onAction}
+            onHide={onHide}
+          />
         ) : null}
         <div className="beda-zoom" data-testid="beda-zoom">
           <button type="button" aria-label={tLobby("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
