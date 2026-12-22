@@ -161,13 +161,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   });
   const skinProfileQuery = useQuery({
     queryKey: skinProfileQueryKey,
-    queryFn: async () => {
-      try {
-        return await fetchSkinProfile();
-      } catch {
-        return null;
-      }
-    },
+    queryFn: fetchSkinProfile,
     enabled: hasAuth,
     staleTime: 60_000,
     retry: 1,
@@ -306,9 +300,15 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     },
     [commitTicks, queryClient, routineQuery.data],
   );
+  const retryRoutineSheetLoads = useCallback(() => {
+    void (routineQuery.isError ? routineQuery.refetch() : Promise.resolve());
+    void (skinProfileQuery.isError ? skinProfileQuery.refetch() : Promise.resolve());
+  }, [routineQuery, skinProfileQuery]);
+
   const createRoutineInGame = useCallback(
     async (quickPick?: QuickSkinPick) => {
       if (routineCreateLoading) return;
+      if (routineQuery.isError || skinProfileQuery.isError) return;
       setRoutineCreateLoading(true);
       setRoutineCreateError(null);
       try {
@@ -319,11 +319,10 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           quickPick,
         });
         if (!result.ok) {
-          const message =
-            result.code === "pending"
-              ? tMascot("game.routineCreatePending")
-              : tMascot("game.routineCreateError");
-          setRoutineCreateError(message);
+          if (result.profileCommitted) {
+            await queryClient.invalidateQueries({ queryKey: skinProfileQueryKey });
+          }
+          setRoutineCreateError(tMascot("game.routineCreateError"));
           return;
         }
         queryClient.setQueryData(routineTodayQueryKey, result.routine);
@@ -334,7 +333,16 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         setRoutineCreateLoading(false);
       }
     },
-    [locale, queryClient, routineCreateLoading, routineQuery.data, skinProfileQuery.data, tMascot],
+    [
+      locale,
+      queryClient,
+      routineCreateLoading,
+      routineQuery.data,
+      routineQuery.isError,
+      skinProfileQuery.data,
+      skinProfileQuery.isError,
+      tMascot,
+    ],
   );
   const finishCareSteps = useCallback(() => {
     const current = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey) ?? routineQuery.data;
@@ -641,8 +649,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       careSteps={careSteps}
       routineData={routineQuery.data ?? null}
       routineLoading={routineQuery.isLoading}
+      routineLoadError={routineQuery.isError}
       skinProfile={skinProfileQuery.data ?? null}
       profileLoading={skinProfileQuery.isLoading}
+      profileLoadError={skinProfileQuery.isError}
+      onRetryRoutineLoads={retryRoutineSheetLoads}
       routineTickError={routineTickError}
       pendingRoutineStepIds={pendingRoutineSteps}
       routineCreateLoading={routineCreateLoading}

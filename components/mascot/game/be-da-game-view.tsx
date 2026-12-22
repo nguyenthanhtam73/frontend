@@ -107,8 +107,11 @@ export function BeDaGameView({
   careSteps,
   routineData = null,
   routineLoading = false,
+  routineLoadError = false,
   skinProfile = null,
   profileLoading = false,
+  profileLoadError = false,
+  onRetryRoutineLoads,
   routineTickError = null,
   pendingRoutineStepIds,
   routineCreateLoading = false,
@@ -209,8 +212,11 @@ export function BeDaGameView({
   careSteps?: readonly CareStep[];
   routineData?: RoutineDTO | null;
   routineLoading?: boolean;
+  routineLoadError?: boolean;
   skinProfile?: SkinProfileResponse | null;
   profileLoading?: boolean;
+  profileLoadError?: boolean;
+  onRetryRoutineLoads?: () => void;
   routineTickError?: string | null;
   pendingRoutineStepIds?: ReadonlySet<string>;
   routineCreateLoading?: boolean;
@@ -703,8 +709,10 @@ export function BeDaGameView({
           locale={locale}
           routine={routineData ?? null}
           routineLoading={routineLoading}
+          routineLoadError={routineLoadError}
           profile={skinProfile}
           profileLoading={profileLoading}
+          profileLoadError={profileLoadError}
           tickError={routineTickError}
           pendingStepIds={pendingRoutineStepIds}
           createLoading={routineCreateLoading}
@@ -714,6 +722,7 @@ export function BeDaGameView({
           onToggleStep={(step) => onToggleCareStep?.(step)}
           onFinishSession={() => onFinishCareSteps?.()}
           onCreate={(pick) => onCreateRoutine?.(pick)}
+          onRetryLoad={onRetryRoutineLoads}
         />
       ) : null}
 

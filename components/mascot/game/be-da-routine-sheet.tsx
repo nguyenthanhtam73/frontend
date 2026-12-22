@@ -12,6 +12,10 @@ import {
   type QuickSkinPick,
 } from "@/lib/mascot/game/beda-routine-create";
 import {
+  routineSheetLoadFailed,
+  routineSheetMayCreate,
+} from "@/lib/mascot/game/beda-routine-sheet-ui";
+import {
   defaultRoutineSession,
   routineHasSteps,
   sessionProgress,
@@ -31,8 +35,10 @@ export function BeDaRoutineSheet({
   locale,
   routine,
   routineLoading,
+  routineLoadError,
   profile,
   profileLoading,
+  profileLoadError,
   tickError,
   pendingStepIds,
   createLoading,
@@ -42,13 +48,16 @@ export function BeDaRoutineSheet({
   onToggleStep,
   onFinishSession,
   onCreate,
+  onRetryLoad,
 }: {
   open: boolean;
   locale: string;
   routine: RoutineDTO | null | undefined;
   routineLoading?: boolean;
+  routineLoadError?: boolean;
   profile: SkinProfileResponse | null | undefined;
   profileLoading?: boolean;
+  profileLoadError?: boolean;
   tickError?: string | null;
   pendingStepIds?: ReadonlySet<string>;
   createLoading?: boolean;
@@ -58,6 +67,7 @@ export function BeDaRoutineSheet({
   onToggleStep: (step: CareStep) => void;
   onFinishSession?: () => void;
   onCreate: (pick?: QuickSkinPick) => void | Promise<void>;
+  onRetryLoad?: () => void;
 }) {
   const t = useTranslations("mascot");
   const tOnb = useTranslations("onboarding");
@@ -96,10 +106,24 @@ export function BeDaRoutineSheet({
   const sessionNote =
     gate.phase === "early" ? t("game.sessionEarly") : gate.phase === "late" ? t("game.sessionLate") : "";
 
-  const needsProfilePicker =
-    !profileLoading && !routineLoading && !hasSteps && !profileReadyForRoutineCreate(profile);
+  const loadFailed = routineSheetLoadFailed({
+    routineLoadError,
+    profileLoadError,
+    routineLoading,
+    profileLoading,
+  });
+  const mayCreate = routineSheetMayCreate({
+    routineLoadError,
+    profileLoadError,
+    routineLoading,
+    profileLoading,
+  });
 
-  const showEmptyInvite = !routineLoading && !hasSteps;
+  const loadsPending = Boolean(routineLoading || profileLoading);
+  const needsProfilePicker =
+    !loadsPending && !loadFailed && !hasSteps && !profileReadyForRoutineCreate(profile);
+
+  const showEmptyInvite = !loadsPending && !loadFailed && !hasSteps && !needsProfilePicker;
 
   if (!open) return null;
 
@@ -169,13 +193,21 @@ export function BeDaRoutineSheet({
             </p>
           ) : null}
 
-          {showEmptyInvite && !needsProfilePicker ? (
+          {loadFailed ? (
+            <div className="beda-routine-load-error" data-testid="beda-routine-load-error">
+              <p className="beda-routine-error" role="alert">
+                {t("game.routineLoadError")}
+              </p>
+            </div>
+          ) : null}
+
+          {showEmptyInvite ? (
             <div className="beda-routine-empty" data-testid="beda-routine-empty">
               <p>{t("game.routineEmptyInvite")}</p>
             </div>
           ) : null}
 
-          {needsProfilePicker ? (
+          {mayCreate && needsProfilePicker ? (
             <div className="beda-routine-profile" data-testid="beda-routine-profile-pick">
               <p className="beda-routine-muted">{t("game.routineProfileIntro")}</p>
               <p className="beda-routine-label">{t("game.routineSkinTypeTitle")}</p>
@@ -289,7 +321,16 @@ export function BeDaRoutineSheet({
         </div>
 
         <div className="beda-routine-sheet-foot">
-          {hasSteps ? (
+          {loadFailed ? (
+            <button
+              type="button"
+              className="beda-routine-retry"
+              data-testid="beda-routine-retry-load"
+              onClick={() => onRetryLoad?.()}
+            >
+              {t("game.tryAgain")}
+            </button>
+          ) : hasSteps ? (
             <button
               type="button"
               className="beda-step-all"
@@ -303,7 +344,7 @@ export function BeDaRoutineSheet({
             >
               {t("game.allDone")}
             </button>
-          ) : (
+          ) : mayCreate ? (
             <button
               type="button"
               className="beda-routine-create"
@@ -325,7 +366,7 @@ export function BeDaRoutineSheet({
             >
               {createLoading ? t("game.routineCreating") : t("game.createCare")}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

@@ -3576,6 +3576,7 @@
       "routineTickError": "Couldn't save that step. Try again.",
       "routineCreateError": "Couldn't create a schedule. Try again later.",
       "routineCreatePending": "Your schedule is being created — check back in a few minutes.",
+      "routineLoadError": "Couldn't load your schedule or skin profile. Check your connection and try again.",
       "mirrorSinkAria": "Mirror and sink — open skincare schedule",
       "productLink": "View product",
       "morningCount": "{done}/{total} morning steps",

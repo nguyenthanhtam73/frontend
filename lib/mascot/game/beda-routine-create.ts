@@ -9,7 +9,10 @@ import {
 } from "@/lib/onboarding/constants";
 import { buildDefaultStarterRoutine } from "@/lib/onboarding/guest-starter";
 import type { OnboardingFinishBody } from "@/lib/onboarding/finish-body";
-import { postOnboardingComplete } from "@/lib/onboarding/finish-request";
+import {
+  postOnboardingComplete,
+  type OnboardingCompleteResult,
+} from "@/lib/onboarding/finish-request";
 import { inferSkinTypeFromConcerns } from "@/lib/onboarding/infer-skin-type";
 import { parseOnboardingSnapshot, parseSnapshotStarter } from "@/lib/onboarding/snapshot";
 import type { SkinProfileResponse } from "@/lib/types/profile";
@@ -24,7 +27,27 @@ export type QuickSkinPick = {
 
 export type CreateGameRoutineResult =
   | { ok: true; routine: RoutineDTO }
-  | { ok: false; code: "need_auth" | "need_profile" | "api" | "pending"; message: string };
+  | {
+      ok: false;
+      code: "need_auth" | "need_profile" | "api";
+      message: string;
+      /** Profile was saved via onboarding/complete; caller should refresh skin profile. */
+      profileCommitted?: boolean;
+    };
+
+export type CreateGameRoutineDeps = {
+  getAccessToken: () => string | null;
+  postOnboardingComplete: typeof postOnboardingComplete;
+  persistRoutineFromStarter: typeof persistRoutineFromStarter;
+  apiPost: typeof apiPost;
+};
+
+const defaultDeps: CreateGameRoutineDeps = {
+  getAccessToken,
+  postOnboardingComplete,
+  persistRoutineFromStarter,
+  apiPost,
+};
 
 function stepsFromStarter(starter: StarterRoutineDTO): { morning: RoutineDTO["morning"]; evening: RoutineDTO["evening"] } {
   const toSteps = (lines: string[]) =>
@@ -71,6 +94,28 @@ function profileOnboardingState(profile: SkinProfileResponse): OnboardingState {
   };
 }
 
+export function quickPickOnboardingState(pick: QuickSkinPick): OnboardingState {
+  return {
+    skinType: pick.skinType,
+    undertone: "prefer_not",
+    budget: ONBOARDING_DEFAULT_BUDGET,
+    goal: "glow",
+    skillMode: "beginner",
+    aiConcernTags: [...pick.concerns],
+    bodyConcernsText: "",
+    currentRoutineText: "",
+    photos: [],
+    analyzeStatus: "idle",
+    analyzeErrorKind: null,
+    skinInputMode: "manual_skip",
+    starterRoutine: null,
+    starterRoutineUserEdited: false,
+    starterRoutineAccepted: false,
+    completedAt: null,
+    aiSnapshot: null,
+  };
+}
+
 function buildFinishBodyFromQuick(pick: QuickSkinPick, locale: string): OnboardingFinishBody {
   const body_concerns = [...pick.concerns];
   const skin_type = pick.skinType ?? inferSkinTypeFromConcerns(body_concerns, "glow");
@@ -88,9 +133,27 @@ function buildFinishBodyFromQuick(pick: QuickSkinPick, locale: string): Onboardi
   };
 }
 
-async function persistRoutineFromStarter(
+function starterHasSteps(starter: StarterRoutineDTO | null | undefined): boolean {
+  if (!starter) return false;
+  return (starter.morning?.length ?? 0) + (starter.evening?.length ?? 0) > 0;
+}
+
+/** Scaffold to persist when complete returns pending or an empty starter payload. */
+export function starterAfterOnboardingComplete(
+  completed: Pick<OnboardingCompleteResult, "starterRoutine">,
+  quickPick: QuickSkinPick,
+  locale: string,
+): StarterRoutineDTO {
+  if (starterHasSteps(completed.starterRoutine)) {
+    return completed.starterRoutine;
+  }
+  return buildDefaultStarterRoutine(quickPickOnboardingState(quickPick), locale);
+}
+
+export async function persistRoutineFromStarter(
   starter: StarterRoutineDTO,
-  prior?: RoutineDTO | null,
+  prior: RoutineDTO | null | undefined,
+  post: typeof apiPost = apiPost,
 ): Promise<RoutineDTO | null> {
   const { morning, evening } = stepsFromStarter(starter);
   if (morning.length === 0 && evening.length === 0) return null;
@@ -114,27 +177,45 @@ async function persistRoutineFromStarter(
     skill_mode: prior?.skill_mode ?? "beginner",
     save_kind: "manual_edit" as const,
   };
-  return apiPost<RoutineDTO>("/api/v1/routines", body, { toastOnError: false });
+  return post<RoutineDTO>("/api/v1/routines", body, { toastOnError: false });
 }
 
 export function isValidQuickPick(pick: QuickSkinPick): boolean {
   return Boolean(pick.skinType) && pick.concerns.length > 0;
 }
 
-export async function createGameRoutine(opts: {
-  locale: string;
-  profile: SkinProfileResponse | null | undefined;
-  priorRoutine?: RoutineDTO | null;
-  quickPick?: QuickSkinPick;
-}): Promise<CreateGameRoutineResult> {
-  const token = getAccessToken();
+export async function createGameRoutine(
+  opts: {
+    locale: string;
+    profile: SkinProfileResponse | null | undefined;
+    priorRoutine?: RoutineDTO | null;
+    quickPick?: QuickSkinPick;
+  },
+  deps: CreateGameRoutineDeps = defaultDeps,
+): Promise<CreateGameRoutineResult> {
+  return createGameRoutineWithDeps(deps, opts);
+}
+
+export async function createGameRoutineWithDeps(
+  deps: CreateGameRoutineDeps,
+  opts: {
+    locale: string;
+    profile: SkinProfileResponse | null | undefined;
+    priorRoutine?: RoutineDTO | null;
+    quickPick?: QuickSkinPick;
+  },
+): Promise<CreateGameRoutineResult> {
+  const token = deps.getAccessToken();
   if (!token) {
     return { ok: false, code: "need_auth", message: "need_auth" };
   }
 
+  const persist = (starter: StarterRoutineDTO) =>
+    deps.persistRoutineFromStarter(starter, opts.priorRoutine, deps.apiPost);
+
   const snapshotStarter = opts.profile ? parseSnapshotStarter(opts.profile.onboarding_snapshot) : null;
-  if (snapshotStarter && (snapshotStarter.morning?.length || snapshotStarter.evening?.length)) {
-    const saved = await persistRoutineFromStarter(snapshotStarter, opts.priorRoutine);
+  if (starterHasSteps(snapshotStarter)) {
+    const saved = await persist(snapshotStarter!);
     if (saved) return { ok: true, routine: saved };
     return { ok: false, code: "api", message: "save_failed" };
   }
@@ -142,7 +223,7 @@ export async function createGameRoutine(opts: {
   if (opts.profile?.id && (opts.profile.skin_type?.trim() || parseOnboardingSnapshot(opts.profile.onboarding_snapshot)?.skin_type)) {
     const state = profileOnboardingState(opts.profile);
     const starter = buildDefaultStarterRoutine(state, opts.locale);
-    const saved = await persistRoutineFromStarter(starter, opts.priorRoutine);
+    const saved = await persist(starter);
     if (saved) return { ok: true, routine: saved };
     return { ok: false, code: "api", message: "save_failed" };
   }
@@ -153,13 +234,25 @@ export async function createGameRoutine(opts: {
 
   try {
     const finishBody = buildFinishBodyFromQuick(opts.quickPick, opts.locale);
-    const completed = await postOnboardingComplete(finishBody, [], true, token);
-    if (completed.starterRoutinePending) {
-      return { ok: false, code: "pending", message: "pending" };
+    const completed = await deps.postOnboardingComplete(finishBody, [], true, token);
+    const starter = starterAfterOnboardingComplete(completed, opts.quickPick, opts.locale);
+    try {
+      const saved = await persist(starter);
+      if (saved) return { ok: true, routine: saved };
+      return {
+        ok: false,
+        code: "api",
+        message: "save_failed",
+        profileCommitted: true,
+      };
+    } catch {
+      return {
+        ok: false,
+        code: "api",
+        message: "save_failed",
+        profileCommitted: true,
+      };
     }
-    const saved = await persistRoutineFromStarter(completed.starterRoutine, opts.priorRoutine);
-    if (saved) return { ok: true, routine: saved };
-    return { ok: false, code: "api", message: "save_failed" };
   } catch {
     return { ok: false, code: "api", message: "complete_failed" };
   }

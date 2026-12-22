@@ -3576,6 +3576,7 @@
       "routineTickError": "Chưa lưu được bước này. Thử lại nhé.",
       "routineCreateError": "Chưa tạo được lịch. Thử lại sau nhé.",
       "routineCreatePending": "Lịch đang được tạo — quay lại sau vài phút nhé.",
+      "routineLoadError": "Không tải được lịch hoặc hồ sơ da. Kiểm tra mạng rồi thử lại nhé.",
       "mirrorSinkAria": "Gương và bồn rửa — mở lịch chăm da",
       "productLink": "Xem sản phẩm",
       "morningCount": "{done}/{total} bước sáng",

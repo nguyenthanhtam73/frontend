@@ -78,6 +78,24 @@ describe("BeDa routine sheet", () => {
     assert.equal(html.includes("data-testid=\"beda-routine-empty\""), false);
   });
 
+  it("shows retry UI and hides create when routine load fails", () => {
+    const html = render({
+      routineLoadError: true,
+      profile: null,
+    });
+    assert.match(html, /data-testid="beda-routine-load-error"/);
+    assert.match(html, /data-testid="beda-routine-retry-load"/);
+    assert.match(html, /Thử lại/);
+    assert.equal(html.includes('data-testid="beda-routine-create"'), false);
+    assert.equal(html.includes('data-testid="beda-routine-profile-pick"'), false);
+  });
+
+  it("shows retry UI and hides create when skin profile load fails", () => {
+    const html = render({ profileLoadError: true, profile: null });
+    assert.match(html, /data-testid="beda-routine-retry-load"/);
+    assert.equal(html.includes('data-testid="beda-routine-profile-pick"'), false);
+  });
+
   it("uses overlay z-index above room chrome", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(css, /\.beda-routine-overlay[\s\S]*z-index:\s*1200/);

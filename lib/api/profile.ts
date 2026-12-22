@@ -23,6 +23,9 @@ export async function fetchSkinProfile(): Promise<SkinProfileResponse | null> {
       toastOnError: false,
     });
   } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return null;
+    }
     throwProfileError(err, "fetch_failed");
   }
 }
