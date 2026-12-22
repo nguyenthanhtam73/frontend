@@ -13,13 +13,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiBaseUrl } from "@/lib/api";
-import { getApiErrorMessage, type ApiEnvelope } from "@/lib/api-envelope";
+import { type ApiEnvelope } from "@/lib/api-envelope";
 import { getAccessToken, setAuthTokens } from "@/lib/auth-token";
 import {
+  describeAccountEmailIssue,
   isRegisterInvalidEmailResponse,
-  isValidAccountEmail,
   normalizeAccountEmail,
+  type AccountEmailIssue,
 } from "@/lib/auth/email-format";
+import { mapRegisterApiErrors } from "@/lib/auth/register-api-errors";
+import { isValidRegisterPassword } from "@/lib/auth/register-validation";
 import { suggestEmailDomain } from "@/lib/auth/email-domain-typo";
 import {
   buildAuthHref,
@@ -98,6 +101,7 @@ function RegisterPageInner() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -182,6 +186,23 @@ function RegisterPageInner() {
     : savingGuestRoutine
       ? t("registerCtaSaveRoutine")
       : t("registerCta");
+  const registerFormMessages = useMemo(
+    () => ({
+      generic: t("errorGeneric"),
+      invalidEmail: t("invalidEmail"),
+      invalidEmailAscii: t("invalidEmailAscii"),
+      invalidPassword: t("invalidPassword"),
+      missingFields: t("registerMissingFields"),
+    }),
+    [t],
+  );
+
+  const emailIssueMessage = useCallback(
+    (issue: AccountEmailIssue) =>
+      issue === "ascii" ? t("invalidEmailAscii") : t("invalidEmail"),
+    [t],
+  );
+
   const submitHeld = isRegisterSubmitHeld({
     inFlight: loading,
     email,
@@ -217,15 +238,17 @@ function RegisterPageInner() {
               e.preventDefault();
               if (inFlightRef.current) return;
               if (isRegisterSubmitHeld({ inFlight: false, email, takenEmail })) return;
-              if (!isValidAccountEmail(email)) {
-                setEmailError(t("invalidEmail"));
+              const emailIssue = describeAccountEmailIssue(email);
+              if (emailIssue) {
+                setEmailError(emailIssueMessage(emailIssue));
                 return;
               }
               setEmailError(null);
-              if (passwordRef.current && !passwordRef.current.checkValidity()) {
-                passwordRef.current.reportValidity();
+              if (!isValidRegisterPassword(password)) {
+                setPasswordError(t("invalidPassword"));
                 return;
               }
+              setPasswordError(null);
               setErr(null);
               if (submitBlocked) {
                 setErr(t("captchaRequired"));
@@ -260,6 +283,7 @@ function RegisterPageInner() {
                   invalidateCaptcha();
                   if (isRegisterInvalidEmailResponse(res.status, json)) {
                     setTakenEmail(null);
+                    setPasswordError(null);
                     setEmailError(t("invalidEmail"));
                     setLoading(false);
                     return;
@@ -272,15 +296,24 @@ function RegisterPageInner() {
                     return;
                   }
                   setTakenEmail(null);
-                  const code = json.error?.code?.trim();
+                  const code = json.error?.code?.trim().toLowerCase();
                   if (code === "captcha_required") {
+                    setEmailError(null);
+                    setPasswordError(null);
                     setErr(t("captchaRequired"));
                   } else if (code === "captcha_failed") {
+                    setEmailError(null);
+                    setPasswordError(null);
                     setErr(t("captchaFailed"));
                   } else if (code === "captcha_unavailable") {
+                    setEmailError(null);
+                    setPasswordError(null);
                     setErr(t("captchaUnavailable"));
                   } else {
-                    setErr(getApiErrorMessage(json, t("errorGeneric")));
+                    const mapped = mapRegisterApiErrors(res.status, json, registerFormMessages);
+                    setEmailError(mapped.email ?? null);
+                    setPasswordError(mapped.password ?? null);
+                    setErr(mapped.form ?? null);
                   }
                   setLoading(false);
                   return;
@@ -379,7 +412,10 @@ function RegisterPageInner() {
                     const next = e.target.value;
                     setEmail(next);
                     setEmailSuggestion(null);
-                    if (emailError && isValidAccountEmail(next)) setEmailError(null);
+                    if (emailError) {
+                      const issue = describeAccountEmailIssue(next);
+                      if (!issue) setEmailError(null);
+                    }
                   }}
                   onBlur={(e) => {
                     const next = e.currentTarget.value;
@@ -387,8 +423,9 @@ function RegisterPageInner() {
                       setEmailSuggestion(null);
                       return;
                     }
-                    if (!isValidAccountEmail(next)) {
-                      setEmailError(t("invalidEmail"));
+                    const issue = describeAccountEmailIssue(next);
+                    if (issue) {
+                      setEmailError(emailIssueMessage(issue));
                       setEmailSuggestion(null);
                       return;
                     }
@@ -445,9 +482,33 @@ function RegisterPageInner() {
                   required
                   minLength={8}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-base outline-none ring-ring/40 focus:ring-2 sm:h-9 sm:text-sm"
+                  aria-invalid={passwordError ? true : undefined}
+                  aria-describedby={passwordError ? "register-password-error" : undefined}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setPassword(next);
+                    if (passwordError && isValidRegisterPassword(next)) setPasswordError(null);
+                  }}
+                  onBlur={() => {
+                    if (!password) {
+                      setPasswordError(null);
+                      return;
+                    }
+                    if (!isValidRegisterPassword(password)) {
+                      setPasswordError(t("invalidPassword"));
+                    }
+                  }}
+                  className={`flex h-11 w-full rounded-md border bg-background px-3 text-base outline-none ring-ring/40 focus:ring-2 sm:h-9 sm:text-sm ${passwordError ? "border-destructive/60" : "border-input"}`}
                 />
+                {passwordError ? (
+                  <p
+                    id="register-password-error"
+                    role="alert"
+                    className="text-sm leading-5 text-destructive"
+                  >
+                    {passwordError}
+                  </p>
+                ) : null}
               </Field>
               {captchaEnabled ? (
                 // Idle widget stays out of flow (no min-height or margin). A
