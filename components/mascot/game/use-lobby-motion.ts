@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+import { ensureDomMoveDest, paintDomMoveDest } from "@/lib/mascot/game/dom-move-destination";
+import { hasWalkGoal } from "@/lib/mascot/game/move-destination";
 import {
   LOBBY_SOLVE_INTERVAL_MS,
   LOBBY_WORLD,
@@ -236,10 +238,14 @@ export function useLobbyMotion(input: {
     const seen = new Map<string, { x: number; y: number; t: number }>();
     let wasMoving = false;
     let bounceUntil = 0;
-    const ring = document.createElement("i");
-    ring.className = "beda-tap-ring";
-    ring.hidden = true;
-    world.appendChild(ring);
+    const moveDest = ensureDomMoveDest(world);
+    let destAnchor: { x: number; y: number } | null = null;
+    let rippleKey = 0;
+    const syncMoveDest = (replay?: boolean) => {
+      if (replay) rippleKey += 1;
+      const point = destAnchor && (hasWalkGoal(walker.goal) || queuedAim) ? destAnchor : null;
+      paintDomMoveDest(moveDest, point, { reduced, rippleKey: replay ? rippleKey : undefined });
+    };
     let lastSend = 0;
     let sentMoving = false;
     let last = performance.now();
@@ -332,6 +338,8 @@ export function useLobbyMotion(input: {
     const aim = (clientX: number, clientY: number) => {
       const point = toLobby(clientX, clientY);
       if (!point) return;
+      destAnchor = point;
+      syncMoveDest(true);
       const now = performance.now();
       queuedAim = point;
       if (now - lastAim < 150) return;
@@ -389,6 +397,7 @@ export function useLobbyMotion(input: {
         follow = true;
         walker.goal = queuedAim;
         queuedAim = null;
+        syncMoveDest();
       }
       if (lobbySheetOpen(frame)) {
         frameId = window.requestAnimationFrame(tick);
@@ -398,13 +407,8 @@ export function useLobbyMotion(input: {
       const speed = lobbyWorldSpeed(size.worldW || 1, cam.scale);
       const stepped = stepWalker(walker, dt, LOBBY_FOUNTAIN, LOBBY_BOUNDS, false, speed, true);
       Object.assign(walker, stepped);
-      if (walker.goal) {
-        ring.hidden = false;
-        ring.style.left = `${walker.goal.x * 100}%`;
-        ring.style.top = `${walker.goal.y * 100}%`;
-      } else {
-        ring.hidden = true;
-      }
+      if (!hasWalkGoal(walker.goal) && !queuedAim) destAnchor = null;
+      syncMoveDest();
       if (walker.goal) {
         if (now - lastSend > 480) {
           onWalk.current(walker.x, walker.y, "walk");
@@ -607,6 +611,7 @@ export function useLobbyMotion(input: {
     const onReduce = () => {
       reduced = media.matches;
       lite = liteMotion();
+      syncMoveDest();
     };
     media.addEventListener("change", onReduce);
 
@@ -678,7 +683,7 @@ export function useLobbyMotion(input: {
     return () => {
       window.cancelAnimationFrame(frameId);
       frameId = 0;
-      ring.remove();
+      paintDomMoveDest(moveDest, null, { reduced });
       document.removeEventListener("visibilitychange", onVisible);
       frame.removeEventListener("wheel", onWheel);
       frame.removeEventListener("pointerdown", down);
