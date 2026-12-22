@@ -35,6 +35,7 @@ import {
   spaRoomOnlineCount,
   spaFootScale,
   spaStackZ,
+  type SpaPlateFit,
   type RoomClock,
   type SpaBoardRow,
   type SpaGuest,
@@ -247,6 +248,9 @@ export function BeDaSpaRoom({
       el.removeEventListener("scroll", check);
     };
   }, [together?.visible, room.entry, room.landscape]);
+  const onPlateFit = useCallback((fit: SpaPlateFit) => {
+    setStageLandscape(fit.landscape);
+  }, []);
   const placed = room.guests.filter(
     (guest): guest is SpaGuest & { x: number; y: number } => guest.x != null && guest.y != null,
   );
@@ -258,7 +262,7 @@ export function BeDaSpaRoom({
     you: room.you ?? null,
     onWalk,
     enabled: room.entry !== "loading" && room.entry !== "error",
-    onPlateFit: (fit) => setStageLandscape(fit.landscape),
+    onPlateFit,
   });
   const cap = room.cap || SPA_ROOM_CAP;
   const count = Math.min(cap, Math.max(0, room.count));
@@ -376,7 +380,7 @@ export function BeDaSpaRoom({
   }
 
   return (
-    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
+    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag} spaLandscape={stageLandscape}>
     <div ref={frameRef} className={stageLandscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
         <BeDaFriendCard

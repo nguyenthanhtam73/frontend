@@ -1167,7 +1167,7 @@ export function useSpaMotion(input: {
       media.removeEventListener("change", onReduce);
       paintDomMoveDest(moveDest, null, { reduced });
     };
-  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled, input.onPlateFit]);
+  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled]);
 
   return api;
 }

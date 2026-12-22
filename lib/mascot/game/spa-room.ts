@@ -336,8 +336,15 @@ export function coverSpaPlate(availWidth: number, availHeight: number, landscape
   return { width, height, landscape: wide };
 }
 
-/** Foot depth for the shared DaDiary pot; stacks with guests like any other y. */
+/** Foot depth for the shared DaDiary pot (portrait plate anchor ~68%). */
 export const SPA_TREE_FOOT_Y = 0.68;
+
+/** Landscape plate anchor (~62% top in CSS). */
+export const SPA_TREE_FOOT_Y_LANDSCAPE = 0.62;
+
+export function spaTreeFootY(landscape: boolean): number {
+  return landscape ? SPA_TREE_FOOT_Y_LANDSCAPE : SPA_TREE_FOOT_Y;
+}
 
 /** Default spawn on the open rug, left of the tree. */
 export const SPA_DEFAULT_SPAWN = { x: 0.28, y: 0.88 } as const;

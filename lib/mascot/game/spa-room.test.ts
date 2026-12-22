@@ -49,6 +49,8 @@ import {
   spaMinScale,
   spaStageLandscape,
   SPA_TREE_FOOT_Y,
+  SPA_TREE_FOOT_Y_LANDSCAPE,
+  spaTreeFootY,
   shouldCopyInviteLink,
   spaFootScale,
   spaNamePillBoxes,
@@ -367,7 +369,10 @@ describe("spa join spots", () => {
   });
 
   it("sorts the tree with foot depth and spawns away from the pot", () => {
+    assert.equal(spaTreeFootY(false), SPA_TREE_FOOT_Y);
+    assert.equal(spaTreeFootY(true), SPA_TREE_FOOT_Y_LANDSCAPE);
     assert.equal(spaStackZ(SPA_TREE_FOOT_Y), 680);
+    assert.equal(spaStackZ(SPA_TREE_FOOT_Y_LANDSCAPE), 620);
     assert.ok(SPA_DEFAULT_SPAWN.x < 0.5);
     assert.ok(SPA_DEFAULT_SPAWN.y >= SPA_BOUNDS.minY && SPA_DEFAULT_SPAWN.y <= SPA_BOUNDS.maxY);
     assert.ok(SPA_DEFAULT_SPAWN.y > SPA_TREE_FOOT_Y + 0.12);
