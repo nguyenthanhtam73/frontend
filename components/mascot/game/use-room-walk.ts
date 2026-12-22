@@ -92,7 +92,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       place(side, 0);
       el.style.setProperty("--bubble-y", "0px");
       const baseBox = bubble.getBoundingClientRect();
-      const props = [...frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-mirror-sink, .beda-sink")].map(
+      const props = [...frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-sink")].map(
         (item) => item.getBoundingClientRect(),
       );
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
@@ -134,7 +134,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
 
     const placeDepth = (el: HTMLElement) => {
       const feet = el.getBoundingClientRect().bottom;
-      for (const item of frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-mirror-sink, .beda-sink")) {
+      for (const item of frame.querySelectorAll<HTMLElement>(".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-mirror-sink, .beda-sink")) {
         const base = item.getBoundingClientRect().bottom;
         item.style.zIndex = roomPropCovers(feet, base) ? "48" : "36";
       }

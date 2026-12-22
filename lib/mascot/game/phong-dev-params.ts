@@ -1,3 +1,5 @@
+export type PhongJournalPreview = "form" | "today";
+
 export type PhongDevParams = {
   state: "empty" | "filled";
   open: boolean;
@@ -5,6 +7,8 @@ export type PhongDevParams = {
   theme: "light" | "dark";
   width: number | null;
   height: number | null;
+  journalOpen: boolean;
+  journalPreview: PhongJournalPreview;
 };
 
 export const PHONG_DEV_DEFAULTS: PhongDevParams = {
@@ -14,6 +18,8 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   theme: "light",
   width: null,
   height: null,
+  journalOpen: false,
+  journalPreview: "form",
 };
 
 /** Parse `/dev/phong` query from Next `searchParams`. */
@@ -28,6 +34,9 @@ export function phongDevParamsFromSearch(
   };
   const w = get("w");
   const h = get("h");
+  const journalRaw = get("journal");
+  const journalPreview: PhongJournalPreview =
+    journalRaw === "today" ? "today" : "form";
   return {
     state: get("routine") === "filled" ? "filled" : "empty",
     open: get("open") === "1" || get("sheet") === "1",
@@ -35,5 +44,7 @@ export function phongDevParamsFromSearch(
     theme: get("theme") === "dark" ? "dark" : "light",
     width: w && !Number.isNaN(Number(w)) ? Number(w) : null,
     height: h && !Number.isNaN(Number(h)) ? Number(h) : null,
+    journalOpen: get("journalOpen") === "1",
+    journalPreview,
   };
 }

@@ -21,6 +21,10 @@ import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
 import {
+  BeDaJournalSheet,
+  type BedaJournalDevPreview,
+} from "@/components/mascot/game/be-da-journal-sheet";
+import {
   BeDaRoutineSheet,
   type BedaRoutineManualEditBody,
 } from "@/components/mascot/game/be-da-routine-sheet";
@@ -128,6 +132,8 @@ export function BeDaGameView({
   onFinishCareSteps,
   routineSheetInitiallyOpen = false,
   routineSheetInitiallyEdit = false,
+  journalSheetInitiallyOpen = false,
+  journalDevPreview,
   bubbleKind,
   progress,
   showPrettyLine,
@@ -239,6 +245,9 @@ export function BeDaGameView({
   routineSheetInitiallyOpen?: boolean;
   /** Dev/screenshots: start in step-edit mode. */
   routineSheetInitiallyEdit?: boolean;
+  /** Dev/screenshots: open the skin journal sheet on first paint. */
+  journalSheetInitiallyOpen?: boolean;
+  journalDevPreview?: BedaJournalDevPreview;
   bubbleKind: GameBubbleKind;
   progress: number | null;
   showPrettyLine: boolean;
@@ -355,6 +364,7 @@ export function BeDaGameView({
   };
   const rootRef = useRef<HTMLDivElement>(null);
   const [routineSheetOpen, setRoutineSheetOpen] = useState(routineSheetInitiallyOpen);
+  const [journalSheetOpen, setJournalSheetOpen] = useState(journalSheetInitiallyOpen);
   const [coinGoal, setCoinGoal] = useState<number | null>(null);
   const [coinGold, setCoinGold] = useState(false);
   const ticking = useCoinTicker(coinsValue, coinGoal);
@@ -378,6 +388,7 @@ export function BeDaGameView({
     if (tabAfterWardrobeClose(draft, equipped, onLook) === "wardrobe") return false;
     closingWardrobe.current = true;
     setRoutineSheetOpen(false);
+    setJournalSheetOpen(false);
     setMissionSheet(false);
     onTab("care");
     const marked = (history.state as { bedaWardrobe?: boolean } | null)?.bedaWardrobe === true;
@@ -564,13 +575,21 @@ export function BeDaGameView({
           onOpenMissions={() => {
             sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
             setRoutineSheetOpen(false);
+            setJournalSheetOpen(false);
             onTab("quests");
             setMissionSheet(true);
           }}
           onOpenRoutine={() => {
             setMissionSheet(false);
+            setJournalSheetOpen(false);
             onTab("care");
             setRoutineSheetOpen(true);
+          }}
+          onOpenJournal={() => {
+            setMissionSheet(false);
+            setRoutineSheetOpen(false);
+            onTab("care");
+            setJournalSheetOpen(true);
           }}
         />
       )}
@@ -712,6 +731,15 @@ export function BeDaGameView({
           onPickHall={onSwitchHall}
           onLeastFull={onSwitchLeastFull}
           onDismissNotice={onDismissHallNotice}
+        />
+      ) : null}
+
+      {journalSheetOpen && !spaOpen && !chestOpen ? (
+        <BeDaJournalSheet
+          open
+          locale={locale}
+          devPreview={journalDevPreview}
+          onClose={() => setJournalSheetOpen(false)}
         />
       ) : null}
 
@@ -903,6 +931,7 @@ function Room({
   onOpenWardrobe,
   onOpenMissions,
   onOpenRoutine,
+  onOpenJournal,
   loiText = null,
   plainRoom = false,
   holdFrame = false,
@@ -927,6 +956,7 @@ function Room({
   onOpenWardrobe: () => void;
   onOpenMissions: () => void;
   onOpenRoutine: () => void;
+  onOpenJournal: () => void;
   loiText?: string | null;
   plainRoom?: boolean;
   holdFrame?: boolean;
@@ -1070,6 +1100,21 @@ function Room({
         <i className="beda-plant-leaf" style={{ left: 28, top: 14, transform: "rotate(36deg)" }} />
         <i className="beda-plant-pot" />
       </div>
+      {!hideCards ? (
+        <button
+          type="button"
+          className="beda-journal-prop"
+          data-testid="beda-journal-prop"
+          aria-label={t("game.journalAria")}
+          onClick={onOpenJournal}
+        >
+          <img
+            src={mascotAssetUrl("/mascot/props/so_nhat_ky_mo_tren_ban_v2.svg")}
+            alt=""
+            decoding="async"
+          />
+        </button>
+      ) : null}
       {!hideCards ? (
         <button
           type="button"
