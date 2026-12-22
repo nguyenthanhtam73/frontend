@@ -2,7 +2,10 @@
 
 .beda-game {
   --beda-nav-reserve: calc(10px + clamp(58px, 16vw, 72px) + 4px + 18px + 18px + env(safe-area-inset-bottom, 0px));
-  --beda-sheet-max: min(46vh, 300px, max(88px, calc(100dvh - var(--beda-nav-reserve) - 220px)));
+  --beda-hud-clearance: calc(58px + env(safe-area-inset-top, 0px));
+  --beda-room-overlay-z: 1200;
+  --beda-room-sheet-max: min(78dvh, 660px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   position: fixed;
   top: 0;
   left: 0;
@@ -1213,11 +1216,13 @@ button.beda-quest-create {
 
 .beda-care-sheet {
   position: absolute;
-  z-index: 12;
   inset: 0;
+  z-index: var(--beda-room-overlay-z, 1200);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: var(--beda-hud-clearance) 12px calc(var(--beda-nav-reserve) + 12px);
+  box-sizing: border-box;
 }
 
 .beda-care-back {
@@ -1231,8 +1236,8 @@ button.beda-quest-create {
   position: relative;
   z-index: 1;
   width: min(440px, calc(100% - 16px));
-  max-height: min(68vh, 560px);
-  margin-bottom: calc(var(--beda-nav-reserve) + 8px);
+  max-height: var(--beda-room-sheet-max);
+  margin: 0;
   overflow: auto;
   border-radius: 24px;
   background: #fffaf6;
@@ -1498,14 +1503,19 @@ button.beda-chip[data-testid="beda-coins"],
   }
 }
 
-.beda-hall-overlay {
+.beda-hall-overlay,
+.beda-routine-overlay,
+.beda-journal-overlay,
+.beda-cabinet-overlay,
+.beda-progress-overlay {
   position: absolute;
   inset: 0;
-  z-index: 1200;
+  z-index: var(--beda-room-overlay-z, 1200);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
+  padding: var(--beda-hud-clearance) 12px calc(var(--beda-nav-reserve) + 12px);
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.28);
   pointer-events: auto;
 }
@@ -1517,9 +1527,9 @@ button.beda-chip[data-testid="beda-coins"],
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: min(68dvh, 460px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   width: min(440px, calc(100% - 24px));
-  max-height: min(68dvh, 460px);
+  max-height: var(--beda-room-sheet-max);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -1743,25 +1753,13 @@ html.dark .beda-hall {
   }
 }
 
-.beda-routine-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
-  background: rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
-}
-
 .beda-routine-overlay .beda-routine-sheet.beda-sheet {
   position: relative;
   left: auto;
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: min(68dvh, 460px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   width: min(440px, calc(100% - 24px));
   max-height: var(--beda-sheet-max);
   margin: 0;
@@ -1775,13 +1773,8 @@ html.dark .beda-hall {
 }
 
 .beda-routine-overlay .beda-routine-sheet.beda-sheet[data-edit-mode="true"] {
-  --beda-sheet-max: min(80dvh, 660px);
-}
-
-@media (min-width: 768px) {
-  .beda-routine-overlay .beda-routine-sheet.beda-sheet[data-edit-mode="true"] {
-    --beda-sheet-max: min(78dvh, 680px);
-  }
+  --beda-sheet-max: min(82dvh, 700px);
+  max-height: min(82dvh, 700px);
 }
 
 .beda-routine-sheet-top {
@@ -2331,25 +2324,13 @@ html.dark .beda-routine-progress {
   }
 }
 
-.beda-journal-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
-  background: rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
-}
-
 .beda-journal-overlay .beda-journal-sheet.beda-sheet {
   position: relative;
   left: auto;
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: min(72dvh, 520px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   width: min(440px, calc(100% - 24px));
   max-height: var(--beda-sheet-max);
   margin: 0;
@@ -2727,25 +2708,13 @@ html.dark .beda-journal-submit {
   }
 }
 
-.beda-cabinet-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
-  background: rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
-}
-
 .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet {
   position: relative;
   left: auto;
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: min(72dvh, 520px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   width: min(440px, calc(100% - 24px));
   max-height: var(--beda-sheet-max);
   margin: 0;
@@ -3034,25 +3003,13 @@ html.dark .beda-cabinet-link-cta {
   }
 }
 
-.beda-progress-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 0 calc(var(--beda-nav-reserve) + 10px);
-  background: rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
-}
-
 .beda-progress-overlay .beda-progress-sheet.beda-sheet {
   position: relative;
   left: auto;
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: min(72dvh, 540px);
+  --beda-sheet-max: var(--beda-room-sheet-max);
   width: min(440px, calc(100% - 24px));
   max-height: var(--beda-sheet-max);
   margin: 0;
@@ -4396,11 +4353,12 @@ html.dark .beda-progress-retry {
 .beda-chest {
   position: absolute;
   inset: 0;
-  z-index: 7;
+  z-index: var(--beda-room-overlay-z, 1200);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(72px + env(safe-area-inset-top)) 16px calc(var(--beda-nav-reserve) + 16px);
+  padding: var(--beda-hud-clearance) 16px calc(var(--beda-nav-reserve) + 16px);
+  box-sizing: border-box;
 }
 
 .beda-chest-shade {
@@ -4618,7 +4576,7 @@ html.dark .beda-chest-plus,
 
 .beda-sheet {
   position: absolute;
-  z-index: 7;
+  z-index: 1201;
   left: 50%;
   bottom: calc(var(--beda-nav-reserve) + 10px);
   width: min(440px, calc(100% - 24px));
@@ -4630,11 +4588,11 @@ html.dark .beda-chest-plus,
 
 .beda-wardrobe-backdrop {
   position: absolute;
-  z-index: 6;
+  z-index: var(--beda-room-overlay-z, 1200);
   inset: 0;
   border: 0;
   padding: 0;
-  background: transparent;
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .beda-sheet-grab {
@@ -4828,9 +4786,9 @@ html.dark .beda-chest-plus,
    The preview stays above furniture (36/48) inside the scene. The sheet is a
    sibling of the scene, so it still covers the plant and the sink. */
 .beda-game[data-tab="wardrobe"] .beda-hero-wrap {
-  top: calc(58px + env(safe-area-inset-top));
+  top: var(--beda-hud-clearance);
   bottom: auto;
-  height: calc(46vh - 58px - env(safe-area-inset-top));
+  height: min(30dvh, 240px);
   width: min(300px, 82vw);
   z-index: 56;
   justify-content: center;
@@ -4876,12 +4834,12 @@ html.dark .beda-chest-plus,
 }
 
 .beda-game[data-tab="wardrobe"] .beda-sheet {
-  top: 46vh;
+  top: auto;
   right: 12px;
-  bottom: calc(var(--beda-nav-reserve) + 8px);
+  bottom: calc(var(--beda-nav-reserve) + 12px);
   left: 12px;
   width: auto;
-  max-height: none;
+  max-height: var(--beda-room-sheet-max);
   transform: none;
   overflow: auto;
   touch-action: pan-y;
@@ -5088,10 +5046,17 @@ html.dark .beda-chest-plus,
   animation: beda-nav-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+@media (min-width: 640px) {
+  .beda-game {
+    --beda-room-sheet-max: min(76dvh, 720px);
+    --beda-sheet-max: var(--beda-room-sheet-max);
+  }
+}
+
 @media (min-width: 768px) {
   .beda-game {
     --beda-nav-reserve: calc(10px + 80px + 4px + 20px + 18px + env(safe-area-inset-bottom, 0px));
-    --beda-sheet-max: min(300px, max(88px, calc(100dvh - var(--beda-nav-reserve) - 220px)));
+    --beda-hud-clearance: calc(72px + env(safe-area-inset-top, 0px));
   }
 
   .beda-hero-wrap {
