@@ -104,7 +104,9 @@ function fadeCoveredControls(frame: HTMLElement, bodies: readonly ScreenBox[], v
 }
 
 function lobbySheetOpen(frame: HTMLElement): boolean {
-  return !!frame.closest(".beda-game")?.querySelector(".beda-care-sheet, .beda-sheet, .beda-chest");
+  return !!frame.closest(".beda-game")?.querySelector(
+    ".beda-care-sheet, .beda-routine-overlay, .beda-sheet, .beda-chest",
+  );
 }
 
 function placeLobby(

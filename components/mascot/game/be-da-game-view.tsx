@@ -20,6 +20,10 @@ import { GameIcon, IconBack, type GameIconName } from "@/components/mascot/game/
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
+import { BeDaRoutineSheet } from "@/components/mascot/game/be-da-routine-sheet";
+import type { QuickSkinPick } from "@/lib/mascot/game/beda-routine-create";
+import type { SkinProfileResponse } from "@/lib/types/profile";
+import type { RoutineDTO } from "@/lib/types/routine";
 import { LOBBY_PLAYER_SPOT } from "@/lib/mascot/game/lobby";
 import {
   defaultLobbyNickname,
@@ -49,7 +53,6 @@ import { useRoomWalk } from "@/components/mascot/game/use-room-walk";
 import { rememberRoomHint, roomHintFresh } from "@/lib/mascot/game/room-walk";
 import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
-import { localePath } from "@/lib/mascot/game/path";
 import { ROOM_SPAWN, ROOM_WALK_MASK } from "@/lib/mascot/game/room-walk";
 import type { ShellSnapshot } from "@/lib/game/core/types";
 import type { SkyPeriod } from "@/lib/mascot/game/sky";
@@ -102,8 +105,19 @@ export function BeDaGameView({
   soundOn,
   quests,
   careSteps,
+  routineData = null,
+  routineLoading = false,
+  skinProfile = null,
+  profileLoading = false,
+  routineTickError = null,
+  pendingRoutineStepIds,
+  routineCreateLoading = false,
+  routineCreateError = null,
+  skinTypeHint = null,
+  onCreateRoutine,
   onToggleCareStep,
   onFinishCareSteps,
+  routineSheetInitiallyOpen = false,
   bubbleKind,
   progress,
   showPrettyLine,
@@ -193,8 +207,20 @@ export function BeDaGameView({
   soundOn: boolean;
   quests: GameQuest[];
   careSteps?: readonly CareStep[];
+  routineData?: RoutineDTO | null;
+  routineLoading?: boolean;
+  skinProfile?: SkinProfileResponse | null;
+  profileLoading?: boolean;
+  routineTickError?: string | null;
+  pendingRoutineStepIds?: ReadonlySet<string>;
+  routineCreateLoading?: boolean;
+  routineCreateError?: string | null;
+  skinTypeHint?: string | null;
+  onCreateRoutine?: (pick?: QuickSkinPick) => void | Promise<void>;
   onToggleCareStep?: (step: CareStep) => void;
   onFinishCareSteps?: () => void;
+  /** Dev/screenshots: open the routine sheet on first paint. */
+  routineSheetInitiallyOpen?: boolean;
   bubbleKind: GameBubbleKind;
   progress: number | null;
   showPrettyLine: boolean;
@@ -310,7 +336,7 @@ export function BeDaGameView({
     };
   };
   const rootRef = useRef<HTMLDivElement>(null);
-  const [careSheet, setCareSheet] = useState(false);
+  const [routineSheetOpen, setRoutineSheetOpen] = useState(routineSheetInitiallyOpen);
   const [coinGoal, setCoinGoal] = useState<number | null>(null);
   const [coinGold, setCoinGold] = useState(false);
   const ticking = useCoinTicker(coinsValue, coinGoal);
@@ -333,7 +359,7 @@ export function BeDaGameView({
     if (closingWardrobe.current) return true;
     if (tabAfterWardrobeClose(draft, equipped, onLook) === "wardrobe") return false;
     closingWardrobe.current = true;
-    setCareSheet(false);
+    setRoutineSheetOpen(false);
     setMissionSheet(false);
     onTab("care");
     const marked = (history.state as { bedaWardrobe?: boolean } | null)?.bedaWardrobe === true;
@@ -519,9 +545,14 @@ export function BeDaGameView({
           loiText={loiText}
           onOpenMissions={() => {
             sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
-            setCareSheet(false);
+            setRoutineSheetOpen(false);
             onTab("quests");
             setMissionSheet(true);
+          }}
+          onOpenRoutine={() => {
+            setMissionSheet(false);
+            onTab("care");
+            setRoutineSheetOpen(true);
           }}
         />
       )}
@@ -666,6 +697,26 @@ export function BeDaGameView({
         />
       ) : null}
 
+      {routineSheetOpen && !spaOpen && !chestOpen ? (
+        <BeDaRoutineSheet
+          open
+          locale={locale}
+          routine={routineData ?? null}
+          routineLoading={routineLoading}
+          profile={skinProfile}
+          profileLoading={profileLoading}
+          tickError={routineTickError}
+          pendingStepIds={pendingRoutineStepIds}
+          createLoading={routineCreateLoading}
+          createError={routineCreateError}
+          skinTypeHint={skinTypeHint}
+          onClose={() => setRoutineSheetOpen(false)}
+          onToggleStep={(step) => onToggleCareStep?.(step)}
+          onFinishSession={() => onFinishCareSteps?.()}
+          onCreate={(pick) => onCreateRoutine?.(pick)}
+        />
+      ) : null}
+
       {missionSheet && !spaOpen && !chestOpen ? (
         <div className="beda-care-sheet" role="dialog" aria-modal="true" aria-label={t("game.questTitle")} data-testid="beda-mission-sheet">
           <button
@@ -761,69 +812,6 @@ export function BeDaGameView({
         </div>
       ) : null}
 
-      {careSheet && !spaOpen ? (
-        <div className="beda-care-sheet" role="dialog" aria-modal="true" aria-label={t("game.care")} data-testid="beda-care-sheet">
-          <button type="button" className="beda-care-back" aria-label={t("game.careClose")} onClick={() => setCareSheet(false)} />
-          <div className="beda-care-card">
-            <div className="beda-care-head">
-              <h2>{t("game.care")}</h2>
-              <button type="button" onClick={() => setCareSheet(false)}>
-                {t("game.careClose")}
-              </button>
-            </div>
-            {(["morning", "evening"] as const).map((section) => {
-              const rows = (careSteps ?? []).filter((step) => step.section === section);
-              const gate = sessionNote(section);
-              return (
-                <section
-                  key={section}
-                  className={gate.closed ? "beda-session is-closed" : "beda-session"}
-                  data-testid={`beda-session-${section}`}
-                  data-phase={gate.phase}
-                >
-                  <h3>
-                    {t(section === "morning" ? "game.careMorning" : "game.careEvening")}
-                    {gate.note ? <span className="beda-session-note">{gate.note}</span> : null}
-                  </h3>
-                  {rows.length === 0 ? <p className="beda-step-empty">{t("game.stepsEmpty")}</p> : null}
-                  {rows.map((step) => (
-                    <button
-                      key={`${step.section}-${step.id}`}
-                      type="button"
-                      className={step.completed ? "beda-quest-row beda-step is-done" : "beda-quest-row beda-step"}
-                      data-testid="beda-routine-step"
-                      data-section={section}
-                      data-done={step.completed ? "true" : "false"}
-                      disabled={gate.closed}
-                      onClick={() => {
-                        if (gate.closed) return;
-                        onToggleCareStep?.(step);
-                      }}
-                    >
-                      <span className="beda-check">{step.completed ? <GameIcon name="check" className="beda-ico-sm" /> : null}</span>
-                      {step.title}
-                    </button>
-                  ))}
-                </section>
-              );
-            })}
-            <button
-              type="button"
-              className="beda-step-all"
-              data-testid="beda-routine-finish"
-              disabled={(() => {
-                const open = sessionGate("morning").phase === "open" ? "morning" : "evening";
-                const rows = (careSteps ?? []).filter((step) => step.section === open);
-                return rows.length === 0 || rows.every((step) => step.completed);
-              })()}
-              onClick={() => onFinishCareSteps?.()}
-            >
-              {t("game.allDone")}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       <nav className="beda-nav" aria-label={t("name")}>
         {NAV.map((item) => {
           const on = activeNav === item.id;
@@ -839,17 +827,17 @@ export function BeDaGameView({
                 if (item.id === "care" && !spaOpen) {
                   setMissionSheet(false);
                   onTab("care");
-                  setCareSheet(true);
+                  setRoutineSheetOpen(true);
                   return;
                 }
                 if (item.id === "quests" && !spaOpen) {
                   sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
-                  setCareSheet(false);
+                  setRoutineSheetOpen(false);
                   onTab("quests");
                   setMissionSheet(true);
                   return;
                 }
-                setCareSheet(false);
+                setRoutineSheetOpen(false);
                 setMissionSheet(false);
                 onTab(item.id);
               }}
@@ -889,6 +877,7 @@ function Room({
   onOpenLobby,
   onOpenWardrobe,
   onOpenMissions,
+  onOpenRoutine,
   loiText = null,
   plainRoom = false,
   holdFrame = false,
@@ -912,6 +901,7 @@ function Room({
   onOpenLobby: () => void;
   onOpenWardrobe: () => void;
   onOpenMissions: () => void;
+  onOpenRoutine: () => void;
   loiText?: string | null;
   plainRoom?: boolean;
   holdFrame?: boolean;
@@ -1029,8 +1019,16 @@ function Room({
         <i className="beda-bottle" style={{ left: "54%", height: 26, background: "#ffe08a", animationDelay: "0.8s" }} />
         <i className="beda-bottle" style={{ left: "76%", height: 34, background: "#c9b8f2", animationDelay: "1.1s" }} />
       </div>
-      <div className="beda-mirror" aria-hidden />
-      <img className="beda-sink" src={mascotAssetUrl("/mascot/props/sink.svg")} alt="" decoding="async" />
+      <button
+        type="button"
+        className="beda-mirror-sink"
+        data-testid="beda-mirror-sink"
+        aria-label={t("game.mirrorSinkAria")}
+        onClick={onOpenRoutine}
+      >
+        <span className="beda-mirror" aria-hidden />
+        <img className="beda-sink" src={mascotAssetUrl("/mascot/props/sink.svg")} alt="" decoding="async" />
+      </button>
       <div className="beda-bed" aria-hidden>
         <i className="beda-bed-leg is-back-left" />
         <i className="beda-bed-leg is-back-right" />
@@ -1086,13 +1084,14 @@ function Room({
             {summary.morning.total + summary.evening.total === 0 ? (
               <>
                 <p className="beda-quest-empty">{t("game.noSteps")}</p>
-                <a
+                <button
+                  type="button"
                   className="beda-quest-create"
                   data-testid="beda-routine-create"
-                  href={localePath(locale, "/routine")}
+                  onClick={onOpenRoutine}
                 >
                   {t("game.createCare")}
-                </a>
+                </button>
               </>
             ) : (
               (["morning", "evening"] as const).map((section) => {

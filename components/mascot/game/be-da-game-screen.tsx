@@ -2,13 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { BeDaGameView, type GameTab, type GameToast } from "@/components/mascot/game/be-da-game-view";
 import { XuShopScreen } from "@/components/mascot/game/be-da-xu-shop";
 import { useRouter } from "@/i18n/navigation";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { fetchMascot, mascotQueryKey } from "@/lib/api/mascot";
+import { fetchSkinProfile, skinProfileQueryKey } from "@/lib/api/profile";
+import {
+  createGameRoutine,
+  type QuickSkinPick,
+} from "@/lib/mascot/game/beda-routine-create";
+import { skinTypeFromProfile } from "@/lib/routine/step-details";
 import { introResetHref } from "@/lib/mascot/intro";
 import { getAccessToken } from "@/lib/auth-token";
 import { useBeDaView } from "@/lib/hooks/use-mascot";
@@ -101,6 +107,7 @@ const EMPTY_OWNED: readonly string[] = [];
 
 export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }) {
   const locale = useLocale();
+  const tMascot = useTranslations("mascot");
   const router = useRouter();
   const queryClient = useQueryClient();
   const code = roomCode ? normalizeRoomCode(roomCode) : null;
@@ -152,6 +159,24 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     refetchOnMount: "always",
     refetchOnWindowFocus: "always",
   });
+  const skinProfileQuery = useQuery({
+    queryKey: skinProfileQueryKey,
+    queryFn: async () => {
+      try {
+        return await fetchSkinProfile();
+      } catch {
+        return null;
+      }
+    },
+    enabled: hasAuth,
+    staleTime: 60_000,
+    retry: 1,
+    refetchOnWindowFocus: false,
+  });
+  const [routineTickError, setRoutineTickError] = useState<string | null>(null);
+  const [pendingRoutineSteps, setPendingRoutineSteps] = useState<Set<string>>(() => new Set());
+  const [routineCreateLoading, setRoutineCreateLoading] = useState(false);
+  const [routineCreateError, setRoutineCreateError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<GameTab>("care");
   const [soundOn, setSoundOn] = useState(true);
@@ -229,9 +254,13 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     ];
   }, [routineQuery.data]);
   const commitTicks = useCallback(
-    async (next: RoutineDTO) => {
+    async (next: RoutineDTO, stepId?: string) => {
       const previous = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey);
       queryClient.setQueryData(routineTodayQueryKey, next);
+      if (stepId) {
+        setPendingRoutineSteps((cur) => new Set(cur).add(stepId));
+      }
+      setRoutineTickError(null);
       try {
         const saved = await apiPost<RoutineDTO>("/api/v1/routines", routineTickBody(next), { toastOnError: false });
         const stored = saved
@@ -249,9 +278,18 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
       } catch {
         queryClient.setQueryData(routineTodayQueryKey, previous);
+        setRoutineTickError(tMascot("game.routineTickError"));
+      } finally {
+        if (stepId) {
+          setPendingRoutineSteps((cur) => {
+            const out = new Set(cur);
+            out.delete(stepId);
+            return out;
+          });
+        }
       }
     },
-    [queryClient],
+    [queryClient, tMascot],
   );
   const toggleCareStep = useCallback(
     (step: { id: string; section: "morning" | "evening" }) => {
@@ -264,9 +302,39 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           item.id === step.id ? { ...item, completed: !item.completed } : item,
         ),
       };
-      void commitTicks(next);
+      void commitTicks(next, step.id);
     },
     [commitTicks, queryClient, routineQuery.data],
+  );
+  const createRoutineInGame = useCallback(
+    async (quickPick?: QuickSkinPick) => {
+      if (routineCreateLoading) return;
+      setRoutineCreateLoading(true);
+      setRoutineCreateError(null);
+      try {
+        const result = await createGameRoutine({
+          locale,
+          profile: skinProfileQuery.data ?? null,
+          priorRoutine: routineQuery.data ?? null,
+          quickPick,
+        });
+        if (!result.ok) {
+          const message =
+            result.code === "pending"
+              ? tMascot("game.routineCreatePending")
+              : tMascot("game.routineCreateError");
+          setRoutineCreateError(message);
+          return;
+        }
+        queryClient.setQueryData(routineTodayQueryKey, result.routine);
+        await queryClient.invalidateQueries({ queryKey: routineTodayQueryKey });
+        await queryClient.invalidateQueries({ queryKey: skinProfileQueryKey });
+        await queryClient.invalidateQueries({ queryKey: mascotQueryKey });
+      } finally {
+        setRoutineCreateLoading(false);
+      }
+    },
+    [locale, queryClient, routineCreateLoading, routineQuery.data, skinProfileQuery.data, tMascot],
   );
   const finishCareSteps = useCallback(() => {
     const current = queryClient.getQueryData<RoutineDTO>(routineTodayQueryKey) ?? routineQuery.data;
@@ -571,6 +639,16 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       soundOn={soundOn}
       quests={quests}
       careSteps={careSteps}
+      routineData={routineQuery.data ?? null}
+      routineLoading={routineQuery.isLoading}
+      skinProfile={skinProfileQuery.data ?? null}
+      profileLoading={skinProfileQuery.isLoading}
+      routineTickError={routineTickError}
+      pendingRoutineStepIds={pendingRoutineSteps}
+      routineCreateLoading={routineCreateLoading}
+      routineCreateError={routineCreateError}
+      skinTypeHint={skinTypeFromProfile(skinProfileQuery.data) ?? null}
+      onCreateRoutine={createRoutineInGame}
       onToggleCareStep={toggleCareStep}
       onFinishCareSteps={finishCareSteps}
       bubbleKind={gameBubbleKind(quests)}
