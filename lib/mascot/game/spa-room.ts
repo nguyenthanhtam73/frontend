@@ -285,30 +285,69 @@ export type SpaPlateFit = {
  * A wide frame (aspect ≥ 1.2) uses the 1600×1000 landscape plate. Anything
  * taller uses the portrait plate, whole.
  */
+/** True when the free stage rectangle should use the wide room plate. */
+export function spaStageLandscape(availWidth: number, availHeight: number): boolean {
+  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
+  const availH = Number.isFinite(availHeight) ? Math.max(1, availHeight) : 1;
+  if (availW === 0) return false;
+  return availW / availH >= SPA_LANDSCAPE_ASPECT;
+}
+
+/**
+ * Largest plate that fits inside the free rectangle without cropping (contain).
+ * Prefer {@link coverSpaPlate} for the live room stage.
+ */
 export function fitSpaPlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
   const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
   const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
   if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
-  const wide = landscape ?? availW / availH >= SPA_LANDSCAPE_ASPECT;
+  const wide = landscape ?? spaStageLandscape(availW, availH);
   const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
   const width = Math.min(availW, availH * aspect);
   return { width, height: width / aspect, landscape: wide };
 }
 
-/**
- * The fitted plate fills the free box. This share leaves the header, the tree
- * line, and the bottom bar on one screen at phone and iPad size.
- */
-export const SPA_ROOM_COMPACT = 0.76;
+/** Smallest zoom that keeps a cover-sized plate filling the viewport on both axes. */
+export const SPA_MIN_COVER = 1;
 
-export function compactSpaPlate(fit: SpaPlateFit): SpaPlateFit {
-  if (fit.width <= 0 || fit.height <= 0) return fit;
-  return {
-    width: fit.width * SPA_ROOM_COMPACT,
-    height: fit.height * SPA_ROOM_COMPACT,
-    landscape: fit.landscape,
-  };
+export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
+  return SPA_MIN_COVER * Math.max(viewW / Math.max(1, plateW), viewH / Math.max(1, plateH));
 }
+
+/**
+ * Room plate sized to cover the header and bottom-bar inset. One dimension matches
+ * the free box; the other extends so pan/zoom can reach the rest of the art.
+ */
+export function coverSpaPlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
+  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
+  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
+  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
+  const wide = landscape ?? spaStageLandscape(availW, availH);
+  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
+  let width: number;
+  let height: number;
+  if (availW / Math.max(1, availH) >= aspect) {
+    height = availH;
+    width = height * aspect;
+  } else {
+    width = availW;
+    height = width / aspect;
+  }
+  return { width, height, landscape: wide };
+}
+
+/** Foot depth for the shared DaDiary pot (portrait plate anchor ~68%). */
+export const SPA_TREE_FOOT_Y = 0.68;
+
+/** Landscape plate anchor (~62% top in CSS). */
+export const SPA_TREE_FOOT_Y_LANDSCAPE = 0.62;
+
+export function spaTreeFootY(landscape: boolean): number {
+  return landscape ? SPA_TREE_FOOT_Y_LANDSCAPE : SPA_TREE_FOOT_Y;
+}
+
+/** Default spawn on the open rug, left of the tree. */
+export const SPA_DEFAULT_SPAWN = { x: 0.28, y: 0.88 } as const;
 
 /** True when a tick adds or removes a member, so the header should reread member_count. */
 export function spaMembershipChanged(

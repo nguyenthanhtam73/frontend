@@ -9,6 +9,7 @@ import { TreeGiftBox } from "@/components/mascot/game/be-da-gift-box";
 import { Link } from "@/i18n/navigation";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { formatRoomCoins } from "@/lib/mascot/game/room-shared";
+import { spaStackZ, spaTreeFootY } from "@/lib/mascot/game/spa-room";
 import {
   TREE_STAGE_NAMES,
   nextTreeReward,
@@ -51,6 +52,7 @@ export function RoomTreeProvider({
   roomCode = null,
   daysLeft = null,
   onOpenBag,
+  spaLandscape = false,
   children,
 }: {
   panel: RoomTreePanel | null;
@@ -60,9 +62,11 @@ export function RoomTreeProvider({
   /** Days until the room ends. Null when the server did not send an end. */
   daysLeft?: number | null;
   onOpenBag?: () => void;
+  /** Phòng bạn bè wide plate — pot anchor and stack depth use 62% not 68%. */
+  spaLandscape?: boolean;
   children: ReactNode;
 }) {
-  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft);
+  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft, spaLandscape);
   return <TreeChromeContext.Provider value={chrome}>{children}</TreeChromeContext.Provider>;
 }
 
@@ -101,6 +105,7 @@ function useTreeChrome(
   roomCode: string | null,
   onOpenBag: (() => void) | undefined,
   daysLeft: number | null,
+  spaLandscape: boolean,
 ): TreeChrome {
   const t = useTranslations("mascot");
   const [open, setOpen] = useState(startOpen);
@@ -135,6 +140,7 @@ function useTreeChrome(
   return {
     plant: (
       <TreeArt
+        footY={spaTreeFootY(spaLandscape)}
         stage={shown.stage}
         nextStage={tree.stage}
         frame={frame}
@@ -321,6 +327,7 @@ function TreeWaterLine({ count, rest, late }: { count: string; rest: string; lat
 }
 
 function TreeArt({
+  footY,
   stage,
   nextStage,
   frame,
@@ -336,6 +343,7 @@ function TreeArt({
   status,
   gift,
 }: {
+  footY: number;
   stage: number;
   nextStage: number;
   frame: TreeFrame | null;
@@ -354,7 +362,14 @@ function TreeArt({
   const plant = frame?.plant ?? { scaleX: 1, scaleY: 1, opacity: 1 };
   const showNext = frame != null && frame.nextPlant.opacity > 0.02 && nextStage !== stage;
   return (
-    <div className="beda-tree-spot" data-testid="beda-tree-spot" data-stage={stage} data-open={open ? "1" : "0"} data-bloom={sparkle || softGlow ? "1" : "0"}>
+    <div
+      className="beda-tree-spot"
+      data-testid="beda-tree-spot"
+      data-stage={stage}
+      data-open={open ? "1" : "0"}
+      data-bloom={sparkle || softGlow ? "1" : "0"}
+      style={{ zIndex: spaStackZ(footY) }}
+    >
       {toast && toastOpacity > 0.02 ? (
         <p className="beda-tree-toast" data-testid="beda-tree-toast" style={{ opacity: toastOpacity }}>
           {toast}

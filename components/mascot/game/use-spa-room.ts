@@ -45,6 +45,7 @@ import {
   spaHeadCount,
   spaMembershipChanged,
   spaRoomProblem,
+  spaStageLandscape,
   type RoomClientFrame,
   type RoomClock,
   type RoomEvent,
@@ -54,15 +55,22 @@ import {
   type SpaNotice,
 } from "@/lib/mascot/game/spa-room";
 
-/** Viewport wider than 1.2 uses the landscape room plate. */
+/** Stage aspect inside spa chrome (header + bottom bar), not raw window size. */
 export function useLandscapeRoom(): boolean {
   const [on, setOn] = useState(false);
   useLayoutEffect(() => {
-    const media = window.matchMedia("(min-aspect-ratio: 1.2)");
-    const apply = () => setOn(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    const measure = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const nav = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--beda-nav-reserve")) || 112;
+      const top = 68;
+      const bottom = nav + 8 + 44 + 8;
+      const availH = Math.max(1, h - top - bottom);
+      setOn(spaStageLandscape(w, availH));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
   return on;
 }

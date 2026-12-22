@@ -19,8 +19,10 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
-  compactSpaPlate,
-  fitSpaPlate,
+  coverSpaPlate,
+  SPA_DEFAULT_SPAWN,
+  spaMinScale,
+  type SpaPlateFit,
   nameTagDrop,
   soloNameHug,
   SPA_LANDSCAPE_BOUNDS,
@@ -709,17 +711,17 @@ export function useSpaMotion(input: {
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
   /** False while the entry card is up, so the floor loop starts once the stage exists. */
   enabled?: boolean;
-  /** 1600×1000 plate and its walk bounds. */
-  landscape?: boolean;
+  /** Notified when the plate fit or landscape mode changes (stage aspect, not window). */
+  onPlateFit?: (fit: SpaPlateFit) => void;
 }) {
   const guestsProp = useRef(input.guests ?? []);
   const youProp = useRef(input.you ?? null);
   const onWalk = useRef(input.onWalk);
-  const landscapeProp = useRef(input.landscape === true);
+  const onPlateFit = useRef(input.onPlateFit);
   guestsProp.current = input.guests ?? [];
   youProp.current = input.you ?? null;
   onWalk.current = input.onWalk;
-  landscapeProp.current = input.landscape === true;
+  onPlateFit.current = input.onPlateFit;
 
   const api = useRef({
     zoomBy(factor: number) {
@@ -738,12 +740,9 @@ export function useSpaMotion(input: {
     let follow = true;
     let pull = false;
     let reduced = reducedMotion();
-    const bounds = landscapeProp.current ? SPA_LANDSCAPE_BOUNDS : SPA_BOUNDS;
-    // Stand to the side of the rug so the shared tree in the middle stays visible.
-    const start = youProp.current ?? {
-      x: bounds.minX + (bounds.maxX - bounds.minX) * 0.18,
-      y: bounds.maxY,
-    };
+    let landscape = false;
+    const walkBounds = () => (landscape ? SPA_LANDSCAPE_BOUNDS : SPA_BOUNDS);
+    const start = youProp.current ?? SPA_DEFAULT_SPAWN;
     const walker = createWalker(start);
     let last = performance.now();
     let frameId = 0;
@@ -762,7 +761,14 @@ export function useSpaMotion(input: {
     let holdTimer = 0;
     let downPoint = { x: 0, y: 0 };
 
-    const boundsNow = () => (landscapeProp.current ? SPA_LANDSCAPE_BOUNDS : SPA_BOUNDS);
+    const moveDest = ensureDomMoveDest(stage);
+    let destAnchor: { x: number; y: number } | null = null;
+    let rippleKey = 0;
+    const syncMoveDest = (replay?: boolean) => {
+      if (replay) rippleKey += 1;
+      const point = destAnchor && walker.goal ? destAnchor : null;
+      paintDomMoveDest(moveDest, point, { reduced, rippleKey: replay ? rippleKey : undefined });
+    };
 
     const chrome = () => {
       const head = frame.querySelector<HTMLElement>(".beda-spa-head");
@@ -777,19 +783,27 @@ export function useSpaMotion(input: {
       const pad = chrome();
       const availW = Math.max(0, frame.clientWidth - pad.left - pad.right);
       const availH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
-      const plate = compactSpaPlate(fitSpaPlate(availW, availH, landscapeProp.current));
+      const plate = coverSpaPlate(availW, availH);
+      landscape = plate.landscape;
       if (plate.width > 0 && plate.height > 0) {
         view.style.width = `${plate.width}px`;
         view.style.height = `${plate.height}px`;
         view.style.backgroundSize = "100% 100%";
         view.style.backgroundPosition = "center";
+        onPlateFit.current?.(plate);
       }
       return pad;
     };
 
     const apply = () => {
       const pad = fitPlate();
-      if (cam.scale < 1) cam = { ...cam, scale: 1 };
+      const minScale = spaMinScale(
+        Math.max(0, frame.clientWidth - pad.left - pad.right),
+        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
+        view.offsetWidth || 1,
+        view.offsetHeight || 1,
+      );
+      if (cam.scale < minScale) cam = { ...cam, scale: minScale };
       cam = clampCamera(cam, frame.clientWidth, frame.clientHeight, view.offsetWidth || 1, view.offsetHeight || 1, pad);
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
@@ -829,7 +843,7 @@ export function useSpaMotion(input: {
           x: (local.x - stage.offsetLeft) / (stage.offsetWidth || 1),
           y: (local.y - stage.offsetTop) / (stage.offsetHeight || 1),
         },
-        boundsNow(),
+        walkBounds(),
       );
     };
 
@@ -841,15 +855,24 @@ export function useSpaMotion(input: {
         const sy = Math.sign(point.y - mat.y) || 1;
         point = clampPoint(
           { x: mat.x + sx * mat.rx * 1.08, y: mat.y + sy * mat.ry * 1.08 },
-          boundsNow(),
+          walkBounds(),
         );
       }
+      destAnchor = point;
+      syncMoveDest(true);
       walker.goal = point;
       owned = true;
     };
 
     api.current.zoomBy = (factor) => {
-      cam = zoomAt(cam, factor, frame.clientWidth / 2, frame.clientHeight / 2, 1);
+      const pad = chrome();
+      const minScale = spaMinScale(
+        Math.max(0, frame.clientWidth - pad.left - pad.right),
+        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
+        view.offsetWidth || 1,
+        view.offsetHeight || 1,
+      );
+      cam = zoomAt(cam, factor, frame.clientWidth / 2, frame.clientHeight / 2, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
     };
@@ -863,7 +886,9 @@ export function useSpaMotion(input: {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const speed = lobbyWorldSpeed(stage.offsetWidth || 1, 1);
-      Object.assign(walker, stepWalker(walker, dt, obstacle(now), boundsNow(), reduced, speed, true));
+      Object.assign(walker, stepWalker(walker, dt, obstacle(now), walkBounds(), reduced, speed, true));
+      if (!walker.goal) destAnchor = null;
+      syncMoveDest();
       const server = youProp.current;
       if (server && (!seenServer || Math.hypot(server.x - seenServer.x, server.y - seenServer.y) > 0.0008)) {
         seenServer = { x: server.x, y: server.y };
@@ -1039,7 +1064,14 @@ export function useSpaMotion(input: {
       if (!(event.target as HTMLElement).closest(".beda-spa-view, .beda-spa-stage")) return;
       event.preventDefault();
       const box = frame.getBoundingClientRect();
-      cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, 1);
+      const pad = chrome();
+      const minScale = spaMinScale(
+        Math.max(0, frame.clientWidth - pad.left - pad.right),
+        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
+        view.offsetWidth || 1,
+        view.offsetHeight || 1,
+      );
+      cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
     };
@@ -1081,7 +1113,14 @@ export function useSpaMotion(input: {
         const midX = (a!.x + b!.x) / 2;
         const midY = (a!.y + b!.y) / 2;
         const box = frame.getBoundingClientRect();
-        cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, 1);
+        const pad = chrome();
+        const minScale = spaMinScale(
+          Math.max(0, frame.clientWidth - pad.left - pad.right),
+          Math.max(0, frame.clientHeight - pad.top - pad.bottom),
+          view.offsetWidth || 1,
+          view.offsetHeight || 1,
+        );
+        cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, minScale);
         cam = { ...cam, x: cam.x + midX - pinch.x, y: cam.y + midY - pinch.y };
         pinch = { dist, x: midX, y: midY };
         follow = false;
@@ -1126,6 +1165,7 @@ export function useSpaMotion(input: {
       frame.removeEventListener("pointerup", up);
       frame.removeEventListener("pointercancel", up);
       media.removeEventListener("change", onReduce);
+      paintDomMoveDest(moveDest, null, { reduced });
     };
   }, [input.frameRef, input.viewRef, input.stageRef, input.enabled]);
 

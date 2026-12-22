@@ -4276,9 +4276,15 @@ html.dark .beda-progress-retry {
 }
 
 .beda-spa .beda-zoom button {
+  min-width: 44px;
+  min-height: 44px;
   background: #fff6ee;
   color: #3a2a24;
   box-shadow: 0 3px 0 rgba(40, 24, 16, 0.28);
+}
+
+.beda-spa-floor .beda-move-dest {
+  z-index: 500;
 }
 
 .beda-zoom button {
@@ -5611,8 +5617,8 @@ html.dark .beda-chest-plus,
 /* Group spa room. A small skin-care room: mat, cucumber, jars. Not a tea table. */
 
 .beda-spa {
-  /* Share of the plate width. Figures shrink with the contained room. */
-  --beda-spa-friend: 18%;
+  /* Room-relative figure width on the walk layer (cqw of .beda-spa-floor). */
+  --beda-spa-friend: 24cqw;
   --beda-tag-max: 9rem;
   position: absolute;
   inset: 0;
@@ -6107,7 +6113,7 @@ html.dark .beda-chest-plus,
 .beda-spa-person {
   position: absolute;
   display: flex;
-  width: min(84px, calc(var(--beda-spa-friend) * var(--scale, 1)));
+  width: calc(var(--beda-spa-friend) * var(--scale, 1));
   flex-direction: column;
   align-items: center;
   transform: translate(-50%, -100%);
@@ -7202,8 +7208,12 @@ html.dark .beda-chest-plus,
   left: 8px;
   right: 8px;
   bottom: calc(var(--beda-nav-reserve, 120px) + 8px);
-  max-height: min(68dvh, calc(100% - 96px));
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   overflow-x: hidden;
   overflow-y: auto;
   border-radius: 22px;
@@ -7607,12 +7617,11 @@ html.dark .beda-chest-plus,
 
 .beda-spa-floor .beda-tree-spot {
   position: absolute;
-  /* People use z-index = foot y × 1000, so 10000 stays above every character. */
-  z-index: 10000;
   left: 50%;
-  top: 58%;
+  top: 68%;
   bottom: auto;
-  width: 128px;
+  width: 26cqw;
+  max-width: 220px;
   height: auto;
   transform: translate(-50%, -100%);
   pointer-events: auto;
@@ -7620,7 +7629,7 @@ html.dark .beda-chest-plus,
 
 .beda-tree-hit {
   display: flex;
-  width: 128px;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   border: 0;
@@ -7635,8 +7644,9 @@ html.dark .beda-chest-plus,
 
 .beda-tree-status {
   position: absolute;
-  z-index: 10000;
-  top: calc(100% + 2px);
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  top: auto;
   left: 50%;
   translate: -50% 0;
   box-sizing: border-box;
@@ -7693,8 +7703,8 @@ html.dark .beda-chest-plus,
 
 .beda-tree-art {
   position: relative;
-  width: 128px;
-  height: 166px;
+  width: 100%;
+  aspect-ratio: 128 / 166;
 }
 
 .beda-tree-plant {

@@ -116,6 +116,11 @@ describe("move destination marker", () => {
     assert.match(roomWalkSrc, /syncMoveDest\(travel, true\)/);
     assert.match(lobbyMotionSrc, /ensureDomMoveDest\(world\)/);
     assert.match(lobbyMotionSrc, /syncMoveDest\(true\)/);
+    assert.match(lobbyMotionSrc, /ensureDomMoveDest\(stage\)/);
+    assert.match(lobbyMotionSrc, /coverSpaPlate/);
+    assert.match(lobbyMotionSrc, /onPlateFit\.current = input\.onPlateFit/);
+    const spaMotionBlock = lobbyMotionSrc.slice(lobbyMotionSrc.indexOf("export function useSpaMotion"));
+    assert.doesNotMatch(spaMotionBlock, /enabled, input\.onPlateFit\]/);
     assert.match(pixiSrc, /paintPixiMoveDest/);
     assert.match(pixiSrc, /routeEndpoint/);
   });
