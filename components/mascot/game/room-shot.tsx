@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
+import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
+import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
 import type { RoutineDTO } from "@/lib/types/routine";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
@@ -28,27 +30,16 @@ const MOCK_ROUTINE: RoutineDTO = {
   ],
 };
 
-export function RoomShot() {
-  const [state, setState] = useState<"empty" | "filled">("empty");
-  const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [width, setWidth] = useState<number | null>(null);
-  const [height, setHeight] = useState<number | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setState(params.get("routine") === "filled" ? "filled" : "empty");
-    setOpen(params.get("open") === "1" || params.get("sheet") === "1");
-    setTheme(params.get("theme") === "dark" ? "dark" : "light");
-    const w = params.get("w");
-    const h = params.get("h");
-    if (w) setWidth(Number(w));
-    if (h) setHeight(Number(h));
-  }, []);
+export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
+  const { state, open, initiallyEdit, theme, width, height } = dev;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "";
+    };
   }, [theme]);
 
   useEffect(() => {
@@ -92,6 +83,8 @@ export function RoomShot() {
           skinProfile={null}
           profileLoading={false}
           routineSheetInitiallyOpen={open}
+          routineSheetInitiallyEdit={initiallyEdit}
+          onSaveRoutineEdit={async () => true}
           bubbleKind="washed"
           progress={null}
           showPrettyLine={false}

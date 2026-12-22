@@ -1608,7 +1608,7 @@ html.dark .beda-hall {
   z-index: 1;
   --beda-sheet-max: min(68dvh, 460px);
   width: min(440px, calc(100% - 24px));
-  max-height: min(68dvh, 460px);
+  max-height: var(--beda-sheet-max);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -1617,6 +1617,16 @@ html.dark .beda-hall {
   border-radius: 22px;
   color: #2b1e16;
   background: #fffaf5;
+}
+
+.beda-routine-overlay .beda-routine-sheet.beda-sheet[data-edit-mode="true"] {
+  --beda-sheet-max: min(80dvh, 660px);
+}
+
+@media (min-width: 768px) {
+  .beda-routine-overlay .beda-routine-sheet.beda-sheet[data-edit-mode="true"] {
+    --beda-sheet-max: min(78dvh, 680px);
+  }
 }
 
 .beda-routine-sheet-top {
@@ -1656,11 +1666,20 @@ html.dark .beda-hall {
   box-shadow: 0 2px 8px rgba(43, 30, 22, 0.12);
 }
 
+.beda-routine-switch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .beda-routine-progress {
   margin: 8px 0 0;
   font-size: 13px;
   font-weight: 800;
   color: #2f9e96;
+}
+
+.beda-routine-progress-below-tabs {
+  margin: 10px 0 4px;
 }
 
 .beda-routine-sheet-body {
@@ -1786,16 +1805,368 @@ html.dark .beda-hall {
   cursor: default;
 }
 
+.beda-routine-retry {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: 2px solid #2f9e96;
+  border-radius: 999px;
+  background: #fffaf5;
+  color: #1c6b66;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #c5e8e4;
+  cursor: pointer;
+}
+
+.beda-routine-retry:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.beda-routine-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.beda-routine-edit-trigger {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #5fb8af;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c6b66;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-editing-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e4f5f2;
+  color: #1c6b66;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.beda-routine-edit-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beda-routine-edit-row-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px 44px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.beda-routine-edit-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid #e8d9cc;
+  border-radius: 12px;
+  background: #fff;
+  color: #2b1e16;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.beda-routine-edit-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid #c9b8a8;
+  border-radius: 12px;
+  background: #fff;
+  color: #2b1e16;
+  cursor: pointer;
+}
+
+.beda-routine-edit-ico {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.beda-routine-edit-act:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.beda-routine-edit-act.is-danger {
+  border-color: #e8a8a8;
+  color: #a33;
+  background: #fff5f5;
+}
+
+.beda-routine-edit-add {
+  margin-top: 12px;
+}
+
+.beda-routine-edit-quick {
+  margin-bottom: 10px;
+}
+
+.beda-routine-edit-add-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.beda-routine-edit-add-row .beda-routine-edit-input {
+  flex: 1 1 160px;
+}
+
+.beda-routine-edit-add-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #5fb8af;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-edit-add-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.beda-routine-edit-limit {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.beda-routine-edit-foot {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.beda-routine-edit-cancel {
+  min-height: 48px;
+  border: 2px solid #d4c4b8;
+  border-radius: 999px;
+  background: #fff;
+  color: #5c4a3e;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-routine-edit-save {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f9e96;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #1c6b66;
+  cursor: pointer;
+}
+
+.beda-routine-edit-save:disabled,
+.beda-routine-edit-cancel:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 html.dark .beda-routine-overlay .beda-routine-sheet.beda-sheet,
 html.dark .beda-routine-sheet-foot {
-  background: #fffaf5;
-  color: #2b1e16;
+  background: #1c2429;
+  color: #f4ebe2;
+  border-color: #3a454c;
+}
+
+html.dark .beda-routine-sheet-foot {
+  border-top-color: #3a454c;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .beda-routine-overlay .beda-routine-sheet .beda-sheet-head h2,
 html.dark .beda-routine-step-title,
-html.dark .beda-routine-empty p {
-  color: #2b1e16;
+html.dark .beda-routine-empty p,
+html.dark .beda-routine-label {
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-switch {
+  background: #2a3339;
+}
+
+html.dark .beda-routine-switch-btn {
+  color: #c9bcb0;
+}
+
+html.dark .beda-routine-switch-btn.is-on {
+  background: #1c2429;
+  color: #f4ebe2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .beda-routine-switch-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+html.dark .beda-routine-overlay .beda-step {
+  background: #252e34;
+  border: 1px solid #3f4a52;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done {
+  color: #a89f96;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-routine-step-title {
+  color: #a89f96;
+}
+
+html.dark .beda-routine-overlay .beda-step.is-pending {
+  opacity: 0.72;
+}
+
+html.dark .beda-routine-overlay .beda-check {
+  border-color: #5a6a74;
+  background: #12181c;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check {
+  border-color: #5fb8af;
+  background: #1e3836;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-overlay .beda-step-empty,
+html.dark .beda-routine-overlay .beda-session-note {
+  color: #b8aca0;
+}
+
+html.dark .beda-routine-overlay .beda-quest-link {
+  color: #6fd9d0;
+}
+
+html.dark .beda-routine-overlay .beda-sheet-x {
+  background: #3a3238;
+  color: #f0d4dc;
+}
+
+html.dark .beda-routine-create {
+  background: #2f9e96;
+  color: #fff;
+  box-shadow: 0 4px 0 #0d4a46;
+}
+
+html.dark .beda-routine-overlay .beda-step-all {
+  background: #2f9e96;
+  color: #fff;
+}
+
+html.dark .beda-routine-overlay .beda-step-all:disabled {
+  background: #252e34;
+  color: #6fd9d0;
+}
+
+html.dark .beda-routine-muted,
+html.dark .beda-routine-step-why {
+  color: #b8aca0;
+}
+
+html.dark .beda-routine-chip {
+  border-color: #4a565e;
+  background: #252e34;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-chip.is-on {
+  border-color: #5fb8af;
+  background: #1e3836;
+}
+
+html.dark .beda-routine-edit-input {
+  border-color: #4a565e;
+  background: #12181c;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-edit-act {
+  border-color: #4a565e;
+  background: #252e34;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-edit-act.is-danger {
+  border-color: #8a4545;
+  background: #2e1c1c;
+  color: #ffb4b4;
+}
+
+html.dark .beda-routine-edit-trigger {
+  background: #252e34;
+  border-color: #5fb8af;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-editing-pill {
+  background: #1e3836;
+  color: #b8f0ea;
+}
+
+html.dark .beda-routine-retry {
+  background: #1c2429;
+  border-color: #5fb8af;
+  color: #b8f0ea;
+  box-shadow: 0 4px 0 #0d4a46;
+}
+
+html.dark .beda-routine-edit-cancel {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-routine-error {
+  background: #3a2222;
+  border-color: #7a4545;
+  color: #ffc9c9;
+}
+
+html.dark .beda-routine-progress {
+  color: #6fd9d0;
 }
 
 @media (min-width: 768px) {
