@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
+import type { LobbyCount } from "@/lib/mascot/game/lobby-live";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
@@ -13,22 +14,43 @@ import "@/components/mascot/game/be-da-game.css";
 const client = new QueryClient();
 const NO_CLIPS: readonly string[] = [];
 
+const MOCK_HALLS: LobbyCount[] = [
+  { lobby: 1, count: 12, cap: 28, label: "Sảnh 1 · 12/28", has_friend: false },
+  { lobby: 3, count: 8, cap: 28, label: "Sảnh 3 · 8/28", has_friend: true },
+  { lobby: 5, count: 28, cap: 28, label: "Sảnh 5 · 28/28", has_friend: false },
+];
+
 export function LobbyShot() {
   const [open, setOpen] = useState(false);
+  const [picker, setPicker] = useState(false);
   const [tab, setTab] = useState<"lobby" | "care" | "wardrobe" | "quests">("lobby");
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [width, setWidth] = useState<number | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setOpen(params.get("open") === "1");
+    setPicker(params.get("picker") === "1");
     const asked = params.get("tab");
     if (asked === "care" || asked === "wardrobe" || asked === "quests" || asked === "lobby") setTab(asked);
     else if (params.get("card") === "1") setTab("care");
     setTheme(params.get("theme") === "dark" ? "dark" : "light");
+    const w = params.get("w");
+    const h = params.get("h");
+    if (w) setWidth(Number(w));
+    if (h) setHeight(Number(h));
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
+  useEffect(() => {
+    if (width == null && height == null) return;
+    const shell = document.querySelector<HTMLElement>(".beda-game");
+    if (!shell) return;
+    if (width != null) shell.style.width = `${width}px`;
+    if (height != null) shell.style.height = `${height}px`;
+  }, [width, height]);
   const player = resolveBeDaView({
     snapshot: { ...defaultSnapshot(), isDefault: false, mood: "happy" },
     missedDays: 0,
@@ -71,8 +93,11 @@ export function LobbyShot() {
           onLook={() => true}
           activeRoom={{ code: "2W8BX8", name: "2W8BX8", endsAt: "2026-11-30T17:00:00.000Z" }}
           hall={1}
-          hallCount={4}
+          hallCount={12}
           hallCap={28}
+          hallCounts={MOCK_HALLS}
+          hallPickerOpen={picker}
+          lobbyLive
         />
         {open ? <LobbyOpen /> : null}
       </NextIntlClientProvider>

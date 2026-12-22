@@ -38,6 +38,7 @@ import {
  */
 
 export const LOBBY_WS_PATH = "/api/v1/mascot/lobby/ws";
+export const LOBBY_HALLS_PATH = "/api/v1/mascot/lobby/halls";
 export const LOBBY_ACCESS_COOKIE = "dadiary_access_token";
 export const LOBBY_SITE = "dadiary.vn";
 export const LOBBY_CAP = 28;
@@ -80,7 +81,14 @@ export type WirePerson = {
   bubble?: string;
 };
 
-export type LobbyCount = { lobby: number; count: number; cap: number };
+export type LobbyCount = {
+  lobby: number;
+  count: number;
+  cap: number;
+  /** Server label, e.g. `Sảnh 1 · 12/28`. */
+  label?: string;
+  has_friend?: boolean;
+};
 
 export type LobbyEvent = {
   op: "join" | "leave" | "wave" | "heart" | "compliment";
@@ -106,8 +114,8 @@ export type LobbyServerMessage =
       left: string[];
       events: LobbyEvent[];
     }
-  | { op: "lobby_full"; lobby: number; count: number; cap: number }
-  | { op: "error"; code: string }
+  | { op: "lobby_full"; lobby: number; count: number; cap: number; label?: string }
+  | { op: "error"; code: string; retry_after_ms?: number }
   | { op: "bye" }
   | { op: "replaced" }
   | { op: "ignore" };
@@ -142,6 +150,7 @@ export type LobbyClientFrame =
   | { op: "heart"; target?: string }
   | { op: "compliment"; target: string }
   | { op: "switch"; lobby: number }
+  | { op: "switch"; mode: "least_full" }
   | { op: "hide"; hide: string[] }
   | { op: "leave" };
 
@@ -307,7 +316,8 @@ export function encodeLobbyFrame(frame: LobbyClientFrame): string {
       base.target = frame.target;
       break;
     case "switch":
-      base.lobby = frame.lobby;
+      if ("mode" in frame && frame.mode === "least_full") base.mode = "least_full";
+      else if ("lobby" in frame) base.lobby = frame.lobby;
       break;
     case "hide":
       base.hide = frame.hide.filter(isSessionId).slice(0, 64);
@@ -359,7 +369,9 @@ function readCounts(value: unknown): LobbyCount[] {
     const count = num(row.count);
     const cap = num(row.cap);
     if (lobby == null || count == null || cap == null) continue;
-    out.push({ lobby, count, cap });
+    const label = typeof row.label === "string" && row.label.length > 0 ? row.label : undefined;
+    const hasFriend = Boolean(row.has_friend);
+    out.push({ lobby, count, cap, ...(label ? { label } : {}), ...(hasFriend ? { has_friend: true } : {}) });
   }
   return out;
 }
@@ -412,15 +424,24 @@ export function parseLobbyMessage(raw: string): LobbyServerMessage {
         left: Array.isArray(row.left) ? row.left.filter((id): id is string => typeof id === "string") : [],
         events: readEvents(row.events),
       };
-    case "lobby_full":
+    case "lobby_full": {
+      const label = typeof row.label === "string" && row.label.length > 0 ? row.label : undefined;
       return {
         op: "lobby_full",
         lobby: num(row.lobby) ?? 0,
         count: num(row.count) ?? LOBBY_CAP,
         cap: num(row.cap) ?? LOBBY_CAP,
+        ...(label ? { label } : {}),
       };
-    case "error":
-      return { op: "error", code: typeof row.code === "string" ? row.code : "bad_message" };
+    }
+    case "error": {
+      const retry = num(row.retry_after_ms);
+      return {
+        op: "error",
+        code: typeof row.code === "string" ? row.code : "bad_message",
+        ...(retry != null && retry > 0 ? { retry_after_ms: retry } : {}),
+      };
+    }
     case "bye":
       return { op: "bye" };
     case "replaced":
@@ -438,7 +459,7 @@ export function applyLobbyMessage(state: HallSnapshot, message: LobbyServerMessa
       cap: message.cap,
       counts: message.counts,
       people: message.people,
-      fullLobby: state.fullLobby,
+      fullLobby: null,
     };
   }
   if (message.op === "tick") {
@@ -665,6 +686,32 @@ export class LobbyOutbox {
  * at the same moment do not dial back in together.
  * `random` returns a value in [0, 1). Values outside that range are clamped.
  */
+/** Open halls in ascending lobby number (gaps allowed). */
+export function sortedLobbyCounts(counts: readonly LobbyCount[]): LobbyCount[] {
+  return [...counts].sort((a, b) => a.lobby - b.lobby);
+}
+
+export function lobbyCountFor(counts: readonly LobbyCount[], lobby: number): LobbyCount | undefined {
+  return counts.find((item) => item.lobby === lobby);
+}
+
+/** Full halls you cannot switch into. The hall you are in stays selectable. */
+export function lobbyHallFull(row: LobbyCount, currentLobby: number): boolean {
+  return row.count >= row.cap && row.lobby !== currentLobby;
+}
+
+export function switchCooldownSeconds(retryAfterMs: number | undefined): number {
+  if (retryAfterMs == null || !Number.isFinite(retryAfterMs) || retryAfterMs <= 0) return 1;
+  return Math.min(3, Math.max(1, Math.ceil(retryAfterMs / 1000)));
+}
+
+export function parseLobbyHallsBody(data: unknown): LobbyCount[] {
+  if (!data || typeof data !== "object") return [];
+  const root = data as Record<string, unknown>;
+  const payload = root.data && typeof root.data === "object" ? (root.data as Record<string, unknown>) : root;
+  return readCounts(payload.halls);
+}
+
 export function reconnectDelayMs(attempt: number, random: () => number = Math.random): number {
   const base =
     attempt < 0 || !Number.isFinite(attempt)

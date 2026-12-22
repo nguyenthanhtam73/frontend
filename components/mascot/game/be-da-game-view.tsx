@@ -19,12 +19,15 @@ import { BeDaQuestChest, useCoinTicker } from "@/components/mascot/game/be-da-qu
 import { GameIcon, IconBack, type GameIconName } from "@/components/mascot/game/icons";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
+import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
 import { LOBBY_PLAYER_SPOT } from "@/lib/mascot/game/lobby";
 import {
   defaultLobbyNickname,
   lobbyActors,
   type LobbyActor,
+  type LobbyCount,
 } from "@/lib/mascot/game/lobby-live";
+import type { HallNotice } from "@/lib/mascot/game/lobby-hall-ui";
 import { gameDress, isGameClip, isGameHair, isGameOutfit, sameGameLook, tabAfterWardrobeClose, type GameLook, type GamePose } from "@/lib/mascot/game/look";
 import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
 import {
@@ -145,6 +148,15 @@ export function BeDaGameView({
   onWalk = () => undefined,
   onNickname = () => false,
   onSwitchHall = () => undefined,
+  onSwitchLeastFull = () => undefined,
+  hallCounts = [],
+  hallPickerOpen = false,
+  hallSwitching = false,
+  hallSwitchBlocked = false,
+  hallNotice = null,
+  onOpenHallPicker = () => undefined,
+  onCloseHallPicker = () => undefined,
+  onDismissHallNotice = () => undefined,
   spa = null,
   youPose = null,
   onCreateRoom,
@@ -244,6 +256,15 @@ export function BeDaGameView({
   onWalk?: (x: number, y: number) => void;
   onNickname?: (value: string) => boolean;
   onSwitchHall?: (lobby: number) => void;
+  onSwitchLeastFull?: () => void;
+  hallCounts?: readonly LobbyCount[];
+  hallPickerOpen?: boolean;
+  hallSwitching?: boolean;
+  hallSwitchBlocked?: boolean;
+  hallNotice?: HallNotice | null;
+  onOpenHallPicker?: () => void;
+  onCloseHallPicker?: () => void;
+  onDismissHallNotice?: () => void;
   spa?: SpaRoomState | null;
   youPose?: GamePose | null;
   onCreateRoom?: () => void;
@@ -572,10 +593,14 @@ export function BeDaGameView({
           <IconBack />
         </a>
         {showLobby ? (
-          <div className="beda-hall" data-testid="beda-hall">
-            <PersonIcon />
-            {t("game.hall", { lobby: hall, count: shownHallCount, cap: hallCap })}
-          </div>
+          <BeDaHallChip
+            hall={hall}
+            count={shownHallCount}
+            cap={hallCap}
+            label={hallChipLabel(hallCounts, hall, shownHallCount, hallCap)}
+            switching={hallSwitching}
+            onOpen={onOpenHallPicker}
+          />
         ) : (
           <>
             {onOpenShop ? (
@@ -620,6 +645,25 @@ export function BeDaGameView({
         </button>
       </div>
       )}
+
+      {showLobby ? (
+        <BeDaHallPicker
+          open={hallPickerOpen}
+          hall={hall}
+          counts={
+            hallCounts.length > 0
+              ? hallCounts
+              : [{ lobby: hall, count: shownHallCount, cap: hallCap }]
+          }
+          switching={hallSwitching}
+          switchBlocked={hallSwitchBlocked}
+          notice={hallNotice}
+          onClose={onCloseHallPicker}
+          onPickHall={onSwitchHall}
+          onLeastFull={onSwitchLeastFull}
+          onDismissNotice={onDismissHallNotice}
+        />
+      ) : null}
 
       {missionSheet && !spaOpen && !chestOpen ? (
         <div className="beda-care-sheet" role="dialog" aria-modal="true" aria-label={t("game.questTitle")} data-testid="beda-mission-sheet">
@@ -1431,15 +1475,6 @@ function WardrobeThumb({ src, crop }: { src: string; crop: "is-outfit" | "is-hai
         onError={() => setReady(true)}
       />
     </span>
-  );
-}
-
-function PersonIcon() {
-  return (
-    <svg className="beda-ico-sm" viewBox="0 0 32 32" aria-hidden>
-      <circle cx="16" cy="11" r="5" fill="#8fe6df" />
-      <path d="M7 26c1.4-5 4.6-7.5 9-7.5S23.6 21 25 26" fill="#8fe6df" />
-    </svg>
   );
 }
 
