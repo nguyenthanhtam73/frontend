@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
+import { BedaProgressBodySkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { Feature } from "@/lib/premium/features";
 import { useFeatureGate } from "@/lib/premium/use-feature-gate";
@@ -18,6 +19,14 @@ import {
   formatProgressTrendCopy,
   progressOverallSeries,
 } from "@/lib/mascot/game/beda-progress";
+import {
+  BEDA_SHEET_CACHE,
+  bedaSheetAwaitingFirstPayload,
+  bedaSheetUserScope,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import { formatCheckDate } from "@/lib/progress/format-check-date";
 import type { ProgressEntryDTO, ProgressRangeKey, ProgressTimelineDTO } from "@/lib/types/progress";
 
@@ -51,14 +60,26 @@ export function BeDaProgressSheet({
   const [range, setRange] = useState<ProgressRangeKey>("30");
   const [beforeEntryId, setBeforeEntryId] = useState<string | null>(null);
   const [afterEntryId, setAfterEntryId] = useState<string | null>(null);
+  const userId = useAuthStore((s) => s.user?.id);
+  const sheetScope = bedaSheetUserScope(userId);
+  const cacheNs = BEDA_SHEET_CACHE.progressTimeline(range);
+  const cachedTimeline = useMemo(
+    () => readBedaSheetMemoryCache<ProgressTimelineDTO>(cacheNs, sheetScope),
+    [cacheNs, sheetScope],
+  );
 
   const progressQuery = useQuery({
     queryKey: bedaProgressQueryKey(range),
-    queryFn: () => fetchBedaProgressTimeline(range),
-    enabled: open && !devPreview,
-    staleTime: 0,
+    queryFn: async () => {
+      const data = await fetchBedaProgressTimeline(range);
+      writeBedaSheetMemoryCache(cacheNs, data, sheetScope);
+      return data;
+    },
+    enabled: open && !devPreview && !!sheetScope,
+    staleTime: 60_000,
     retry: false,
     refetchOnWindowFocus: false,
+    ...(cachedTimeline ? { initialData: cachedTimeline } : {}),
   });
 
   const timeline = useMemo((): ProgressTimelineDTO | null => {
@@ -68,7 +89,7 @@ export function BeDaProgressSheet({
   }, [devPreview, progressQuery.data]);
 
   const loadError = devPreview?.mode === "load_error" || progressQuery.isError;
-  const loadPending = !devPreview && progressQuery.isLoading;
+  const awaitingPayload = !devPreview && bedaSheetAwaitingFirstPayload(progressQuery.data, loadError);
 
   const entries = timeline?.entries ?? [];
   const photoItems = useMemo(() => flattenProgressPhotos(entries), [entries]);
@@ -101,7 +122,7 @@ export function BeDaProgressSheet({
 
   const sheetView = loadError
     ? "error"
-    : loadPending
+    : awaitingPayload
       ? "loading"
       : contentView === "empty"
         ? "empty"
@@ -151,7 +172,7 @@ export function BeDaProgressSheet({
             </button>
           </div>
           <p className="beda-progress-subtitle">{t("game.progressSubtitle")}</p>
-          {!loadError && !loadPending ? (
+          {!loadError ? (
             <ProgressRangeTabs
               active={range}
               locked={FREE_LOCKED}
@@ -163,13 +184,8 @@ export function BeDaProgressSheet({
         </div>
 
         <div className="beda-progress-sheet-body">
-          {loadPending ? (
-            <div className="beda-progress-skeleton" data-testid="beda-progress-loading">
-              <span className="beda-progress-skeleton-bar" />
-              <span className="beda-progress-skeleton-bar is-short" />
-              <span className="beda-progress-skeleton-photo" />
-              <p className="beda-progress-muted">{t("game.progressLoading")}</p>
-            </div>
+          {awaitingPayload ? (
+            <BedaProgressBodySkeleton />
           ) : loadError ? (
             <div className="beda-progress-error" data-testid="beda-progress-load-error">
               <p>{t("game.progressLoadError")}</p>

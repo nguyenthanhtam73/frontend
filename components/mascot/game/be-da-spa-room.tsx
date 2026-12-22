@@ -190,6 +190,7 @@ export function BeDaSpaRoom({
   const [endedCodeBad, setEndedCodeBad] = useState(false);
   const [boardOpen, setBoardOpen] = useState(boardInitiallyOpen);
   const [boardRows, setBoardRows] = useState<readonly SpaBoardRow[]>(previewBoard ?? []);
+  const [boardLoading, setBoardLoading] = useState(false);
   const [quitAsk, setQuitAsk] = useState(false);
   const [shownGuest, setShownGuest] = useState<string | null>(holdReveal ? revealGuestId : null);
   const [labelFading, setLabelFading] = useState(false);
@@ -294,16 +295,21 @@ export function BeDaSpaRoom({
     setBoardOpen(true);
     if (previewBoard) {
       setBoardRows(previewBoard);
+      setBoardLoading(false);
       return;
     }
     if (onLoadBoard) {
+      setBoardLoading(true);
       try {
         setBoardRows(await onLoadBoard());
         return;
       } catch {
         /* Fall back to whoever is already in the room. */
+      } finally {
+        setBoardLoading(false);
       }
     }
+    setBoardLoading(false);
     setBoardRows(
       rankCareStreaks([
         { nickname: room.youNickname || t("game.you"), careStreak: youStreak },
@@ -712,6 +718,7 @@ export function BeDaSpaRoom({
           player={player}
           look={look}
           locale={locale}
+          loading={boardLoading}
           onClose={() => setBoardOpen(false)}
         />
       ) : null}

@@ -20,6 +20,7 @@ import { GameIcon, IconBack, type GameIconName } from "@/components/mascot/game/
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
+import { BedaMissionSkeleton, BedaWardrobeSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import {
   BeDaCabinetSheet,
   type BedaCabinetDevPreview,
@@ -220,6 +221,7 @@ export function BeDaGameView({
   onSpaQuit,
   onPlantSeed,
   shopCloset = [],
+  wardrobeClosetLoading = false,
   onOpenShop,
   onWearShop,
   shopSlot = null,
@@ -359,6 +361,7 @@ export function BeDaGameView({
   onPlantSeed?: (treeType: string) => Promise<void>;
   /** Pieces bought with xu. Shown on the closet tabs when the shop can open. */
   shopCloset?: readonly ShopClosetItem[];
+  wardrobeClosetLoading?: boolean;
   onOpenShop?: () => void;
   onWearShop?: (item: ShopClosetItem) => void;
   /** Xu shop popup. A sibling of the scene, above the nav. */
@@ -672,6 +675,7 @@ export function BeDaGameView({
             closetAdmin={closetAdmin}
             wornLook={wornLook}
             shopCloset={shopCloset}
+            closetLoading={wardrobeClosetLoading}
             onOpenShop={onOpenShop}
             onWearShop={onWearShop}
             preview={draft}
@@ -844,7 +848,7 @@ export function BeDaGameView({
       ) : null}
 
       {missionSheet && !spaOpen && !chestOpen ? (
-        <div className="beda-care-sheet" role="dialog" aria-modal="true" aria-label={t("game.questTitle")} data-testid="beda-mission-sheet">
+        <div className="beda-care-sheet beda-mission-overlay" role="dialog" aria-modal="true" aria-label={t("game.questTitle")} data-testid="beda-mission-sheet">
           <button
             type="button"
             className="beda-care-back"
@@ -854,20 +858,30 @@ export function BeDaGameView({
               onTab(sheetReturn.current === "quests" ? "care" : sheetReturn.current);
             }}
           />
-          <div className="beda-care-card">
-            <div className="beda-care-head">
+          <div className="beda-card beda-care-card beda-mission-card" data-mission-view={routineLoading ? "loading" : "ready"}>
+            <div className="beda-care-head beda-sheet-head">
               <h2>{t("game.questTitle")}</h2>
               <button
                 type="button"
+                className="beda-sheet-x"
+                data-testid="beda-mission-close"
+                aria-label={t("game.careClose")}
                 onClick={() => {
                   setMissionSheet(false);
                   onTab(sheetReturn.current === "quests" ? "care" : sheetReturn.current);
                 }}
               >
-                {t("game.careClose")}
+                <svg viewBox="0 0 32 32" className="beda-ico-sm" aria-hidden>
+                  <path d="M9 9l14 14M23 9 9 23" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
-            {(["morning", "evening"] as const).map((section) => {
+            <div className="beda-mission-body">
+            {routineLoading ? (
+              <BedaMissionSkeleton />
+            ) : null}
+            {!routineLoading
+              ? (["morning", "evening"] as const).map((section) => {
               const rows = (careSteps ?? []).filter((step) => step.section === section);
               const gate = sessionNote(section);
               return (
@@ -917,7 +931,9 @@ export function BeDaGameView({
                   })}
                 </section>
               );
-            })}
+            })
+              : null}
+            {!routineLoading ? (
             <section>
               <h3>{t("game.extra")}</h3>
               <button
@@ -934,6 +950,8 @@ export function BeDaGameView({
                 {t("game.tasks.wave")}
               </button>
             </section>
+            ) : null}
+            </div>
           </div>
         </div>
       ) : null}
@@ -1389,6 +1407,7 @@ function Wardrobe({
   onClose,
   onOpenSeedBag,
   shopCloset = [],
+  closetLoading = false,
   onOpenShop,
   onWearShop,
 }: {
@@ -1401,6 +1420,7 @@ function Wardrobe({
   onClose: () => void;
   onOpenSeedBag?: () => void;
   shopCloset?: readonly ShopClosetItem[];
+  closetLoading?: boolean;
   onOpenShop?: () => void;
   onWearShop?: (item: ShopClosetItem) => void;
 }) {
@@ -1424,8 +1444,9 @@ function Wardrobe({
   }
   return (
     <section
-      className="beda-card beda-sheet"
+      className="beda-card beda-sheet beda-wardrobe-sheet"
       data-testid="beda-wardrobe"
+      data-wardrobe-view={closetLoading ? "loading" : "ready"}
       data-pull={pull}
       role="dialog"
       aria-modal="true"
@@ -1483,6 +1504,10 @@ function Wardrobe({
       </div>
       </div>
       <div className="beda-wardrobe-scroll">
+      {closetLoading ? (
+        <BedaWardrobeSkeleton />
+      ) : (
+      <>
       <p>{t("game.wearing")}</p>
       <ul className="beda-worn">
         {outfits.some((item) => item.id === preview.outfit) ? <li>{t(`game.look.${preview.outfit}`)}</li> : null}
@@ -1568,6 +1593,8 @@ function Wardrobe({
           <span className="beda-wear">{wearingSaved ? t("game.wearing") : t("game.wear")}</span>
         </div>
       </div>
+      </>
+      )}
       </div>
       <div className="beda-wear-bar">
         <button

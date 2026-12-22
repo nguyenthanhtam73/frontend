@@ -1,8 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
+import { applyWardrobeProductInsight } from "@/lib/api/wardrobe-insight-cache";
 import {
   createWardrobeProduct,
   deleteWardrobeProduct,
@@ -11,6 +12,12 @@ import {
   updateWardrobeProduct,
   wardrobeQueryKey,
 } from "@/lib/api/wardrobe";
+import {
+  BEDA_SHEET_CACHE,
+  bedaSheetUserScope,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
 import { usageQueryKey } from "@/lib/api/usage";
 import { getAccessToken } from "@/lib/auth-token";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -34,13 +41,7 @@ export function useRequestWardrobeInsight() {
   return useCallback(
     async (id: string): Promise<WardrobeProductDTO> => {
       const product = await requestWardrobeProductInsight(id);
-      queryClient.setQueryData<WardrobeListDTO>(wardrobeQueryKey, (current) => {
-        if (!current) return current;
-        return {
-          ...current,
-          products: current.products.map((item) => (item.id === product.id ? product : item)),
-        };
-      });
+      applyWardrobeProductInsight(queryClient, product);
       return product;
     },
     [queryClient],
@@ -52,13 +53,24 @@ export function useWardrobeQuery() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const hasAuth = !!user || !!getAccessToken();
+  const sheetScope = bedaSheetUserScope(user?.id);
+  const cachedList = useMemo(
+    () => readBedaSheetMemoryCache<WardrobeListDTO>(BEDA_SHEET_CACHE.wardrobeList, sheetScope),
+    [sheetScope],
+  );
 
   const listQuery = useQuery({
     queryKey: wardrobeQueryKey,
-    queryFn: fetchWardrobe,
-    enabled: hasAuth,
+    queryFn: async () => {
+      const data = await fetchWardrobe();
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.wardrobeList, data, sheetScope);
+      return data;
+    },
+    enabled: hasAuth && !!sheetScope,
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 60_000,
+    ...(cachedList ? { initialData: cachedList } : {}),
+    refetchOnWindowFocus: false,
   });
 
   const createMutation = useMutation({

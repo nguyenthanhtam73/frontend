@@ -5,6 +5,11 @@
   --beda-hud-clearance: calc(58px + env(safe-area-inset-top, 0px));
   --beda-room-overlay-z: 1200;
   --beda-room-sheet-max: min(78dvh, 660px);
+  --beda-room-sheet-frame: min(
+    560px,
+    var(--beda-room-sheet-max),
+    calc(100dvh - var(--beda-hud-clearance) - var(--beda-nav-reserve) - 20px)
+  );
   --beda-sheet-max: var(--beda-room-sheet-max);
   position: fixed;
   top: 0;
@@ -1309,6 +1314,21 @@ button.beda-quest-create {
   box-shadow: 0 16px 40px rgba(40, 30, 20, 0.18);
 }
 
+.beda-mission-card.beda-care-card {
+  display: flex;
+  flex-direction: column;
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
+  overflow: hidden;
+  padding: 14px 14px calc(12px + env(safe-area-inset-bottom));
+  border: 2px solid #efe0d6;
+}
+
+.beda-mission-card .beda-care-head h2 {
+  margin: 0;
+}
+
 .beda-care-head {
   display: flex;
   align-items: center;
@@ -1323,18 +1343,25 @@ button.beda-quest-create {
 
 .beda-care-card h3 {
   margin-top: 14px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.beda-care-head button {
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: #8a4b3a;
-  font: inherit;
-  font-weight: 800;
+.beda-mission-card .beda-mission-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.dark .beda-mission-card.beda-care-card {
+  background: #1c2429;
+  border-color: #3a454c;
+  color: #f4ebe2;
 }
 
 .beda-step-empty {
@@ -1590,15 +1617,19 @@ button.beda-chip[data-testid="beda-coins"],
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: var(--beda-room-sheet-max);
+  --beda-sheet-max: var(--beda-room-sheet-frame);
   width: min(440px, calc(100% - 24px));
-  max-height: var(--beda-room-sheet-max);
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   color: #2b1e16;
+  border: 2px solid #efe0d6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
 .beda-hall-sheet-top {
@@ -1822,9 +1853,11 @@ html.dark .beda-hall {
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: var(--beda-room-sheet-max);
+  --beda-sheet-max: var(--beda-room-sheet-frame);
   width: min(440px, calc(100% - 24px));
-  max-height: var(--beda-sheet-max);
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -1833,6 +1866,8 @@ html.dark .beda-hall {
   border-radius: 22px;
   color: #2b1e16;
   background: #fffaf5;
+  border: 2px solid #efe0d6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
 .beda-routine-overlay .beda-routine-sheet.beda-sheet[data-edit-mode="true"] {
@@ -2252,13 +2287,15 @@ html.dark .beda-routine-switch-btn:disabled {
   cursor: not-allowed;
 }
 
-html.dark .beda-routine-overlay .beda-step {
+html.dark .beda-routine-overlay .beda-step,
+html.dark .beda-mission-overlay .beda-step {
   background: #252e34;
   border: 1px solid #3f4a52;
   color: #f4ebe2;
 }
 
-html.dark .beda-routine-overlay .beda-quest-row.is-done {
+html.dark .beda-routine-overlay .beda-quest-row.is-done,
+html.dark .beda-mission-overlay .beda-quest-row.is-done {
   color: #a89f96;
 }
 
@@ -2266,34 +2303,51 @@ html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-routine-step-title
   color: #a89f96;
 }
 
-html.dark .beda-routine-overlay .beda-step.is-pending {
+html.dark .beda-routine-overlay .beda-step.is-pending,
+html.dark .beda-mission-overlay .beda-step.is-pending {
   opacity: 0.72;
 }
 
-html.dark .beda-routine-overlay .beda-check {
+html.dark .beda-routine-overlay .beda-check,
+html.dark .beda-mission-overlay .beda-check {
   border-color: #5a6a74;
   background: #12181c;
   color: #b8f0ea;
 }
 
-html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check {
+html.dark .beda-routine-overlay .beda-quest-row.is-done .beda-check,
+html.dark .beda-mission-overlay .beda-quest-row.is-done .beda-check {
   border-color: #5fb8af;
   background: #1e3836;
   color: #b8f0ea;
 }
 
 html.dark .beda-routine-overlay .beda-step-empty,
-html.dark .beda-routine-overlay .beda-session-note {
+html.dark .beda-routine-overlay .beda-session-note,
+html.dark .beda-mission-overlay .beda-step-empty,
+html.dark .beda-mission-overlay .beda-session-note {
   color: #b8aca0;
 }
 
-html.dark .beda-routine-overlay .beda-quest-link {
+html.dark .beda-routine-overlay .beda-quest-link,
+html.dark .beda-mission-overlay .beda-quest-link {
   color: #6fd9d0;
 }
 
-html.dark .beda-routine-overlay .beda-sheet-x {
+html.dark .beda-routine-overlay .beda-sheet-x,
+html.dark .beda-mission-overlay .beda-sheet-x {
   background: #3a3238;
   color: #f0d4dc;
+}
+
+html.dark .beda-mission-overlay .beda-mission-card h3 {
+  color: #f4ebe2;
+}
+
+html.dark .beda-mission-overlay .beda-session.is-closed .beda-step {
+  background: #1f272c;
+  border-color: #343f46;
+  color: #9a9088;
 }
 
 html.dark .beda-routine-create {
@@ -2393,9 +2447,11 @@ html.dark .beda-routine-progress {
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: var(--beda-room-sheet-max);
+  --beda-sheet-max: var(--beda-room-sheet-frame);
   width: min(440px, calc(100% - 24px));
-  max-height: var(--beda-sheet-max);
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -2404,6 +2460,8 @@ html.dark .beda-routine-progress {
   border-radius: 22px;
   color: #2b1e16;
   background: #fffaf5;
+  border: 2px solid #efe0d6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
 .beda-journal-sheet-top {
@@ -2423,7 +2481,7 @@ html.dark .beda-routine-progress {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 14px 8px;
+  padding: 0 14px 28px;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -2446,8 +2504,87 @@ html.dark .beda-routine-progress {
   margin: 10px 0 6px;
   font-size: 12px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+  color: #7a6558;
+}
+
+.beda-journal-section-title {
+  margin: 12px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #2b1e16;
+}
+
+.beda-journal-section-title:first-child {
+  margin-top: 0;
+}
+
+.beda-journal-symptoms-block {
+  margin-top: 4px;
+}
+
+.beda-journal-symptoms-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 2px solid #e7cfc6;
+  border-radius: 14px;
+  background: #fff8f3;
+  color: #4a382e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.beda-journal-symptoms-toggle.is-open {
+  border-color: #c9ddd9;
+  background: #f4fbfa;
+}
+
+.beda-journal-symptoms-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8fbf8;
+  color: #1a5c56;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.beda-journal-symptoms-add {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a6558;
+}
+
+.beda-journal-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #7a6558;
+  transition: transform 0.2s ease;
+}
+
+.beda-journal-chevron.is-up {
+  transform: rotate(180deg);
+}
+
+.beda-journal-chips-secondary {
+  margin-top: 10px;
+}
+
+.beda-journal-foot-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
   color: #7a6558;
 }
 
@@ -2479,7 +2616,7 @@ html.dark .beda-routine-progress {
 .beda-journal-textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 88px;
+  min-height: 56px;
   padding: 10px 12px;
   border-radius: 14px;
   border: 2px solid #e7cfc6;
@@ -2489,6 +2626,11 @@ html.dark .beda-routine-progress {
   font-size: 15px;
   line-height: 1.4;
   resize: vertical;
+}
+
+.beda-journal-textarea:focus-visible {
+  outline: 2px solid #5fd4c8;
+  outline-offset: 2px;
 }
 
 .beda-journal-hint,
@@ -2683,6 +2825,26 @@ html.dark .beda-journal-sheet-foot {
   background: #1c2429;
   color: #f4ebe2;
   border-color: #3a454c;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .beda-journal-sheet-foot {
+  box-shadow: none;
+  border-top-color: #3a454c;
+}
+
+html.dark .beda-journal-section-title {
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-symptoms-toggle {
+  background: #252e34;
+  border-color: #4a565e;
+  color: #f4ebe2;
+}
+
+html.dark .beda-journal-foot-hint {
+  color: #c8b8aa;
 }
 
 html.dark .beda-journal-sheet-top .beda-sheet-head h2,
@@ -2777,9 +2939,11 @@ html.dark .beda-journal-submit {
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: var(--beda-room-sheet-max);
+  --beda-sheet-max: var(--beda-room-sheet-frame);
   width: min(440px, calc(100% - 24px));
-  max-height: var(--beda-sheet-max);
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -2788,6 +2952,8 @@ html.dark .beda-journal-submit {
   border-radius: 22px;
   color: #2b1e16;
   background: #fffaf5;
+  border: 2px solid #efe0d6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
 .beda-cabinet-sheet-top {
@@ -2813,9 +2979,10 @@ html.dark .beda-journal-submit {
 
 .beda-cabinet-sheet-foot {
   flex: none;
-  padding: 10px 14px 14px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(43, 30, 22, 0.08);
   background: #fffaf5;
+  box-shadow: 0 -6px 16px rgba(43, 30, 22, 0.06);
 }
 
 .beda-cabinet-lead {
@@ -3072,9 +3239,11 @@ html.dark .beda-cabinet-link-cta {
   bottom: auto;
   transform: none;
   z-index: 1;
-  --beda-sheet-max: var(--beda-room-sheet-max);
+  --beda-sheet-max: var(--beda-room-sheet-frame);
   width: min(440px, calc(100% - 24px));
-  max-height: var(--beda-sheet-max);
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
   margin: 0;
   padding: 14px 0 0;
   overflow: hidden;
@@ -3083,6 +3252,8 @@ html.dark .beda-cabinet-link-cta {
   border-radius: 22px;
   color: #2b1e16;
   background: #fffaf5;
+  border: 2px solid #efe0d6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
 }
 
 .beda-progress-sheet-top {
@@ -3208,7 +3379,9 @@ html.dark .beda-cabinet-link-cta {
 }
 
 .beda-progress-skeleton-photo {
-  height: 140px;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: min(42vw, 200px);
 }
 
 @keyframes beda-progress-shimmer {
@@ -3232,10 +3405,9 @@ html.dark .beda-cabinet-link-cta {
 
 .beda-progress-stat-label {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: #5c4a3e;
 }
 
@@ -3318,12 +3490,11 @@ html.dark .beda-cabinet-link-cta {
 }
 
 .beda-progress-photo-tag {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: #145a54;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: 6px;
   background: #e8fbf8;
 }
@@ -8688,6 +8859,226 @@ html.dark .beda-chest-plus,
 
 .beda-spa.is-landscape .beda-spa-head {
   padding-right: 20px;
+}
+
+/* Shared in-room sheet skeletons (stable frame while data loads). */
+.beda-sheet-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beda-sheet-skeleton-label,
+.beda-sheet-skeleton-chip,
+.beda-sheet-skeleton-toggle,
+.beda-sheet-skeleton-note,
+.beda-sheet-skeleton-tabs,
+.beda-sheet-skeleton-row,
+.beda-sheet-skeleton-bar,
+.beda-sheet-skeleton-photo,
+.beda-sheet-skeleton-tile {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f3e8de, #e8dcd2, #f3e8de);
+  background-size: 200% 100%;
+  animation: beda-sheet-shimmer 1.2s ease-in-out infinite;
+}
+
+.beda-sheet-skeleton-label {
+  height: 14px;
+  width: 46%;
+}
+
+.beda-sheet-skeleton-label.is-short {
+  width: 32%;
+}
+
+.beda-sheet-skeleton-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.beda-sheet-skeleton-chip {
+  height: 40px;
+  width: 72px;
+  border-radius: 999px;
+}
+
+.beda-sheet-skeleton-chip.is-wide {
+  flex: 1;
+  min-width: 120px;
+}
+
+.beda-sheet-skeleton-toggle {
+  height: 44px;
+  width: 100%;
+  border-radius: 14px;
+}
+
+.beda-sheet-skeleton-note {
+  height: 56px;
+  width: 100%;
+  border-radius: 14px;
+}
+
+.beda-sheet-skeleton-tabs {
+  height: 44px;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.beda-sheet-skeleton-row {
+  height: 48px;
+  width: 100%;
+}
+
+.beda-sheet-skeleton-row.is-tall {
+  height: 64px;
+}
+
+.beda-sheet-skeleton-row.is-hall {
+  height: 72px;
+  border-radius: 16px;
+}
+
+.beda-sheet-skeleton-row.is-board {
+  height: 56px;
+  border-radius: 16px;
+}
+
+.beda-sheet-skeleton-bar {
+  height: 14px;
+}
+
+.beda-sheet-skeleton-bar.is-short {
+  width: 72%;
+}
+
+.beda-sheet-skeleton-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: min(42vw, 200px);
+  border-radius: 14px;
+}
+
+.beda-sheet-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.beda-sheet-skeleton-grid-seed {
+  margin-top: 4px;
+}
+
+.beda-sheet-skeleton-tile {
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+
+.beda-sheet-skeleton-seed-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.beda-sheet-skeleton-board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.beda-sheet-skeleton-journal,
+.beda-sheet-skeleton-routine,
+.beda-sheet-skeleton-cabinet,
+.beda-sheet-skeleton-progress,
+.beda-sheet-skeleton-mission,
+.beda-sheet-skeleton-wardrobe,
+.beda-sheet-skeleton-seed {
+  padding: 4px 0 8px;
+}
+
+@keyframes beda-sheet-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+html.dark .beda-sheet-skeleton-label,
+html.dark .beda-sheet-skeleton-chip,
+html.dark .beda-sheet-skeleton-toggle,
+html.dark .beda-sheet-skeleton-note,
+html.dark .beda-sheet-skeleton-tabs,
+html.dark .beda-sheet-skeleton-row,
+html.dark .beda-sheet-skeleton-bar,
+html.dark .beda-sheet-skeleton-photo,
+html.dark .beda-sheet-skeleton-tile {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.08)
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-sheet-skeleton-label,
+  .beda-sheet-skeleton-chip,
+  .beda-sheet-skeleton-toggle,
+  .beda-sheet-skeleton-note,
+  .beda-sheet-skeleton-tabs,
+  .beda-sheet-skeleton-row,
+  .beda-sheet-skeleton-bar,
+  .beda-sheet-skeleton-photo,
+  .beda-sheet-skeleton-tile {
+    animation: none;
+    background: #ece3e7;
+  }
+
+  html.dark .beda-sheet-skeleton-label,
+  html.dark .beda-sheet-skeleton-chip,
+  html.dark .beda-sheet-skeleton-toggle,
+  html.dark .beda-sheet-skeleton-note,
+  html.dark .beda-sheet-skeleton-tabs,
+  html.dark .beda-sheet-skeleton-row,
+  html.dark .beda-sheet-skeleton-bar,
+  html.dark .beda-sheet-skeleton-photo,
+  html.dark .beda-sheet-skeleton-tile {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.beda-wardrobe-sheet.beda-sheet {
+  display: flex;
+  flex-direction: column;
+  height: var(--beda-room-sheet-frame);
+  min-height: var(--beda-room-sheet-frame);
+  max-height: var(--beda-room-sheet-frame);
+  overflow: hidden;
+  border: 2px solid #efe0d6;
+}
+
+.beda-wardrobe-sheet .beda-wardrobe-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.beda-seed-sheet-stable {
+  min-height: min(72dvh, 520px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.beda-board-card-stable {
+  min-height: min(56dvh, 420px);
+  display: flex;
+  flex-direction: column;
 }
 
 .beda-spa.is-landscape .beda-tree-chip {

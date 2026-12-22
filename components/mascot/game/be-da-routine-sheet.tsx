@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { CareStep } from "@/components/mascot/game/be-da-game-view";
+import { BedaRoutineFormSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
 import {
   isValidQuickPick,
@@ -348,7 +349,7 @@ export function BeDaRoutineSheet({
         </div>
 
         <div className="beda-routine-sheet-body">
-          {routineLoading ? <p className="beda-routine-muted">{t("game.routineLoading")}</p> : null}
+          {routineLoading ? <BedaRoutineFormSkeleton /> : null}
           {tickError && !editMode ? (
             <p className="beda-routine-error" role="alert" data-testid="beda-routine-tick-error">
               {tickError}
@@ -654,7 +655,7 @@ export function BeDaRoutineSheet({
             >
               {t("game.allDone")}
             </button>
-          ) : mayCreate ? (
+          ) : mayCreate && !routineLoading && !profileLoading ? (
             <button
               type="button"
               className="beda-routine-create"

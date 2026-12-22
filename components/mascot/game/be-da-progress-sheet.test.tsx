@@ -121,5 +121,9 @@ describe("BeDa progress sheet", () => {
     assert.match(css, /\.beda-progress-primary[\s\S]*#0f6b63/);
     assert.match(css, /\.beda-progress-frame[\s\S]*min-height:\s*44px/);
     assert.match(css, /html\.dark \.beda-progress-overlay \.beda-sheet-x/);
+    assert.equal(/\.beda-progress-stat-label\s*\{[^}]*text-transform:\s*uppercase/.test(css), false);
+    assert.equal(/\.beda-progress-photo-tag\s*\{[^}]*text-transform:\s*uppercase/.test(css), false);
+    assert.match(css, /\.beda-sheet-skeleton-photo[\s\S]*aspect-ratio:\s*1/);
+    assert.match(css, /\.beda-progress-overlay \.beda-progress-sheet\.beda-sheet[\s\S]*height:\s*var\(--beda-room-sheet-frame\)/);
   });
 });

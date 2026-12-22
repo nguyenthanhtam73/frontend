@@ -32,7 +32,12 @@ function guest(nickname: string, sample = false): SpaGuest {
   };
 }
 
-function render(rows: SpaBoardRow[], guests: SpaGuest[] = [], watered: string[] = []) {
+function render(
+  rows: SpaBoardRow[],
+  guests: SpaGuest[] = [],
+  watered: string[] = [],
+  loading = false,
+) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
       <StreakBoard
@@ -44,6 +49,7 @@ function render(rows: SpaBoardRow[], guests: SpaGuest[] = [], watered: string[] 
         player={player}
         look={DEFAULT_GAME_LOOK}
         locale="vi"
+        loading={loading}
         onClose={() => undefined}
       />
     </NextIntlClientProvider>,
@@ -51,6 +57,12 @@ function render(rows: SpaBoardRow[], guests: SpaGuest[] = [], watered: string[] 
 }
 
 describe("streak board", () => {
+  it("shows skeleton while board rows are loading", () => {
+    const html = render([], [], [], true);
+    assert.match(html, /data-board-view="loading"/);
+    assert.match(html, /data-testid="beda-board-skeleton"/);
+  });
+
   it("shares medals by distinct streak and hides a zero", () => {
     const html = render(
       [

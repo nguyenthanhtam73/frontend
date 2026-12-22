@@ -11,6 +11,7 @@ import {
   todayJournalEntry,
   validateJournalDraft,
 } from "@/lib/mascot/game/beda-journal";
+import { bedaSheetAwaitingFirstPayload } from "@/lib/mascot/game/beda-sheet-cache";
 import type { ProgressEntryDTO } from "@/lib/types/progress";
 
 const entries: ProgressEntryDTO[] = [
@@ -74,6 +75,12 @@ describe("beda-journal", () => {
     const conditions = fd.get("conditions");
     assert.equal(typeof conditions, "string");
     assert.match(String(conditions), /dry/);
+  });
+
+  it("detects first-payload loading for skeletons", () => {
+    assert.equal(bedaSheetAwaitingFirstPayload(undefined, false), true);
+    assert.equal(bedaSheetAwaitingFirstPayload({ entries: [] }, false), false);
+    assert.equal(bedaSheetAwaitingFirstPayload(undefined, true), false);
   });
 
   it("keeps error state from opening an empty form", () => {

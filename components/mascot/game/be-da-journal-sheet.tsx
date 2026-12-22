@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
+import { BedaJournalFormSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { ApiError, apiPost } from "@/lib/api-client";
 import { usageQueryKey } from "@/lib/api/usage";
@@ -25,7 +26,15 @@ import {
   validateJournalDraft,
   type BedaJournalDraft,
 } from "@/lib/mascot/game/beda-journal";
+import {
+  BEDA_SHEET_CACHE,
+  bedaSheetAwaitingFirstPayload,
+  bedaSheetUserScope,
+  readBedaSheetMemoryCache,
+  writeBedaSheetMemoryCache,
+} from "@/lib/mascot/game/beda-sheet-cache";
 import { noteCheckInLoi } from "@/lib/mascot/loi-noi";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import { mascotQueryKey } from "@/lib/mascot/query-key";
 import type { MascotSnapshot } from "@/lib/mascot/model";
 import { formatCheckDate } from "@/lib/progress/format-check-date";
@@ -34,11 +43,15 @@ import { CHECKIN_PHOTO_MAX_MB } from "@/lib/check-in/photo-upload-validation";
 import { toPublicCopy } from "@/lib/check-in/public-copy";
 import { routineTodayQueryKey } from "@/lib/routine/today-query";
 import { useSkillStore } from "@/lib/stores/skill-store";
-import type { ProgressEntryDTO } from "@/lib/types/progress";
+import type { ProgressEntryDTO, ProgressTimelineDTO } from "@/lib/types/progress";
 import type { CreateSkinCheckResponseDTO } from "@/lib/types/skin-check";
 
 export type BedaJournalDevPreview =
-  | { mode: "form" }
+  | {
+      mode: "form";
+      /** Unit-test hook: fixed symptoms panel + selected chips without live query. */
+      symptomsPreview?: { panelOpen: boolean; symptomIds: string[] };
+    }
   | { mode: "today"; entries: ProgressEntryDTO[] }
   | { mode: "load_error" };
 
@@ -57,7 +70,21 @@ export function BeDaJournalSheet({
   const queryClient = useQueryClient();
   const skillMode = useSkillStore((s) => s.mode);
   const today = bedaJournalTodayKey();
-  const [draft, setDraft] = useState<BedaJournalDraft>(() => emptyBedaJournalDraft());
+  const userId = useAuthStore((s) => s.user?.id);
+  const sheetScope = bedaSheetUserScope(userId);
+  const cachedTimeline = useMemo(
+    () => readBedaSheetMemoryCache<ProgressTimelineDTO>(BEDA_SHEET_CACHE.journalProgress, sheetScope),
+    [sheetScope],
+  );
+  const [draft, setDraft] = useState<BedaJournalDraft>(() => {
+    if (devPreview?.mode === "form" && devPreview.symptomsPreview) {
+      return { ...emptyBedaJournalDraft(), symptoms: [...devPreview.symptomsPreview.symptomIds] };
+    }
+    return emptyBedaJournalDraft();
+  });
+  const [symptomsOpen, setSymptomsOpen] = useState(
+    () => devPreview?.mode === "form" && devPreview.symptomsPreview?.panelOpen === true,
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [photoPreparing, setPhotoPreparing] = useState(false);
@@ -67,11 +94,16 @@ export function BeDaJournalSheet({
 
   const progressQuery = useQuery({
     queryKey: bedaJournalProgressQueryKey,
-    queryFn: fetchBedaJournalTimeline,
-    enabled: open && !devPreview,
-    staleTime: 0,
+    queryFn: async () => {
+      const data = await fetchBedaJournalTimeline();
+      writeBedaSheetMemoryCache(BEDA_SHEET_CACHE.journalProgress, data, sheetScope);
+      return data;
+    },
+    enabled: open && !devPreview && !!sheetScope,
+    staleTime: 60_000,
     retry: false,
     refetchOnWindowFocus: false,
+    ...(cachedTimeline ? { initialData: cachedTimeline } : {}),
   });
 
   const entries = useMemo(() => {
@@ -81,21 +113,34 @@ export function BeDaJournalSheet({
   }, [devPreview, progressQuery.data]);
 
   const loadError = devPreview?.mode === "load_error" || progressQuery.isError;
-  const loadPending = !devPreview && progressQuery.isLoading;
+  const awaitingPayload = !devPreview && bedaSheetAwaitingFirstPayload(progressQuery.data, loadError);
   const checkedInToday = isJournalCheckedInToday(entries, today);
   const todayEntry = todayJournalEntry(entries, today);
   const history = recentJournalHistory(entries, today, 7);
-  const showForm = shouldShowJournalFormAfterLoad({ loadError, checkedInToday });
+  const showForm =
+    !awaitingPayload && shouldShowJournalFormAfterLoad({ loadError, checkedInToday });
   const validation = validateJournalDraft(draft);
   const canSubmit = validation.ok && !submitting && !photoPreparing;
 
   useEffect(() => {
     if (!open) return;
     setSubmitError(null);
-    if (!devPreview) {
+    if (devPreview?.mode === "form") {
+      const preview = devPreview.symptomsPreview;
+      if (preview) {
+        setDraft({ ...emptyBedaJournalDraft(), symptoms: [...preview.symptomIds] });
+        setSymptomsOpen(preview.panelOpen);
+      } else {
+        setDraft(emptyBedaJournalDraft());
+        setSymptomsOpen(false);
+      }
+      setPhotoError(null);
+      setPhotoPreparing(false);
+    } else if (!devPreview) {
       setDraft(emptyBedaJournalDraft());
       setPhotoError(null);
       setPhotoPreparing(false);
+      setSymptomsOpen(false);
     }
   }, [open, devPreview]);
 
@@ -199,7 +244,7 @@ export function BeDaJournalSheet({
         aria-label={t("game.journalTitle")}
         data-testid="beda-journal-sheet"
         data-journal-view={
-          loadError ? "error" : showForm ? "form" : checkedInToday ? "today" : "loading"
+          loadError ? "error" : awaitingPayload ? "loading" : showForm ? "form" : checkedInToday ? "today" : "loading"
         }
         onClick={(event) => event.stopPropagation()}
       >
@@ -225,10 +270,8 @@ export function BeDaJournalSheet({
         </div>
 
         <div className="beda-journal-sheet-body">
-          {loadPending ? (
-            <p className="beda-journal-muted" data-testid="beda-journal-loading">
-              {t("game.journalLoading")}
-            </p>
+          {awaitingPayload ? (
+            <BedaJournalFormSkeleton />
           ) : loadError ? (
             <div className="beda-journal-error" data-testid="beda-journal-load-error">
               <p>{t("game.journalLoadError")}</p>
@@ -237,8 +280,9 @@ export function BeDaJournalSheet({
             <JournalForm
               draft={draft}
               submitError={submitError}
-              validation={validation}
               t={t}
+              symptomsOpen={symptomsOpen}
+              onToggleSymptomsOpen={() => setSymptomsOpen((v) => !v)}
               photoInputRef={photoInputRef}
               onToggleCondition={toggleCondition}
               onToggleSymptom={toggleSymptom}
@@ -270,15 +314,18 @@ export function BeDaJournalSheet({
               {t("game.tryAgain")}
             </button>
           ) : showForm ? (
-            <button
-              type="button"
-              className="beda-journal-submit"
-              data-testid="beda-journal-submit"
-              disabled={!canSubmit}
-              onClick={() => void submit()}
-            >
-              {submitting ? t("game.journalSubmitting") : t("game.journalSubmit")}
-            </button>
+            <>
+              <p className="beda-journal-foot-hint">{t("game.journalSubmitHint")}</p>
+              <button
+                type="button"
+                className="beda-journal-submit"
+                data-testid="beda-journal-submit"
+                disabled={!canSubmit}
+                onClick={() => void submit()}
+              >
+                {submitting ? t("game.journalSubmitting") : t("game.journalSubmit")}
+              </button>
+            </>
           ) : null}
         </div>
       </div>
@@ -289,8 +336,9 @@ export function BeDaJournalSheet({
 function JournalForm({
   draft,
   submitError,
-  validation,
   t,
+  symptomsOpen,
+  onToggleSymptomsOpen,
   photoInputRef,
   onToggleCondition,
   onToggleSymptom,
@@ -303,8 +351,9 @@ function JournalForm({
 }: {
   draft: BedaJournalDraft;
   submitError: string | null;
-  validation: ReturnType<typeof validateJournalDraft>;
   t: ReturnType<typeof useTranslations<"mascot">>;
+  symptomsOpen: boolean;
+  onToggleSymptomsOpen: () => void;
   photoPreparing: boolean;
   photoError: string | null;
   photoInputRef: React.RefObject<HTMLInputElement | null>;
@@ -316,15 +365,15 @@ function JournalForm({
   onClearPhoto: () => void;
 }) {
   const checkIn = useTranslations("checkIn");
+  const symptomCount = draft.symptoms.length;
   return (
     <div className="beda-journal-form" data-testid="beda-journal-form">
-      <p className="beda-journal-lead">{t("game.journalFormLead")}</p>
       {submitError ? (
         <p className="beda-journal-inline-error" role="alert" data-testid="beda-journal-submit-error">
           {submitError}
         </p>
       ) : null}
-      <p className="beda-journal-label">{checkIn("fieldConditions")}</p>
+      <p className="beda-journal-section-title">{t("game.journalSectionFeelings")}</p>
       <div className="beda-journal-chips">
         {BEDA_JOURNAL_CONDITION_IDS.map((id) => {
           const on = draft.conditions.includes(id);
@@ -342,36 +391,60 @@ function JournalForm({
           );
         })}
       </div>
-      <p className="beda-journal-label">{checkIn("fieldSymptoms")}</p>
-      <div className="beda-journal-chips">
-        {BEDA_JOURNAL_SYMPTOM_IDS.map((id) => {
-          const on = draft.symptoms.includes(id);
-          return (
-            <button
-              key={id}
-              type="button"
-              className={on ? "beda-journal-chip is-on" : "beda-journal-chip"}
-              aria-pressed={on}
-              onClick={() => onToggleSymptom(id)}
-            >
-              {checkIn(`symptoms.${id}` as "symptoms.itching")}
-            </button>
-          );
-        })}
+      <div className="beda-journal-symptoms-block">
+        <button
+          type="button"
+          className={
+            symptomsOpen || symptomCount > 0
+              ? "beda-journal-symptoms-toggle is-open"
+              : "beda-journal-symptoms-toggle"
+          }
+          data-testid="beda-journal-symptoms-toggle"
+          aria-expanded={symptomsOpen}
+          onClick={onToggleSymptomsOpen}
+        >
+          <span>{t("game.journalSymptomsToggle")}</span>
+          {symptomCount > 0 ? (
+            <span className="beda-journal-symptoms-badge" data-testid="beda-journal-symptoms-count">
+              {t("game.journalSymptomsSelected", { count: symptomCount })}
+            </span>
+          ) : (
+            <span className="beda-journal-symptoms-add">+ {t("game.journalSymptomsAdd")}</span>
+          )}
+          <ChevronDown className={symptomsOpen ? "beda-journal-chevron is-up" : "beda-journal-chevron"} />
+        </button>
+        {symptomsOpen ? (
+          <div className="beda-journal-chips beda-journal-chips-secondary" data-testid="beda-journal-symptoms">
+            {BEDA_JOURNAL_SYMPTOM_IDS.map((id) => {
+              const on = draft.symptoms.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={on ? "beda-journal-chip is-on" : "beda-journal-chip"}
+                  data-testid={`beda-journal-symptom-${id}`}
+                  aria-pressed={on}
+                  onClick={() => onToggleSymptom(id)}
+                >
+                  {checkIn(`symptoms.${id}` as "symptoms.itching")}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
-      <label className="beda-journal-label" htmlFor="beda-journal-note">
+      <label className="beda-journal-section-title" htmlFor="beda-journal-note">
         {t("game.journalNoteLabel")}
       </label>
       <textarea
         id="beda-journal-note"
         className="beda-journal-textarea"
         data-testid="beda-journal-note"
-        rows={3}
+        rows={2}
         value={draft.userNote}
         placeholder={t("game.journalNotePlaceholder")}
         onChange={(event) => onNoteChange(event.target.value)}
       />
-      <JournalNeedTagsHint invalid={!validation.ok && validation.reason === "need_tags"} t={t} />
       <JournalPhotoBlock
         draft={draft}
         t={t}
@@ -386,12 +459,11 @@ function JournalForm({
   );
 }
 
-function JournalNeedTagsHint({ invalid, t }: { invalid: boolean; t: ReturnType<typeof useTranslations<"mascot">> }) {
-  if (!invalid) return null;
+function ChevronDown({ className }: { className?: string }) {
   return (
-    <p className="beda-journal-hint" data-testid="beda-journal-need-tags">
-      {t("game.journalNeedTags")}
-    </p>
+    <svg viewBox="0 0 20 20" className={className} aria-hidden>
+      <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 
