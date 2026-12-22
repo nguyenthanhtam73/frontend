@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
+import { BeDaQuestChest } from "@/components/mascot/game/be-da-quest-chest";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { BeDaGameWait } from "@/components/mascot/game/be-da-game-gate";
 import { BeDaPixiStage } from "@/components/mascot/game/be-da-pixi-stage";
@@ -19,16 +20,28 @@ const client = new QueryClient();
 const NO_CLIPS: string[] = [];
 
 /** Local screenshots. The dev layout answers 404 in production. */
+function readBlankParams() {
+  if (typeof window === "undefined") {
+    return { scene: "load", theme: "light" as const, gender: "female" as const };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const who = params.get("gender");
+  return {
+    scene: params.get("scene") || "load",
+    theme: params.get("theme") === "dark" ? ("dark" as const) : ("light" as const),
+    gender: who === "nam" || who === "male" ? ("male" as const) : ("female" as const),
+  };
+}
+
 export function BlankShot() {
-  const [scene, setScene] = useState("load");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [gender, setGender] = useState<"female" | "male">("female");
+  const [scene, setScene] = useState(() => readBlankParams().scene);
+  const [theme, setTheme] = useState<"light" | "dark">(() => readBlankParams().theme);
+  const [gender, setGender] = useState<"female" | "male">(() => readBlankParams().gender);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setScene(params.get("scene") || "load");
-    setTheme(params.get("theme") === "dark" ? "dark" : "light");
-    const who = params.get("gender");
-    setGender(who === "nam" || who === "male" ? "male" : "female");
+    const next = readBlankParams();
+    setScene(next.scene);
+    setTheme(next.theme);
+    setGender(next.gender);
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -47,8 +60,24 @@ export function BlankShot() {
         {scene === "draw" ? <ForcedRoom sky={sky} gender={gender} hold /> : null}
         {scene === "room" || scene === "card" ? <ForcedRoom sky={sky} gender={gender} /> : null}
         {scene === "chest" ? <ChestShot sky={sky} gender={gender} /> : null}
+        {scene === "chest-reward" ? <ChestRewardShot /> : null}
       </NextIntlClientProvider>
     </QueryClientProvider>
+  );
+}
+
+function ChestRewardShot() {
+  return (
+    <div className="beda-game" data-sky="morning" style={{ minHeight: "100dvh", position: "relative" }}>
+      <BeDaQuestChest
+        locale="vi"
+        hearts={3}
+        initialPhase="reward"
+        preview={{ coins: 8, balance: 1258, item: null }}
+        onClaim={() => Promise.resolve()}
+        onClose={() => undefined}
+      />
+    </div>
   );
 }
 
@@ -98,7 +127,7 @@ function ChestShot({ sky, gender = "female" }: { sky: "morning" | "night"; gende
       onFriendAction={() => undefined}
       onClaim={() =>
         new Promise((resolve) => {
-          window.setTimeout(() => resolve({ coins: 18, balance: 1268, item: null }), 120);
+          window.setTimeout(() => resolve({ coins: 8, balance: 1258, item: null }), 120);
         })
       }
       onChestClose={() => setOpen(false)}
