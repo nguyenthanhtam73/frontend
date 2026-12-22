@@ -4232,18 +4232,215 @@ html.dark .beda-progress-retry {
   font-weight: 800;
 }
 
+.beda-friend-card.beda-actions {
+  position: fixed;
+  align-items: stretch;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+}
+
 .beda-lobby-chrome .beda-friend-card,
 .beda-spa > .beda-friend-card {
   position: fixed;
   z-index: 90;
-  left: 12px;
+  left: 50%;
   right: auto;
   top: auto;
-  bottom: calc(var(--beda-nav-reserve, 112px) + 8px);
-  width: max-content;
-  max-width: min(188px, calc(100vw - 24px));
-  padding: 8px 8px 6px;
-  transform: none;
+  bottom: calc(var(--beda-nav-reserve, 112px) + 14px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 24px));
+  max-width: min(360px, calc(100% - 24px));
+  padding: 12px 12px 10px;
+  gap: 10px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  text-align: center;
+}
+
+.beda-friend-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.beda-friend-card-head .beda-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.beda-friend-card-close {
+  display: grid;
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #ffe4ea;
+  color: #8a4b3a;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.beda-friend-card .beda-action-row.is-primary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.beda-friend-card .beda-action-row.is-gesture {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.beda-friend-card .beda-action {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 11px;
+}
+
+.beda-friend-card-foot {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(226, 188, 198, 0.55);
+}
+
+.beda-hide-foot {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  color: #8a6570;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beda-friend-card-foot .beda-hide-note {
+  margin: 0 0 8px;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: unset;
+  text-align: center;
+  font-size: 12px;
+}
+
+.beda-hide-confirm {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.beda-hide-cancel,
+.beda-hide-confirm-btn {
+  min-height: 40px;
+  min-width: 72px;
+  border-radius: 999px;
+  border: 0;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-hide-cancel {
+  background: #f5e8e0;
+  color: #6d584e;
+}
+
+.beda-hide-confirm-btn {
+  background: #e25b86;
+  color: #fff;
+}
+
+html.dark .beda-friend-card.beda-card,
+html.dark .beda-lobby-chrome .beda-friend-card.beda-card,
+html.dark .beda-spa > .beda-friend-card.beda-card {
+  border-color: #4a3a42;
+  background: #2a2228;
+  box-shadow: 0 6px 0 #1a1418, 0 16px 30px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .beda-friend-card-head .beda-card-name {
+  color: #f5ebe8;
+}
+
+html.dark .beda-friend-card-close {
+  background: #4a3340;
+  color: #f5d4dc;
+}
+
+html.dark .beda-friend-card-foot {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .beda-hide-foot {
+  color: #c4a8b0;
+}
+
+html.dark .beda-friend-card-foot .beda-hide-note {
+  color: #b8a0a8;
+}
+
+html.dark .beda-hide-cancel {
+  background: #3d3238;
+  color: #e8d8dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .beda-friend-card.beda-card,
+  html:not(.light) .beda-lobby-chrome .beda-friend-card.beda-card,
+  html:not(.light) .beda-spa > .beda-friend-card.beda-card {
+    border-color: #4a3a42;
+    background: #2a2228;
+    box-shadow: 0 6px 0 #1a1418, 0 16px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  html:not(.light) .beda-friend-card-head .beda-card-name {
+    color: #f5ebe8;
+  }
+
+  html:not(.light) .beda-friend-card-close {
+    background: #4a3340;
+    color: #f5d4dc;
+  }
+
+  html:not(.light) .beda-friend-card-foot {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+
+  html:not(.light) .beda-hide-foot {
+    color: #c4a8b0;
+  }
+
+  html:not(.light) .beda-friend-card-foot .beda-hide-note {
+    color: #b8a0a8;
+  }
+
+  html:not(.light) .beda-hide-cancel {
+    background: #3d3238;
+    color: #e8d8dc;
+  }
 }
 
 .beda-actions {
@@ -6801,7 +6998,7 @@ html.dark .beda-chest-plus,
 }
 
 .beda-spa > .beda-friend-card {
-  bottom: calc(var(--beda-nav-reserve, 112px) + 80px);
+  bottom: calc(var(--beda-nav-reserve, 112px) + 80px + env(safe-area-inset-bottom, 0px));
 }
 
 .beda-room-dock button,
@@ -7066,18 +7263,6 @@ html.dark .beda-chest-plus,
   width: auto;
   margin-top: 0;
   border-radius: 16px;
-}
-
-.beda-spa > .beda-friend-card .beda-action-row {
-  width: 100%;
-}
-
-.beda-spa > .beda-friend-card .beda-action {
-  flex: 1 1 0;
-  width: 0;
-  min-width: 0;
-  min-height: 44px;
-  padding: 4px 2px;
 }
 
 .beda-action.is-cheer {
