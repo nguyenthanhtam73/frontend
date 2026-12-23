@@ -16,6 +16,11 @@ export const SHEET_FRAME = { w: SHEET_CSS.w * SHEET_DPR, h: SHEET_CSS.h * SHEET_
  * The baked ground shadow hangs just below this line.
  */
 export const SHEET_ANCHOR_Y = 208 / 250;
+/** Spa Pixi: nudge soles down onto the sheet foot line without lifting the figure into the pot. */
+export const SPA_SOLE_ON_SHADOW_DROP_Y = 0.175;
+
+/** Hair crown Y in the shared 220×250 viewBox (`MASCOT_ANCHORS.hairCrown`). */
+export const SHEET_HAIR_TOP_Y = 58;
 
 const OUTFITS = new Set([
   "outfit_pajamas",

@@ -11,6 +11,9 @@ import {
   emptyRoom,
   boardMedals,
   nameTagDrop,
+  spaSheetHairTopScreen,
+  spaSpriteHeadTop,
+  spaSpriteHeadTopFromFeet,
   SOLO_NAME_HUG_PX,
   soloNameHug,
   rankCareStreaks,
@@ -44,10 +47,14 @@ import {
   spaRoomOnlineCount,
   spaRoomProblem,
   coverSpaPlate,
+  domImagePaintRect,
+  spaTreePotPaintRect,
   fitSpaPlate,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
+  spaBottomAlignedY,
   spaStageLandscape,
+  spaStagePlate,
   SPA_TREE_FOOT_Y,
   SPA_TREE_FOOT_Y_LANDSCAPE,
   spaTreeFootY,
@@ -340,20 +347,36 @@ describe("spa join spots", () => {
     assert.deepEqual(fitSpaPlate(0, 400), { width: 0, height: 0, landscape: false });
   });
 
-  it("covers the stage without the old compact shrink", () => {
+  it("fills width without the old compact shrink", () => {
     assert.equal(spaFootScale(0.2), 1);
     assert.equal(spaFootScale(0.95), 1);
     const availW = 390;
     const availH = 620;
+    const stage = spaStagePlate(availW, availH);
     const contained = fitSpaPlate(availW, availH);
-    const cover = coverSpaPlate(availW, availH);
-    assert.equal(cover.landscape, false);
-    assert.ok(cover.width >= contained.width);
-    assert.ok(cover.height >= contained.height);
-    assert.ok(cover.width >= availW - 0.5 || cover.height >= availH - 0.5);
-    const min = spaMinScale(availW, availH, cover.width, cover.height);
-    assert.ok(min >= 1);
-    assert.ok(Math.abs(min - Math.max(availW / cover.width, availH / cover.height)) < 1e-6);
+    assert.equal(stage.landscape, false);
+    assert.ok(Math.abs(stage.width - availW) < 0.5);
+    assert.ok(stage.height > availH);
+    assert.ok(contained.width < stage.width);
+    const min = spaMinScale(availW, availH, stage.width, stage.height);
+    assert.ok(Math.abs(min - 1) < 1e-6);
+    const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
+    assert.ok(y < 8);
+    const paint = domImagePaintRect({
+      getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80, right: 110, bottom: 100 } as DOMRect),
+      naturalWidth: 50,
+      naturalHeight: 100,
+    });
+    assert.ok(Math.abs(paint.width - 40) < 0.01 && Math.abs(paint.height - 80) < 0.01);
+    assert.ok(Math.abs(paint.left - 40) < 0.01);
+    const pot = spaTreePotPaintRect({
+      getBoundingClientRect: () =>
+        ({ left: 0, top: 0, width: 200, height: 260, right: 200, bottom: 260 } as DOMRect),
+      naturalWidth: 200,
+      naturalHeight: 260,
+    });
+    assert.ok(Math.abs(pot.width - 120) < 0.01);
+    assert.ok(Math.abs(pot.top - 170) < 0.01);
     assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);
@@ -907,7 +930,12 @@ describe("spa room protocol", () => {
     assert.equal(nameTagDrop({ top: 40, bottom: 62, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 36);
     assert.equal(nameTagDrop({ top: 76, bottom: 98, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 36), 36);
     assert.equal(nameTagDrop({ top: 80, bottom: 100, left: 10, right: 40 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 0);
-    assert.ok(SOLO_NAME_HUG_PX >= 8 && SOLO_NAME_HUG_PX <= 12);
+    const drawn = 110 * (250 / 220);
+    const hair = 400 - (208 / 250) * drawn + (58 / 250) * drawn;
+    assert.equal(spaSpriteHeadTop({ top: 80, bottom: 400, width: 110, height: 250 }), hair);
+    assert.equal(spaSpriteHeadTopFromFeet(400, { width: 110, height: 250 }), hair);
+    assert.equal(spaSheetHairTopScreen(400, 110), hair);
+    assert.equal(SOLO_NAME_HUG_PX, 0);
     assert.equal(soloNameHug(1), SOLO_NAME_HUG_PX);
     assert.equal(soloNameHug(0), SOLO_NAME_HUG_PX);
     assert.equal(soloNameHug(2), 0);

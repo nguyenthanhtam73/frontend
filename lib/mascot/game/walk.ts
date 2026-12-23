@@ -62,6 +62,29 @@ export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.
 /** Fallback mat in that same room box. The spa hook measures the real mat. */
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };
 
+/** Portrait plate: bed on the left, sofa on the right — feet stay on open floor only. */
+export const SPA_BED: Obstacle = { x: 0.17, y: 0.58, rx: 0.15, ry: 0.11 };
+export const SPA_SOFA: Obstacle = { x: 0.83, y: 0.58, rx: 0.15, ry: 0.11 };
+/** Small stool / table in the middle of the rug. */
+export const SPA_TABLE: Obstacle = { x: 0.5, y: 0.64, rx: 0.09, ry: 0.07 };
+export const SPA_FURNITURE: readonly Obstacle[] = [SPA_BED, SPA_SOFA, SPA_TABLE];
+
+/** Push feet off the bed and sofa ellipses (reuses rim math from the fountain). */
+export function snapOutsideSpaFurniture(point: Point): Point {
+  let next = point;
+  for (const piece of SPA_FURNITURE) next = snapOutsideFountain(next, piece);
+  return next;
+}
+
+/** Steer around the mat and both furniture zones. */
+export function steerSpaGoal(from: Point, goal: Point, mat: Obstacle, bounds: Bounds): Point {
+  let target = steerGoal(from, goal, mat, bounds);
+  for (const piece of SPA_FURNITURE) {
+    target = steerGoal(from, target, piece, bounds);
+  }
+  return target;
+}
+
 const MAX_SPEED = 0.45;
 const ACCEL = 2.4;
 /** How fast lobby feet move across the screen. */

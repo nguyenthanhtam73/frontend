@@ -167,9 +167,11 @@ describe("pixi shell lifetime", () => {
     assert.equal(gate.claim(), false);
   });
 
-  it("does not draw a second shadow ellipse on top of the sheet", () => {
+  it("crops baked sheet shadow and draws one ground oval under the feet", () => {
     const source = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "pixi-actors.ts"), "utf8");
-    assert.equal(source.includes("new Graphics"), false);
-    assert.equal(source.includes(".ellipse("), false);
+    assert.match(source, /FRAME_CROP_CSS_H = 216/);
+    assert.match(source, /groundShadow/);
+    assert.match(source, /root\.addChild\(groundShadow\)/);
+    assert.match(source, /paintGroundShadow/);
   });
 });

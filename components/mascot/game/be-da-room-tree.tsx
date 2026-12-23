@@ -22,7 +22,6 @@ import {
   treePotSrc,
   treeBloomMissesRoom,
   treeDaysUntilBloom,
-  treeProgressPercent,
   treeReveal,
   watersUntilLevel,
   type RoomTree,
@@ -34,8 +33,6 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchMascot, mascotQueryKey } from "@/lib/api/mascot";
 import { isTreeWearClip, TREE_CLOSET } from "@/lib/mascot/game/room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
-
-const CHIP_COLORS = ["#ffd1dc", "#c9f3d6", "#ffe7b8", "#d7e6ff", "#f3d4f6"];
 
 type TreeChrome = {
   plant: ReactNode;
@@ -212,14 +209,6 @@ function noop() {
   /* The room is closed. */
 }
 
-/** Two short lines so the longest stage name fits a narrow phone. */
-function railLines(name: string): [string, string] {
-  const parts = name.split(" ");
-  if (parts.length <= 2) return [parts[0] ?? name, parts.slice(1).join(" ")];
-  const mid = Math.ceil(parts.length / 2);
-  return [parts.slice(0, mid).join(" "), parts.slice(mid).join(" ")];
-}
-
 function revealed(ms: number, motion: TreeMotion | null, level: boolean, light: boolean): { count: boolean; stage: boolean; popup: boolean } {
   if (!motion) return { count: true, stage: true, popup: true };
   if (motion === "other") {
@@ -281,7 +270,11 @@ function TreeWaterLine({ count, rest, late }: { count: string; rest: string; lat
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      const room = el.closest(".beda-spa-floor");
+      if (el.dataset.spaPhone === "1") {
+        setWrapped((prev) => (prev ? false : prev));
+        return;
+      }
+      const room = el.closest(".beda-spa-floor") ?? el.closest('[data-testid="beda-spa"]');
       const limit = Math.max(0, (room?.clientWidth ?? 0) - 12);
       const countEl = el.querySelector<HTMLElement>("[data-part='count']");
       const restEl = el.querySelector<HTMLElement>("[data-part='rest']");
@@ -493,81 +486,88 @@ function TreeDetail({
   const t = useTranslations("mascot");
   const next = nextTreeReward(tree);
   const left = watersUntilLevel(tree);
-  const fill = treeProgressPercent(tree.progress);
   return (
-    <section className="beda-tree-card is-open" data-testid="beda-tree-card" data-open="1" aria-label={t("game.tree.title")}>
-      <div className="beda-tree-head">
-        <h2 data-testid="beda-tree-count">{t("game.tree.watered", { waters: tree.waters, required: tree.required })}</h2>
-        <button type="button" className="beda-tree-collapse" data-testid="beda-tree-collapse" onClick={onClose}>
-          {t("game.spaBoardClose")}
-        </button>
-      </div>
-      <p className="beda-tree-stage" data-testid="beda-tree-stage">
-        {t("game.tree.stage", { stage: tree.stage, name: tree.stageName })}
-      </p>
-      <ol className="beda-tree-rail" data-testid="beda-tree-rail">
-        {TREE_STAGE_NAMES.slice(1).map((name, index) => {
-          const stage = index + 1;
-          const mark = stageMark(stage, tree.stage, tree.bloomed);
-          const [line1, line2] = railLines(name);
-          return (
-            <li key={name} data-mark={mark}>
-              <b>{mark === "done" ? "✓" : stage}</b>
-              <span title={name}>
-                <span className="beda-tree-rail-full">{name}</span>
-                {line1}
-                {line2 ? <br /> : null}
-                {line2}
-              </span>
-              {mark === "soon" ? <small>{t("game.tree.soon")}</small> : null}
-              {mark === "done" && stage > 1 ? <small>{t("game.tree.got")}</small> : null}
-            </li>
-          );
-        })}
-      </ol>
-      <ul className="beda-tree-names" data-testid="beda-tree-names">
-        {tree.watered.map((name, index) => (
-          <li key={`${name}-${index}`}>
-            <span className="beda-tree-face is-done" style={{ background: CHIP_COLORS[index % CHIP_COLORS.length] }}>
-              {name.slice(0, 1)}
-            </span>
-            {name}
-          </li>
-        ))}
-        {tree.canWater || tree.reason === "needs_skin_check" ? (
-          <li data-testid="beda-tree-you-waiting">
-            <span className="beda-tree-face">?</span>
-            {t("game.tree.youNotYet")}
-          </li>
+    <div className="beda-tree-sheet" data-testid="beda-tree-sheet">
+      <button
+        type="button"
+        className="beda-tree-sheet-shade"
+        data-testid="beda-tree-sheet-shade"
+        aria-label={t("game.spaBoardClose")}
+        onClick={onClose}
+      />
+      <section
+        className="beda-tree-card is-open"
+        data-testid="beda-tree-card"
+        data-open="1"
+        aria-label={t("game.tree.water")}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <span className="beda-tree-handle" aria-hidden />
+        <span className="beda-tree-count-visually-hidden" data-testid="beda-tree-count">
+          {t("game.tree.watered", { waters: tree.waters, required: tree.required })}
+        </span>
+        <div className="beda-tree-head">
+          <div>
+            <h2>{t("game.tree.water")}</h2>
+            <p className="beda-tree-stage" data-testid="beda-tree-stage">
+              {t("game.tree.stage", { stage: tree.stage, name: tree.stageName })}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="beda-tree-x"
+            data-testid="beda-tree-collapse"
+            aria-label={t("game.spaBoardClose")}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        <ol className="beda-tree-rail" data-testid="beda-tree-rail">
+          {TREE_STAGE_NAMES.slice(1).map((name, index) => {
+            const stage = index + 1;
+            const mark = stageMark(stage, tree.stage, tree.bloomed);
+            return (
+              <li key={name} data-mark={mark}>
+                <b>{mark === "done" ? "✓" : stage}</b>
+                <span title={name}>
+                  <span className="beda-tree-rail-full">{name}</span>
+                  {name}
+                </span>
+                {mark === "soon" ? <small>{t("game.tree.soon")}</small> : null}
+              </li>
+            );
+          })}
+        </ol>
+        {left === 1 && !tree.bloomed ? (
+          <p className="beda-tree-hint" data-testid="beda-tree-hint">
+            {t("game.tree.oneMore", { stage: tree.stage + 1 })}
+          </p>
+        ) : left != null && left > 1 ? (
+          <p className="beda-tree-hint" data-testid="beda-tree-hint">
+            {t("game.tree.moreLeft", { count: left, stage: tree.stage + 1 })}
+          </p>
         ) : null}
-      </ul>
-      {left === 1 && !tree.bloomed ? (
-        <p className="beda-tree-hint" data-testid="beda-tree-hint">
-          {t("game.tree.oneMore", { stage: tree.stage + 1 })}
-        </p>
-      ) : left != null && left > 1 ? (
-        <p className="beda-tree-hint" data-testid="beda-tree-hint">
-          {t("game.tree.moreLeft", { count: left, stage: tree.stage + 1 })}
-        </p>
-      ) : null}
-      <div className="beda-tree-bar" data-testid="beda-tree-bar" aria-hidden>
-        <span style={{ width: `${fill}%` }} />
-      </div>
-      {next ? (
-        <p className="beda-tree-next" data-testid="beda-tree-next">
-          <img src={mascotAssetUrl("/mascot/tree/gift_box.svg")} alt="" />
-          {t("game.tree.nextGift", { stage: next.stage })}{" "}
-          {next.coins > 0 ? <b>{t("game.tree.coins", { count: formatRoomCoins(next.coins, locale) })}</b> : null}
-          {next.itemName ? <em>{next.itemName}</em> : null}
-        </p>
-      ) : null}
-      <p className="beda-tree-wallet">
-        {t("game.tree.yourCoins")}{" "}
-        <strong data-testid="beda-tree-coins">{formatRoomCoins(tree.balance, locale)}</strong>{" "}
-        <small>{t("game.coinsUnit")}</small>
-      </p>
-      <TreeWater tree={tree} watering={watering} busy={busy} onWater={onWater} />
-    </section>
+        <div className="beda-tree-meta" data-testid="beda-tree-meta">
+          {next ? (
+            <p className="beda-tree-next" data-testid="beda-tree-next">
+              <img src={mascotAssetUrl("/mascot/tree/gift_box.svg")} alt="" />
+              <span>
+                {t("game.tree.nextGift", { stage: next.stage })}{" "}
+                {next.coins > 0 ? <b>{t("game.tree.coins", { count: formatRoomCoins(next.coins, locale) })}</b> : null}
+                {next.itemName ? <em>{next.itemName}</em> : null}
+              </span>
+            </p>
+          ) : null}
+          <p className="beda-tree-wallet">
+            {t("game.tree.yourCoins")}{" "}
+            <strong data-testid="beda-tree-coins">{formatRoomCoins(tree.balance, locale)}</strong>{" "}
+            <small>{t("game.coinsUnit")}</small>
+          </p>
+        </div>
+        <TreeWater tree={tree} watering={watering} busy={busy} onWater={onWater} />
+      </section>
+    </div>
   );
 }
 

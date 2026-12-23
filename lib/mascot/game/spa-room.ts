@@ -1,3 +1,4 @@
+import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
 import { lobbyCoord, lobbyLook, lobbyPose, isSessionId, type LobbyFacing, type WirePerson } from "@/lib/mascot/game/lobby-live";
@@ -198,8 +199,11 @@ export function boardMedals(rows: readonly { careStreak: number }[]): BoardMedal
   return rows.map((row) => (row.careStreak > 0 ? byValue.get(row.careStreak) ?? null : null));
 }
 
-/** Pixels «★ Mày» drops when she is the only Bé Da, so the pill hugs the hair. */
-export const SOLO_NAME_HUG_PX = 10;
+/** Extra label drop when solo (0: hair-top tags sit just above the crown). */
+export const SOLO_NAME_HUG_PX = 0;
+
+/** Gap between a name tag bottom and the painted hair crown (screen px). */
+export const SPA_NAME_HAIR_GAP_PX = 4;
 
 /** Extra downward shift for the self label. 0 once anyone else is in the room. */
 export function soloNameHug(people: number): number {
@@ -218,6 +222,39 @@ export function nameTagDrop(
   const hit = tag.left < pill.right - 1 && tag.right > pill.left + 1 && top < pill.bottom && bottom > pill.top;
   if (!hit) return 0;
   return Math.max(0, Math.ceil(pill.bottom - top + 4));
+}
+
+/** Pixel height of the drawn sprite when the art box is `width` wide. */
+export function spaSpriteDrawnH(artWidth: number): number {
+  return artWidth * (SHEET_CSS.h / SHEET_CSS.w);
+}
+
+/**
+ * Screen Y of the hair crown from the foot line and drawn width.
+ * Uses the baked sheet anchor and hair crown, not the CSS art box height.
+ */
+export function spaSheetHairTopScreen(feetY: number, artWidth: number): number {
+  const drawn = spaSpriteDrawnH(artWidth);
+  return feetY - SHEET_ANCHOR_Y * drawn + (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * drawn;
+}
+
+/** Screen Y of the painted bun crown on phone tags (below the sheet hair anchor). */
+export function spaBunCrownScreen(feetY: number, artWidth: number): number {
+  const drawn = spaSpriteDrawnH(artWidth);
+  return feetY - SHEET_ANCHOR_Y * drawn + (48 / SHEET_CSS.h) * drawn;
+}
+
+/** @deprecated Use {@link spaSheetHairTopScreen} or `data-spa-hair-top` from Pixi. */
+export function spaSpriteHeadTopFromFeet(
+  feetY: number,
+  art: Pick<DOMRect, "width" | "height">,
+): number {
+  return spaSheetHairTopScreen(feetY, art.width);
+}
+
+/** Screen Y of visible hair from the art foot line (DOM SVG fallback). */
+export function spaSpriteHeadTop(art: Pick<DOMRect, "top" | "bottom" | "width" | "height">): number {
+  return spaSheetHairTopScreen(art.bottom, art.width);
 }
 
 /**
@@ -306,11 +343,204 @@ export function fitSpaPlate(availWidth: number, availHeight: number, landscape?:
   return { width, height: width / aspect, landscape: wide };
 }
 
-/** Smallest zoom that keeps a cover-sized plate filling the viewport on both axes. */
-export const SPA_MIN_COVER = 1;
+/**
+ * Live stage plate: fills the free width (no pink side gutters). Height keeps the
+ * full room art; when taller than the inset, the camera crops the top wall only.
+ */
+export function spaStagePlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
+  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
+  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
+  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
+  const wide = landscape ?? spaStageLandscape(availW, availH);
+  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
+  return { width: availW, height: availW / aspect, landscape: wide };
+}
 
+/** Default zoom: plate width matches the free inset (scale 1). */
 export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  return SPA_MIN_COVER * Math.max(viewW / Math.max(1, plateW), viewH / Math.max(1, plateH));
+  void viewH;
+  void plateH;
+  return viewW / Math.max(1, plateW);
+}
+
+/** Bottom-align a plate taller than the inset so the floor stays visible. */
+export function spaBottomAlignedY(
+  pad: { top: number; bottom: number },
+  innerH: number,
+  worldH: number,
+  scale: number,
+): number {
+  void pad.bottom;
+  const scaledH = worldH * scale;
+  return pad.top + innerH - scaledH;
+}
+
+/** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */
+export function domImagePaintRect(
+  img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
+): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+  const box = img.getBoundingClientRect();
+  const nw = "naturalWidth" in img && img.naturalWidth && img.naturalWidth > 1 ? img.naturalWidth : box.width || 1;
+  const nh = "naturalHeight" in img && img.naturalHeight && img.naturalHeight > 1 ? img.naturalHeight : box.height || 1;
+  const fit = Math.min(box.width / nw, box.height / nh);
+  const width = nw * fit;
+  const height = nh * fit;
+  const left = box.left + (box.width - width) / 2;
+  const top = box.top + (box.height - height) / 2;
+  return { left, top, right: left + width, bottom: top + height, width, height };
+}
+
+/** Visible pot pixels in {@link treePotSrc} (viewBox 0 0 200 260). */
+const TREE_POT_VIEWBOX_PAINT = { left: 40 / 200, top: 170 / 260, right: 40 / 200, bottom: 6 / 260 };
+
+const rectPad = 2;
+
+function screenRectsOverlap(
+  a: { left: number; top: number; right: number; bottom: number },
+  b: { left: number; top: number; right: number; bottom: number },
+): boolean {
+  return (
+    a.left < b.right - rectPad &&
+    a.right > b.left + rectPad &&
+    a.top < b.bottom - rectPad &&
+    a.bottom > b.top + rectPad
+  );
+}
+
+/** Phone: readable pill on open floor below pot + sofa (frame-local px). */
+export function placeSpaPhoneTreeStatusPill(
+  water: HTMLElement,
+  frame: HTMLElement,
+  potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
+  youArt?: { left: number; top: number; right: number; bottom: number },
+  tagRight?: number,
+  sofaFloor?: { left: number; top: number; right: number; bottom: number },
+): void {
+  const frameBox = frame.getBoundingClientRect();
+  const margin = 8;
+  const gap = 4;
+  const gapBelowPot = 5;
+  const sofaGap = 14;
+  water.style.position = "absolute";
+  water.style.right = "auto";
+  water.style.removeProperty("bottom");
+  water.style.zIndex = "15";
+  water.style.marginLeft = "0";
+  water.style.marginRight = "0";
+  water.dataset.spaPhone = "1";
+  water.setAttribute("data-wrap", "0");
+  water.style.translate = "none";
+  water.style.transform = "";
+  water.style.removeProperty("width");
+
+  let minLeftScreen = potPaint.left;
+  if (typeof tagRight === "number" && Number.isFinite(tagRight)) {
+    minLeftScreen = Math.max(minLeftScreen, tagRight + gap);
+  }
+  if (youArt) {
+    minLeftScreen = Math.max(minLeftScreen, youArt.right + gap);
+  }
+
+  const sofaPad = { left: 4, top: 8, right: 4, bottom: 4 };
+  const padSofa = sofaFloor
+    ? {
+        left: sofaFloor.left - sofaPad.left,
+        top: sofaFloor.top - sofaPad.top,
+        right: sofaFloor.right + sofaPad.right,
+        bottom: sofaFloor.bottom + sofaPad.bottom,
+      }
+    : null;
+
+  let topScreen = potPaint.bottom + gapBelowPot;
+  if (sofaFloor) topScreen = Math.max(topScreen, sofaFloor.bottom + sofaGap);
+  if (youArt) {
+    topScreen = Math.max(topScreen, youArt.top + (youArt.bottom - youArt.top) * 0.58);
+  }
+
+  const youBlock = youArt
+    ? {
+        left: youArt.left - 6,
+        top: youArt.top - 6,
+        right: youArt.right + 6,
+        bottom: youArt.bottom + 6,
+      }
+    : null;
+
+  const tagBlock =
+    typeof tagRight === "number" && Number.isFinite(tagRight) && youArt
+      ? {
+          left: youArt.left,
+          top: youArt.top - 32,
+          right: tagRight + 4,
+          bottom: youArt.top + 8,
+        }
+      : null;
+
+  const fits = (pill: DOMRect) => {
+    if (pill.right > frameBox.right - margin + 0.5) return false;
+    if (pill.left < frameBox.left + margin - 0.5) return false;
+    if (screenRectsOverlap(pill, potPaint)) return false;
+    if (youBlock && screenRectsOverlap(pill, youBlock)) return false;
+    if (tagBlock && screenRectsOverlap(pill, tagBlock)) return false;
+    if (padSofa && screenRectsOverlap(pill, padSofa)) return false;
+    return true;
+  };
+
+  water.dataset.side = "under";
+
+  const applyTop = (yScreen: number) => {
+    const topLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
+    const leftLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
+    const rightLocal = clientToLocalPoint(frame, frameBox.right - margin, yScreen);
+    water.style.setProperty("top", `${topLocal.y}px`);
+    water.style.setProperty("left", `${leftLocal.x}px`);
+    water.style.setProperty("max-width", `${Math.max(96, rightLocal.x - leftLocal.x)}px`);
+  };
+
+  for (let row = 0; row < 16; row++) {
+    applyTop(topScreen + row * 3);
+    void water.offsetHeight;
+    const pill = water.getBoundingClientRect();
+    if (fits(pill)) return;
+    if (pill.right > frameBox.right - margin) {
+      minLeftScreen += pill.right - (frameBox.right - margin) + 2;
+    }
+  }
+}
+
+export function spaTreePotPaintRect(
+  img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
+): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+  const fit = domImagePaintRect(img);
+  const left = fit.left + fit.width * TREE_POT_VIEWBOX_PAINT.left;
+  const top = fit.top + fit.height * TREE_POT_VIEWBOX_PAINT.top;
+  const right = fit.right - fit.width * TREE_POT_VIEWBOX_PAINT.right;
+  const bottom = fit.bottom - fit.height * TREE_POT_VIEWBOX_PAINT.bottom;
+  const width = Math.max(0, right - left);
+  const height = Math.max(0, bottom - top);
+  return { left, top, right, bottom, width, height };
+}
+
+/** Map viewport coords to a positioned element’s pre-transform local px. */
+export function clientToLocalPoint(
+  container: HTMLElement,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const rect = container.getBoundingClientRect();
+  const scaleX = container.offsetWidth > 0 ? rect.width / container.offsetWidth : 1;
+  const scaleY = container.offsetHeight > 0 ? rect.height / container.offsetHeight : 1;
+  return { x: (clientX - rect.left) / scaleX, y: (clientY - rect.top) / scaleY };
+}
+
+export function spaWidthAlignedX(
+  pad: { left: number; right: number },
+  innerW: number,
+  worldW: number,
+  scale: number,
+): number {
+  const scaledW = worldW * scale;
+  return pad.left + Math.max(0, (innerW - scaledW) / 2);
 }
 
 /**

@@ -20,6 +20,7 @@ import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
 import {
   SPA_CODE_ALPHABET,
+  SPA_DEFAULT_SPAWN,
   SPA_ROOM_CAP,
   SPA_ROOM_CODE_LENGTH,
   SPA_ROOM_LIFE_DAYS,
@@ -290,7 +291,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-card, .beda-tree-shade")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
     onSelect("");
   }
 
@@ -398,6 +399,7 @@ export function BeDaSpaRoom({
         />
       ) : null}
       <div ref={viewRef} className="beda-spa-view">
+        <div className="beda-spa-room-bg" aria-hidden />
         {showActors ? <BeDaActorLayer /> : null}
       <div className="beda-spa-stage">
         {stageLandscape
@@ -469,6 +471,8 @@ export function BeDaSpaRoom({
             style={{
               zIndex: spaStackZ(room.you?.y ?? 0.7),
               ["--scale" as string]: String(SPA_YOU.scale),
+              ["--mx" as string]: `${(room.you?.x ?? SPA_DEFAULT_SPAWN.x) * 100}%`,
+              ["--my" as string]: `${(room.you?.y ?? SPA_DEFAULT_SPAWN.y) * 100}%`,
             }}
           >
             <span className="beda-spa-art">
@@ -488,46 +492,38 @@ export function BeDaSpaRoom({
             <span className="beda-name-slot" aria-hidden />
           </div>
         ) : null}
-        <div
-          className="beda-spa-labels"
-          data-testid="beda-spa-labels"
-          data-revealed={shownGuest ?? ""}
-          data-fading={labelFading ? "1" : "0"}
-        >
-          {room.guests.map((guest) => {
-            if (guest.x == null || guest.y == null) return null;
-            return (
-              <button
-                key={guest.id}
-                type="button"
-                className="beda-spa-label"
-                data-label-for={guest.id}
-                onClick={() => {
-                  seenSelect.current = guest.id;
-                  onSelect(guest.id);
-                  armReveal(guest.id);
-                }}
-              >
-                <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
-              </button>
-            );
-          })}
-          {showYou ? (
-            <div className="beda-spa-label" data-label-for="you">
-              <NamePill nickname={t("game.you")} streak={youStreak} mine />
-            </div>
-          ) : null}
-        </div>
       </div>
       </div>
 
-      <div className="beda-zoom" data-testid="beda-zoom">
-        <button type="button" aria-label={t("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
-          +
-        </button>
-        <button type="button" aria-label={t("game.zoomOut")} onClick={() => motion.current.zoomBy(1 / 1.2)}>
-          −
-        </button>
+      <div
+        className="beda-spa-labels"
+        data-testid="beda-spa-labels"
+        data-revealed={shownGuest ?? ""}
+        data-fading={labelFading ? "1" : "0"}
+      >
+        {room.guests.map((guest) => {
+          if (guest.x == null || guest.y == null) return null;
+          return (
+            <button
+              key={guest.id}
+              type="button"
+              className="beda-spa-label"
+              data-label-for={guest.id}
+              onClick={() => {
+                seenSelect.current = guest.id;
+                onSelect(guest.id);
+                armReveal(guest.id);
+              }}
+            >
+              <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
+            </button>
+          );
+        })}
+        {showYou ? (
+          <div className="beda-spa-label" data-label-for="you">
+            <NamePill nickname={t("game.you")} streak={youStreak} mine />
+          </div>
+        ) : null}
       </div>
 
       <div
@@ -551,6 +547,16 @@ export function BeDaSpaRoom({
           {t("game.backToMe")}
         </button>
       </div>
+
+      <div className="beda-zoom" data-testid="beda-zoom">
+        <button type="button" aria-label={t("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
+          +
+        </button>
+        <button type="button" aria-label={t("game.zoomOut")} onClick={() => motion.current.zoomBy(1 / 1.2)}>
+          −
+        </button>
+      </div>
+
       {quitAsk ? (
         <div className="beda-room-quit-shade" role="alertdialog" aria-modal="true" data-testid="beda-room-quit-dialog">
           <div className="beda-room-quit-card">
