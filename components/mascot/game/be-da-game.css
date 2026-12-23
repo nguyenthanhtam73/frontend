@@ -137,10 +137,12 @@ html.dark .beda-draw-wait {
    A missing sheet, or a sheet still loading, keeps the SVG figure. */
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .bd-figure {
   visibility: hidden;
+  opacity: 0;
   position: absolute;
   inset: 0;
   width: 100%;
   height: auto;
+  pointer-events: none;
 }
 
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art {
@@ -153,6 +155,16 @@ html.dark .beda-draw-wait {
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-person {
   justify-content: flex-end;
   min-height: 0;
+}
+
+/* Sheet already bakes the ground oval at the foot line — hide DOM duplicate. */
+.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
+  display: none;
+}
+
+.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art > * {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .beda-scene.is-pixi .beda-cabinet {
@@ -6247,11 +6259,11 @@ html.dark .beda-spa-room-bg {
   left: 22%;
   right: 22%;
   top: auto;
-  bottom: 14.2%;
-  height: 15px;
+  bottom: 16.8%;
+  height: 14px;
   margin-top: 0;
   border-radius: 50%;
-  transform: translateY(52%);
+  transform: translateY(50%);
   background: rgba(70, 48, 32, 0.24);
 }
 

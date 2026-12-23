@@ -384,6 +384,34 @@ export function domImagePaintRect(
   return { left, top, right: left + width, bottom: top + height, width, height };
 }
 
+/** Visible pot pixels in {@link treePotSrc} (viewBox 0 0 200 260). */
+const TREE_POT_VIEWBOX_PAINT = { left: 40 / 200, top: 170 / 260, right: 40 / 200, bottom: 6 / 260 };
+
+export function spaTreePotPaintRect(
+  img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
+): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+  const fit = domImagePaintRect(img);
+  const left = fit.left + fit.width * TREE_POT_VIEWBOX_PAINT.left;
+  const top = fit.top + fit.height * TREE_POT_VIEWBOX_PAINT.top;
+  const right = fit.right - fit.width * TREE_POT_VIEWBOX_PAINT.right;
+  const bottom = fit.bottom - fit.height * TREE_POT_VIEWBOX_PAINT.bottom;
+  const width = Math.max(0, right - left);
+  const height = Math.max(0, bottom - top);
+  return { left, top, right, bottom, width, height };
+}
+
+/** Map viewport coords to a positioned element’s pre-transform local px. */
+export function clientToLocalPoint(
+  container: HTMLElement,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const rect = container.getBoundingClientRect();
+  const scaleX = container.offsetWidth > 0 ? rect.width / container.offsetWidth : 1;
+  const scaleY = container.offsetHeight > 0 ? rect.height / container.offsetHeight : 1;
+  return { x: (clientX - rect.left) / scaleX, y: (clientY - rect.top) / scaleY };
+}
+
 export function spaWidthAlignedX(
   pad: { left: number; right: number },
   innerW: number,

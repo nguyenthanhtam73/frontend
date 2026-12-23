@@ -48,6 +48,7 @@ import {
   spaRoomProblem,
   coverSpaPlate,
   domImagePaintRect,
+  spaTreePotPaintRect,
   fitSpaPlate,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
@@ -368,6 +369,14 @@ describe("spa join spots", () => {
     });
     assert.ok(Math.abs(paint.width - 40) < 0.01 && Math.abs(paint.height - 80) < 0.01);
     assert.ok(Math.abs(paint.left - 40) < 0.01);
+    const pot = spaTreePotPaintRect({
+      getBoundingClientRect: () =>
+        ({ left: 0, top: 0, width: 200, height: 260, right: 200, bottom: 260 } as DOMRect),
+      naturalWidth: 200,
+      naturalHeight: 260,
+    });
+    assert.ok(Math.abs(pot.width - 120) < 0.01);
+    assert.ok(Math.abs(pot.top - 170) < 0.01);
     assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);
