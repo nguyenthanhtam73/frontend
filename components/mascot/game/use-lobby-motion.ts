@@ -20,6 +20,7 @@ import {
 } from "@/lib/mascot/game/lobby";
 import {
   spaBottomAlignedY,
+  placeSpaTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_HAIR_GAP_PX,
   SPA_DEFAULT_SPAWN,
@@ -28,6 +29,7 @@ import {
   spaWidthAlignedX,
   type SpaPlateFit,
   nameTagDrop,
+  spaArtFootLineScreen,
   spaSheetHairTopScreen,
   soloNameHug,
   SPA_LANDSCAPE_BOUNDS,
@@ -831,8 +833,9 @@ export function useSpaMotion(input: {
       const art = you?.querySelector<HTMLElement>(".beda-spa-art");
       if (!art) return 0;
       const box = art.getBoundingClientRect();
-      const shadowUnder = box.height * (42 / 250);
-      return box.bottom + shadowUnder;
+      const foot = spaArtFootLineScreen(box);
+      const shadowUnder = box.height * (14 / 250);
+      return foot + shadowUnder;
     };
 
     const liftCamAboveRoomBar = () => {
@@ -1065,44 +1068,11 @@ export function useSpaMotion(input: {
             height: artBox.height * 0.42,
           };
         }
-        if (water.parentElement !== frame) frame.appendChild(water);
-        const gap = 6;
-        const margin = 8;
-        const anchorY = potPaint.bottom - potPaint.height * 0.1;
-        const spaceRight = frameBox.right - margin - (potPaint.right + gap);
-        const spaceLeft = potPaint.left - gap - (frameBox.left + margin);
-        const narrow = frameBox.width < 440;
-        water.style.position = "absolute";
-        water.style.top = `${anchorY - frameBox.top}px`;
-        water.style.right = "auto";
-        water.style.zIndex = "15";
         spot.style.removeProperty("--beda-pill-top");
         spot.style.removeProperty("--beda-pill-left");
         spot.style.removeProperty("--beda-pill-translate");
-        const placeRight = () => {
-          water.dataset.side = "right";
-          water.style.left = `${potPaint.right - frameBox.left + gap}px`;
-          water.style.translate = "0 -50%";
-        };
-        const placeLeft = () => {
-          water.dataset.side = "left";
-          water.style.left = `${potPaint.left - frameBox.left - gap}px`;
-          water.style.translate = "-100% -50%";
-        };
-        if (narrow) water.setAttribute("data-wrap", "1");
-        water.style.maxWidth = `${Math.max(88, Math.min(narrow ? 124 : 190, spaceRight))}px`;
-        placeRight();
-        void water.offsetHeight;
-        let pill = water.getBoundingClientRect();
-        if (pill.right > frameBox.right - margin) {
-          water.style.maxWidth = `${Math.max(92, Math.min(narrow ? 150 : 190, spaceLeft))}px`;
-          placeLeft();
-          pill = water.getBoundingClientRect();
-        }
-        if (pill.left < frameBox.left + margin) {
-          water.style.maxWidth = `${Math.max(92, Math.min(narrow ? 150 : 190, spaceRight))}px`;
-          placeRight();
-        }
+        const { viewW } = viewInset();
+        placeSpaTreeStatusPill(water, frame, potPaint, viewW < 440);
       } else if (water) {
         water.style.removeProperty("position");
         water.style.removeProperty("top");
@@ -1126,18 +1096,24 @@ export function useSpaMotion(input: {
         label.style.setProperty("--nudge", "0px");
         const height = Math.max(label.offsetHeight, 22);
         const artBox = art.getBoundingClientRect();
-        const feetY = artBox.bottom;
+        const footLineY = spaArtFootLineScreen(artBox);
         const painted = person.dataset.spaHairTop;
-        const domHairTop = spaSheetHairTopScreen(feetY, artBox.width);
+        const domHairTop = spaSheetHairTopScreen(footLineY, artBox.width);
         const pixiHairTop =
           painted != null && painted !== "" && Number.isFinite(Number(painted)) ? Number(painted) : null;
         const phoneTag = artBox.width < 100;
         let headTop = domHairTop;
-        if (pixiHairTop != null && !phoneTag) {
+        if (phoneTag) {
+          const walkBob =
+            person.dataset.moving === "1" && id === "you"
+              ? walkPose(walker.phase, true, true).bob
+              : 0;
+          headTop = (pixiHairTop ?? domHairTop) + walkBob;
+        } else if (pixiHairTop != null) {
           const hairTrim = person.dataset.moving === "1" ? 10 : 7;
           headTop = Math.min(pixiHairTop - hairTrim, domHairTop);
         }
-        if (person.dataset.moving === "1" && id === "you") {
+        if (!phoneTag && person.dataset.moving === "1" && id === "you") {
           headTop -= walkPose(walker.phase, true, true).bob;
         }
         const center = artBox.left + artBox.width / 2 - frameBox.left;

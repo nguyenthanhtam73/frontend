@@ -1,4 +1,4 @@
-import { AnimatedSprite, Application, Assets, Container, Sprite, Spritesheet, TextureStyle, type Ticker } from "pixi.js";
+import { AnimatedSprite, Application, Assets, Container, Graphics, Sprite, Spritesheet, TextureStyle, type Ticker } from "pixi.js";
 
 import { rendererResolution } from "@/lib/game/core/dpr";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
@@ -7,6 +7,7 @@ import { actorSheetPlan, attachIfMounted, createShellLife, destroyShellLife, set
 import {
   IDLE_BLINK_FRAME,
   SHEET_ANCHOR_Y,
+  SPA_SOLE_ON_SHADOW_NUDGE_Y,
   SHEET_CSS,
   SHEET_HAIR_TOP_Y,
   actorClip,
@@ -64,6 +65,7 @@ export type ActorNodes = {
   /** Closed-eye idle frame. Alpha is this character's own blink. */
   blink: Sprite | null;
   clock: BlinkClock;
+  spaFeetMask?: Graphics;
 };
 
 function clipFrames(sheet: Spritesheet, clip: ActorClip) {
@@ -237,13 +239,34 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       const drawn = (box.width * (SHEET_CSS.h / SHEET_CSS.w)) / scale || 140;
       layoutActor(have.nodes, drawn);
       const spaFeet = Boolean(el.closest(".beda-spa-floor"));
-      const feetY = (box.bottom - rootBox.top) / scale;
+      const footScreenY = spaFeet
+        ? box.top + box.height * (SHEET_ANCHOR_Y + SPA_SOLE_ON_SHADOW_NUDGE_Y)
+        : box.bottom;
+      const feetY = (footScreenY - rootBox.top) / scale;
       have.nodes.root.position.set(
         Math.round((box.left + box.width / 2 - rootBox.left) / scale),
         Math.round(feetY),
       );
       have.nodes.root.scale.x = el.dataset.face === "left" ? -1 : 1;
       have.nodes.root.zIndex = Math.round((box.bottom - rootBox.top) / scale);
+      if (spaFeet) {
+        const w = have.nodes.anim.width;
+        const h = have.nodes.anim.height;
+        let mask = have.nodes.spaFeetMask;
+        if (!mask) {
+          mask = new Graphics();
+          have.nodes.anim.addChild(mask);
+          have.nodes.anim.mask = mask;
+          have.nodes.spaFeetMask = mask;
+        }
+        mask.clear();
+        mask.rect(0, 0, w, h * SHEET_ANCHOR_Y + 0.5);
+        mask.fill({ color: 0xffffff });
+      } else if (have.nodes.spaFeetMask) {
+        have.nodes.anim.mask = null;
+        have.nodes.spaFeetMask.destroy();
+        delete have.nodes.spaFeetMask;
+      }
       have.nodes.anim.update(ticker);
       if (spaFeet) {
         const drawnH = have.nodes.anim.height;
