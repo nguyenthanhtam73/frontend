@@ -187,7 +187,6 @@ export function BeDaGameView({
   nextHall = null,
   lobbyLive = false,
   nicknameError = false,
-  onHide = () => undefined,
   onWalk = () => undefined,
   onNickname = () => false,
   onSwitchHall = () => undefined,
@@ -325,7 +324,6 @@ export function BeDaGameView({
   nextHall?: number | null;
   lobbyLive?: boolean;
   nicknameError?: boolean;
-  onHide?: (id: string) => void;
   onWalk?: (x: number, y: number) => void;
   onNickname?: (value: string) => boolean;
   onSwitchHall?: (lobby: number) => void;
@@ -534,7 +532,6 @@ export function BeDaGameView({
           room={spa}
           onSelect={onSelectFriend}
           onAction={onFriendAction}
-          onHide={onHide}
           onLeave={onLeaveSpa ?? (() => undefined)}
           onLobby={onSpaLobby ?? (() => undefined)}
           onToggleSound={onToggleSound}
@@ -570,7 +567,6 @@ export function BeDaGameView({
           onSelect={onSelectFriend}
           onAction={onFriendAction}
           onWalk={onWalk}
-          onHide={onHide}
           onNickname={onNickname}
           onSwitchHall={onSwitchHall}
           onCreateRoom={onCreateRoom}

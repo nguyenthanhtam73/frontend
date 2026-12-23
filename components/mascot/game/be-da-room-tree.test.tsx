@@ -263,7 +263,6 @@ describe("room tree card", () => {
         room={{ code: "DA7K2M", count: 2, cap: 8, guests: sampleSpaGuests(new Set()), notice: null, daysLeft: 6 }}
         onSelect={() => undefined}
         onAction={() => undefined}
-        onHide={() => undefined}
         onLeave={() => undefined}
         onLobby={() => undefined}
         onToggleSound={() => undefined}

@@ -752,11 +752,6 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       nextHall={presence.nextHall}
       lobbyLive={presence.live}
       nicknameError={presence.nicknameError}
-      onHide={(id) => {
-        if (inSpa) spaRoom.hide(id);
-        else presence.hide(id);
-        if (id === selectedFriendId) setSelectedFriendId("");
-      }}
       onWalk={presence.walkTo}
       onNickname={presence.setNickname}
       onSwitchHall={presence.switchHall}
