@@ -122,6 +122,10 @@ html.dark .beda-draw-wait {
   pointer-events: none;
 }
 
+.beda-spa-view .beda-actor-host {
+  z-index: 3;
+}
+
 .beda-actor-host canvas {
   display: block;
   width: 100%;
@@ -5645,14 +5649,8 @@ html.dark .beda-spa {
   color: #f8efe9;
 }
 
-html.dark .beda-spa::before {
-  background-color: #141018;
-  filter: brightness(0.55) saturate(0.88);
-}
-
-html.dark .beda-spa-view {
-  background-color: transparent;
-  background-image: none;
+html.dark .beda-spa-room-bg {
+  filter: brightness(0.58) saturate(0.88);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -5661,14 +5659,8 @@ html.dark .beda-spa-view {
     color: #f8efe9;
   }
 
-  html:not(.light) .beda-spa::before {
-    background-color: #141018;
-    filter: brightness(0.55) saturate(0.88);
-  }
-
-  html:not(.light) .beda-spa-view {
-    background-color: transparent;
-    background-image: none;
+  html:not(.light) .beda-spa-room-bg {
+    filter: brightness(0.58) saturate(0.88);
   }
 }
 
@@ -5820,18 +5812,10 @@ html.dark .beda-spa-view {
   cursor: pointer;
 }
 
-.beda-spa-view {
+.beda-spa-room-bg {
   position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 0;
-  right: 0;
-  width: 100%;
-  /* Leave a strip for the room bar above the nav dock (no chips over Bé Da). */
-  bottom: calc(var(--beda-nav-reserve, 118px) + 52px);
-  height: auto;
-  transform-origin: 0 0;
-  will-change: transform;
+  z-index: 0;
+  inset: 0;
   background-color: transparent;
   background-image: url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802");
   background-image: image-set(
@@ -5839,8 +5823,33 @@ html.dark .beda-spa-view {
     url("/mascot/rooms/spa-room@2x.webp?v=5&h=9435973f95") 2x
   );
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: center bottom;
   background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.beda-spa-view {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+  background: transparent;
+}
+
+.beda-spa-view > .beda-room-bar {
+  z-index: 2;
+}
+
+.beda-game.is-spa:not(:has(.beda-nav)) {
+  --beda-nav-reserve: 0px;
+}
+
+.beda-game.is-spa:not(:has(.beda-nav)) .beda-spa-view > .beda-room-bar {
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
 }
 
 .beda-spa-wall {
@@ -6050,10 +6059,10 @@ html.dark .beda-spa-view {
   pointer-events: auto;
 }
 
-/* Names sit above every Bé Da. The floor's isolation keeps this layer under sheets. */
-.beda-spa-labels {
+/* Screen-space names (same box Pixi reads from .beda-spa-art). */
+.beda-spa > .beda-spa-labels {
   position: absolute;
-  z-index: 8000;
+  z-index: 11;
   inset: 0;
   pointer-events: none;
 }
@@ -6236,11 +6245,10 @@ html.dark .beda-spa-view {
   position: absolute;
   left: 22%;
   right: 22%;
-  bottom: 0;
+  bottom: 1%;
   height: 12px;
   border-radius: 50%;
   background: rgba(90, 60, 40, 0.12);
-  transform: translateY(50%);
 }
 
 /* Two thin cucumber slices on the cheekbones. Full 220x250 layer, same anchors as the
@@ -7217,7 +7225,7 @@ html.dark .beda-spa-view {
 }
 
 .beda-spa.is-landscape::before,
-.beda-spa.is-landscape .beda-spa-view {
+.beda-spa.is-landscape .beda-spa-room-bg {
   background-image: url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658");
   background-image: image-set(
     url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658") 1x,

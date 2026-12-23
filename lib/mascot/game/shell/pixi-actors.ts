@@ -234,7 +234,8 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       setActorClip(have.nodes, have.sheet, clip);
       const drawn = box.height / scale || 140;
       layoutActor(have.nodes, drawn);
-      const feetY = (box.bottom - rootBox.top) / scale;
+      const spaFeet = Boolean(el.closest(".beda-spa-floor"));
+      const feetY = (box.bottom - rootBox.top) / scale + (spaFeet && moving ? 2 : 0);
       have.nodes.root.position.set(
         Math.round((box.left + box.width / 2 - rootBox.left) / scale),
         Math.round(feetY),

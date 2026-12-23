@@ -399,6 +399,7 @@ export function BeDaSpaRoom({
         />
       ) : null}
       <div ref={viewRef} className="beda-spa-view">
+        <div className="beda-spa-room-bg" aria-hidden />
         {showActors ? <BeDaActorLayer /> : null}
       <div className="beda-spa-stage">
         {stageLandscape
@@ -491,37 +492,59 @@ export function BeDaSpaRoom({
             <span className="beda-name-slot" aria-hidden />
           </div>
         ) : null}
+      </div>
         <div
-          className="beda-spa-labels"
-          data-testid="beda-spa-labels"
-          data-revealed={shownGuest ?? ""}
-          data-fading={labelFading ? "1" : "0"}
+          ref={barRef}
+          className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
+          data-testid="beda-room-bar"
+          data-overflow={barOverflow ? "1" : "0"}
         >
-          {room.guests.map((guest) => {
-            if (guest.x == null || guest.y == null) return null;
-            return (
-              <button
-                key={guest.id}
-                type="button"
-                className="beda-spa-label"
-                data-label-for={guest.id}
-                onClick={() => {
-                  seenSelect.current = guest.id;
-                  onSelect(guest.id);
-                  armReveal(guest.id);
-                }}
-              >
-                <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
-              </button>
-            );
-          })}
-          {showYou ? (
-            <div className="beda-spa-label" data-label-for="you">
-              <NamePill nickname={t("game.you")} streak={youStreak} mine />
-            </div>
+          <button type="button" className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"} data-testid="beda-streak-board" onClick={() => void openBoard()}>
+            {t("game.spaBoard")}
+          </button>
+          {together?.visible ? (
+            <RoomTogetherDock
+              questLabel={t("game.roomQuestOpen")}
+              todayLabel={t("game.roomTodayOpen")}
+              onQuest={() => choosePanel(panel === "quest" ? null : "quest")}
+              onToday={() => choosePanel(panel === "today" ? null : "today")}
+            />
           ) : null}
+          <button type="button" className="beda-room-me" data-testid="beda-recenter" onClick={() => motion.current.recenter()}>
+            {t("game.backToMe")}
+          </button>
         </div>
       </div>
+
+      <div
+        className="beda-spa-labels"
+        data-testid="beda-spa-labels"
+        data-revealed={shownGuest ?? ""}
+        data-fading={labelFading ? "1" : "0"}
+      >
+        {room.guests.map((guest) => {
+          if (guest.x == null || guest.y == null) return null;
+          return (
+            <button
+              key={guest.id}
+              type="button"
+              className="beda-spa-label"
+              data-label-for={guest.id}
+              onClick={() => {
+                seenSelect.current = guest.id;
+                onSelect(guest.id);
+                armReveal(guest.id);
+              }}
+            >
+              <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
+            </button>
+          );
+        })}
+        {showYou ? (
+          <div className="beda-spa-label" data-label-for="you">
+            <NamePill nickname={t("game.you")} streak={youStreak} mine />
+          </div>
+        ) : null}
       </div>
 
       <div className="beda-zoom" data-testid="beda-zoom">
@@ -533,27 +556,6 @@ export function BeDaSpaRoom({
         </button>
       </div>
 
-      <div
-        ref={barRef}
-        className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
-        data-testid="beda-room-bar"
-        data-overflow={barOverflow ? "1" : "0"}
-      >
-        <button type="button" className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"} data-testid="beda-streak-board" onClick={() => void openBoard()}>
-          {t("game.spaBoard")}
-        </button>
-        {together?.visible ? (
-          <RoomTogetherDock
-            questLabel={t("game.roomQuestOpen")}
-            todayLabel={t("game.roomTodayOpen")}
-            onQuest={() => choosePanel(panel === "quest" ? null : "quest")}
-            onToday={() => choosePanel(panel === "today" ? null : "today")}
-          />
-        ) : null}
-        <button type="button" className="beda-room-me" data-testid="beda-recenter" onClick={() => motion.current.recenter()}>
-          {t("game.backToMe")}
-        </button>
-      </div>
       {quitAsk ? (
         <div className="beda-room-quit-shade" role="alertdialog" aria-modal="true" data-testid="beda-room-quit-dialog">
           <div className="beda-room-quit-card">

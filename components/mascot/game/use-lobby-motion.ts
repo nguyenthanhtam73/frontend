@@ -1014,13 +1014,9 @@ export function useSpaMotion(input: {
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
         const height = label.offsetHeight || 22;
-        const personW = person.offsetWidth || art.offsetWidth || 90;
-        const personH = person.offsetHeight || art.offsetHeight || (personW * 250) / 220;
-        const pixiYou = id === "you" && view.dataset.actors === "pixi";
-        const center = pixiYou ? walker.x * stageW : (person.getBoundingClientRect().left + personW / 2 - stageBox.left) / zoom;
-        const top = pixiYou
-          ? walker.y * stageH - personH - 4 - height
-          : (person.getBoundingClientRect().top - stageBox.top) / zoom - 4 - height;
+        const artBox = art.getBoundingClientRect();
+        const center = artBox.left + artBox.width / 2 - frameBox.left;
+        const top = artBox.top - frameBox.top - 4 - height;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
         heads.push({ id, label, x: center, y: top });
@@ -1054,7 +1050,7 @@ export function useSpaMotion(input: {
           water: waterDrop,
         });
       }
-      const labelRoot = stage.querySelector<HTMLElement>(".beda-spa-labels");
+      const labelRoot = frame.querySelector<HTMLElement>(".beda-spa-labels");
       const revealed = labelRoot?.dataset.revealed || null;
       const fading = labelRoot?.dataset.fading === "1";
       const bounds = { left: frameBox.left + 2, right: frameBox.right - 2 };
@@ -1072,8 +1068,8 @@ export function useSpaMotion(input: {
       const byId = new Map(shifts.map((shift) => [shift.id, shift]));
       for (const item of placed) {
         const shift = byId.get(item.id);
-        const drop = Math.round((item.water + (shift?.drop ?? 0)) / zoom);
-        const nudge = Math.round((shift?.nudge ?? 0) / zoom);
+        const drop = Math.round(item.water + (shift?.drop ?? 0));
+        const nudge = Math.round(shift?.nudge ?? 0);
         item.label.style.setProperty("--beda-tag-drop", `${drop}px`);
         item.label.style.setProperty("--nudge", `${nudge}px`);
         const visible = show.has(item.id);
