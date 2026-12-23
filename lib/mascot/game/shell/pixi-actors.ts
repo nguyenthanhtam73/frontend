@@ -7,6 +7,7 @@ import { actorSheetPlan, attachIfMounted, createShellLife, destroyShellLife, set
 import {
   IDLE_BLINK_FRAME,
   SHEET_ANCHOR_Y,
+  SHEET_CSS,
   actorClip,
   idleLoopIndexes,
   sheetJsonUrlFromArt,
@@ -232,7 +233,7 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       const moving = el.dataset.moving === "1";
       const clip = actorClip(moving, el.dataset.pose);
       setActorClip(have.nodes, have.sheet, clip);
-      const drawn = box.height / scale || 140;
+      const drawn = (box.width * (SHEET_CSS.h / SHEET_CSS.w)) / scale || 140;
       layoutActor(have.nodes, drawn);
       const spaFeet = Boolean(el.closest(".beda-spa-floor"));
       const feetY = (box.bottom - rootBox.top) / scale + (spaFeet ? 3 : 0);

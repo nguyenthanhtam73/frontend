@@ -151,7 +151,8 @@ html.dark .beda-draw-wait {
 }
 
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-person {
-  min-height: calc(var(--beda-spa-friend) * var(--scale, 1) * 250 / 220);
+  justify-content: flex-end;
+  min-height: 0;
 }
 
 .beda-scene.is-pixi .beda-cabinet {
@@ -7706,11 +7707,11 @@ html.dark .beda-spa-room-bg {
 .beda-tree-status {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 6px);
+  top: 36%;
   bottom: auto;
-  left: 50%;
+  left: calc(100% + 6px);
   right: auto;
-  translate: -50% 0;
+  translate: 0 -30%;
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -8364,15 +8365,8 @@ html.dark .beda-spa-room-bg {
   overflow: visible;
   overflow-wrap: break-word;
   hyphens: auto;
-  font-size: 11px;
-  line-height: 1.15;
-}
-
-@media (min-width: 400px) {
-  .beda-tree-rail li span {
-    font-size: 12px;
-    line-height: 1.2;
-  }
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 .beda-tree-rail-full {

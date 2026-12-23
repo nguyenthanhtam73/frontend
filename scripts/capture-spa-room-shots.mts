@@ -80,6 +80,7 @@ try {
       waitUntil: "networkidle",
     });
     await page.waitForSelector('[data-testid="beda-spa"]', { timeout: 45_000 });
+    await page.waitForSelector('[data-testid="beda-nav-care"]', { timeout: 15_000 });
     if (shot.theme === "dark") {
       await page.waitForFunction(() => document.documentElement.classList.contains("dark"), null, {
         timeout: 15_000,

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { BeDaSpaRoom } from "@/components/mascot/game/be-da-spa-room";
+import { GameIcon, type GameIconName } from "@/components/mascot/game/icons";
 import { TreeClosetSection } from "@/components/mascot/game/be-da-room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { mascotQueryKey } from "@/lib/api/mascot";
@@ -14,6 +15,13 @@ import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { GameClipId, GameHairId, GameOutfitId } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import "@/components/mascot/game/be-da-game.css";
+
+const SHOT_NAV: { id: string; icon: GameIconName; label: string }[] = [
+  { id: "care", icon: "care", label: "Chăm da" },
+  { id: "wardrobe", icon: "wardrobe", label: "Tủ đồ" },
+  { id: "quests", icon: "quests", label: "Nhiệm vụ" },
+  { id: "lobby", icon: "lobby", label: "Sảnh chung" },
+];
 
 const LADDER: TreeReward[] = [
   { stage: 1, name: "Hạt giống", coins: 0, itemId: "", itemName: "", previewOnly: false },
@@ -292,6 +300,7 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [showActors, setShowActors] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setTheme(params.get("theme") === "dark" ? "dark" : "light");
@@ -350,6 +359,27 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
     if (height != null) shell.style.height = `${height}px`;
   }, [width, height]);
 
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const nav = root.querySelector<HTMLElement>(".beda-nav");
+    if (!nav) return;
+    const apply = () => {
+      const rootBox = root.getBoundingClientRect();
+      const navBox = nav.getBoundingClientRect();
+      const reserve = Math.ceil(rootBox.bottom - navBox.top);
+      if (reserve > 0) root.style.setProperty("--beda-nav-reserve", `${reserve}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(nav);
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, []);
+
   if (scene === "closet") return <ClosetShot />;
   const boardRows = board === "2" ? BOARD_2 : board === "8" ? BOARD_8 : null;
   const spreadX =
@@ -373,6 +403,7 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
   });
   return (
     <div
+      ref={rootRef}
       className="beda-game is-spa"
       data-testid="beda-tree-shot"
       data-sky={theme === "dark" ? "night" : "morning"}
@@ -420,6 +451,16 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
         showActors={showActors}
         together={barTogether}
       />
+      <nav className="beda-nav" aria-label="Bé Da">
+        {SHOT_NAV.map((item) => (
+          <button key={item.id} type="button" className="beda-nav-btn" data-testid={`beda-nav-${item.id}`}>
+            <span className="beda-nav-orb">
+              <GameIcon name={item.icon} />
+            </span>
+            <span className="beda-nav-label">{item.label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

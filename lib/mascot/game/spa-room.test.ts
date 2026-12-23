@@ -11,6 +11,8 @@ import {
   emptyRoom,
   boardMedals,
   nameTagDrop,
+  spaSpriteHeadTop,
+  spaSpriteHeadTopFromFeet,
   SOLO_NAME_HUG_PX,
   soloNameHug,
   rankCareStreaks,
@@ -910,6 +912,8 @@ describe("spa room protocol", () => {
     assert.equal(nameTagDrop({ top: 40, bottom: 62, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 36);
     assert.equal(nameTagDrop({ top: 76, bottom: 98, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 36), 36);
     assert.equal(nameTagDrop({ top: 80, bottom: 100, left: 10, right: 40 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 0);
+    assert.equal(spaSpriteHeadTop({ top: 80, bottom: 400, width: 220 }), 400 - 220 * (250 / 220));
+    assert.equal(spaSpriteHeadTopFromFeet(400, 110), 400 - 110 * (250 / 220));
     assert.ok(SOLO_NAME_HUG_PX >= 8 && SOLO_NAME_HUG_PX <= 12);
     assert.equal(soloNameHug(1), SOLO_NAME_HUG_PX);
     assert.equal(soloNameHug(0), SOLO_NAME_HUG_PX);

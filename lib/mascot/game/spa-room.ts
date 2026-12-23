@@ -1,3 +1,4 @@
+import { SHEET_CSS } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
 import { lobbyCoord, lobbyLook, lobbyPose, isSessionId, type LobbyFacing, type WirePerson } from "@/lib/mascot/game/lobby-live";
@@ -218,6 +219,21 @@ export function nameTagDrop(
   const hit = tag.left < pill.right - 1 && tag.right > pill.left + 1 && top < pill.bottom && bottom > pill.top;
   if (!hit) return 0;
   return Math.max(0, Math.ceil(pill.bottom - top + 4));
+}
+
+/** Pixel height of the drawn sprite when the art box is `width` wide. */
+export function spaSpriteDrawnH(artWidth: number): number {
+  return artWidth * (SHEET_CSS.h / SHEET_CSS.w);
+}
+
+/** Screen Y of visible hair from foot Y and sprite width (feet anchor, not the art box top). */
+export function spaSpriteHeadTopFromFeet(feetY: number, artWidth: number): number {
+  return feetY - spaSpriteDrawnH(artWidth);
+}
+
+/** Screen Y of the top of the drawn Bé Da sprite inside `.beda-spa-art` (excludes empty box padding). */
+export function spaSpriteHeadTop(art: Pick<DOMRect, "top" | "bottom" | "width">): number {
+  return spaSpriteHeadTopFromFeet(art.bottom, art.width);
 }
 
 /**

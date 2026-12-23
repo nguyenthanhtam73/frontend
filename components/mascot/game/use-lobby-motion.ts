@@ -26,6 +26,7 @@ import {
   spaWidthAlignedX,
   type SpaPlateFit,
   nameTagDrop,
+  spaSpriteHeadTopFromFeet,
   soloNameHug,
   SPA_LANDSCAPE_BOUNDS,
   SPA_TAG_MAX_PX,
@@ -743,7 +744,7 @@ export function useSpaMotion(input: {
     const stage = input.stageRef.current;
     if (!frame || !view || !stage) return;
     let cam: Camera = { x: 0, y: 0, scale: 1 };
-    let follow = true;
+    let follow = false;
     let pull = false;
     let reduced = reducedMotion();
     let landscape = false;
@@ -778,17 +779,23 @@ export function useSpaMotion(input: {
 
     const chrome = () => {
       const head = frame.querySelector<HTMLElement>(".beda-spa-head");
-      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
       const nav = Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 0;
+      const barStrip =
+        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-spa-bar-strip")) || 58;
       const top = Math.ceil((head?.getBoundingClientRect().height ?? 64) + 4);
-      const bottom = Math.ceil(nav + 8 + (bar?.getBoundingClientRect().height ?? 44) + 8);
+      const bottom = Math.ceil(nav + barStrip);
       return { top, right: 0, bottom, left: 0 };
     };
 
-    const fitPlate = () => {
+    const viewInset = () => {
       const pad = chrome();
-      const availW = Math.max(0, frame.clientWidth - pad.left - pad.right);
-      const availH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
+      const viewW = frame.clientWidth;
+      const viewH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
+      return { viewW, viewH, availW: viewW, availH: viewH };
+    };
+
+    const fitPlate = () => {
+      const { availW, availH } = viewInset();
       const plate = spaStagePlate(availW, availH);
       landscape = plate.landscape;
       if (plate.width > 0 && plate.height > 0) {
@@ -798,25 +805,35 @@ export function useSpaMotion(input: {
         view.style.backgroundPosition = "center bottom";
         onPlateFit.current?.(plate);
       }
-      return pad;
+    };
+
+    const viewPad = () => {
+      const viewBox = view.getBoundingClientRect();
+      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
+      const barBox = bar?.getBoundingClientRect();
+      const bottom =
+        barBox != null
+          ? Math.max(12, Math.ceil(viewBox.bottom - barBox.top + 10))
+          : Math.ceil((bar?.offsetHeight ?? 44) + 16);
+      return { top: 0, right: 0, bottom, left: 0 };
     };
 
     const apply = () => {
-      const pad = fitPlate();
-      const innerW = Math.max(0, frame.clientWidth - pad.left - pad.right);
-      const innerH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
+      fitPlate();
+      const { viewW, viewH } = viewInset();
       const worldW = view.offsetWidth || 1;
       const worldH = view.offsetHeight || 1;
-      const minScale = spaMinScale(innerW, innerH, worldW, worldH);
+      const minScale = spaMinScale(viewW, viewH, worldW, worldH);
+      const pad = viewPad();
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
       if (!follow && !pull && cam.scale <= minScale + 1e-4) {
         cam = {
           ...cam,
-          x: spaWidthAlignedX(pad, innerW, worldW, cam.scale),
-          y: spaBottomAlignedY(pad, innerH, worldH, cam.scale),
+          x: spaWidthAlignedX({ top: 0, right: 0, bottom: 0, left: 0 }, viewW, worldW, cam.scale),
+          y: spaBottomAlignedY(pad, viewH, worldH, cam.scale),
         };
       }
-      cam = clampCamera(cam, frame.clientWidth, frame.clientHeight, worldW, worldH, pad);
+      cam = clampCamera(cam, viewW, viewH, worldW, worldH, pad);
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
     };
@@ -878,14 +895,9 @@ export function useSpaMotion(input: {
     };
 
     api.current.zoomBy = (factor) => {
-      const pad = chrome();
-      const minScale = spaMinScale(
-        Math.max(0, frame.clientWidth - pad.left - pad.right),
-        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
-        view.offsetWidth || 1,
-        view.offsetHeight || 1,
-      );
-      cam = zoomAt(cam, factor, frame.clientWidth / 2, frame.clientHeight / 2, minScale);
+      const { viewW, viewH } = viewInset();
+      const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+      cam = zoomAt(cam, factor, viewW / 2, viewH / 2, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
     };
@@ -938,28 +950,27 @@ export function useSpaMotion(input: {
         }
       }
       if (!reduced && follow && cam.scale > 1.05) {
-        const pad = chrome();
+        const { viewW, viewH } = viewInset();
         const px = (stage.offsetLeft + walker.x * stage.offsetWidth) / (view.offsetWidth || 1);
         const py = (stage.offsetTop + walker.y * stage.offsetHeight) / (view.offsetHeight || 1);
         cam = followCamera(
           cam,
           px,
           py,
-          frame.clientWidth,
-          frame.clientHeight,
+          viewW,
+          viewH,
           view.offsetWidth || 1,
           view.offsetHeight || 1,
           dt,
           true,
-          pad,
         );
         pull = false;
       } else if (pull && !reduced) {
-        const pad = chrome();
+        const { viewW, viewH } = viewInset();
         const px = (stage.offsetLeft + walker.x * stage.offsetWidth) / (view.offsetWidth || 1);
         const py = (stage.offsetTop + walker.y * stage.offsetHeight) / (view.offsetHeight || 1);
-        const anchorX = pad.left + (frame.clientWidth - pad.left - pad.right) * 0.5;
-        const anchorY = pad.top + (frame.clientHeight - pad.top - pad.bottom) * 0.46;
+        const anchorX = viewW * 0.5;
+        const anchorY = viewH * 0.46;
         const tx = anchorX - px * (view.offsetWidth || 1) * cam.scale;
         const ty = anchorY - py * (view.offsetHeight || 1) * cam.scale;
         const k = 1 - Math.exp(-3.2 * dt);
@@ -999,6 +1010,25 @@ export function useSpaMotion(input: {
       const frameBox = frame.getBoundingClientRect();
       const stageBox = stage.getBoundingClientRect();
       const water = frame.querySelector<HTMLElement>(".beda-tree-status");
+      const treeSpot = frame.querySelector<HTMLElement>(".beda-tree-spot");
+      if (water && treeSpot) {
+        const spotBox = treeSpot.getBoundingClientRect();
+        const margin = 8;
+        const waterW = water.offsetWidth || 120;
+        const preferRight = spotBox.right - frameBox.left + 6;
+        const fitsRight = preferRight + waterW <= frameBox.width - margin;
+        water.dataset.side = fitsRight ? "right" : "left";
+        water.style.top = "36%";
+        water.style.bottom = "auto";
+        water.style.translate = "0 -30%";
+        if (fitsRight) {
+          water.style.left = "calc(100% + 6px)";
+          water.style.right = "auto";
+        } else {
+          water.style.left = "auto";
+          water.style.right = "calc(100% + 6px)";
+        }
+      }
       const waterBox = water?.getBoundingClientRect() ?? null;
       const heads: { id: string; label: HTMLElement; x: number; y: number }[] = [];
       for (const label of frame.querySelectorAll<HTMLElement>(".beda-spa-label")) {
@@ -1014,9 +1044,11 @@ export function useSpaMotion(input: {
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
         const height = Math.max(label.offsetHeight, 22);
-        const personBox = person.getBoundingClientRect();
-        const center = personBox.left + personBox.width / 2 - frameBox.left;
-        const top = personBox.top - frameBox.top - 4 - height;
+        const artBox = art.getBoundingClientRect();
+        const feetY = person.getBoundingClientRect().bottom;
+        const headTop = spaSpriteHeadTopFromFeet(feetY, artBox.width);
+        const center = artBox.left + artBox.width / 2 - frameBox.left;
+        const top = headTop - frameBox.top - 4 - height;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
         label.classList.add("is-placed");
@@ -1093,13 +1125,8 @@ export function useSpaMotion(input: {
       if (!(event.target as HTMLElement).closest(".beda-spa-view, .beda-spa-stage")) return;
       event.preventDefault();
       const box = frame.getBoundingClientRect();
-      const pad = chrome();
-      const minScale = spaMinScale(
-        Math.max(0, frame.clientWidth - pad.left - pad.right),
-        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
-        view.offsetWidth || 1,
-        view.offsetHeight || 1,
-      );
+      const { viewW, viewH } = viewInset();
+      const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
       cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
@@ -1142,13 +1169,8 @@ export function useSpaMotion(input: {
         const midX = (a!.x + b!.x) / 2;
         const midY = (a!.y + b!.y) / 2;
         const box = frame.getBoundingClientRect();
-        const pad = chrome();
-        const minScale = spaMinScale(
-          Math.max(0, frame.clientWidth - pad.left - pad.right),
-          Math.max(0, frame.clientHeight - pad.top - pad.bottom),
-          view.offsetWidth || 1,
-          view.offsetHeight || 1,
-        );
+        const { viewW, viewH } = viewInset();
+        const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
         cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, minScale);
         cam = { ...cam, x: cam.x + midX - pinch.x, y: cam.y + midY - pinch.y };
         pinch = { dist, x: midX, y: midY };
