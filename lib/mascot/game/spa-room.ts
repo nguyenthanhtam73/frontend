@@ -226,14 +226,26 @@ export function spaSpriteDrawnH(artWidth: number): number {
   return artWidth * (SHEET_CSS.h / SHEET_CSS.w);
 }
 
-/** Screen Y of visible hair from foot Y and sprite width (feet anchor, not the art box top). */
-export function spaSpriteHeadTopFromFeet(feetY: number, artWidth: number): number {
-  return feetY - spaSpriteDrawnH(artWidth);
+/** Measured on-device: the painted Bé Da sits in the lower half of `.beda-spa-art`. */
+export const SPA_ART_VISIBLE_FRAC = 0.5;
+
+/** On-screen height of the visible sprite, not the full CSS art box. */
+export function spaSpriteVisibleH(art: Pick<DOMRect, "width" | "height">): number {
+  const sheetH = spaSpriteDrawnH(art.width);
+  return Math.min(art.height, sheetH) * SPA_ART_VISIBLE_FRAC;
+}
+
+/** Screen Y at the hairline from feet anchor and the visible sprite height. */
+export function spaSpriteHeadTopFromFeet(
+  feetY: number,
+  art: Pick<DOMRect, "width" | "height">,
+): number {
+  return feetY - spaSpriteVisibleH(art);
 }
 
 /** Screen Y of the top of the drawn Bé Da sprite inside `.beda-spa-art` (excludes empty box padding). */
-export function spaSpriteHeadTop(art: Pick<DOMRect, "top" | "bottom" | "width">): number {
-  return spaSpriteHeadTopFromFeet(art.bottom, art.width);
+export function spaSpriteHeadTop(art: Pick<DOMRect, "top" | "bottom" | "width" | "height">): number {
+  return spaSpriteHeadTopFromFeet(art.bottom, art);
 }
 
 /**

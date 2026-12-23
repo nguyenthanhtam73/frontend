@@ -829,7 +829,7 @@ export function useSpaMotion(input: {
       if (!follow && !pull && cam.scale <= minScale + 1e-4) {
         cam = {
           ...cam,
-          x: spaWidthAlignedX({ top: 0, right: 0, bottom: 0, left: 0 }, viewW, worldW, cam.scale),
+          x: spaWidthAlignedX({ left: 0, right: 0 }, viewW, worldW, cam.scale),
           y: spaBottomAlignedY(pad, viewH, worldH, cam.scale),
         };
       }
@@ -1046,7 +1046,7 @@ export function useSpaMotion(input: {
         const height = Math.max(label.offsetHeight, 22);
         const artBox = art.getBoundingClientRect();
         const feetY = person.getBoundingClientRect().bottom;
-        const headTop = spaSpriteHeadTopFromFeet(feetY, artBox.width);
+        const headTop = spaSpriteHeadTopFromFeet(feetY, artBox);
         const center = artBox.left + artBox.width / 2 - frameBox.left;
         const top = headTop - frameBox.top - 4 - height;
         label.style.left = `${center}px`;
