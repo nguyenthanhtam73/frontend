@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
+import { useTheme } from "next-themes";
 
 import type { BedaCabinetDevPreview } from "@/components/mascot/game/be-da-cabinet-sheet";
 import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
@@ -11,6 +12,7 @@ import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { MOCK_CABINET_PRODUCTS } from "@/lib/mascot/game/beda-cabinet";
 import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
+import { sampleSpaGuests } from "@/lib/mascot/game/spa-room";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
 import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
@@ -164,20 +166,33 @@ function progressDevPreview(dev: PhongDevParams): BedaProgressDevPreview | undef
 }
 
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble, cabinetOpen, progressOpen } =
-    dev;
+  const {
+    state,
+    open,
+    initiallyEdit,
+    theme,
+    width,
+    height,
+    journalOpen,
+    speechBubble,
+    cabinetOpen,
+    progressOpen,
+    spaOpen,
+    spaFriendId,
+  } = dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
   const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
   const progressPreview = useMemo(() => progressDevPreview(dev), [dev]);
+  const { setTheme } = useTheme();
+  const [activeTheme, setActiveTheme] = useState<"light" | "dark">(() => readThemeFromLocation(theme));
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
-    return () => {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.style.colorScheme = "";
-    };
+    setActiveTheme(readThemeFromLocation(theme));
   }, [theme]);
+
+  useEffect(() => {
+    setTheme(activeTheme);
+  }, [activeTheme, setTheme]);
 
   useEffect(() => {
     if (width == null && height == null) return;
@@ -209,7 +224,7 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
         <BeDaGameView
           locale="vi"
           tab="care"
-          sky={theme === "dark" ? "night" : "morning"}
+          sky={activeTheme === "dark" ? "night" : "morning"}
           coinsLabel="1.250"
           streakLabel="7"
           soundOn
@@ -233,7 +248,19 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           showPrettyLine={false}
           chestOpen={false}
           friendCount={4}
-          selectedFriendId=""
+          selectedFriendId={spaFriendId}
+          spa={
+            spaOpen
+              ? {
+                  code: "DA7K2M",
+                  count: 5,
+                  cap: 8,
+                  guests: sampleSpaGuests(new Set()),
+                  notice: null,
+                  daysLeft: 5,
+                }
+              : null
+          }
           toast={null}
           wavingId={null}
           look={DEFAULT_GAME_LOOK}
@@ -256,4 +283,12 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
       </NextIntlClientProvider>
     </QueryClientProvider>
   );
+}
+
+function readThemeFromLocation(fallback: "light" | "dark"): "light" | "dark" {
+  if (typeof window === "undefined") return fallback;
+  const raw = new URLSearchParams(window.location.search).get("theme");
+  if (raw === "dark") return "dark";
+  if (raw === "light") return "light";
+  return fallback;
 }

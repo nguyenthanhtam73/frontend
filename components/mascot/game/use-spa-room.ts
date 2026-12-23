@@ -30,7 +30,6 @@ import {
 } from "@/lib/mascot/game/spa-room-api";
 import { RoomConnection } from "@/lib/mascot/game/spa-room-socket";
 import {
-  SPA_HIDE_KEY,
   SPA_ROOM_CAP,
   applyRoomMessage,
   emptyRoom,
@@ -54,6 +53,9 @@ import {
   type SpaGuest,
   type SpaNotice,
 } from "@/lib/mascot/game/spa-room";
+
+const LEGACY_LOBBY_HIDE_KEY = "beda-lobby-hide";
+const LEGACY_SPA_HIDE_KEY = "beda-spa-hide";
 
 /** Stage aspect inside spa chrome (header + bottom bar), not raw window size. */
 export function useLandscapeRoom(): boolean {
@@ -108,7 +110,6 @@ export function useSpaRoom(options: {
   const [entered, setEntered] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const enteredRef = useRef(false);
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
   const [youPose, setYouPose] = useState<GamePose | null>(null);
   const [nickname] = useState(readDeviceNickname);
@@ -118,7 +119,6 @@ export function useSpaRoom(options: {
 
   const lookRef = useRef(look);
   const nickRef = useRef(nickname);
-  const hiddenRef = useRef(hidden);
   const roomRef = useRef(room);
   const liveRef = useRef(live);
   const remoteRef = useRef(onRemoteEmote);
@@ -132,7 +132,6 @@ export function useSpaRoom(options: {
   genderRef.current = gender;
   lookRef.current = look;
   nickRef.current = nickname;
-  hiddenRef.current = hidden;
   roomRef.current = room;
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
@@ -162,13 +161,8 @@ export function useSpaRoom(options: {
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(SPA_HIDE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) return;
-      const next = new Set(parsed.filter((id): id is string => typeof id === "string"));
-      hiddenRef.current = next;
-      setHidden(next);
+      sessionStorage.removeItem(LEGACY_LOBBY_HIDE_KEY);
+      sessionStorage.removeItem(LEGACY_SPA_HIDE_KEY);
     } catch {
       /* storage unavailable */
     }
@@ -335,7 +329,7 @@ export function useSpaRoom(options: {
           }
           if (!event.from || event.from === roomRef.current.sessionId) continue;
           const person = known.find((item) => item.id === event.from);
-          if (!person || hiddenRef.current.has(person.id)) continue;
+          if (!person) continue;
           showPose(event.from, lobbyPose(event.op) ?? "wave");
           remoteRef.current?.({
             name: person.nickname,
@@ -473,11 +467,11 @@ export function useSpaRoom(options: {
         previewCount,
         people: room.people,
         selfId: notice === "full" ? null : room.sessionId,
-        hidden,
+        hidden: new Set(),
         poses,
         landscape,
       }),
-    [code, notice, live, previewCount, room.people, room.sessionId, hidden, poses, landscape],
+    [code, notice, live, previewCount, room.people, room.sessionId, poses, landscape],
   );
 
   const you = useMemo(() => {
@@ -553,23 +547,6 @@ export function useSpaRoom(options: {
     else connRef.current?.send(encodeRoomFrame({ op: kind, target: guest.id }), kind);
   }
 
-  function hide(id: string) {
-    const next = new Set(hiddenRef.current);
-    next.add(id);
-    hiddenRef.current = next;
-    setHidden(next);
-    try {
-      sessionStorage.setItem(SPA_HIDE_KEY, JSON.stringify([...next]));
-    } catch {
-      /* ignore */
-    }
-    if (!liveRef.current) return;
-    connRef.current?.send(
-      encodeRoomFrame({ op: "hide", hide: [...next].filter((item) => isSessionId(item)) }),
-      "hide",
-    );
-  }
-
   return {
     live,
     notice,
@@ -589,7 +566,6 @@ export function useSpaRoom(options: {
     endsAt,
     loadBoard,
     emote,
-    hide,
     walkTo,
     entry: code ? spaEntryPhase({ live, entered, timedOut, notice }) : "room",
     retry: () => setAttempt((n) => n + 1),

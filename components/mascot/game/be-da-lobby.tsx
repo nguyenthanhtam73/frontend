@@ -83,7 +83,6 @@ export function BeDaLobby({
   onSelect,
   onAction,
   onWalk,
-  onHide,
   onNickname,
   onSwitchHall,
   onCreateRoom,
@@ -109,7 +108,6 @@ export function BeDaLobby({
   onSelect: (id: string) => void;
   onAction: (kind: "wave" | "heart" | "outfit") => void;
   onWalk: (x: number, y: number) => void;
-  onHide: (id: string) => void;
   onNickname: (value: string) => boolean;
   onSwitchHall: (lobby: number) => void;
   onCreateRoom?: () => void;
@@ -564,11 +562,9 @@ export function BeDaLobby({
         ) : null}
         {selected ? (
           <BeDaFriendCard
-            friendId={selected.id}
             nickname={selected.nickname}
             onClose={() => onSelect("")}
             onAction={onAction}
-            onHide={onHide}
           />
         ) : null}
         <div className="beda-zoom" data-testid="beda-zoom">

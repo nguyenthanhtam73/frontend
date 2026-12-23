@@ -219,7 +219,6 @@ describe("shared room panels", () => {
         room={{ code: "DA7K2M", count: 2, cap: 8, guests: sampleSpaGuests(new Set()), notice: null, daysLeft: 5 }}
         onSelect={() => undefined}
         onAction={() => undefined}
-        onHide={() => undefined}
         onLeave={() => undefined}
         onLobby={() => undefined}
         onToggleSound={() => undefined}
@@ -251,7 +250,6 @@ describe("shared room panels", () => {
         room={{ code: "DA7K2M", count: 1, cap: 8, guests: [], notice: "ended", daysLeft: 0 }}
         onSelect={() => undefined}
         onAction={() => undefined}
-        onHide={() => undefined}
         onLeave={() => undefined}
         onLobby={() => undefined}
         onToggleSound={() => undefined}
