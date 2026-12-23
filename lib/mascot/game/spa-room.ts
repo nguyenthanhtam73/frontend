@@ -414,6 +414,7 @@ export function placeSpaPhoneTreeStatusPill(
   potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
   blockers: { left: number; top: number; right: number; bottom: number }[],
   youArt?: { left: number; top: number; right: number; bottom: number },
+  sofaCapLeft?: number,
 ): void {
   const frameBox = frame.getBoundingClientRect();
   const margin = 8;
@@ -427,8 +428,9 @@ export function placeSpaPhoneTreeStatusPill(
   water.dataset.spaPhone = "1";
   water.setAttribute("data-wrap", "0");
 
-  const spaceRight = frameBox.right - margin - (potPaint.right + gap);
-  const maxBeside = Math.max(88, Math.min(168, spaceRight));
+  const sofaPad = 6;
+  const floorRight =
+    (typeof sofaCapLeft === "number" ? sofaCapLeft : frameBox.right - margin) - sofaPad;
 
   const padBlocker = (b: { left: number; top: number; right: number; bottom: number }) => ({
     left: b.left - 4,
@@ -441,36 +443,41 @@ export function placeSpaPhoneTreeStatusPill(
   const fits = (pill: DOMRect) => {
     if (pill.top < potPaint.bottom + gapBelowPot - 2) return false;
     if (pill.left < frameBox.left + margin - 1) return false;
+    if (pill.right > floorRight + 1) return false;
     if (pill.right > frameBox.right - margin + 1) return false;
     if (screenRectsOverlap(pill, potPaint)) return false;
     return !blocked.some((b) => screenRectsOverlap(pill, b));
   };
 
-  const placeUnderPot = () => {
-    water.dataset.side = "under";
-    water.style.top = `${potPaint.bottom - frameBox.top + gapBelowPot}px`;
-    const minLeftScreen = youArt ? Math.max(potPaint.left, youArt.right + gap) : potPaint.left;
-    water.style.left = `${minLeftScreen - frameBox.left}px`;
-    water.style.translate = "0 0";
-    const maxW = Math.min(172, frameBox.right - margin - minLeftScreen);
-    water.style.maxWidth = `${Math.max(96, maxW)}px`;
-  };
-
-  const placeBesideRightFoot = () => {
-    water.dataset.side = "right";
-    const footY = potPaint.bottom - 6;
-    water.style.top = `${footY - frameBox.top}px`;
-    water.style.left = `${potPaint.right - frameBox.left + gap}px`;
-    water.style.translate = "0 -50%";
-    water.style.maxWidth = `${maxBeside}px`;
-  };
-
-  for (const place of [placeUnderPot, placeBesideRightFoot]) {
-    place();
-    void water.offsetHeight;
-    if (fits(water.getBoundingClientRect())) return;
+  water.dataset.side = "under";
+  water.style.top = `${potPaint.bottom - frameBox.top + gapBelowPot}px`;
+  water.style.translate = "0 0";
+  water.style.transform = "";
+  const minLeftScreen = youArt ? Math.max(potPaint.left, youArt.right + gap) : potPaint.left;
+  const slotW = Math.max(36, Math.floor(floorRight - minLeftScreen));
+  water.style.left = `${minLeftScreen - frameBox.left}px`;
+  water.style.maxWidth = `${slotW}px`;
+  water.style.width = `${slotW}px`;
+  water.style.boxSizing = "border-box";
+  void water.offsetHeight;
+  const needW = water.scrollWidth;
+  if (needW > slotW + 1) {
+    const scale = slotW / needW;
+    water.style.transform = `scale(${scale})`;
+    water.style.transformOrigin = "left top";
   }
-  placeUnderPot();
+  void water.offsetHeight;
+  let pill = water.getBoundingClientRect();
+  for (let i = 0; i < 8 && !fits(pill); i++) {
+    const nextW = Math.max(32, slotW - (i + 1) * 3);
+    water.style.width = `${nextW}px`;
+    water.style.maxWidth = `${nextW}px`;
+    if (needW > nextW + 1) {
+      water.style.transform = `scale(${nextW / needW})`;
+    }
+    void water.offsetHeight;
+    pill = water.getBoundingClientRect();
+  }
 }
 
 export function spaTreePotPaintRect(

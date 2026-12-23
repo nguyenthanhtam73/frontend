@@ -1108,7 +1108,8 @@ export function useSpaMotion(input: {
             const ry = piece.ry * floorBox.height;
             return { left: cx - rx, top: cy - ry, right: cx + rx, bottom: cy + ry };
           };
-          blockers.push(furnitureBlock(SPA_BED), furnitureBlock(SPA_SOFA));
+          const sofaBlock = furnitureBlock(SPA_SOFA);
+          blockers.push(furnitureBlock(SPA_BED), sofaBlock);
           const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
           let youRect: { left: number; top: number; right: number; bottom: number } | undefined;
           if (youArt) {
@@ -1116,7 +1117,7 @@ export function useSpaMotion(input: {
             youRect = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
             blockers.push(youRect);
           }
-          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers, youRect);
+          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers, youRect, sofaBlock.left);
         } else {
           delete water.dataset.spaPhone;
           water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
