@@ -1,4 +1,16 @@
-import { AnimatedSprite, Application, Assets, Container, Sprite, Spritesheet, TextureStyle, type Ticker } from "pixi.js";
+import {
+  AnimatedSprite,
+  Application,
+  Assets,
+  Container,
+  Graphics,
+  Rectangle,
+  Sprite,
+  Spritesheet,
+  Texture,
+  TextureStyle,
+  type Ticker,
+} from "pixi.js";
 
 import { rendererResolution } from "@/lib/game/core/dpr";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
@@ -25,6 +37,31 @@ import {
  */
 
 const sheets = new Map<string, Promise<Spritesheet>>();
+
+/** CSS px kept in each frame; strips baked shadow at y ≥ 220 (see build-beda-sheet shadow clip). */
+const FRAME_CROP_CSS_H = 216;
+const FEET_FRAME_Y = 208;
+const FEET_ANCHOR_Y = FEET_FRAME_Y / FRAME_CROP_CSS_H;
+const FRAME_CROP_RATIO = FRAME_CROP_CSS_H / SHEET_CSS.h;
+
+const cropCache = new WeakMap<Texture, Texture>();
+
+function cropActorFrame(texture: Texture): Texture {
+  let cropped = cropCache.get(texture);
+  if (cropped) return cropped;
+  const frame = texture.frame;
+  const cropH = Math.round(frame.height * FRAME_CROP_RATIO);
+  cropped = new Texture({
+    source: texture.source,
+    frame: new Rectangle(frame.x, frame.y, frame.width, cropH),
+  });
+  cropCache.set(texture, cropped);
+  return cropped;
+}
+
+function cropActorFrames(frames: Texture[]): Texture[] {
+  return frames.map((frame) => cropActorFrame(frame));
+}
 
 let scaleModeSet = false;
 
@@ -59,6 +96,7 @@ export function loadActorSheet(art: readonly string[]): Promise<Spritesheet> {
 export type ActorNodes = {
   key: string;
   root: Container;
+  groundShadow: Graphics;
   anim: AnimatedSprite;
   clip: ActorClip;
   height: number;
@@ -69,22 +107,32 @@ export type ActorNodes = {
 
 function clipFrames(sheet: Spritesheet, clip: ActorClip) {
   const frames = sheet.animations[clip] ?? [];
-  if (clip !== "idle" || frames.length === 0) return frames;
-  const open = idleLoopIndexes(frames.length).map((index) => frames[index]).filter((frame) => frame != null);
-  return open.length > 0 ? open : frames;
+  const cropped = cropActorFrames(frames);
+  if (clip !== "idle" || cropped.length === 0) return cropped;
+  const open = idleLoopIndexes(cropped.length).map((index) => cropped[index]).filter((frame) => frame != null);
+  return open.length > 0 ? open : cropped;
 }
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 }
 
+function paintGroundShadow(shadow: Graphics, width: number, bodyHeight: number): void {
+  shadow.clear();
+  shadow.ellipse(0, 0, width * 0.24, bodyHeight * 0.034);
+  shadow.fill({ color: 0x5a3e38, alpha: 0.24 });
+}
+
 export function createActor(sheet: Spritesheet, key: string): ActorNodes {
   const root = new Container();
   root.eventMode = "none";
+  const groundShadow = new Graphics();
+  groundShadow.eventMode = "none";
+  root.addChild(groundShadow);
   const idle = sheet.animations.idle ?? [];
   const frames = clipFrames(sheet, "idle");
-  const anim = new AnimatedSprite(frames.length > 0 ? frames : (sheet.animations.walk ?? idle));
-  anim.anchor.set(0.5, SHEET_ANCHOR_Y);
+  const anim = new AnimatedSprite(frames.length > 0 ? frames : cropActorFrames(sheet.animations.walk ?? idle));
+  anim.anchor.set(0.5, FEET_ANCHOR_Y);
   anim.animationSpeed = 0.08;
   anim.loop = true;
   anim.autoUpdate = false;
@@ -95,14 +143,14 @@ export function createActor(sheet: Spritesheet, key: string): ActorNodes {
   const blinkTexture = idle[IDLE_BLINK_FRAME];
   let blink: Sprite | null = null;
   if (blinkTexture && frames.length > 0 && frames.length < idle.length) {
-    blink = new Sprite(blinkTexture);
-    blink.anchor.set(0.5, SHEET_ANCHOR_Y);
+    blink = new Sprite(cropActorFrame(blinkTexture));
+    blink.anchor.set(0.5, FEET_ANCHOR_Y);
     blink.alpha = 0;
     blink.roundPixels = true;
     blink.eventMode = "none";
     root.addChild(blink);
   }
-  return { key, root, anim, clip: "idle", height: 0, blink, clock: createBlinkClock(Math.random()) };
+  return { key, root, groundShadow, anim, clip: "idle", height: 0, blink, clock: createBlinkClock(Math.random()) };
 }
 
 export function setActorClip(actor: ActorNodes, sheet: Spritesheet, clip: ActorClip): void {
@@ -118,14 +166,16 @@ export function setActorClip(actor: ActorNodes, sheet: Spritesheet, clip: ActorC
 
 export function layoutActor(actor: ActorNodes, height: number): void {
   const next = Math.max(48, Math.round(height));
-  const width = next * (220 / 250);
+  const width = next * (SHEET_CSS.w / SHEET_CSS.h);
+  const cropH = next * FRAME_CROP_RATIO;
   if (actor.height !== next) {
     actor.height = next;
-    actor.anim.height = next;
+    actor.anim.height = cropH;
     actor.anim.width = width;
+    paintGroundShadow(actor.groundShadow, width, next);
   }
-  if (actor.blink && (actor.blink.height !== next || actor.blink.width !== width)) {
-    actor.blink.height = next;
+  if (actor.blink && (actor.blink.height !== cropH || actor.blink.width !== width)) {
+    actor.blink.height = cropH;
     actor.blink.width = width;
   }
 }
@@ -250,9 +300,9 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       have.nodes.root.zIndex = Math.round((box.bottom - rootBox.top) / scale);
       have.nodes.anim.update(ticker);
       if (spaFeet) {
-        const drawnH = have.nodes.anim.height;
-        const sheetTop = (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * drawnH;
-        const hairCanvasY = have.nodes.root.position.y - drawnH * SHEET_ANCHOR_Y + sheetTop;
+        const bodyH = have.nodes.height;
+        const sheetTop = (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * bodyH;
+        const hairCanvasY = have.nodes.root.position.y - bodyH * SHEET_ANCHOR_Y + sheetTop;
         el.dataset.spaHairTop = String(rootBox.top + hairCanvasY * scale);
       } else {
         delete el.dataset.spaHairTop;

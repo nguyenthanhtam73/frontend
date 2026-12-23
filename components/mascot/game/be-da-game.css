@@ -157,7 +157,10 @@ html.dark .beda-draw-wait {
   min-height: 0;
 }
 
-/* Pixi bakes an oval; the DOM oval sits on the art box above the canvas and is tuned to the soles. */
+/* Sheet already bakes the ground oval at the foot line — hide DOM duplicate. */
+.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
+  display: none;
+}
 
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art > * {
   visibility: hidden;
