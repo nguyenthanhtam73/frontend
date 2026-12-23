@@ -372,11 +372,17 @@ export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH
   return viewW / Math.max(1, plateW);
 }
 
-/** Default spa camera: slightly zoomed out so the room feels airier on phone and iPad. */
-export const SPA_STAGE_PULLBACK = 0.9;
+/** Wide stages only: gentle zoom-out. Phones stay fill-width to avoid side gutters. */
+export const SPA_PULLBACK_MIN_VIEW_W = 640;
+export const SPA_STAGE_PULLBACK_WIDE = 0.93;
+
+export function spaStagePullback(viewW: number): number {
+  if (!Number.isFinite(viewW) || viewW < SPA_PULLBACK_MIN_VIEW_W) return 1;
+  return SPA_STAGE_PULLBACK_WIDE;
+}
 
 export function spaDefaultScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  return spaMinScale(viewW, viewH, plateW, plateH) * SPA_STAGE_PULLBACK;
+  return spaMinScale(viewW, viewH, plateW, plateH) * spaStagePullback(viewW);
 }
 
 /** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */

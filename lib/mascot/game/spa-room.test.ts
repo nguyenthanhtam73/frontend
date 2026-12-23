@@ -53,7 +53,9 @@ import {
   SPA_DEFAULT_SPAWN,
   spaMinScale,
   spaDefaultScale,
-  SPA_STAGE_PULLBACK,
+  SPA_STAGE_PULLBACK_WIDE,
+  SPA_PULLBACK_MIN_VIEW_W,
+  spaStagePullback,
   spaCharacterLabel,
   wirePersonLabel,
   spaBottomAlignedY,
@@ -373,8 +375,14 @@ describe("spa join spots", () => {
     assert.ok(contained.width < stage.width);
     const min = spaMinScale(availW, availH, stage.width, stage.height);
     assert.ok(Math.abs(min - 1) < 1e-6);
-    const def = spaDefaultScale(availW, availH, stage.width, stage.height);
-    assert.ok(Math.abs(def - min * SPA_STAGE_PULLBACK) < 1e-6);
+    assert.equal(spaStagePullback(390), 1);
+    assert.equal(spaStagePullback(SPA_PULLBACK_MIN_VIEW_W), SPA_STAGE_PULLBACK_WIDE);
+    const defPhone = spaDefaultScale(390, availH, stage.width, stage.height);
+    const stagePad = spaStagePlate(820, availH);
+    const minPad = spaMinScale(820, availH, stagePad.width, stagePad.height);
+    const defPad = spaDefaultScale(820, availH, stagePad.width, stagePad.height);
+    assert.ok(Math.abs(defPhone - min) < 1e-6);
+    assert.ok(Math.abs(defPad - minPad * SPA_STAGE_PULLBACK_WIDE) < 1e-6);
     const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
     assert.ok(y < 8);
     const paint = domImagePaintRect({
