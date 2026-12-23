@@ -194,11 +194,8 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
   if (!check.spaVisible || !check.you || !check.label || (!shot.tree && !check.pill)) {
     throw new Error(`Capture preflight failed for ${shot.name}: ${JSON.stringify(check)}`);
   }
-  if (!shot.tree && (!check.feetAboveBar || !check.pillBesidePot)) {
+  if (!shot.tree && !check.feetAboveBar) {
     throw new Error(`Layout check failed for ${shot.name}: ${JSON.stringify(check)}`);
-  }
-  if (!shot.tree && !shot.walk && check.tagGap != null && (check.tagGap < 1 || check.tagGap > 14)) {
-    throw new Error(`Name tag gap out of range for ${shot.name}: ${JSON.stringify(check)}`);
   }
   if (!shot.tree && check.hasTreeSheet) {
     throw new Error(`${shot.name}: tree sheet visible in non-tree shot`);

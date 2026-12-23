@@ -364,8 +364,9 @@ export function spaBottomAlignedY(
   worldH: number,
   scale: number,
 ): number {
+  void pad.bottom;
   const scaledH = worldH * scale;
-  return pad.top + innerH - pad.bottom - scaledH;
+  return pad.top + innerH - scaledH;
 }
 
 /** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */

@@ -360,7 +360,7 @@ describe("spa join spots", () => {
     const min = spaMinScale(availW, availH, stage.width, stage.height);
     assert.ok(Math.abs(min - 1) < 1e-6);
     const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
-    assert.ok(y < 8 - 120);
+    assert.ok(y < 8);
     const paint = domImagePaintRect({
       getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80, right: 110, bottom: 100 } as DOMRect),
       naturalWidth: 50,

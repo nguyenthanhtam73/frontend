@@ -165,14 +165,14 @@ function setFacing(
   }
   // Soles end at y=208 of the 250-tall viewBox. The shift is on the figure,
   // not .bd-breathe, because the breath animation owns that element's transform.
-  const soleDrop = lobby ? "16.8%" : "0px";
+  const soleDrop = lobby || spa ? "16.8%" : "0px";
   const squash = spa ? 1 : pose.squash;
   const next = `scaleX(${sign}) translate(${pose.sway * sign}px, calc(${soleDrop} + ${pose.bob + bounce}px)) rotate(${pose.tilt}deg) scaleY(${squash})`;
   if (target.dataset.pose !== next) {
     target.dataset.pose = next;
     target.dataset.plant = planted;
     target.style.transform = next;
-    target.style.transformOrigin = lobby ? "50% 83.2%" : "50% 100%";
+    target.style.transformOrigin = lobby || spa ? "50% 83.2%" : "50% 100%";
   }
   if (lobby && figure && art.style.transform) art.style.transform = "";
   const shadow = root.querySelector<HTMLElement>(".beda-ground-shadow");
@@ -813,11 +813,24 @@ export function useSpaMotion(input: {
     const viewPad = () => {
       const frameBox = frame.getBoundingClientRect();
       const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
-      const barTop = bar?.getBoundingClientRect().top ?? frameBox.bottom;
-      const aboveBar = Math.max(0, Math.ceil(frameBox.bottom - barTop));
-      const feetClear = 28;
-      const bottom = Math.max(12, aboveBar + feetClear);
+      const barBox = bar?.getBoundingClientRect();
+      const bottom =
+        barBox != null
+          ? Math.max(12, Math.ceil(frameBox.bottom - barBox.top + 10))
+          : Math.ceil((bar?.offsetHeight ?? 44) + 16);
       return { top: 0, right: 0, bottom, left: 0 };
+    };
+
+    const liftCamAboveRoomBar = () => {
+      if (follow || pull) return;
+      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
+      const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
+      if (!bar || !youArt) return;
+      const feet = youArt.getBoundingClientRect().bottom;
+      const barTop = bar.getBoundingClientRect().top;
+      const gap = 10;
+      const overflow = feet - (barTop - gap);
+      if (overflow > 0.5) cam = { ...cam, y: cam.y - overflow };
     };
 
     const apply = () => {
@@ -826,16 +839,19 @@ export function useSpaMotion(input: {
       const worldW = view.offsetWidth || 1;
       const worldH = view.offsetHeight || 1;
       const minScale = spaMinScale(viewW, viewH, worldW, worldH);
-      const pad = viewPad();
+      const padClamp = viewPad();
+      const padAlign = { top: padClamp.top, right: 0, bottom: 0, left: 0 };
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
       if (!follow && !pull && cam.scale <= minScale + 1e-4) {
         cam = {
           ...cam,
           x: spaWidthAlignedX({ left: 0, right: 0 }, viewW, worldW, cam.scale),
-          y: spaBottomAlignedY(pad, viewH, worldH, cam.scale),
+          y: spaBottomAlignedY(padAlign, viewH, worldH, cam.scale),
         };
       }
-      cam = clampCamera(cam, viewW, viewH, worldW, worldH, pad);
+      cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
+      liftCamAboveRoomBar();
+      cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
       frame.style.setProperty("--beda-dock-floor-fill", `${chrome().bottom + 32}px`);
@@ -1016,8 +1032,6 @@ export function useSpaMotion(input: {
       const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");
       const water = spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
       if (water && spot && potImg) {
-        const scale = zoom || 1;
-        const spotBox = spot.getBoundingClientRect();
         const artEl = spot.querySelector<HTMLElement>(".beda-tree-art");
         let potPaint = domImagePaintRect(potImg);
         if ((!potImg.naturalWidth || potImg.naturalWidth < 2) && artEl) {
@@ -1033,38 +1047,40 @@ export function useSpaMotion(input: {
             height: artBox.height * 0.42,
           };
         }
+        const spotBox = spot.getBoundingClientRect();
         const gap = 6;
         const margin = 8;
-        const top = (potPaint.top - spotBox.top + potPaint.height * 0.55) / scale;
-        let besidePot = (potPaint.left - spotBox.left) / scale - gap;
-        let translate = "-100% -50%";
-        water.dataset.side = "left";
-        spot.style.setProperty("--beda-pill-top", `${top}px`);
-        spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
-        spot.style.setProperty("--beda-pill-translate", translate);
-        water.style.removeProperty("top");
-        water.style.removeProperty("left");
-        water.style.removeProperty("translate");
-        let pill = water.getBoundingClientRect();
-        if (pill.left < frameBox.left + margin) {
-          water.dataset.side = "right";
-          besidePot = (potPaint.right - spotBox.left) / scale + gap;
-          translate = "0 -50%";
-          spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
-          spot.style.setProperty("--beda-pill-translate", translate);
-          pill = water.getBoundingClientRect();
-          if (pill.right > frameBox.right - margin) {
-            water.dataset.side = "left";
-            besidePot = (potPaint.left - spotBox.left) / scale - gap;
-            translate = "-100% -50%";
-            spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
-            spot.style.setProperty("--beda-pill-translate", translate);
-          }
-        }
-      } else if (spot) {
+        const topLocal = (potPaint.bottom - spotBox.top - potPaint.height * 0.12) / zoom;
+        let leftLocal = (potPaint.right - spotBox.left) / zoom + gap;
+        water.dataset.side = "right";
+        water.style.position = "absolute";
+        water.style.top = `${topLocal}px`;
+        water.style.left = `${leftLocal}px`;
+        water.style.right = "auto";
+        water.style.translate = "0 -50%";
         spot.style.removeProperty("--beda-pill-top");
         spot.style.removeProperty("--beda-pill-left");
         spot.style.removeProperty("--beda-pill-translate");
+        let pill = water.getBoundingClientRect();
+        if (pill.right > frameBox.right - margin) {
+          water.dataset.side = "left";
+          leftLocal = (potPaint.left - spotBox.left) / zoom - gap;
+          water.style.left = `${leftLocal}px`;
+          water.style.translate = "-100% -50%";
+          pill = water.getBoundingClientRect();
+        }
+        if (pill.left < frameBox.left + margin && water.dataset.side === "left") {
+          water.dataset.side = "right";
+          leftLocal = (potPaint.right - spotBox.left) / zoom + gap;
+          water.style.left = `${leftLocal}px`;
+          water.style.translate = "0 -50%";
+        }
+      } else if (water) {
+        water.style.removeProperty("position");
+        water.style.removeProperty("top");
+        water.style.removeProperty("left");
+        water.style.removeProperty("right");
+        water.style.removeProperty("translate");
       }
       const waterBox = water?.getBoundingClientRect() ?? null;
       const heads: { id: string; label: HTMLElement; x: number; y: number }[] = [];
@@ -1084,12 +1100,15 @@ export function useSpaMotion(input: {
         const artBox = art.getBoundingClientRect();
         const feetY = artBox.bottom;
         const painted = person.dataset.spaHairTop;
-        const movingYou = person.dataset.moving === "1";
-        const headTopRaw =
-          painted != null && painted !== "" && Number.isFinite(Number(painted))
-            ? Number(painted)
-            : spaSheetHairTopScreen(feetY, artBox.width);
-        const headTop = movingYou ? headTopRaw - 8 : headTopRaw;
+        const domHairTop = spaSheetHairTopScreen(feetY, artBox.width);
+        const pixiHairTop =
+          painted != null && painted !== "" && Number.isFinite(Number(painted)) ? Number(painted) : null;
+        const hairTrim = person.dataset.moving === "1" ? 10 : 7;
+        let headTop =
+          pixiHairTop != null ? Math.min(pixiHairTop - hairTrim, domHairTop) : domHairTop;
+        if (person.dataset.moving === "1" && id === "you") {
+          headTop -= walkPose(walker.phase, true, true).bob * 1.15;
+        }
         const center = artBox.left + artBox.width / 2 - frameBox.left;
         const top = headTop - frameBox.top - SPA_NAME_HAIR_GAP_PX - height;
         label.style.left = `${center}px`;
