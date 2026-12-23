@@ -288,8 +288,18 @@ export function TreeShot() {
   const [solo, setSolo] = useState(false);
   const [tap, setTap] = useState("");
   const [hold, setHold] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [width, setWidth] = useState<number | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  const [showActors, setShowActors] = useState(true);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    setTheme(params.get("theme") === "dark" ? "dark" : "light");
+    const w = params.get("w");
+    const h = params.get("h");
+    setWidth(w ? Number(w) : null);
+    setHeight(h ? Number(h) : null);
+    setShowActors(params.get("actors") !== "0");
     const labelMode = params.get("labels");
     setSpread(
       labelMode === "1" || labelMode === "tight"
@@ -322,6 +332,24 @@ export function TreeShot() {
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    return () => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "";
+    };
+  }, [theme]);
+
+  useEffect(() => {
+    if (width == null && height == null) return;
+    const shell = document.querySelector<HTMLElement>(".beda-game");
+    if (!shell) return;
+    if (width != null) shell.style.width = `${width}px`;
+    if (height != null) shell.style.height = `${height}px`;
+  }, [width, height]);
+
   if (scene === "closet") return <ClosetShot />;
   const boardRows = board === "2" ? BOARD_2 : board === "8" ? BOARD_8 : null;
   const spreadX =
@@ -386,7 +414,7 @@ export function TreeShot() {
         treeDetailOpen={detailOpen}
         boardInitiallyOpen={boardRows != null}
         previewBoard={boardRows}
-        showActors={false}
+        showActors={showActors}
         together={barTogether}
       />
     </div>

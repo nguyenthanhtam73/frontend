@@ -8175,48 +8175,85 @@ html.dark .beda-chest-plus,
   font-size: 14px;
 }
 
-.beda-tree-collapse {
+.beda-tree-sheet {
+  position: absolute;
+  z-index: 1250;
+  inset: 0;
+  pointer-events: none;
+}
+
+.beda-tree-sheet-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   border: 0;
-  border-radius: 999px;
-  background: #fff;
-  padding: 4px 10px;
-  color: #8a5a6a;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
+  background: rgba(23, 40, 44, 0.28);
+  pointer-events: auto;
 }
 
 .beda-tree-card {
   position: absolute;
-  z-index: 11;
-  right: 8px;
-  bottom: calc(var(--beda-nav-reserve, 120px) + 8px);
-  left: 8px;
+  z-index: 2;
+  bottom: calc(var(--beda-nav-reserve, 118px) + 8px);
+  left: 50%;
   box-sizing: border-box;
-  width: auto;
-  max-width: calc(100% - 16px);
-  min-width: 0;
+  width: min(520px, calc(100% - 20px));
+  translate: -50% 0;
   max-height: min(62vh, calc(100% - 88px));
   margin-inline: auto;
   overflow: auto;
-  border-radius: 22px;
-  background: #fff8f3;
-  padding: 10px 12px 12px;
-  color: #3c2a30;
-  box-shadow: 0 8px 0 rgba(180, 120, 140, 0.16), 0 16px 28px rgba(40, 20, 30, 0.12);
+  border-radius: 24px;
+  background: #fffaf6;
+  padding: 8px 12px 12px;
+  color: #3a2a24;
+  box-shadow: 0 -2px 0 #fff, 0 16px 36px rgba(20, 10, 20, 0.35);
+  pointer-events: auto;
+}
+
+.beda-tree-handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 1px auto 6px;
+  border-radius: 999px;
+  background: #e8d4c8;
+}
+
+.beda-tree-count-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .beda-tree-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 8px;
 }
 
 .beda-tree-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 900;
   line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.beda-tree-x {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: #f3e2d6;
+  color: #8a4b3a;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .beda-tree-head h2 b,
@@ -8247,10 +8284,11 @@ html.dark .beda-chest-plus,
   min-width: 0;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
   color: #b08996;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
   text-align: center;
 }
 
@@ -8375,11 +8413,23 @@ html.dark .beda-chest-plus,
   background: linear-gradient(90deg, #7ed9c8, #2f9e90);
 }
 
+.beda-tree-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 8px 0 4px;
+  border-radius: 14px;
+  background: #fff2ea;
+  padding: 8px 10px;
+}
+
 .beda-tree-next {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 0;
+  margin: 0;
   color: #6a4a55;
   font-size: 13px;
   font-weight: 800;
@@ -8400,10 +8450,11 @@ html.dark .beda-chest-plus,
 }
 
 .beda-tree-wallet {
-  margin: 6px 0;
+  margin: 0;
   color: #8a5a6a;
   font-size: 12px;
   font-weight: 800;
+  text-align: right;
 }
 
 .beda-tree-wallet strong {
@@ -8438,9 +8489,9 @@ html.dark .beda-chest-plus,
 }
 
 .beda-tree-water.is-lock {
-  background: #fff;
-  color: #8a5a6a;
-  box-shadow: inset 0 0 0 2px #f0c6d4;
+  background: linear-gradient(180deg, #fff8f5 0%, #ffe8f0 100%);
+  color: #6a4a55;
+  box-shadow: 0 4px 0 #e8b4c8, 0 8px 16px rgba(120, 60, 80, 0.12);
 }
 
 .beda-tree-water.is-busy {
@@ -8458,6 +8509,70 @@ html.dark .beda-chest-plus,
   font-size: 14px;
   font-weight: 800;
   text-align: center;
+}
+
+html.dark .beda-tree-card {
+  background: #2a2228;
+  color: #f8efe9;
+  box-shadow: 0 -2px 0 #3a3038, 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .beda-tree-handle {
+  background: #4a3a42;
+}
+
+html.dark .beda-tree-x {
+  background: #4a3340;
+  color: #f5d4dc;
+}
+
+html.dark .beda-tree-meta {
+  background: #342a32;
+}
+
+html.dark .beda-tree-stage,
+html.dark .beda-tree-hint,
+html.dark .beda-tree-wallet {
+  color: #c4a8b0;
+}
+
+html.dark .beda-tree-wallet strong {
+  color: #f8efe9;
+}
+
+html.dark .beda-tree-rail li {
+  color: #a88894;
+}
+
+html.dark .beda-tree-rail li[data-mark="now"] {
+  color: #9ee8dc;
+}
+
+html.dark .beda-tree-water.is-lock {
+  background: linear-gradient(180deg, #3a3238 0%, #4a3340 100%);
+  color: #f5d4dc;
+  box-shadow: 0 4px 0 #2a2228;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .beda-tree-card {
+    background: #2a2228;
+    color: #f8efe9;
+    box-shadow: 0 -2px 0 #3a3038, 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  html:not(.light) .beda-tree-handle {
+    background: #4a3a42;
+  }
+
+  html:not(.light) .beda-tree-x {
+    background: #4a3340;
+    color: #f5d4dc;
+  }
+
+  html:not(.light) .beda-tree-meta {
+    background: #342a32;
+  }
 }
 
 .beda-tree-shade {
@@ -9101,10 +9216,7 @@ html.dark .beda-sheet-skeleton-tile {
 }
 
 .beda-spa.is-landscape .beda-tree-card {
-  left: 16px;
-  right: 16px;
-  width: auto;
-  max-width: calc(100% - 32px);
+  width: min(520px, calc(100% - 32px));
 }
 
 .beda-spa.is-landscape .beda-spa-floor .beda-tree-spot {

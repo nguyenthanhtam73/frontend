@@ -19,7 +19,7 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
-  coverSpaPlate,
+  fitSpaPlate,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
   type SpaPlateFit,
@@ -45,6 +45,8 @@ import {
   lobbyWorldSpeed,
   sampleGlide,
   screenToWorld,
+  snapOutsideSpaFurniture,
+  steerSpaGoal,
   stepWalker,
   walkPose,
   zoomAt,
@@ -149,21 +151,23 @@ function setFacing(
   const planted = pose.plant >= 0 ? "r" : "l";
   const figure = art.querySelector<HTMLElement>(".bd-figure");
   const lobby = Boolean(root.closest(".beda-lobby"));
+  const spa = Boolean(root.closest(".beda-spa"));
   const target = lobby && figure ? figure : art;
-  if (!lobby && root.closest("[data-actors='pixi']")) {
+  const pixiOwns = !lobby && root.closest("[data-actors='pixi']") && !root.dataset.actorFallback;
+  if (pixiOwns) {
     if (art.style.transform) art.style.transform = "";
     return;
   }
   // Soles end at y=208 of the 250-tall viewBox. The shift is on the figure,
   // not .bd-breathe, because the breath animation owns that element's transform.
-  const drop = lobby ? "16.8%" : "0px";
-  const squash = root.closest(".beda-spa") ? 1 : pose.squash;
-  const next = `scaleX(${sign}) translate(${pose.sway * sign}px, calc(${drop} + ${pose.bob + bounce}px)) rotate(${pose.tilt}deg) scaleY(${squash})`;
+  const soleDrop = lobby || spa ? "16.8%" : "0px";
+  const squash = spa ? 1 : pose.squash;
+  const next = `scaleX(${sign}) translate(${pose.sway * sign}px, calc(${soleDrop} + ${pose.bob + bounce}px)) rotate(${pose.tilt}deg) scaleY(${squash})`;
   if (target.dataset.pose !== next) {
     target.dataset.pose = next;
     target.dataset.plant = planted;
     target.style.transform = next;
-    target.style.transformOrigin = lobby ? "50% 83.2%" : "50% 100%";
+    target.style.transformOrigin = lobby || spa ? "50% 83.2%" : "50% 100%";
   }
   if (lobby && figure && art.style.transform) art.style.transform = "";
   const shadow = root.querySelector<HTMLElement>(".beda-ground-shadow");
@@ -783,7 +787,7 @@ export function useSpaMotion(input: {
       const pad = chrome();
       const availW = Math.max(0, frame.clientWidth - pad.left - pad.right);
       const availH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
-      const plate = coverSpaPlate(availW, availH);
+      const plate = fitSpaPlate(availW, availH);
       landscape = plate.landscape;
       if (plate.width > 0 && plate.height > 0) {
         view.style.width = `${plate.width}px`;
@@ -848,7 +852,7 @@ export function useSpaMotion(input: {
     };
 
     const aim = (clientX: number, clientY: number) => {
-      let point = toStage(clientX, clientY);
+      let point = snapOutsideSpaFurniture(toStage(clientX, clientY));
       const mat = obstacle();
       if (ellipseContains(point, mat)) {
         const sx = Math.sign(point.x - mat.x) || 1;
@@ -858,6 +862,7 @@ export function useSpaMotion(input: {
           walkBounds(),
         );
       }
+      point = snapOutsideSpaFurniture(clampPoint(point, walkBounds()));
       destAnchor = point;
       syncMoveDest(true);
       walker.goal = point;
@@ -886,7 +891,16 @@ export function useSpaMotion(input: {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const speed = lobbyWorldSpeed(stage.offsetWidth || 1, 1);
-      Object.assign(walker, stepWalker(walker, dt, obstacle(now), walkBounds(), reduced, speed, true));
+      const mat = obstacle(now);
+      const floorBounds = walkBounds();
+      const headed =
+        walker.goal != null
+          ? { ...walker, goal: steerSpaGoal(walker, walker.goal, mat, floorBounds) }
+          : walker;
+      Object.assign(walker, stepWalker(headed, dt, mat, floorBounds, reduced, speed, true));
+      const planted = snapOutsideSpaFurniture({ x: walker.x, y: walker.y });
+      walker.x = planted.x;
+      walker.y = planted.y;
       if (!walker.goal) destAnchor = null;
       syncMoveDest();
       const server = youProp.current;
@@ -1084,7 +1098,7 @@ export function useSpaMotion(input: {
 
     const down = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest("button, a, .beda-actions, .beda-zoom, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-spa-labels")) return;
+      if (target.closest("button, a, .beda-actions, .beda-zoom, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-labels")) return;
       if (!target.closest(".beda-spa-view")) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       downPoint = { x: event.clientX, y: event.clientY };

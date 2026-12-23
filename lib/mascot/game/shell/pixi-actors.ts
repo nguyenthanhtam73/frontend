@@ -234,9 +234,10 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       setActorClip(have.nodes, have.sheet, clip);
       const drawn = box.height / scale || 140;
       layoutActor(have.nodes, drawn);
+      const feetY = (box.bottom - rootBox.top) / scale;
       have.nodes.root.position.set(
         Math.round((box.left + box.width / 2 - rootBox.left) / scale),
-        Math.round((box.bottom - rootBox.top) / scale - (1 - SHEET_ANCHOR_Y) * have.nodes.anim.height),
+        Math.round(feetY - SHEET_ANCHOR_Y * have.nodes.anim.height),
       );
       have.nodes.root.scale.x = el.dataset.face === "left" ? -1 : 1;
       have.nodes.root.zIndex = Math.round((box.bottom - rootBox.top) / scale);

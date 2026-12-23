@@ -307,11 +307,12 @@ export function fitSpaPlate(availWidth: number, availHeight: number, landscape?:
   return { width, height: width / aspect, landscape: wide };
 }
 
-/** Smallest zoom that keeps a cover-sized plate filling the viewport on both axes. */
-export const SPA_MIN_COVER = 1;
-
+/**
+ * Default zoom for Phòng bạn bè: show the full plate (contain), not cover-crop.
+ * Users can still pinch or use + to zoom in.
+ */
 export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  return SPA_MIN_COVER * Math.max(viewW / Math.max(1, plateW), viewH / Math.max(1, plateH));
+  return Math.min(viewW / Math.max(1, plateW), viewH / Math.max(1, plateH));
 }
 
 /**

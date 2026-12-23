@@ -292,7 +292,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-card, .beda-tree-shade")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
     onSelect("");
   }
 

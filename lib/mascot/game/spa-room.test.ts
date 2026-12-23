@@ -340,20 +340,20 @@ describe("spa join spots", () => {
     assert.deepEqual(fitSpaPlate(0, 400), { width: 0, height: 0, landscape: false });
   });
 
-  it("covers the stage without the old compact shrink", () => {
+  it("fits the stage in view without the old compact shrink", () => {
     assert.equal(spaFootScale(0.2), 1);
     assert.equal(spaFootScale(0.95), 1);
     const availW = 390;
     const availH = 620;
     const contained = fitSpaPlate(availW, availH);
     const cover = coverSpaPlate(availW, availH);
-    assert.equal(cover.landscape, false);
+    assert.equal(contained.landscape, false);
+    assert.ok(contained.width <= availW + 0.5);
+    assert.ok(contained.height <= availH + 0.5);
     assert.ok(cover.width >= contained.width);
-    assert.ok(cover.height >= contained.height);
-    assert.ok(cover.width >= availW - 0.5 || cover.height >= availH - 0.5);
-    const min = spaMinScale(availW, availH, cover.width, cover.height);
-    assert.ok(min >= 1);
-    assert.ok(Math.abs(min - Math.max(availW / cover.width, availH / cover.height)) < 1e-6);
+    const min = spaMinScale(availW, availH, contained.width, contained.height);
+    assert.ok(min <= 1);
+    assert.ok(Math.abs(min - Math.min(availW / contained.width, availH / contained.height)) < 1e-6);
     assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);

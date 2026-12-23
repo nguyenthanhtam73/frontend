@@ -104,7 +104,8 @@ describe("room tree card", () => {
     assert.equal(bloom.includes("beda-tree-water"), false);
 
     const open = render(<RoomTreePreview panel={panel()} locale="vi" startOpen />);
-    assert.match(open, /Đã tưới 0\/3 hôm nay/);
+    assert.match(open, /data-testid="beda-tree-sheet"/);
+    assert.match(open, />Tưới cây</);
     assert.match(open, /data-open="1"/);
     assert.match(open, /Hạt giống/);
     assert.match(open, /Mầm non/);
@@ -163,7 +164,7 @@ describe("room tree card", () => {
       />,
     );
     assert.match(html, /Đã tưới 3\/3 hôm nay/);
-    assert.match(html, /Mây Hồng/);
+    assert.match(html, /data-testid="beda-tree-sheet-shade"/);
     assert.match(html, /Bạn đã tưới hôm nay/);
     assert.match(html, /data-testid="beda-tree-coins"/);
     assert.match(html, />50</);
