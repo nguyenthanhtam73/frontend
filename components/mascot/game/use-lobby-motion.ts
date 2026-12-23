@@ -19,7 +19,9 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
+  domImagePaintRect,
   spaBottomAlignedY,
+  SPA_NAME_HAIR_GAP_PX,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
   spaStagePlate,
@@ -811,11 +813,10 @@ export function useSpaMotion(input: {
     const viewPad = () => {
       const frameBox = frame.getBoundingClientRect();
       const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
-      const barBox = bar?.getBoundingClientRect();
-      const bottom =
-        barBox != null
-          ? Math.max(12, Math.ceil(frameBox.bottom - barBox.top + 10))
-          : Math.ceil((bar?.offsetHeight ?? 44) + 16);
+      const barTop = bar?.getBoundingClientRect().top ?? frameBox.bottom;
+      const aboveBar = Math.max(0, Math.ceil(frameBox.bottom - barTop));
+      const feetClear = 28;
+      const bottom = Math.max(12, aboveBar + feetClear);
       return { top: 0, right: 0, bottom, left: 0 };
     };
 
@@ -1012,39 +1013,58 @@ export function useSpaMotion(input: {
       const frameBox = frame.getBoundingClientRect();
       const stageBox = stage.getBoundingClientRect();
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
-      const pot = spot?.querySelector<HTMLElement>(".beda-tree-pot");
-      const water = frame.querySelector<HTMLElement>(".beda-tree-status");
-      if (water && spot && pot) {
-        water.style.removeProperty("margin-left");
-        water.style.removeProperty("margin-right");
+      const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");
+      const water = spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
+      if (water && spot && potImg) {
+        const scale = zoom || 1;
         const spotBox = spot.getBoundingClientRect();
-        const potBox = pot.getBoundingClientRect();
+        const artEl = spot.querySelector<HTMLElement>(".beda-tree-art");
+        let potPaint = domImagePaintRect(potImg);
+        if ((!potImg.naturalWidth || potImg.naturalWidth < 2) && artEl) {
+          const artBox = artEl.getBoundingClientRect();
+          const potW = artBox.width * 0.58;
+          const left = artBox.left + (artBox.width - potW) / 2;
+          potPaint = {
+            left,
+            top: artBox.top + artBox.height * 0.52,
+            right: left + potW,
+            bottom: artBox.bottom - artBox.height * 0.06,
+            width: potW,
+            height: artBox.height * 0.42,
+          };
+        }
         const gap = 6;
         const margin = 8;
-        const top = potBox.top - spotBox.top + potBox.height * 0.55;
-        water.style.top = `${top}px`;
-        water.style.right = "auto";
-        const besidePot = potBox.right - spotBox.left + gap;
-        water.style.left = `${besidePot}px`;
-        water.style.translate = "0 -50%";
-        water.dataset.side = "right";
-        let pill = water.getBoundingClientRect();
-        if (pill.right > frameBox.right - margin) {
-          water.dataset.side = "left";
-          water.style.left = `${potBox.left - spotBox.left - gap}px`;
-          water.style.translate = "-100% -50%";
-          pill = water.getBoundingClientRect();
-          if (pill.left < frameBox.left + margin) {
-            water.dataset.side = "right";
-            water.style.left = `${besidePot}px`;
-            water.style.translate = "0 -50%";
-          }
-        }
-      } else if (water) {
+        const top = (potPaint.top - spotBox.top + potPaint.height * 0.55) / scale;
+        let besidePot = (potPaint.left - spotBox.left) / scale - gap;
+        let translate = "-100% -50%";
+        water.dataset.side = "left";
+        spot.style.setProperty("--beda-pill-top", `${top}px`);
+        spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
+        spot.style.setProperty("--beda-pill-translate", translate);
         water.style.removeProperty("top");
         water.style.removeProperty("left");
-        water.style.removeProperty("right");
         water.style.removeProperty("translate");
+        let pill = water.getBoundingClientRect();
+        if (pill.left < frameBox.left + margin) {
+          water.dataset.side = "right";
+          besidePot = (potPaint.right - spotBox.left) / scale + gap;
+          translate = "0 -50%";
+          spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
+          spot.style.setProperty("--beda-pill-translate", translate);
+          pill = water.getBoundingClientRect();
+          if (pill.right > frameBox.right - margin) {
+            water.dataset.side = "left";
+            besidePot = (potPaint.left - spotBox.left) / scale - gap;
+            translate = "-100% -50%";
+            spot.style.setProperty("--beda-pill-left", `${besidePot}px`);
+            spot.style.setProperty("--beda-pill-translate", translate);
+          }
+        }
+      } else if (spot) {
+        spot.style.removeProperty("--beda-pill-top");
+        spot.style.removeProperty("--beda-pill-left");
+        spot.style.removeProperty("--beda-pill-translate");
       }
       const waterBox = water?.getBoundingClientRect() ?? null;
       const heads: { id: string; label: HTMLElement; x: number; y: number }[] = [];
@@ -1064,12 +1084,14 @@ export function useSpaMotion(input: {
         const artBox = art.getBoundingClientRect();
         const feetY = artBox.bottom;
         const painted = person.dataset.spaHairTop;
-        const headTop =
+        const movingYou = person.dataset.moving === "1";
+        const headTopRaw =
           painted != null && painted !== "" && Number.isFinite(Number(painted))
             ? Number(painted)
             : spaSheetHairTopScreen(feetY, artBox.width);
+        const headTop = movingYou ? headTopRaw - 8 : headTopRaw;
         const center = artBox.left + artBox.width / 2 - frameBox.left;
-        const top = headTop - frameBox.top - 4 - height;
+        const top = headTop - frameBox.top - SPA_NAME_HAIR_GAP_PX - height;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
         label.classList.add("is-placed");

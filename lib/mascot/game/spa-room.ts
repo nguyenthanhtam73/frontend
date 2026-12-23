@@ -202,6 +202,9 @@ export function boardMedals(rows: readonly { careStreak: number }[]): BoardMedal
 /** Extra label drop when solo (0: hair-top tags sit just above the crown). */
 export const SOLO_NAME_HUG_PX = 0;
 
+/** Gap between a name tag bottom and the painted hair crown (screen px). */
+export const SPA_NAME_HAIR_GAP_PX = 4;
+
 /** Extra downward shift for the self label. 0 once anyone else is in the room. */
 export function soloNameHug(people: number): number {
   return people <= 1 ? SOLO_NAME_HUG_PX : 0;
@@ -362,7 +365,22 @@ export function spaBottomAlignedY(
   scale: number,
 ): number {
   const scaledH = worldH * scale;
-  return pad.top + innerH - scaledH;
+  return pad.top + innerH - pad.bottom - scaledH;
+}
+
+/** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */
+export function domImagePaintRect(
+  img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
+): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
+  const box = img.getBoundingClientRect();
+  const nw = "naturalWidth" in img && img.naturalWidth && img.naturalWidth > 1 ? img.naturalWidth : box.width || 1;
+  const nh = "naturalHeight" in img && img.naturalHeight && img.naturalHeight > 1 ? img.naturalHeight : box.height || 1;
+  const fit = Math.min(box.width / nw, box.height / nh);
+  const width = nw * fit;
+  const height = nh * fit;
+  const left = box.left + (box.width - width) / 2;
+  const top = box.top + (box.height - height) / 2;
+  return { left, top, right: left + width, bottom: top + height, width, height };
 }
 
 export function spaWidthAlignedX(

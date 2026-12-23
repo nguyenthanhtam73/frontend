@@ -47,6 +47,7 @@ import {
   spaRoomOnlineCount,
   spaRoomProblem,
   coverSpaPlate,
+  domImagePaintRect,
   fitSpaPlate,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
@@ -359,7 +360,14 @@ describe("spa join spots", () => {
     const min = spaMinScale(availW, availH, stage.width, stage.height);
     assert.ok(Math.abs(min - 1) < 1e-6);
     const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
-    assert.ok(y < 8);
+    assert.ok(y < 8 - 120);
+    const paint = domImagePaintRect({
+      getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80, right: 110, bottom: 100 } as DOMRect),
+      naturalWidth: 50,
+      naturalHeight: 100,
+    });
+    assert.ok(Math.abs(paint.width - 40) < 0.01 && Math.abs(paint.height - 80) < 0.01);
+    assert.ok(Math.abs(paint.left - 40) < 0.01);
     assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);

@@ -101,7 +101,13 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
     { timeout: 60_000 },
   );
 
-  await page.waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 }).catch(() => undefined);
+    await page.waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 }).catch(() => undefined);
+    await page
+      .waitForFunction(() => {
+        const pot = document.querySelector<HTMLImageElement>(".beda-tree-pot");
+        return Boolean(pot && pot.naturalWidth > 1);
+      })
+      .catch(() => undefined);
 
   if (shot.theme === "dark") {
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"), null, {
@@ -144,6 +150,34 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
     const spaVisible = spa != null && (spa as HTMLElement).offsetHeight > 100;
     const art = you?.querySelector(".beda-spa-art") ?? you;
     const artBox = art?.getBoundingClientRect();
+    const bar = document.querySelector(".beda-room-bar");
+    const barTop = bar?.getBoundingClientRect().top ?? 0;
+    const feetBottom = artBox?.bottom ?? 0;
+    const feetAboveBar = feetBottom > 0 && barTop > 0 && feetBottom < barTop - 6;
+    const pot = document.querySelector<HTMLImageElement>(".beda-tree-pot");
+    let pillBesidePot = false;
+    if (pot && pill) {
+      const box = pot.getBoundingClientRect();
+      const nw = pot.naturalWidth || box.width;
+      const nh = pot.naturalHeight || box.height;
+      const fit = Math.min(box.width / nw, box.height / nh);
+      const pw = nw * fit;
+      const left = box.left + (box.width - pw) / 2;
+      const right = left + pw;
+      const pr = pill.getBoundingClientRect();
+      const besideLeft = pr.right <= left + 8 && left - pr.right < 48;
+      const besideRight = pr.left >= right - 8 && pr.left - right < 48;
+      pillBesidePot =
+        (besideLeft || besideRight) &&
+        Math.abs(pr.top + pr.height / 2 - (box.top + box.height * 0.55)) < 56;
+    }
+    const tag = label?.querySelector(".beda-tag") ?? label;
+    const tagBox = tag?.getBoundingClientRect();
+    const hairTop = you ? Number((you as HTMLElement).dataset.spaHairTop) : NaN;
+    const tagGap =
+      tagBox && Number.isFinite(hairTop)
+        ? hairTop - tagBox.bottom
+        : null;
     return {
       spaVisible,
       you: you != null,
@@ -151,11 +185,20 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
       pill: pill != null && (pill as HTMLElement).offsetHeight > 8,
       artH: artBox?.height ?? 0,
       hasTreeSheet: document.querySelector('[data-testid="beda-tree-sheet"]') != null,
+      feetAboveBar,
+      pillBesidePot,
+      tagGap,
     };
   });
 
   if (!check.spaVisible || !check.you || !check.label || (!shot.tree && !check.pill)) {
     throw new Error(`Capture preflight failed for ${shot.name}: ${JSON.stringify(check)}`);
+  }
+  if (!shot.tree && (!check.feetAboveBar || !check.pillBesidePot)) {
+    throw new Error(`Layout check failed for ${shot.name}: ${JSON.stringify(check)}`);
+  }
+  if (!shot.tree && !shot.walk && check.tagGap != null && (check.tagGap < 1 || check.tagGap > 14)) {
+    throw new Error(`Name tag gap out of range for ${shot.name}: ${JSON.stringify(check)}`);
   }
   if (!shot.tree && check.hasTreeSheet) {
     throw new Error(`${shot.name}: tree sheet visible in non-tree shot`);

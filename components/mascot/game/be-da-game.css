@@ -6245,11 +6245,12 @@ html.dark .beda-spa-room-bg {
   position: absolute;
   left: 22%;
   right: 22%;
-  top: 83.2%;
-  bottom: auto;
+  top: auto;
+  bottom: 16.8%;
   height: 12px;
-  margin-top: -10px;
+  margin-top: 0;
   border-radius: 50%;
+  transform: translateY(50%);
   background: rgba(90, 60, 40, 0.12);
 }
 
@@ -7751,11 +7752,12 @@ html.dark .beda-spa-room-bg {
 }
 
 .beda-spa-floor .beda-tree-spot > .beda-tree-status {
-  top: auto;
-  left: auto;
+  top: var(--beda-pill-top, auto);
+  left: var(--beda-pill-left, auto);
   right: auto;
   margin-left: 0;
   margin-right: 0;
+  translate: var(--beda-pill-translate, 0 -50%);
   max-width: min(38cqi, 190px);
 }
 
