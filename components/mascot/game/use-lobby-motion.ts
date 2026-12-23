@@ -1009,14 +1009,18 @@ export function useSpaMotion(input: {
             ? stage.querySelector<HTMLElement>("[data-spa-you]")
             : stage.querySelector<HTMLElement>(`[data-friend-id="${id}"]`);
         const art = person?.querySelector<HTMLElement>(".beda-spa-art");
-        if (!art) continue;
+        if (!art || !person) continue;
         label.style.setProperty("--beda-tag-max", `${SPA_TAG_MAX_PX}px`);
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
-        const artBox = art.getBoundingClientRect();
         const height = label.offsetHeight || 22;
-        const center = (artBox.left + artBox.width / 2 - stageBox.left) / zoom;
-        const top = (artBox.top - stageBox.top) / zoom - 4 - height;
+        const personW = person.offsetWidth || art.offsetWidth || 90;
+        const personH = person.offsetHeight || art.offsetHeight || (personW * 250) / 220;
+        const pixiYou = id === "you" && view.dataset.actors === "pixi";
+        const center = pixiYou ? walker.x * stageW : (person.getBoundingClientRect().left + personW / 2 - stageBox.left) / zoom;
+        const top = pixiYou
+          ? walker.y * stageH - personH - 4 - height
+          : (person.getBoundingClientRect().top - stageBox.top) / zoom - 4 - height;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
         heads.push({ id, label, x: center, y: top });

@@ -277,7 +277,7 @@ const BOARD_GUESTS: SpaGuest[] = [
   boardGuest("keo-dua", "Kẹo Dừa", "outfit_hoodie", "hair_short_bob"),
 ];
 
-export function TreeShot() {
+export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | "dark" }) {
   const [scene, setScene] = useState("stage1");
   const [ms, setMs] = useState<number | null>(null);
   const [landscape, setLandscape] = useState(false);
@@ -288,10 +288,7 @@ export function TreeShot() {
   const [solo, setSolo] = useState(false);
   const [tap, setTap] = useState("");
   const [hold, setHold] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "light";
-    return new URLSearchParams(window.location.search).get("theme") === "dark" ? "dark" : "light";
-  });
+  const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [showActors, setShowActors] = useState(true);

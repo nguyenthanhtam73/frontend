@@ -112,7 +112,7 @@ try {
     if (shot.qs.open === "1") {
       await page.waitForSelector('[data-testid="beda-tree-card"]', { timeout: 15_000 });
     }
-    await page.waitForTimeout(shot.walk ? 300 : 500);
+    await page.waitForTimeout(shot.walk ? 400 : 900);
     await page.screenshot({ path: join(outDir, `${shot.name}.png`), fullPage: false });
     await page.close();
   }

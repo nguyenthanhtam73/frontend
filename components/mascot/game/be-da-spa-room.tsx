@@ -20,6 +20,7 @@ import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
 import {
   SPA_CODE_ALPHABET,
+  SPA_DEFAULT_SPAWN,
   SPA_ROOM_CAP,
   SPA_ROOM_CODE_LENGTH,
   SPA_ROOM_LIFE_DAYS,
@@ -469,6 +470,8 @@ export function BeDaSpaRoom({
             style={{
               zIndex: spaStackZ(room.you?.y ?? 0.7),
               ["--scale" as string]: String(SPA_YOU.scale),
+              ["--mx" as string]: `${(room.you?.x ?? SPA_DEFAULT_SPAWN.x) * 100}%`,
+              ["--my" as string]: `${(room.you?.y ?? SPA_DEFAULT_SPAWN.y) * 100}%`,
             }}
           >
             <span className="beda-spa-art">
