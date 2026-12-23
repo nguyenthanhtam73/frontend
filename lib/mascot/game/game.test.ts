@@ -745,7 +745,7 @@ describe("game layout", () => {
     assert.equal(/left:\s*12px/.test(friendCardDock), false);
     assert.match(
       css,
-      /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action\s*\{[^}]*width:\s*100%/,
+      /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action[\s\S]*?is-gesture[\s\S]*?\{[^}]*width:\s*100%/,
     );
     assert.match(css, /\.beda-hero-wrap\s*\{[^}]*var\(--beda-nav-reserve\)/);
     assert.match(css, /\.beda-sheet\s*\{[^}]*var\(--beda-nav-reserve\)/);

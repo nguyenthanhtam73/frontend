@@ -4492,10 +4492,14 @@ html.dark .beda-progress-retry {
   font-size: 11px;
 }
 
-.beda-friend-card.beda-actions .beda-action-row.is-primary .beda-action {
+.beda-friend-card.beda-actions .beda-action-row.is-primary .beda-action,
+.beda-friend-card.beda-actions .beda-action-row.is-gesture .beda-action {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
 }
 
 .beda-friend-card-foot {

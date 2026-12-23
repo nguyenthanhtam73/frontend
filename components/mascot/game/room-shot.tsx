@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
+import { useTheme } from "next-themes";
 
 import type { BedaCabinetDevPreview } from "@/components/mascot/game/be-da-cabinet-sheet";
 import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
@@ -182,15 +183,16 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
   const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
   const progressPreview = useMemo(() => progressDevPreview(dev), [dev]);
+  const { setTheme } = useTheme();
+  const [activeTheme, setActiveTheme] = useState<"light" | "dark">(() => readThemeFromLocation(theme));
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
-    return () => {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.style.colorScheme = "";
-    };
+    setActiveTheme(readThemeFromLocation(theme));
   }, [theme]);
+
+  useEffect(() => {
+    setTheme(activeTheme);
+  }, [activeTheme, setTheme]);
 
   useEffect(() => {
     if (width == null && height == null) return;
@@ -222,7 +224,7 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
         <BeDaGameView
           locale="vi"
           tab="care"
-          sky={theme === "dark" ? "night" : "morning"}
+          sky={activeTheme === "dark" ? "night" : "morning"}
           coinsLabel="1.250"
           streakLabel="7"
           soundOn
@@ -281,4 +283,12 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
       </NextIntlClientProvider>
     </QueryClientProvider>
   );
+}
+
+function readThemeFromLocation(fallback: "light" | "dark"): "light" | "dark" {
+  if (typeof window === "undefined") return fallback;
+  const raw = new URLSearchParams(window.location.search).get("theme");
+  if (raw === "dark") return "dark";
+  if (raw === "light") return "light";
+  return fallback;
 }

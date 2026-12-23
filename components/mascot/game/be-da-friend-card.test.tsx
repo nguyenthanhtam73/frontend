@@ -55,10 +55,16 @@ describe("BeDaFriendCard", () => {
     assert.match(grid, /grid-template-columns:\s*repeat\(3,\s*1fr\)/);
     assert.match(grid, /gap:\s*8px/);
     assert.match(grid, /width:\s*100%/);
-    const action = css.match(
-      /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action\s*\{[^}]*\}/,
-    )?.[0] ?? "";
-    assert.match(action, /width:\s*100%/);
-    assert.match(action, /box-sizing:\s*border-box/);
+    const stretchActions =
+      css.match(
+        /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action[\s\S]*?\{[^}]*\}/,
+      )?.[0] ?? "";
+    assert.match(stretchActions, /is-gesture/);
+    assert.match(stretchActions, /width:\s*100%/);
+    assert.match(stretchActions, /box-sizing:\s*border-box/);
+    assert.match(stretchActions, /min-height:\s*44px/);
+    assert.match(stretchActions, /justify-content:\s*center/);
+    const gestureGrid = css.match(/\.beda-friend-card \.beda-action-row\.is-gesture\s*\{[^}]*\}/)?.[0] ?? "";
+    assert.match(gestureGrid, /grid-template-columns:\s*repeat\(2,\s*1fr\)/);
   });
 });
