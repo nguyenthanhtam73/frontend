@@ -157,10 +157,7 @@ html.dark .beda-draw-wait {
   min-height: 0;
 }
 
-/* Sheet already bakes the ground oval at the foot line — hide DOM duplicate. */
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
-  display: none;
-}
+/* Pixi bakes an oval; the DOM oval sits on the art box above the canvas and is tuned to the soles. */
 
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art > * {
   visibility: hidden;
@@ -6256,19 +6253,25 @@ html.dark .beda-spa-room-bg {
 .beda-spa-art::after {
   content: "";
   position: absolute;
+  z-index: 2;
   left: 22%;
   right: 22%;
   top: auto;
-  bottom: 18.4%;
+  bottom: 16.8%;
   height: 14px;
   margin-top: 0;
   border-radius: 50%;
-  transform: translateY(-14%);
-  background: rgba(70, 48, 32, 0.24);
+  transform: translateY(-50%);
+  background: rgba(70, 48, 32, 0.32);
+  pointer-events: none;
 }
 
 html.dark .beda-spa-art::after {
-  background: rgba(8, 6, 12, 0.52);
+  background: rgba(10, 8, 14, 0.72);
+}
+
+.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
+  transform: translateY(-54%);
 }
 
 /* Two thin cucumber slices on the cheekbones. Full 220x250 layer, same anchors as the
@@ -7774,7 +7777,7 @@ html.dark .beda-spa-art::after {
   white-space: nowrap;
 }
 
-.beda-progress-frame > .beda-tree-status[data-spa-phone="1"] {
+.beda-spa > .beda-tree-status[data-spa-phone="1"] {
   margin-left: 0;
   translate: none;
   right: auto;

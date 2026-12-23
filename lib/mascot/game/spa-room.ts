@@ -407,21 +407,23 @@ function screenRectsOverlap(
   );
 }
 
-/** Phone: readable single-line pill on open floor under the painted pot (frame-local px). */
+/** Phone: readable pill on open floor below pot + sofa (frame-local px). */
 export function placeSpaPhoneTreeStatusPill(
   water: HTMLElement,
   frame: HTMLElement,
   potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
   youArt?: { left: number; top: number; right: number; bottom: number },
   tagRight?: number,
+  sofaFloor?: { left: number; top: number; right: number; bottom: number },
 ): void {
   const frameBox = frame.getBoundingClientRect();
   const margin = 8;
   const gap = 4;
   const gapBelowPot = 5;
+  const sofaGap = 14;
   water.style.position = "absolute";
   water.style.right = "auto";
-  water.style.bottom = "auto";
+  water.style.removeProperty("bottom");
   water.style.zIndex = "15";
   water.style.marginLeft = "0";
   water.style.marginRight = "0";
@@ -439,33 +441,69 @@ export function placeSpaPhoneTreeStatusPill(
     minLeftScreen = Math.max(minLeftScreen, youArt.right + gap);
   }
 
-  const potMidX = (potPaint.left + potPaint.right) / 2;
-  const topLocal = clientToLocalPoint(frame, potMidX, potPaint.bottom + gapBelowPot);
-  const leftLocal = clientToLocalPoint(frame, minLeftScreen, potPaint.bottom);
-  const rightLocal = clientToLocalPoint(frame, frameBox.right - margin, potPaint.bottom);
+  const sofaPad = { left: 4, top: 8, right: 4, bottom: 4 };
+  const padSofa = sofaFloor
+    ? {
+        left: sofaFloor.left - sofaPad.left,
+        top: sofaFloor.top - sofaPad.top,
+        right: sofaFloor.right + sofaPad.right,
+        bottom: sofaFloor.bottom + sofaPad.bottom,
+      }
+    : null;
+
+  let topScreen = potPaint.bottom + gapBelowPot;
+  if (sofaFloor) topScreen = Math.max(topScreen, sofaFloor.bottom + sofaGap);
+  if (youArt) {
+    topScreen = Math.max(topScreen, youArt.top + youArt.height * 0.58);
+  }
+
+  const youBlock = youArt
+    ? {
+        left: youArt.left - 6,
+        top: youArt.top - 6,
+        right: youArt.right + 6,
+        bottom: youArt.bottom + 6,
+      }
+    : null;
+
+  const tagBlock =
+    typeof tagRight === "number" && Number.isFinite(tagRight) && youArt
+      ? {
+          left: youArt.left,
+          top: youArt.top - 32,
+          right: tagRight + 4,
+          bottom: youArt.top + 8,
+        }
+      : null;
+
+  const fits = (pill: DOMRect) => {
+    if (pill.right > frameBox.right - margin + 0.5) return false;
+    if (pill.left < frameBox.left + margin - 0.5) return false;
+    if (screenRectsOverlap(pill, potPaint)) return false;
+    if (youBlock && screenRectsOverlap(pill, youBlock)) return false;
+    if (tagBlock && screenRectsOverlap(pill, tagBlock)) return false;
+    if (padSofa && screenRectsOverlap(pill, padSofa)) return false;
+    return true;
+  };
 
   water.dataset.side = "under";
-  water.style.top = `${topLocal.y}px`;
-  water.style.left = `${leftLocal.x}px`;
-  water.style.maxWidth = `${Math.max(120, rightLocal.x - leftLocal.x)}px`;
 
-  void water.offsetHeight;
-  let pill = water.getBoundingClientRect();
-  if (youArt) {
-    const youBlock = {
-      left: youArt.left - 6,
-      top: youArt.top - 6,
-      right: youArt.right + 6,
-      bottom: youArt.bottom + 6,
-    };
-    for (let i = 0; i < 12 && screenRectsOverlap(pill, youBlock); i++) {
-      minLeftScreen = youBlock.right + gap + i * 2;
-      const nextLeft = clientToLocalPoint(frame, minLeftScreen, potPaint.bottom);
-      water.style.left = `${nextLeft.x}px`;
-      const nextRight = clientToLocalPoint(frame, frameBox.right - margin, potPaint.bottom);
-      water.style.maxWidth = `${Math.max(96, nextRight.x - nextLeft.x)}px`;
-      void water.offsetHeight;
-      pill = water.getBoundingClientRect();
+  const applyTop = (yScreen: number) => {
+    const topLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
+    const leftLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
+    const rightLocal = clientToLocalPoint(frame, frameBox.right - margin, yScreen);
+    water.style.setProperty("top", `${topLocal.y}px`);
+    water.style.setProperty("left", `${leftLocal.x}px`);
+    water.style.setProperty("max-width", `${Math.max(96, rightLocal.x - leftLocal.x)}px`);
+  };
+
+  for (let row = 0; row < 16; row++) {
+    applyTop(topScreen + row * 3);
+    void water.offsetHeight;
+    const pill = water.getBoundingClientRect();
+    if (fits(pill)) return;
+    if (pill.right > frameBox.right - margin) {
+      minLeftScreen += pill.right - (frameBox.right - margin) + 2;
     }
   }
 }

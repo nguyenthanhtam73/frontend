@@ -1055,7 +1055,9 @@ export function useSpaMotion(input: {
       const narrowPhone = Math.min(viewW, frameBox.width) < 440;
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
       const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");
-      const water = spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
+      const water =
+        frame.querySelector<HTMLElement>('[data-testid="beda-tree-status"]') ??
+        spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
       if (water && spot && potImg) {
         const artEl = spot.querySelector<HTMLElement>(".beda-tree-art");
         let potPaint = spaTreePotPaintRect(potImg);
@@ -1107,7 +1109,37 @@ export function useSpaMotion(input: {
           }
           const tag = frame.querySelector<HTMLElement>(".beda-tag");
           const tagRight = tag ? tag.getBoundingClientRect().right : undefined;
-          placeSpaPhoneTreeStatusPill(water, frame, potPaint, youRect, tagRight);
+          const floorBox = stage.getBoundingClientRect();
+          const furnitureBlock = (piece: Obstacle) => {
+            const cx = floorBox.left + piece.x * floorBox.width;
+            const cy = floorBox.top + piece.y * floorBox.height;
+            const rx = piece.rx * floorBox.width;
+            const ry = piece.ry * floorBox.height;
+            return { left: cx - rx, top: cy - ry, right: cx + rx, bottom: cy + ry };
+          };
+          const sofaFloor = furnitureBlock(SPA_SOFA);
+          placeSpaPhoneTreeStatusPill(water, frame, potPaint, youRect, tagRight, sofaFloor);
+          let bandTopScreen = Math.max(
+            potPaint.bottom + 5,
+            sofaFloor.bottom + 18,
+            youRect ? youRect.top + (youRect.bottom - youRect.top) * 0.62 : 0,
+          );
+          for (let i = 0; i < 14; i++) {
+            water.style.setProperty("top", `${bandTopScreen - frameBox.top}px`);
+            void water.offsetHeight;
+            const pillBox = water.getBoundingClientRect();
+            const clearRight = pillBox.right <= frameBox.right - margin - 1;
+            const onOpenFloor = pillBox.top >= sofaFloor.bottom + 5;
+            if (clearRight && onOpenFloor) break;
+            if (!clearRight) {
+              const shift = pillBox.right - (frameBox.right - margin) + 2;
+              const leftPx = pillBox.left - frameBox.left - shift;
+              water.style.setProperty("left", `${leftPx}px`);
+              const room = frameBox.right - margin - (pillBox.left - shift);
+              water.style.setProperty("max-width", `${Math.max(88, room)}px`);
+            }
+            if (!onOpenFloor) bandTopScreen += 5;
+          }
         } else {
           delete water.dataset.spaPhone;
           water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;

@@ -240,7 +240,7 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       const spaFeet = Boolean(el.closest(".beda-spa-floor"));
       let feetY = (box.bottom - rootBox.top) / scale;
       if (spaFeet) {
-        feetY -= (box.height * SPA_SOLE_ON_SHADOW_DROP_Y) / scale;
+        feetY += (box.height * SPA_SOLE_ON_SHADOW_DROP_Y) / scale;
       }
       have.nodes.root.position.set(
         Math.round((box.left + box.width / 2 - rootBox.left) / scale),
