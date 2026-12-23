@@ -1,4 +1,4 @@
-import { SHEET_CSS } from "@/lib/mascot/game/actor-sheet";
+import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
 import { lobbyCoord, lobbyLook, lobbyPose, isSessionId, type LobbyFacing, type WirePerson } from "@/lib/mascot/game/lobby-live";
@@ -199,8 +199,8 @@ export function boardMedals(rows: readonly { careStreak: number }[]): BoardMedal
   return rows.map((row) => (row.careStreak > 0 ? byValue.get(row.careStreak) ?? null : null));
 }
 
-/** Pixels «★ Mày» drops when she is the only Bé Da, so the pill hugs the hair. */
-export const SOLO_NAME_HUG_PX = 10;
+/** Extra label drop when solo (0: hair-top tags sit just above the crown). */
+export const SOLO_NAME_HUG_PX = 0;
 
 /** Extra downward shift for the self label. 0 once anyone else is in the room. */
 export function soloNameHug(people: number): number {
@@ -226,26 +226,26 @@ export function spaSpriteDrawnH(artWidth: number): number {
   return artWidth * (SHEET_CSS.h / SHEET_CSS.w);
 }
 
-/** Measured on-device: the painted Bé Da sits in the lower half of `.beda-spa-art`. */
-export const SPA_ART_VISIBLE_FRAC = 0.5;
-
-/** On-screen height of the visible sprite, not the full CSS art box. */
-export function spaSpriteVisibleH(art: Pick<DOMRect, "width" | "height">): number {
-  const sheetH = spaSpriteDrawnH(art.width);
-  return Math.min(art.height, sheetH) * SPA_ART_VISIBLE_FRAC;
+/**
+ * Screen Y of the hair crown from the foot line and drawn width.
+ * Uses the baked sheet anchor and hair crown, not the CSS art box height.
+ */
+export function spaSheetHairTopScreen(feetY: number, artWidth: number): number {
+  const drawn = spaSpriteDrawnH(artWidth);
+  return feetY - SHEET_ANCHOR_Y * drawn + (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * drawn;
 }
 
-/** Screen Y at the hairline from feet anchor and the visible sprite height. */
+/** @deprecated Use {@link spaSheetHairTopScreen} or `data-spa-hair-top` from Pixi. */
 export function spaSpriteHeadTopFromFeet(
   feetY: number,
   art: Pick<DOMRect, "width" | "height">,
 ): number {
-  return feetY - spaSpriteVisibleH(art);
+  return spaSheetHairTopScreen(feetY, art.width);
 }
 
-/** Screen Y of the top of the drawn Bé Da sprite inside `.beda-spa-art` (excludes empty box padding). */
+/** Screen Y of visible hair from the art foot line (DOM SVG fallback). */
 export function spaSpriteHeadTop(art: Pick<DOMRect, "top" | "bottom" | "width" | "height">): number {
-  return spaSpriteHeadTopFromFeet(art.bottom, art);
+  return spaSheetHairTopScreen(art.bottom, art.width);
 }
 
 /**
@@ -362,7 +362,6 @@ export function spaBottomAlignedY(
   scale: number,
 ): number {
   const scaledH = worldH * scale;
-  if (scaledH <= innerH) return pad.top + (innerH - scaledH) / 2;
   return pad.top + innerH - scaledH;
 }
 

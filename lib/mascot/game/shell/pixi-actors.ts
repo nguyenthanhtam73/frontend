@@ -8,6 +8,7 @@ import {
   IDLE_BLINK_FRAME,
   SHEET_ANCHOR_Y,
   SHEET_CSS,
+  SHEET_HAIR_TOP_Y,
   actorClip,
   idleLoopIndexes,
   sheetJsonUrlFromArt,
@@ -236,7 +237,8 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       const drawn = (box.width * (SHEET_CSS.h / SHEET_CSS.w)) / scale || 140;
       layoutActor(have.nodes, drawn);
       const spaFeet = Boolean(el.closest(".beda-spa-floor"));
-      const feetY = (box.bottom - rootBox.top) / scale + (spaFeet ? 3 : 0);
+      const feetNudge = spaFeet ? 6 / scale : 0;
+      const feetY = (box.bottom - rootBox.top) / scale + feetNudge;
       have.nodes.root.position.set(
         Math.round((box.left + box.width / 2 - rootBox.left) / scale),
         Math.round(feetY),
@@ -244,6 +246,20 @@ export async function startActorLayer(options: LayerOptions): Promise<{ destroy:
       have.nodes.root.scale.x = el.dataset.face === "left" ? -1 : 1;
       have.nodes.root.zIndex = Math.round((box.bottom - rootBox.top) / scale);
       have.nodes.anim.update(ticker);
+      if (spaFeet) {
+        const drawnH = have.nodes.anim.height;
+        const sheetTop = (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * drawnH;
+        const sheetHairScreen =
+          rootBox.top + (have.nodes.root.position.y - drawnH * SHEET_ANCHOR_Y + sheetTop) * scale;
+        const paintedHairScreen = have.nodes.anim.getBounds(false).y;
+        let hairTop = sheetHairScreen;
+        if (moving && Number.isFinite(paintedHairScreen)) {
+          hairTop = Math.min(sheetHairScreen, paintedHairScreen);
+        }
+        el.dataset.spaHairTop = String(hairTop);
+      } else {
+        delete el.dataset.spaHairTop;
+      }
     });
     for (const [id, actor] of actors) {
       if (live.has(id)) continue;

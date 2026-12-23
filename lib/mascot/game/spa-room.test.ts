@@ -11,6 +11,7 @@ import {
   emptyRoom,
   boardMedals,
   nameTagDrop,
+  spaSheetHairTopScreen,
   spaSpriteHeadTop,
   spaSpriteHeadTopFromFeet,
   SOLO_NAME_HUG_PX,
@@ -912,12 +913,12 @@ describe("spa room protocol", () => {
     assert.equal(nameTagDrop({ top: 40, bottom: 62, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 36);
     assert.equal(nameTagDrop({ top: 76, bottom: 98, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 36), 36);
     assert.equal(nameTagDrop({ top: 80, bottom: 100, left: 10, right: 40 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 0);
-    assert.equal(
-      spaSpriteHeadTop({ top: 80, bottom: 400, width: 220, height: 250 }),
-      400 - Math.min(250, 220 * (250 / 220)) * 0.5,
-    );
-    assert.equal(spaSpriteHeadTopFromFeet(400, { width: 110, height: 200 }), 400 - Math.min(200, 110 * (250 / 220)) * 0.5);
-    assert.ok(SOLO_NAME_HUG_PX >= 8 && SOLO_NAME_HUG_PX <= 12);
+    const drawn = 110 * (250 / 220);
+    const hair = 400 - (208 / 250) * drawn + (58 / 250) * drawn;
+    assert.equal(spaSpriteHeadTop({ top: 80, bottom: 400, width: 110, height: 250 }), hair);
+    assert.equal(spaSpriteHeadTopFromFeet(400, { width: 110, height: 250 }), hair);
+    assert.equal(spaSheetHairTopScreen(400, 110), hair);
+    assert.equal(SOLO_NAME_HUG_PX, 0);
     assert.equal(soloNameHug(1), SOLO_NAME_HUG_PX);
     assert.equal(soloNameHug(0), SOLO_NAME_HUG_PX);
     assert.equal(soloNameHug(2), 0);

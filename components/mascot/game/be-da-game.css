@@ -5817,7 +5817,11 @@ html.dark .beda-spa-room-bg {
 .beda-spa-room-bg {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: calc(-1 * var(--beda-dock-floor-fill, 0px));
+  height: calc(100% + var(--beda-dock-floor-fill, 0px));
   background-color: transparent;
   background-image: url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802");
   background-image: image-set(
@@ -5836,7 +5840,7 @@ html.dark .beda-spa-room-bg {
   left: 0;
   top: 0;
   right: 0;
-  bottom: calc(var(--beda-nav-reserve, 0px) + var(--beda-spa-bar-strip, 52px));
+  bottom: 0;
   width: 100%;
   height: auto;
   transform-origin: 0 0;
@@ -6244,7 +6248,7 @@ html.dark .beda-spa-room-bg {
   top: 83.2%;
   bottom: auto;
   height: 12px;
-  margin-top: -8px;
+  margin-top: -10px;
   border-radius: 50%;
   background: rgba(90, 60, 40, 0.12);
 }
@@ -7707,11 +7711,12 @@ html.dark .beda-spa-room-bg {
 .beda-tree-status {
   position: absolute;
   z-index: 2;
-  top: 36%;
+  top: 62%;
   bottom: auto;
-  left: calc(100% + 6px);
+  left: 100%;
   right: auto;
-  translate: 0 -30%;
+  margin-left: 6px;
+  translate: 0 -50%;
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -7743,6 +7748,19 @@ html.dark .beda-spa-room-bg {
 
 .beda-tree-status[data-wrap="1"] {
   border-radius: 12px;
+}
+
+.beda-spa-floor .beda-tree-spot > .beda-tree-status {
+  top: auto;
+  left: auto;
+  right: auto;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: min(38cqi, 190px);
+}
+
+.beda-spa-floor .beda-tree-spot > .beda-tree-status[data-side="left"] {
+  /* Placement comes from inline styles in the spa camera loop. */
 }
 
 .beda-invite-toast {
