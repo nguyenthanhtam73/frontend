@@ -430,7 +430,7 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
                     guest.id === "may-hong" ? { ...guest, seat: null, x: 0.62, y: 0.64 } : guest,
                   ),
           you: solo ? { x: 0.4, y: 0.8 } : spread ? { x: youX, y: 0.64 } : { x: 0.4, y: 0.66 },
-          youNickname: boardRows ? "Lan" : "",
+          youNickname: boardRows ? "Lan" : solo ? "Nguyễn An" : "",
           notice: null,
           daysLeft,
           name: "Phòng bạn bè",
