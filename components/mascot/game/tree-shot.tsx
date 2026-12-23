@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { BeDaSpaRoom } from "@/components/mascot/game/be-da-spa-room";
@@ -288,7 +288,10 @@ export function TreeShot() {
   const [solo, setSolo] = useState(false);
   const [tap, setTap] = useState("");
   const [hold, setHold] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    return new URLSearchParams(window.location.search).get("theme") === "dark" ? "dark" : "light";
+  });
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [showActors, setShowActors] = useState(true);
@@ -333,7 +336,7 @@ export function TreeShot() {
     return () => media.removeEventListener("change", apply);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
     return () => {
@@ -372,7 +375,11 @@ export function TreeShot() {
     locale: "vi",
   });
   return (
-    <div className="beda-game is-spa" data-testid="beda-tree-shot">
+    <div
+      className="beda-game is-spa"
+      data-testid="beda-tree-shot"
+      data-sky={theme === "dark" ? "night" : "morning"}
+    >
       <BeDaSpaRoom
         key={`${board}-${scene}-${daysLeft ?? ""}-${spread}-${tap}-${solo ? "solo" : "crowd"}`}
         locale="vi"
@@ -394,7 +401,7 @@ export function TreeShot() {
                 : sampleSpaGuests(new Set()).map((guest) =>
                     guest.id === "may-hong" ? { ...guest, seat: null, x: 0.62, y: 0.64 } : guest,
                   ),
-          you: solo ? { x: 0.5, y: 0.62 } : spread ? { x: youX, y: 0.64 } : { x: 0.4, y: 0.66 },
+          you: solo ? { x: 0.4, y: 0.8 } : spread ? { x: youX, y: 0.64 } : { x: 0.4, y: 0.66 },
           youNickname: boardRows ? "Lan" : "",
           notice: null,
           daysLeft,

@@ -19,9 +19,11 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
-  fitSpaPlate,
+  spaBottomAlignedY,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
+  spaStagePlate,
+  spaWidthAlignedX,
   type SpaPlateFit,
   nameTagDrop,
   soloNameHug,
@@ -152,7 +154,7 @@ function setFacing(
   const figure = art.querySelector<HTMLElement>(".bd-figure");
   const lobby = Boolean(root.closest(".beda-lobby"));
   const spa = Boolean(root.closest(".beda-spa"));
-  const target = lobby && figure ? figure : art;
+  const target = figure && (lobby || spa) ? figure : art;
   const pixiOwns = !lobby && root.closest("[data-actors='pixi']") && !root.dataset.actorFallback;
   if (pixiOwns) {
     if (art.style.transform) art.style.transform = "";
@@ -160,14 +162,14 @@ function setFacing(
   }
   // Soles end at y=208 of the 250-tall viewBox. The shift is on the figure,
   // not .bd-breathe, because the breath animation owns that element's transform.
-  const soleDrop = lobby || spa ? "16.8%" : "0px";
+  const soleDrop = lobby ? "16.8%" : "0px";
   const squash = spa ? 1 : pose.squash;
   const next = `scaleX(${sign}) translate(${pose.sway * sign}px, calc(${soleDrop} + ${pose.bob + bounce}px)) rotate(${pose.tilt}deg) scaleY(${squash})`;
   if (target.dataset.pose !== next) {
     target.dataset.pose = next;
     target.dataset.plant = planted;
     target.style.transform = next;
-    target.style.transformOrigin = lobby || spa ? "50% 83.2%" : "50% 100%";
+    target.style.transformOrigin = lobby ? "50% 83.2%" : "50% 100%";
   }
   if (lobby && figure && art.style.transform) art.style.transform = "";
   const shadow = root.querySelector<HTMLElement>(".beda-ground-shadow");
@@ -787,13 +789,13 @@ export function useSpaMotion(input: {
       const pad = chrome();
       const availW = Math.max(0, frame.clientWidth - pad.left - pad.right);
       const availH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
-      const plate = fitSpaPlate(availW, availH);
+      const plate = spaStagePlate(availW, availH);
       landscape = plate.landscape;
       if (plate.width > 0 && plate.height > 0) {
         view.style.width = `${plate.width}px`;
         view.style.height = `${plate.height}px`;
         view.style.backgroundSize = "100% 100%";
-        view.style.backgroundPosition = "center";
+        view.style.backgroundPosition = "center bottom";
         onPlateFit.current?.(plate);
       }
       return pad;
@@ -801,14 +803,20 @@ export function useSpaMotion(input: {
 
     const apply = () => {
       const pad = fitPlate();
-      const minScale = spaMinScale(
-        Math.max(0, frame.clientWidth - pad.left - pad.right),
-        Math.max(0, frame.clientHeight - pad.top - pad.bottom),
-        view.offsetWidth || 1,
-        view.offsetHeight || 1,
-      );
+      const innerW = Math.max(0, frame.clientWidth - pad.left - pad.right);
+      const innerH = Math.max(0, frame.clientHeight - pad.top - pad.bottom);
+      const worldW = view.offsetWidth || 1;
+      const worldH = view.offsetHeight || 1;
+      const minScale = spaMinScale(innerW, innerH, worldW, worldH);
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
-      cam = clampCamera(cam, frame.clientWidth, frame.clientHeight, view.offsetWidth || 1, view.offsetHeight || 1, pad);
+      if (!follow && !pull && cam.scale <= minScale + 1e-4) {
+        cam = {
+          ...cam,
+          x: spaWidthAlignedX(pad, innerW, worldW, cam.scale),
+          y: spaBottomAlignedY(pad, innerH, worldH, cam.scale),
+        };
+      }
+      cam = clampCamera(cam, frame.clientWidth, frame.clientHeight, worldW, worldH, pad);
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
     };

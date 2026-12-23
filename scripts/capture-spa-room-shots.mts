@@ -74,8 +74,7 @@ try {
   await waitForReady(port);
   const browser = await playwright.chromium.launch();
   for (const shot of shots) {
-    const page = await browser.newPage({ viewport: { width: shot.w, height: shot.h } });
-    await page.emulateMedia({ colorScheme: shot.theme });
+    const page = await browser.newPage({ viewport: { width: shot.w, height: shot.h }, colorScheme: shot.theme });
     const qs = new URLSearchParams(shot.qs);
     await page.goto(`http://127.0.0.1:${port}/vi/dev/cay-chung?${qs.toString()}`, {
       waitUntil: "networkidle",
@@ -83,21 +82,37 @@ try {
     await page.waitForSelector('[data-testid="beda-spa"]', { timeout: 45_000 });
     if (shot.theme === "dark") {
       await page.waitForFunction(() => document.documentElement.classList.contains("dark"), null, {
-        timeout: 10_000,
+        timeout: 15_000,
       });
+      await page.waitForFunction(
+        () => {
+          const spa = document.querySelector(".beda-spa");
+          if (!spa) return false;
+          const bg = getComputedStyle(spa).backgroundColor;
+          return bg !== "rgb(246, 213, 230)";
+        },
+        null,
+        { timeout: 10_000 },
+      );
     }
     if (shot.walk) {
-      const floor = page.locator('[data-testid="beda-spa-floor"]');
-      const box = await floor.boundingBox();
+      const view = page.locator(".beda-spa-view");
+      await view.waitFor({ state: "visible", timeout: 10_000 });
+      const box = await view.boundingBox();
       if (box) {
-        await page.mouse.click(box.x + box.width * 0.72, box.y + box.height * 0.88);
-        await page.waitForTimeout(450);
+        await page.mouse.click(box.x + box.width * 0.22, box.y + box.height * 0.78);
+        await page.waitForTimeout(700);
+      }
+      const sheet = page.locator('[data-testid="beda-room-sheet"]');
+      if ((await sheet.count()) > 0 && (await sheet.isVisible())) {
+        await page.locator('[data-testid="beda-room-sheet-close"]').click();
+        await page.waitForTimeout(200);
       }
     }
     if (shot.qs.open === "1") {
       await page.waitForSelector('[data-testid="beda-tree-card"]', { timeout: 15_000 });
     }
-    await page.waitForTimeout(shot.walk ? 200 : 400);
+    await page.waitForTimeout(shot.walk ? 300 : 500);
     await page.screenshot({ path: join(outDir, `${shot.name}.png`), fullPage: false });
     await page.close();
   }

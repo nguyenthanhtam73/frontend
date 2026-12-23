@@ -308,11 +308,45 @@ export function fitSpaPlate(availWidth: number, availHeight: number, landscape?:
 }
 
 /**
- * Default zoom for Phòng bạn bè: show the full plate (contain), not cover-crop.
- * Users can still pinch or use + to zoom in.
+ * Live stage plate: fills the free width (no pink side gutters). Height keeps the
+ * full room art; when taller than the inset, the camera crops the top wall only.
  */
+export function spaStagePlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
+  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
+  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
+  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
+  const wide = landscape ?? spaStageLandscape(availW, availH);
+  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
+  return { width: availW, height: availW / aspect, landscape: wide };
+}
+
+/** Default zoom: plate width matches the free inset (scale 1). */
 export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  return Math.min(viewW / Math.max(1, plateW), viewH / Math.max(1, plateH));
+  void viewH;
+  void plateH;
+  return viewW / Math.max(1, plateW);
+}
+
+/** Bottom-align a plate taller than the inset so the floor stays visible. */
+export function spaBottomAlignedY(
+  pad: { top: number; bottom: number },
+  innerH: number,
+  worldH: number,
+  scale: number,
+): number {
+  const scaledH = worldH * scale;
+  if (scaledH <= innerH) return pad.top + (innerH - scaledH) / 2;
+  return pad.top + innerH - scaledH;
+}
+
+export function spaWidthAlignedX(
+  pad: { left: number; right: number },
+  innerW: number,
+  worldW: number,
+  scale: number,
+): number {
+  const scaledW = worldW * scale;
+  return pad.left + Math.max(0, (innerW - scaledW) / 2);
 }
 
 /**
