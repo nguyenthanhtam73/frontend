@@ -1110,21 +1110,13 @@ export function useSpaMotion(input: {
           };
           blockers.push(furnitureBlock(SPA_BED), furnitureBlock(SPA_SOFA));
           const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
+          let youRect: { left: number; top: number; right: number; bottom: number } | undefined;
           if (youArt) {
             const b = youArt.getBoundingClientRect();
-            blockers.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+            youRect = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+            blockers.push(youRect);
           }
-          const tag = frame.querySelector<HTMLElement>(".beda-tag");
-          const tagBox = tag?.getBoundingClientRect();
-          if (tagBox && tagBox.height > 4) {
-            blockers.push({
-              left: tagBox.left,
-              top: tagBox.top,
-              right: tagBox.right,
-              bottom: tagBox.bottom,
-            });
-          }
-          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers);
+          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers, youRect);
         } else {
           delete water.dataset.spaPhone;
           water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
@@ -1182,8 +1174,8 @@ export function useSpaMotion(input: {
               : spaBunCrownScreen(feetY, artBox.width);
           if (walkBob) headTop -= walkBob;
         } else if (pixiHairTop != null) {
-          const hairTrim = person.dataset.moving === "1" ? 10 : 7;
-          headTop = Math.min(pixiHairTop - hairTrim, domHairTop);
+          const hairTrim = person.dataset.moving === "1" ? 6 : 4;
+          headTop = pixiHairTop - hairTrim;
           if (person.dataset.moving === "1" && id === "you") {
             headTop -= walkPose(walker.phase, true, true).bob;
           }
@@ -1276,7 +1268,6 @@ export function useSpaMotion(input: {
       if (
         youLabel &&
         youArt &&
-        narrowPhone &&
         pixiHair != null &&
         pixiHair !== "" &&
         Number.isFinite(Number(pixiHair))
@@ -1285,8 +1276,10 @@ export function useSpaMotion(input: {
         const tagEl = youLabel.querySelector<HTMLElement>(".beda-tag");
         const tagBox = tagEl?.getBoundingClientRect();
         if (tagBox) {
-          const crown =
-            Number(pixiHair) - spaSpriteDrawnH(youArt.getBoundingClientRect().width) * (10 / 250);
+          const drawn = spaSpriteDrawnH(youArt.getBoundingClientRect().width);
+          const crown = narrowPhone
+            ? Number(pixiHair) - drawn * (10 / 250)
+            : Number(pixiHair);
           const fix = crown - SPA_NAME_HAIR_GAP_PX - tagBox.bottom;
           if (Math.abs(fix) > 0.5) {
             const cur = parseFloat(youLabel.style.top || "0");
