@@ -42,15 +42,17 @@ describe("BeDaFriendCard", () => {
     assert.equal(html.includes("Bạn sẽ không thấy bạn này nữa"), false);
   });
 
-  it("centers the lobby friend card between HUD and dock with an even 3-column action grid", () => {
+  it("anchors the friend card bottom-left above the dock with an even 3-column action grid", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     const anchor = css.match(/\.beda-lobby-chrome \.beda-friend-card[\s\S]*?\n\}/)?.[0] ?? "";
-    assert.match(anchor, /left:\s*50%/);
-    assert.match(anchor, /top:\s*calc\(\(var\(--beda-hud-clearance\)/);
-    assert.match(anchor, /translate\(-50%,\s*-50%\)/);
-    assert.match(anchor, /bottom:\s*auto/);
-    assert.equal(/bottom:\s*calc/.test(anchor), false);
-    assert.match(anchor, /width:\s*min\(360px,\s*calc\(100% - 24px\)\)/);
+    assert.match(anchor, /left:\s*16px/);
+    assert.match(anchor, /top:\s*auto/);
+    assert.match(anchor, /bottom:\s*calc\(var\(--beda-nav-reserve\) \+ 12px\)/);
+    assert.equal(/translate\(-50%/.test(anchor), false);
+    assert.match(anchor, /width:\s*min\(360px,\s*calc\(100vw - 32px\)\)/);
+    const spaBlocks = [...css.matchAll(/\.beda-spa > \.beda-friend-card\s*\{([^}]*)\}/g)];
+    const spaBottom = spaBlocks.at(-1)?.[1] ?? "";
+    assert.match(spaBottom, /bottom:\s*calc\(var\(--beda-nav-reserve\) \+ var\(--beda-spa-bar-strip/);
     const grid = css.match(/\.beda-friend-card \.beda-action-row\.is-primary\s*\{[^}]*\}/)?.[0] ?? "";
     assert.match(grid, /grid-template-columns:\s*repeat\(3,\s*1fr\)/);
     assert.match(grid, /gap:\s*8px/);

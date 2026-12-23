@@ -4444,25 +4444,30 @@ html.dark .beda-progress-retry {
 .beda-friend-card.beda-actions {
   position: fixed;
   align-items: stretch;
-  transform-origin: center center;
+  transform-origin: left bottom;
 }
 
 .beda-lobby-chrome .beda-friend-card,
 .beda-spa > .beda-friend-card {
   position: fixed;
   z-index: 90;
-  left: 50%;
+  left: 16px;
   right: auto;
-  top: calc((var(--beda-hud-clearance) + 100dvh - var(--beda-nav-reserve)) / 2);
-  bottom: auto;
+  top: auto;
+  bottom: calc(var(--beda-nav-reserve) + 12px);
   box-sizing: border-box;
-  width: min(360px, calc(100% - 24px));
-  max-width: min(360px, calc(100% - 24px));
+  width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 32px));
   padding: 12px 12px 10px;
   gap: 10px;
-  transform: translate(-50%, -50%);
+  transform: none;
   pointer-events: auto;
   text-align: center;
+}
+
+/* Phòng bạn bè: sit above the secondary room-bar pill row and the dock. */
+.beda-spa > .beda-friend-card {
+  bottom: calc(var(--beda-nav-reserve) + var(--beda-spa-bar-strip, 58px) + 12px);
 }
 
 .beda-friend-card-head {
@@ -5663,7 +5668,7 @@ html.dark .beda-spa {
 }
 
 html.dark .beda-spa-room-bg {
-  filter: brightness(0.58) saturate(0.88);
+  filter: brightness(0.82) saturate(0.96);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -5673,7 +5678,7 @@ html.dark .beda-spa-room-bg {
   }
 
   html:not(.light) .beda-spa-room-bg {
-    filter: brightness(0.58) saturate(0.88);
+    filter: brightness(0.82) saturate(0.96);
   }
 }
 

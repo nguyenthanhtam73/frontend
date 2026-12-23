@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { apiBaseUrl } from "@/lib/api";
 import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
+import type { AuthUser } from "@/lib/stores/auth-store";
 import { clampLobbyPoint, LOBBY_PLAYER_SPOT, lobbyYouArrival } from "@/lib/mascot/game/lobby";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
 import {
@@ -22,7 +23,7 @@ import {
   lobbyCookieMaxAge,
   lobbyCookiePlan,
   defaultLobbyNickname,
-  loadLobbyNickname,
+  resolveLobbyNickname,
   lobbyCoord,
   lobbyPose,
   lobbySocketUrl,
@@ -67,12 +68,13 @@ export function useLobbyPresence(options: {
   active: boolean;
   look: GameLook;
   gender?: "female" | "male";
+  user?: AuthUser | null;
   onRemoteEmote?: (toast: { name: string; kind: LobbyEmoteKind }) => void;
 }) {
-  const { active, look, gender, onRemoteEmote } = options;
+  const { active, look, gender, user, onRemoteEmote } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
-  const [nickname, setNicknameState] = useState(readDeviceNickname);
+  const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
   const [nicknameError, setNicknameError] = useState(false);
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
   const [hallUi, setHallUi] = useState<HallSwitchUi>(initialHallSwitchUi);
@@ -103,6 +105,13 @@ export function useLobbyPresence(options: {
   hallRef.current = hall;
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
+
+  useEffect(() => {
+    const next = readPresenceNickname(user);
+    setNicknameState(next);
+    nickRef.current = next;
+    setYou((prev) => (prev.nickname === next ? prev : { ...prev, nickname: next }));
+  }, [user?.display_name, user?.username, user?.id]);
 
   function currentJoin(): LobbyClientFrame {
     const here = youRef.current;
@@ -397,10 +406,10 @@ export function useLobbyPresence(options: {
 /** Generated once and stored on the device. Not the profile display name. */
 let storageFallback: string | null = null;
 
-function readDeviceNickname(): string {
+function readPresenceNickname(user?: AuthUser | null): string {
   if (typeof window === "undefined") return defaultLobbyNickname(() => 0.48211);
   try {
-    return loadLobbyNickname(localStorage);
+    return resolveLobbyNickname(localStorage, user);
   } catch {
     storageFallback ??= defaultLobbyNickname();
     return storageFallback;

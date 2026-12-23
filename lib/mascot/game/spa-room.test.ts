@@ -52,6 +52,10 @@ import {
   fitSpaPlate,
   SPA_DEFAULT_SPAWN,
   spaMinScale,
+  spaDefaultScale,
+  SPA_STAGE_PULLBACK,
+  spaCharacterLabel,
+  wirePersonLabel,
   spaBottomAlignedY,
   spaStageLandscape,
   spaStagePlate,
@@ -134,6 +138,15 @@ describe("spa room sheet chrome", () => {
     assert.match(shared, /BedaRoomQuestSkeleton/);
     assert.match(shared, /BedaRoomTodaySkeleton/);
     assert.match(css, /\.beda-spa \.beda-zoom button[\s\S]*min-height:\s*44px/);
+  });
+});
+
+describe("spa character labels", () => {
+  it("shows registration-style nicknames without the «Mày» placeholder", () => {
+    assert.equal(spaCharacterLabel(" Chanh Leo ", ""), "Chanh Leo");
+    assert.equal(spaCharacterLabel("", "Nguyễn An"), "Nguyễn An");
+    assert.equal(wirePersonLabel({ nickname: "Mây", display_name: "Tam" }), "Mây");
+    assert.equal(wirePersonLabel({ nickname: "", display_name: "Tam" }), "Tam");
   });
 });
 
@@ -360,6 +373,8 @@ describe("spa join spots", () => {
     assert.ok(contained.width < stage.width);
     const min = spaMinScale(availW, availH, stage.width, stage.height);
     assert.ok(Math.abs(min - 1) < 1e-6);
+    const def = spaDefaultScale(availW, availH, stage.width, stage.height);
+    assert.ok(Math.abs(def - min * SPA_STAGE_PULLBACK) < 1e-6);
     const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
     assert.ok(y < 8);
     const paint = domImagePaintRect({

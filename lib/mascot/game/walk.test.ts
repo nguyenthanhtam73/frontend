@@ -7,6 +7,7 @@ import {
   SPA_BED,
   SPA_BOUNDS,
   SPA_SOFA,
+  SPA_TREE,
   snapOutsideSpaFurniture,
   clampCamera,
   createWalker,
@@ -239,6 +240,9 @@ describe("spa floor", () => {
     assert.equal(ellipseContains(offBed, SPA_BED), false);
     const offSofa = snapOutsideSpaFurniture({ x: 0.83, y: 0.58 });
     assert.equal(ellipseContains(offSofa, SPA_SOFA), false);
+    assert.equal(ellipseContains({ x: 0.5, y: 0.68 }, SPA_TREE), true);
+    const offTree = snapOutsideSpaFurniture({ x: 0.5, y: 0.68 });
+    assert.equal(ellipseContains(offTree, SPA_TREE), false);
   });
 
   it("clamps a walk into that floor", () => {

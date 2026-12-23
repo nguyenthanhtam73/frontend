@@ -41,6 +41,7 @@ import {
   type SpaBoardRow,
   type SpaGuest,
   type SpaNotice,
+  spaCharacterLabel,
 } from "@/lib/mascot/game/spa-room";
 import type { BeDaView } from "@/lib/mascot/model";
 
@@ -267,6 +268,7 @@ export function BeDaSpaRoom({
   const count = Math.min(cap, Math.max(0, room.count));
   const showYou = room.notice !== "full";
   const youStreak = room.youStreak ?? 0;
+  const youTagName = spaCharacterLabel(room.youNickname ?? "");
   const takenSeats = new Set(room.guests.map((guest) => guest.seat).filter((seat) => seat != null));
   const notice =
     room.notice === "full"
@@ -519,9 +521,9 @@ export function BeDaSpaRoom({
             </button>
           );
         })}
-        {showYou ? (
+        {showYou && youTagName ? (
           <div className="beda-spa-label" data-label-for="you">
-            <NamePill nickname={t("game.you")} streak={youStreak} mine />
+            <NamePill nickname={youTagName} streak={youStreak} mine />
           </div>
         ) : null}
       </div>

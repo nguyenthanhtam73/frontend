@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import playwright from "playwright";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = "/opt/cursor/artifacts/spa-room-fixes";
+const outDir = "/opt/cursor/artifacts/spa-room-brighter";
 mkdirSync(outDir, { recursive: true });
 
 type Shot = {

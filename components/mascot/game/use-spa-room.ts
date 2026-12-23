@@ -5,10 +5,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { apiBaseUrl } from "@/lib/api";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
+import type { AuthUser } from "@/lib/stores/auth-store";
 import {
   clearLobbyAccessCookie,
   defaultLobbyNickname,
-  loadLobbyNickname,
+  resolveLobbyNickname,
   lobbyAccessCookie,
   lobbyCookieMaxAge,
   lobbyCookiePlan,
@@ -94,10 +95,11 @@ export function useSpaRoom(options: {
   code: string | null;
   look: GameLook;
   gender?: "female" | "male";
+  user?: AuthUser | null;
   onRemoteEmote?: (toast: SpaRemote) => void;
   onTreeEvent?: (event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void;
 }) {
-  const { active, code, look, gender, onRemoteEmote, onTreeEvent } = options;
+  const { active, code, look, gender, user, onRemoteEmote, onTreeEvent } = options;
   const landscape = useLandscapeRoom();
   const [live, setLive] = useState(false);
   const [notice, setNotice] = useState<SpaNotice>(null);
@@ -112,7 +114,7 @@ export function useSpaRoom(options: {
   const enteredRef = useRef(false);
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
   const [youPose, setYouPose] = useState<GamePose | null>(null);
-  const [nickname] = useState(readDeviceNickname);
+  const [nickname, setNickname] = useState(() => readPresenceNickname(user));
   const [conflict, setConflict] = useState<RoomClock | null>(null);
   const [roomName, setRoomName] = useState("");
   const [endsAt, setEndsAt] = useState<string | null>(null);
@@ -136,6 +138,12 @@ export function useSpaRoom(options: {
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
   treeRef.current = onTreeEvent;
+
+  useEffect(() => {
+    const next = readPresenceNickname(user);
+    setNickname(next);
+    nickRef.current = next;
+  }, [user?.display_name, user?.username, user?.id]);
 
   useEffect(() => {
     if (!live || !connRef.current) return;
@@ -275,12 +283,17 @@ export function useSpaRoom(options: {
           if (!enteredRef.current && !liveRef.current) setNotice("rate");
           return;
         }
+        if (enteredRef.current && liveRef.current && !problem) {
+          // Moves/gestures can return `bad_message` without invalidating membership.
+          return;
+        }
         if (problem) {
           setNotice(problem);
           setLive(false);
           stopSocket();
           return;
         }
+        if (enteredRef.current && liveRef.current) return;
         setNotice("offline");
         setLive(false);
         stopSocket();
@@ -577,10 +590,12 @@ export function useSpaRoom(options: {
   };
 }
 
-function readDeviceNickname(): string {
-  if (typeof window === "undefined") return defaultLobbyNickname(() => 0.48211);
+function readPresenceNickname(user?: AuthUser | null): string {
+  if (typeof window === "undefined") {
+    return defaultLobbyNickname(() => 0.48211);
+  }
   try {
-    return loadLobbyNickname(localStorage);
+    return resolveLobbyNickname(localStorage, user);
   } catch {
     return defaultLobbyNickname(() => 0.48211);
   }
