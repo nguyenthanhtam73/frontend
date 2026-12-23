@@ -6259,16 +6259,16 @@ html.dark .beda-spa-room-bg {
   left: 22%;
   right: 22%;
   top: auto;
-  bottom: 16.8%;
+  bottom: 18.4%;
   height: 14px;
   margin-top: 0;
   border-radius: 50%;
-  transform: translateY(0%);
+  transform: translateY(-14%);
   background: rgba(70, 48, 32, 0.24);
 }
 
 html.dark .beda-spa-art::after {
-  background: rgba(20, 16, 24, 0.38);
+  background: rgba(8, 6, 12, 0.52);
 }
 
 /* Two thin cucumber slices on the cheekbones. Full 220x250 layer, same anchors as the
@@ -7771,12 +7771,15 @@ html.dark .beda-spa-art::after {
 
 .beda-tree-status[data-spa-phone="1"] {
   flex-wrap: nowrap;
-  font-size: 8px;
-  line-height: 1.2;
-  padding: 2px 6px;
-  border-radius: 999px;
   white-space: nowrap;
-  box-sizing: border-box;
+}
+
+.beda-progress-frame > .beda-tree-status[data-spa-phone="1"] {
+  margin-left: 0;
+  translate: none;
+  right: auto;
+  bottom: auto;
+  max-width: none;
 }
 
 .beda-spa-floor .beda-tree-spot > .beda-tree-status {

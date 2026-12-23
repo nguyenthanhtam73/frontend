@@ -1099,25 +1099,15 @@ export function useSpaMotion(input: {
           water.style.translate = "-100% -50%";
         };
         if (narrowPhone) {
-          const blockers: { left: number; top: number; right: number; bottom: number }[] = [];
-          const floorBox = stage.getBoundingClientRect();
-          const furnitureBlock = (piece: Obstacle) => {
-            const cx = floorBox.left + piece.x * floorBox.width;
-            const cy = floorBox.top + piece.y * floorBox.height;
-            const rx = piece.rx * floorBox.width;
-            const ry = piece.ry * floorBox.height;
-            return { left: cx - rx, top: cy - ry, right: cx + rx, bottom: cy + ry };
-          };
-          const sofaBlock = furnitureBlock(SPA_SOFA);
-          blockers.push(furnitureBlock(SPA_BED), sofaBlock);
           const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
           let youRect: { left: number; top: number; right: number; bottom: number } | undefined;
           if (youArt) {
             const b = youArt.getBoundingClientRect();
             youRect = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
-            blockers.push(youRect);
           }
-          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers, youRect, sofaBlock.left);
+          const tag = frame.querySelector<HTMLElement>(".beda-tag");
+          const tagRight = tag ? tag.getBoundingClientRect().right : undefined;
+          placeSpaPhoneTreeStatusPill(water, frame, potPaint, youRect, tagRight);
         } else {
           delete water.dataset.spaPhone;
           water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
