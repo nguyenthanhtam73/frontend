@@ -167,9 +167,9 @@ describe("pixi shell lifetime", () => {
     assert.equal(gate.claim(), false);
   });
 
-  it("masks the baked sheet shadow instead of drawing a Pixi ellipse", () => {
+  it("does not draw a second shadow ellipse on top of the sheet", () => {
     const source = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "pixi-actors.ts"), "utf8");
-    assert.equal(source.includes("spaFeetMask"), true);
+    assert.equal(source.includes("new Graphics"), false);
     assert.equal(source.includes(".ellipse("), false);
   });
 });

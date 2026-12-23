@@ -1,9 +1,4 @@
-import {
-  SHEET_ANCHOR_Y,
-  SHEET_CSS,
-  SHEET_HAIR_TOP_Y,
-  SPA_SOLE_ON_SHADOW_NUDGE_Y,
-} from "@/lib/mascot/game/actor-sheet";
+import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
 import { lobbyCoord, lobbyLook, lobbyPose, isSessionId, type LobbyFacing, type WirePerson } from "@/lib/mascot/game/lobby-live";
@@ -234,13 +229,6 @@ export function spaSpriteDrawnH(artWidth: number): number {
   return artWidth * (SHEET_CSS.h / SHEET_CSS.w);
 }
 
-export { SPA_SOLE_ON_SHADOW_NUDGE_Y };
-
-/** Screen Y of the sole line for shadow + hair math from a `.beda-spa-art` layout box. */
-export function spaArtFootLineScreen(art: Pick<DOMRect, "top" | "height">): number {
-  return art.top + art.height * (SHEET_ANCHOR_Y + SPA_SOLE_ON_SHADOW_NUDGE_Y);
-}
-
 /**
  * Screen Y of the hair crown from the foot line and drawn width.
  * Uses the baked sheet anchor and hair crown, not the CSS art box height.
@@ -248,6 +236,12 @@ export function spaArtFootLineScreen(art: Pick<DOMRect, "top" | "height">): numb
 export function spaSheetHairTopScreen(feetY: number, artWidth: number): number {
   const drawn = spaSpriteDrawnH(artWidth);
   return feetY - SHEET_ANCHOR_Y * drawn + (SHEET_HAIR_TOP_Y / SHEET_CSS.h) * drawn;
+}
+
+/** Screen Y of the painted bun crown on phone tags (below the sheet hair anchor). */
+export function spaBunCrownScreen(feetY: number, artWidth: number): number {
+  const drawn = spaSpriteDrawnH(artWidth);
+  return feetY - SHEET_ANCHOR_Y * drawn + (48 / SHEET_CSS.h) * drawn;
 }
 
 /** @deprecated Use {@link spaSheetHairTopScreen} or `data-spa-hair-top` from Pixi. */
@@ -399,6 +393,92 @@ export function domImagePaintRect(
 /** Visible pot pixels in {@link treePotSrc} (viewBox 0 0 200 260). */
 const TREE_POT_VIEWBOX_PAINT = { left: 40 / 200, top: 170 / 260, right: 40 / 200, bottom: 6 / 260 };
 
+const rectPad = 2;
+
+function screenRectsOverlap(
+  a: { left: number; top: number; right: number; bottom: number },
+  b: { left: number; top: number; right: number; bottom: number },
+): boolean {
+  return (
+    a.left < b.right - rectPad &&
+    a.right > b.left + rectPad &&
+    a.top < b.bottom - rectPad &&
+    a.bottom > b.top + rectPad
+  );
+}
+
+/** Phone: watering status beside the painted pot (frame-local px), not on pot/sofa/Bé Da. */
+export function placeSpaPhoneTreeStatusPill(
+  water: HTMLElement,
+  frame: HTMLElement,
+  potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
+  blockers: { left: number; top: number; right: number; bottom: number }[],
+): void {
+  const frameBox = frame.getBoundingClientRect();
+  const margin = 8;
+  const gap = 4;
+  water.style.position = "absolute";
+  water.style.right = "auto";
+  water.style.zIndex = "15";
+  water.style.marginLeft = "0";
+  water.style.marginRight = "0";
+  water.setAttribute("data-wrap", "1");
+
+  const anchorTop = potPaint.bottom - potPaint.height * 0.1 - frameBox.top;
+  const spaceRight = frameBox.right - margin - (potPaint.right + gap);
+  const spaceLeft = potPaint.left - gap - (frameBox.left + margin);
+
+  const fits = (pill: DOMRect) => {
+    if (pill.left < frameBox.left + margin - 1) return false;
+    if (pill.right > frameBox.right - margin + 1) return false;
+    if (screenRectsOverlap(pill, potPaint)) return false;
+    return !blockers.some((b) => screenRectsOverlap(pill, b));
+  };
+
+  const placeSide = (side: "left" | "right" | "below") => {
+    if (side === "left") {
+      water.dataset.side = "left";
+      water.style.top = `${anchorTop}px`;
+      water.style.left = `${potPaint.left - frameBox.left - gap}px`;
+      water.style.translate = "-100% -50%";
+      water.style.maxWidth = `${Math.max(72, Math.min(152, spaceLeft))}px`;
+    } else if (side === "right") {
+      water.dataset.side = "right";
+      water.style.top = `${anchorTop}px`;
+      water.style.left = `${potPaint.right - frameBox.left + gap}px`;
+      water.style.translate = "0 -50%";
+      water.style.maxWidth = `${Math.max(72, Math.min(152, spaceRight))}px`;
+    } else {
+      let floorY = potPaint.bottom;
+      for (const b of blockers) {
+        if (b.right <= potPaint.left + 6 || b.left >= potPaint.right - 6) continue;
+        floorY = Math.max(floorY, b.bottom);
+      }
+      water.dataset.side = "below";
+      water.style.top = `${floorY - frameBox.top + 8}px`;
+      water.style.left = `${potPaint.left - frameBox.left}px`;
+      water.style.translate = "0 0";
+      water.style.maxWidth = `${Math.max(72, Math.min(potPaint.width, frameBox.width - margin * 2))}px`;
+    }
+  };
+
+  const order: ("left" | "right" | "below")[] =
+    spaceLeft >= spaceRight ? ["left", "right", "below"] : ["right", "left", "below"];
+  for (const side of order) {
+    placeSide(side);
+    void water.offsetHeight;
+    if (fits(water.getBoundingClientRect())) return;
+  }
+  placeSide("below");
+  void water.offsetHeight;
+  let pill = water.getBoundingClientRect();
+  for (let n = 0; n < 4 && !fits(pill); n++) {
+    water.style.top = `${parseFloat(water.style.top || "0") + 12}px`;
+    void water.offsetHeight;
+    pill = water.getBoundingClientRect();
+  }
+}
+
 export function spaTreePotPaintRect(
   img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
 ): { left: number; top: number; right: number; bottom: number; width: number; height: number } {
@@ -412,69 +492,7 @@ export function spaTreePotPaintRect(
   return { left, top, right, bottom, width, height };
 }
 
-/** Position the room-tree watering pill beside the painted pot (frame-local px). */
-export function placeSpaTreeStatusPill(
-  water: HTMLElement,
-  frame: HTMLElement,
-  potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
-  narrow: boolean,
-): void {
-  const frameBox = frame.getBoundingClientRect();
-  const gap = 4;
-  const margin = 8;
-  const placeRight = () => {
-    water.dataset.side = "right";
-    water.style.left = `${potPaint.right + gap}px`;
-    water.style.top = `${potPaint.top + potPaint.height * 0.82}px`;
-    water.style.translate = "0 -50%";
-  };
-  const placeLeft = () => {
-    water.dataset.side = "left";
-    water.style.left = `${potPaint.left - gap}px`;
-    water.style.translate = "-100% -50%";
-  };
-  const placeBelow = () => {
-    water.dataset.side = "below";
-    water.style.left = `${potPaint.left}px`;
-    water.style.top = `${potPaint.bottom + 4}px`;
-    water.style.translate = "0 0";
-    water.style.maxWidth = `${Math.min(frameBox.width - margin * 2, Math.max(potPaint.width * 1.35, 148))}px`;
-  };
-
-  water.style.position = "fixed";
-  water.style.right = "auto";
-  water.style.zIndex = "15";
-  water.style.marginLeft = "0";
-  water.style.marginRight = "0";
-
-  if (narrow) {
-    water.setAttribute("data-wrap", "1");
-    placeBelow();
-    const pill = water.getBoundingClientRect();
-    if (pill.right > frameBox.right - margin || pill.left < potPaint.left - 2) {
-      water.style.maxWidth = `${Math.max(88, potPaint.width + 8)}px`;
-      placeBelow();
-    }
-    return;
-  }
-
-  const spaceRight = frameBox.right - margin - (potPaint.right + gap);
-  water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
-  placeRight();
-  void water.offsetHeight;
-  let pill = water.getBoundingClientRect();
-  const besidePot =
-    pill.left >= potPaint.right - 2 && pill.left - potPaint.right < gap + 16;
-  const onSofa =
-    pill.top < potPaint.bottom - 4 && pill.left > potPaint.right + potPaint.width * 0.2;
-  if (pill.right > frameBox.right - margin || onSofa || !besidePot) {
-    water.style.maxWidth = `${Math.max(92, Math.min(190, potPaint.left - frameBox.left - margin - gap))}px`;
-    placeLeft();
-    pill = water.getBoundingClientRect();
-  }
-  if (pill.left < frameBox.left + margin) placeBelow();
-}
-
+/** Map viewport coords to a positioned element’s pre-transform local px. */
 export function clientToLocalPoint(
   container: HTMLElement,
   clientX: number,

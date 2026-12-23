@@ -20,7 +20,8 @@ import {
 } from "@/lib/mascot/game/lobby";
 import {
   spaBottomAlignedY,
-  placeSpaTreeStatusPill,
+  spaBunCrownScreen,
+  placeSpaPhoneTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_HAIR_GAP_PX,
   SPA_DEFAULT_SPAWN,
@@ -29,8 +30,8 @@ import {
   spaWidthAlignedX,
   type SpaPlateFit,
   nameTagDrop,
-  spaArtFootLineScreen,
   spaSheetHairTopScreen,
+  spaSpriteDrawnH,
   soloNameHug,
   SPA_LANDSCAPE_BOUNDS,
   SPA_TAG_MAX_PX,
@@ -41,6 +42,8 @@ import {
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
+  SPA_BED,
+  SPA_SOFA,
   SPA_BOUNDS,
   adoptServerPoint,
   clampCamera,
@@ -833,9 +836,8 @@ export function useSpaMotion(input: {
       const art = you?.querySelector<HTMLElement>(".beda-spa-art");
       if (!art) return 0;
       const box = art.getBoundingClientRect();
-      const foot = spaArtFootLineScreen(box);
-      const shadowUnder = box.height * (14 / 250);
-      return foot + shadowUnder;
+      const shadowUnder = box.height * (42 / 250);
+      return box.bottom + shadowUnder;
     };
 
     const liftCamAboveRoomBar = () => {
@@ -1049,6 +1051,8 @@ export function useSpaMotion(input: {
       const zoom = cam.scale || 1;
       const frameBox = frame.getBoundingClientRect();
       const stageBox = stage.getBoundingClientRect();
+      const { viewW } = viewInset();
+      const narrowPhone = Math.min(viewW, frameBox.width) < 440;
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
       const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");
       const water = spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
@@ -1068,11 +1072,64 @@ export function useSpaMotion(input: {
             height: artBox.height * 0.42,
           };
         }
+        if (water.parentElement !== frame) frame.appendChild(water);
+        const gap = 4;
+        const margin = 8;
+        const anchorY = potPaint.bottom - potPaint.height * 0.1;
+        const spaceRight = frameBox.right - margin - (potPaint.right + gap);
+        const spaceLeft = potPaint.left - gap - (frameBox.left + margin);
+        water.style.position = "absolute";
+        water.style.right = "auto";
+        water.style.zIndex = "15";
+        water.style.marginLeft = "0";
+        water.style.marginRight = "0";
         spot.style.removeProperty("--beda-pill-top");
         spot.style.removeProperty("--beda-pill-left");
         spot.style.removeProperty("--beda-pill-translate");
-        const { viewW } = viewInset();
-        placeSpaTreeStatusPill(water, frame, potPaint, viewW < 440);
+        const placeRight = () => {
+          water.dataset.side = "right";
+          water.style.top = `${anchorY - frameBox.top}px`;
+          water.style.left = `${potPaint.right - frameBox.left + gap}px`;
+          water.style.translate = "0 -50%";
+        };
+        const placeLeft = () => {
+          water.dataset.side = "left";
+          water.style.top = `${anchorY - frameBox.top}px`;
+          water.style.left = `${potPaint.left - frameBox.left - gap}px`;
+          water.style.translate = "-100% -50%";
+        };
+        if (narrowPhone) {
+          const blockers: { left: number; top: number; right: number; bottom: number }[] = [];
+          const floorBox = stage.getBoundingClientRect();
+          const furnitureBlock = (piece: Obstacle) => {
+            const cx = floorBox.left + piece.x * floorBox.width;
+            const cy = floorBox.top + piece.y * floorBox.height;
+            const rx = piece.rx * floorBox.width;
+            const ry = piece.ry * floorBox.height;
+            return { left: cx - rx, top: cy - ry, right: cx + rx, bottom: cy + ry };
+          };
+          blockers.push(furnitureBlock(SPA_BED), furnitureBlock(SPA_SOFA));
+          const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
+          if (youArt) {
+            const b = youArt.getBoundingClientRect();
+            blockers.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+          }
+          placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers);
+        } else {
+          water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
+          placeRight();
+          void water.offsetHeight;
+          let pill = water.getBoundingClientRect();
+          if (pill.right > frameBox.right - margin) {
+            water.style.maxWidth = `${Math.max(92, Math.min(190, spaceLeft))}px`;
+            placeLeft();
+            pill = water.getBoundingClientRect();
+          }
+          if (pill.left < frameBox.left + margin) {
+            water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
+            placeRight();
+          }
+        }
       } else if (water) {
         water.style.removeProperty("position");
         water.style.removeProperty("top");
@@ -1096,24 +1153,30 @@ export function useSpaMotion(input: {
         label.style.setProperty("--nudge", "0px");
         const height = Math.max(label.offsetHeight, 22);
         const artBox = art.getBoundingClientRect();
-        const footLineY = spaArtFootLineScreen(artBox);
+        const feetY = artBox.bottom;
         const painted = person.dataset.spaHairTop;
-        const domHairTop = spaSheetHairTopScreen(footLineY, artBox.width);
+        const domHairTop = spaSheetHairTopScreen(feetY, artBox.width);
         const pixiHairTop =
           painted != null && painted !== "" && Number.isFinite(Number(painted)) ? Number(painted) : null;
-        const phoneTag = artBox.width < 100;
+        const phoneTag = narrowPhone;
         let headTop = domHairTop;
         if (phoneTag) {
           const walkBob =
             person.dataset.moving === "1" && id === "you"
               ? walkPose(walker.phase, true, true).bob
               : 0;
-          headTop = (pixiHairTop ?? domHairTop) + walkBob;
+          headTop =
+            pixiHairTop != null
+              ? pixiHairTop - spaSpriteDrawnH(artBox.width) * (10 / 250)
+              : spaBunCrownScreen(feetY, artBox.width);
+          if (walkBob) headTop -= walkBob;
         } else if (pixiHairTop != null) {
           const hairTrim = person.dataset.moving === "1" ? 10 : 7;
           headTop = Math.min(pixiHairTop - hairTrim, domHairTop);
-        }
-        if (!phoneTag && person.dataset.moving === "1" && id === "you") {
+          if (person.dataset.moving === "1" && id === "you") {
+            headTop -= walkPose(walker.phase, true, true).bob;
+          }
+        } else if (person.dataset.moving === "1" && id === "you") {
           headTop -= walkPose(walker.phase, true, true).bob;
         }
         const center = artBox.left + artBox.width / 2 - frameBox.left;
@@ -1194,6 +1257,31 @@ export function useSpaMotion(input: {
         head.label.classList.toggle("is-crowd-hidden", !visible);
         head.label.classList.toggle("is-revealed", visible && head.id === revealed);
         head.label.classList.toggle("is-fading", visible && head.id === revealed && fading);
+      }
+      const youLabel = heads.find((head) => head.id === "you")?.label;
+      const youPerson = stage.querySelector<HTMLElement>("[data-spa-you]");
+      const youArt = youPerson?.querySelector<HTMLElement>(".beda-spa-art");
+      const pixiHair = youPerson?.dataset.spaHairTop;
+      if (
+        youLabel &&
+        youArt &&
+        narrowPhone &&
+        pixiHair != null &&
+        pixiHair !== "" &&
+        Number.isFinite(Number(pixiHair))
+      ) {
+        void youLabel.offsetHeight;
+        const tagEl = youLabel.querySelector<HTMLElement>(".beda-tag");
+        const tagBox = tagEl?.getBoundingClientRect();
+        if (tagBox) {
+          const crown =
+            Number(pixiHair) - spaSpriteDrawnH(youArt.getBoundingClientRect().width) * (10 / 250);
+          const fix = crown - SPA_NAME_HAIR_GAP_PX - tagBox.bottom;
+          if (Math.abs(fix) > 0.5) {
+            const cur = parseFloat(youLabel.style.top || "0");
+            youLabel.style.top = `${cur + fix}px`;
+          }
+        }
       }
       frameId = window.requestAnimationFrame(tick);
     };
