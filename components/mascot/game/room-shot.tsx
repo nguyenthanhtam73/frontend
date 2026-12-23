@@ -11,6 +11,7 @@ import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { MOCK_CABINET_PRODUCTS } from "@/lib/mascot/game/beda-cabinet";
 import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
+import { sampleSpaGuests } from "@/lib/mascot/game/spa-room";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import type { PhongDevParams } from "@/lib/mascot/game/phong-dev-params";
 import { PHONG_DEV_DEFAULTS } from "@/lib/mascot/game/phong-dev-params";
@@ -164,8 +165,20 @@ function progressDevPreview(dev: PhongDevParams): BedaProgressDevPreview | undef
 }
 
 export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams }) {
-  const { state, open, initiallyEdit, theme, width, height, journalOpen, speechBubble, cabinetOpen, progressOpen } =
-    dev;
+  const {
+    state,
+    open,
+    initiallyEdit,
+    theme,
+    width,
+    height,
+    journalOpen,
+    speechBubble,
+    cabinetOpen,
+    progressOpen,
+    spaOpen,
+    spaFriendId,
+  } = dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
   const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
   const progressPreview = useMemo(() => progressDevPreview(dev), [dev]);
@@ -233,7 +246,19 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           showPrettyLine={false}
           chestOpen={false}
           friendCount={4}
-          selectedFriendId=""
+          selectedFriendId={spaFriendId}
+          spa={
+            spaOpen
+              ? {
+                  code: "DA7K2M",
+                  count: 5,
+                  cap: 8,
+                  guests: sampleSpaGuests(new Set()),
+                  notice: null,
+                  daysLeft: 5,
+                }
+              : null
+          }
           toast={null}
           wavingId={null}
           look={DEFAULT_GAME_LOOK}

@@ -740,7 +740,13 @@ describe("game layout", () => {
       css.match(/\.beda-lobby-chrome \.beda-friend-card,\s*\n\.beda-spa > \.beda-friend-card\s*\{[^}]*\}/)?.[0] ?? "";
     assert.match(friendCardDock, /width:\s*min\(360px,\s*calc\(100% - 24px\)\)/);
     assert.match(friendCardDock, /left:\s*50%/);
+    assert.match(friendCardDock, /translate\(-50%,\s*-50%\)/);
+    assert.match(friendCardDock, /top:\s*calc\(\(var\(--beda-hud-clearance\)/);
     assert.equal(/left:\s*12px/.test(friendCardDock), false);
+    assert.match(
+      css,
+      /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action\s*\{[^}]*width:\s*100%/,
+    );
     assert.match(css, /\.beda-hero-wrap\s*\{[^}]*var\(--beda-nav-reserve\)/);
     assert.match(css, /\.beda-sheet\s*\{[^}]*var\(--beda-nav-reserve\)/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);

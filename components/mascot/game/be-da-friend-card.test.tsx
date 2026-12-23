@@ -65,17 +65,23 @@ describe("BeDaFriendCard", () => {
     assert.equal(html.includes('data-testid="beda-hide-friend"'), false);
   });
 
-  it("centers the lobby friend card above the dock with a 3-column action grid", () => {
+  it("centers the lobby friend card between HUD and dock with an even 3-column action grid", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     const anchor = css.match(/\.beda-lobby-chrome \.beda-friend-card[\s\S]*?\n\}/)?.[0] ?? "";
     assert.match(anchor, /left:\s*50%/);
-    assert.match(anchor, /translateX\(-50%\)/);
+    assert.match(anchor, /top:\s*calc\(\(var\(--beda-hud-clearance\)/);
+    assert.match(anchor, /translate\(-50%,\s*-50%\)/);
+    assert.match(anchor, /bottom:\s*auto/);
+    assert.equal(/bottom:\s*calc/.test(anchor), false);
     assert.match(anchor, /width:\s*min\(360px,\s*calc\(100% - 24px\)\)/);
-    assert.match(anchor, /var\(--beda-nav-reserve/);
     const grid = css.match(/\.beda-friend-card \.beda-action-row\.is-primary\s*\{[^}]*\}/)?.[0] ?? "";
     assert.match(grid, /grid-template-columns:\s*repeat\(3,\s*1fr\)/);
     assert.match(grid, /gap:\s*8px/);
-    const action = css.match(/\.beda-friend-card \.beda-action\s*\{[^}]*\}/)?.[0] ?? "";
-    assert.match(action, /min-height:\s*44px/);
+    assert.match(grid, /width:\s*100%/);
+    const action = css.match(
+      /\.beda-friend-card\.beda-actions \.beda-action-row\.is-primary \.beda-action\s*\{[^}]*\}/,
+    )?.[0] ?? "";
+    assert.match(action, /width:\s*100%/);
+    assert.match(action, /box-sizing:\s*border-box/);
   });
 });
