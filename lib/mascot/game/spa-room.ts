@@ -454,7 +454,7 @@ export function placeSpaPhoneTreeStatusPill(
   let topScreen = potPaint.bottom + gapBelowPot;
   if (sofaFloor) topScreen = Math.max(topScreen, sofaFloor.bottom + sofaGap);
   if (youArt) {
-    topScreen = Math.max(topScreen, youArt.top + youArt.height * 0.58);
+    topScreen = Math.max(topScreen, youArt.top + (youArt.bottom - youArt.top) * 0.58);
   }
 
   const youBlock = youArt
