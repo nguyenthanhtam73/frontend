@@ -493,27 +493,6 @@ export function BeDaSpaRoom({
           </div>
         ) : null}
       </div>
-        <div
-          ref={barRef}
-          className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
-          data-testid="beda-room-bar"
-          data-overflow={barOverflow ? "1" : "0"}
-        >
-          <button type="button" className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"} data-testid="beda-streak-board" onClick={() => void openBoard()}>
-            {t("game.spaBoard")}
-          </button>
-          {together?.visible ? (
-            <RoomTogetherDock
-              questLabel={t("game.roomQuestOpen")}
-              todayLabel={t("game.roomTodayOpen")}
-              onQuest={() => choosePanel(panel === "quest" ? null : "quest")}
-              onToday={() => choosePanel(panel === "today" ? null : "today")}
-            />
-          ) : null}
-          <button type="button" className="beda-room-me" data-testid="beda-recenter" onClick={() => motion.current.recenter()}>
-            {t("game.backToMe")}
-          </button>
-        </div>
       </div>
 
       <div
@@ -545,6 +524,28 @@ export function BeDaSpaRoom({
             <NamePill nickname={t("game.you")} streak={youStreak} mine />
           </div>
         ) : null}
+      </div>
+
+      <div
+        ref={barRef}
+        className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
+        data-testid="beda-room-bar"
+        data-overflow={barOverflow ? "1" : "0"}
+      >
+        <button type="button" className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"} data-testid="beda-streak-board" onClick={() => void openBoard()}>
+          {t("game.spaBoard")}
+        </button>
+        {together?.visible ? (
+          <RoomTogetherDock
+            questLabel={t("game.roomQuestOpen")}
+            todayLabel={t("game.roomTodayOpen")}
+            onQuest={() => choosePanel(panel === "quest" ? null : "quest")}
+            onToday={() => choosePanel(panel === "today" ? null : "today")}
+          />
+        ) : null}
+        <button type="button" className="beda-room-me" data-testid="beda-recenter" onClick={() => motion.current.recenter()}>
+          {t("game.backToMe")}
+        </button>
       </div>
 
       <div className="beda-zoom" data-testid="beda-zoom">

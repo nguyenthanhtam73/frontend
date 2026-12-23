@@ -5667,6 +5667,7 @@ html.dark .beda-spa-room-bg {
 .beda-spa {
   /* Room-relative figure width on the walk layer (cqw of .beda-spa-floor). */
   --beda-spa-friend: 24cqw;
+  --beda-spa-bar-strip: 58px;
   --beda-tag-max: 9rem;
   position: absolute;
   inset: 0;
@@ -5833,23 +5834,17 @@ html.dark .beda-spa-room-bg {
   z-index: 1;
   left: 0;
   top: 0;
+  right: 0;
+  bottom: calc(var(--beda-nav-reserve, 0px) + var(--beda-spa-bar-strip, 52px));
   width: 100%;
-  height: 100%;
+  height: auto;
   transform-origin: 0 0;
   will-change: transform;
   background: transparent;
 }
 
-.beda-spa-view > .beda-room-bar {
-  z-index: 2;
-}
-
 .beda-game.is-spa:not(:has(.beda-nav)) {
   --beda-nav-reserve: 0px;
-}
-
-.beda-game.is-spa:not(:has(.beda-nav)) .beda-spa-view > .beda-room-bar {
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
 }
 
 .beda-spa-wall {
@@ -6245,8 +6240,10 @@ html.dark .beda-spa-room-bg {
   position: absolute;
   left: 22%;
   right: 22%;
-  bottom: 1%;
+  top: 83.2%;
+  bottom: auto;
   height: 12px;
+  margin-top: -8px;
   border-radius: 50%;
   background: rgba(90, 60, 40, 0.12);
 }
@@ -7709,10 +7706,11 @@ html.dark .beda-spa-room-bg {
 .beda-tree-status {
   position: absolute;
   z-index: 2;
-  top: 72%;
+  top: calc(100% + 6px);
   bottom: auto;
-  left: calc(50% + min(11cqw, 92px));
-  translate: 0 -50%;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -7721,7 +7719,7 @@ html.dark .beda-spa-room-bg {
   column-gap: 0.25em;
   row-gap: 1px;
   width: max-content;
-  max-width: calc(100cqi - 12px);
+  max-width: min(100%, calc(100cqi - 20px));
   padding: 3px 8px;
   border-radius: 999px;
   background: #fff6ec;
@@ -8361,10 +8359,20 @@ html.dark .beda-spa-room-bg {
 .beda-tree-rail li span {
   display: block;
   max-width: 100%;
-  min-height: 2.4em;
+  min-height: 2.2em;
   white-space: normal;
   overflow: visible;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+@media (min-width: 400px) {
+  .beda-tree-rail li span {
+    font-size: 12px;
+    line-height: 1.2;
+  }
 }
 
 .beda-tree-rail-full {
@@ -8614,6 +8622,22 @@ html.dark .beda-tree-rail li {
 
 html.dark .beda-tree-rail li[data-mark="now"] {
   color: #9ee8dc;
+}
+
+html.dark .beda-tree-rail li span {
+  color: inherit;
+}
+
+html.dark .beda-tree-next {
+  color: #f2dcc8;
+}
+
+html.dark .beda-tree-next b {
+  color: #ffcf66;
+}
+
+html.dark .beda-tree-next em {
+  color: #7dffe8;
 }
 
 html.dark .beda-tree-water.is-lock {

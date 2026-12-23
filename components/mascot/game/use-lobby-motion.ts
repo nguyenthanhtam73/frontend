@@ -1001,7 +1001,7 @@ export function useSpaMotion(input: {
       const water = frame.querySelector<HTMLElement>(".beda-tree-status");
       const waterBox = water?.getBoundingClientRect() ?? null;
       const heads: { id: string; label: HTMLElement; x: number; y: number }[] = [];
-      for (const label of stage.querySelectorAll<HTMLElement>(".beda-spa-label")) {
+      for (const label of frame.querySelectorAll<HTMLElement>(".beda-spa-label")) {
         const id = label.dataset.labelFor;
         if (!id) continue;
         const person =
@@ -1013,12 +1013,13 @@ export function useSpaMotion(input: {
         label.style.setProperty("--beda-tag-max", `${SPA_TAG_MAX_PX}px`);
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
-        const height = label.offsetHeight || 22;
-        const artBox = art.getBoundingClientRect();
-        const center = artBox.left + artBox.width / 2 - frameBox.left;
-        const top = artBox.top - frameBox.top - 4 - height;
+        const height = Math.max(label.offsetHeight, 22);
+        const personBox = person.getBoundingClientRect();
+        const center = personBox.left + personBox.width / 2 - frameBox.left;
+        const top = personBox.top - frameBox.top - 4 - height;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
+        label.classList.add("is-placed");
         heads.push({ id, label, x: center, y: top });
       }
       const hug = soloNameHug(heads.length);
@@ -1032,9 +1033,12 @@ export function useSpaMotion(input: {
       for (const head of heads) {
         const tag = head.label.querySelector<HTMLElement>(".beda-tag");
         const box = tag?.getBoundingClientRect() ?? head.label.getBoundingClientRect();
-        if (box.width < 8 || box.height < 8) continue;
+        const w = box.width >= 8 ? box.width : 72;
+        const h = box.height >= 8 ? box.height : 22;
+        const left = box.width >= 8 ? box.left : frameBox.left + head.x - w / 2;
+        const topBox = box.height >= 8 ? box.top : frameBox.top + head.y;
         const waterDrop = nameTagDrop(
-          { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
+          { top: topBox, bottom: topBox + h, left, right: left + w },
           waterBox
             ? { top: waterBox.top, bottom: waterBox.bottom, left: waterBox.left, right: waterBox.right }
             : null,
@@ -1043,10 +1047,10 @@ export function useSpaMotion(input: {
         placed.push({
           id: head.id,
           label: head.label,
-          x: box.left + box.width / 2,
-          y: box.top + waterDrop,
-          w: box.width,
-          h: box.height,
+          x: left + w / 2,
+          y: topBox + waterDrop,
+          w,
+          h,
           water: waterDrop,
         });
       }
@@ -1056,7 +1060,9 @@ export function useSpaMotion(input: {
       const bounds = { left: frameBox.left + 2, right: frameBox.right - 2 };
       const boxes = placed.map((item) => ({ id: item.id, x: item.x, y: item.y, w: item.w, h: item.h }));
       let shifts = placeSpaNameLabels(boxes, { bounds });
-      const show = new Set(shownNameLabelIds(shifts, "you", revealed));
+      const show = new Set(
+        placed.length ? shownNameLabelIds(shifts, "you", revealed) : heads.map((head) => head.id),
+      );
       if (shifts.some((shift) => shift.crowded)) {
         const again = placeSpaNameLabels(
           boxes.filter((box) => show.has(box.id)),
@@ -1066,17 +1072,18 @@ export function useSpaMotion(input: {
         shifts = shifts.map((shift) => againById.get(shift.id) ?? shift);
       }
       const byId = new Map(shifts.map((shift) => [shift.id, shift]));
-      for (const item of placed) {
-        const shift = byId.get(item.id);
-        const drop = Math.round(item.water + (shift?.drop ?? 0));
+      const placedById = new Map(placed.map((item) => [item.id, item]));
+      for (const head of heads) {
+        const item = placedById.get(head.id);
+        const shift = byId.get(head.id);
+        const drop = Math.round((item?.water ?? 0) + (shift?.drop ?? 0));
         const nudge = Math.round(shift?.nudge ?? 0);
-        item.label.style.setProperty("--beda-tag-drop", `${drop}px`);
-        item.label.style.setProperty("--nudge", `${nudge}px`);
-        const visible = show.has(item.id);
-        item.label.classList.add("is-placed");
-        item.label.classList.toggle("is-crowd-hidden", !visible);
-        item.label.classList.toggle("is-revealed", visible && item.id === revealed);
-        item.label.classList.toggle("is-fading", visible && item.id === revealed && fading);
+        head.label.style.setProperty("--beda-tag-drop", `${drop}px`);
+        head.label.style.setProperty("--nudge", `${nudge}px`);
+        const visible = show.has(head.id);
+        head.label.classList.toggle("is-crowd-hidden", !visible);
+        head.label.classList.toggle("is-revealed", visible && head.id === revealed);
+        head.label.classList.toggle("is-fading", visible && head.id === revealed && fading);
       }
       frameId = window.requestAnimationFrame(tick);
     };
