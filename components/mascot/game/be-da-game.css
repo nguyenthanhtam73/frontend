@@ -6263,7 +6263,7 @@ html.dark .beda-spa-room-bg {
   height: 14px;
   margin-top: 0;
   border-radius: 50%;
-  transform: translateY(30%);
+  transform: translateY(18%);
   background: rgba(70, 48, 32, 0.24);
 }
 
@@ -7767,6 +7767,15 @@ html.dark .beda-spa-art::after {
 
 .beda-tree-status[data-wrap="1"] {
   border-radius: 12px;
+}
+
+.beda-tree-status[data-spa-phone="1"] {
+  flex-wrap: nowrap;
+  font-size: 10px;
+  line-height: 1.25;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .beda-spa-floor .beda-tree-spot > .beda-tree-status {

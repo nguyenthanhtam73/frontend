@@ -1114,8 +1114,19 @@ export function useSpaMotion(input: {
             const b = youArt.getBoundingClientRect();
             blockers.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
           }
+          const tag = frame.querySelector<HTMLElement>(".beda-tag");
+          const tagBox = tag?.getBoundingClientRect();
+          if (tagBox && tagBox.height > 4) {
+            blockers.push({
+              left: tagBox.left,
+              top: tagBox.top,
+              right: tagBox.right,
+              bottom: tagBox.bottom,
+            });
+          }
           placeSpaPhoneTreeStatusPill(water, frame, potPaint, blockers);
         } else {
+          delete water.dataset.spaPhone;
           water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
           placeRight();
           void water.offsetHeight;

@@ -270,7 +270,11 @@ function TreeWaterLine({ count, rest, late }: { count: string; rest: string; lat
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      const room = el.closest(".beda-spa-floor");
+      if (el.dataset.spaPhone === "1") {
+        setWrapped((prev) => (prev ? false : prev));
+        return;
+      }
+      const room = el.closest(".beda-spa-floor") ?? el.closest('[data-testid="beda-spa"]');
       const limit = Math.max(0, (room?.clientWidth ?? 0) - 12);
       const countEl = el.querySelector<HTMLElement>("[data-part='count']");
       const restEl = el.querySelector<HTMLElement>("[data-part='rest']");

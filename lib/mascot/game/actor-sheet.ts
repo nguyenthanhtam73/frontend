@@ -17,7 +17,7 @@ export const SHEET_FRAME = { w: SHEET_CSS.w * SHEET_DPR, h: SHEET_CSS.h * SHEET_
  */
 export const SHEET_ANCHOR_Y = 208 / 250;
 /** Spa Pixi: nudge soles down onto the sheet’s baked ground oval (body stays visible). */
-export const SPA_SOLE_ON_SHADOW_DROP_Y = 0.082;
+export const SPA_SOLE_ON_SHADOW_DROP_Y = 0.115;
 
 /** Hair crown Y in the shared 220×250 viewBox (`MASCOT_ANCHORS.hairCrown`). */
 export const SHEET_HAIR_TOP_Y = 58;

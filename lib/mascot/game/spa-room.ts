@@ -407,7 +407,11 @@ function screenRectsOverlap(
   );
 }
 
-/** Phone: watering status beside the painted pot (frame-local px), not on pot/sofa/Bé Da. */
+type PhonePillSlot =
+  | { kind: "beside"; side: "right" | "left" }
+  | { kind: "above"; align: "right" | "center" };
+
+/** Phone: watering status beside / just above the painted pot — never on Bé Da (frame-local px). */
 export function placeSpaPhoneTreeStatusPill(
   water: HTMLElement,
   frame: HTMLElement,
@@ -422,61 +426,101 @@ export function placeSpaPhoneTreeStatusPill(
   water.style.zIndex = "15";
   water.style.marginLeft = "0";
   water.style.marginRight = "0";
-  water.setAttribute("data-wrap", "1");
+  water.dataset.spaPhone = "1";
+  water.setAttribute("data-wrap", "0");
 
-  const anchorTop = potPaint.bottom - potPaint.height * 0.1 - frameBox.top;
+  const potRimY = potPaint.top + Math.min(12, potPaint.height * 0.12);
+  const potMidY = potPaint.top + potPaint.height * 0.38;
+  const anchorTop = potRimY - frameBox.top;
+  const anchorMidTop = potMidY - frameBox.top;
+  const aboveTop = potPaint.top - frameBox.top - 6;
   const spaceRight = frameBox.right - margin - (potPaint.right + gap);
   const spaceLeft = potPaint.left - gap - (frameBox.left + margin);
+  const maxBeside = Math.max(88, Math.min(168, spaceRight));
+  const maxAbove = Math.max(100, Math.min(frameBox.width - margin * 2, potPaint.width + 36));
+
+  const padBlocker = (b: { left: number; top: number; right: number; bottom: number }) => ({
+    left: b.left - 4,
+    top: b.top - 6,
+    right: b.right + 4,
+    bottom: b.bottom + 4,
+  });
+  const blocked = blockers.map(padBlocker);
 
   const fits = (pill: DOMRect) => {
     if (pill.left < frameBox.left + margin - 1) return false;
     if (pill.right > frameBox.right - margin + 1) return false;
     if (screenRectsOverlap(pill, potPaint)) return false;
-    return !blockers.some((b) => screenRectsOverlap(pill, b));
+    return !blocked.some((b) => screenRectsOverlap(pill, b));
   };
 
-  const placeSide = (side: "left" | "right" | "below") => {
-    if (side === "left") {
-      water.dataset.side = "left";
-      water.style.top = `${anchorTop}px`;
-      water.style.left = `${potPaint.left - frameBox.left - gap}px`;
-      water.style.translate = "-100% -50%";
-      water.style.maxWidth = `${Math.max(72, Math.min(152, spaceLeft))}px`;
-    } else if (side === "right") {
+  const apply = (slot: PhonePillSlot) => {
+    if (slot.kind === "beside" && slot.side === "right") {
       water.dataset.side = "right";
       water.style.top = `${anchorTop}px`;
       water.style.left = `${potPaint.right - frameBox.left + gap}px`;
       water.style.translate = "0 -50%";
-      water.style.maxWidth = `${Math.max(72, Math.min(152, spaceRight))}px`;
+      water.style.maxWidth = `${maxBeside}px`;
+    } else if (slot.kind === "beside" && slot.side === "left") {
+      water.dataset.side = "left";
+      water.style.top = `${anchorTop}px`;
+      water.style.left = `${potPaint.left - frameBox.left - gap}px`;
+      water.style.translate = "-100% -50%";
+      water.style.maxWidth = `${Math.max(88, Math.min(168, spaceLeft))}px`;
+    } else if (slot.kind === "above" && slot.align === "right") {
+      water.dataset.side = "above";
+      water.style.left = `${potPaint.right - frameBox.left - 2}px`;
+      water.style.translate = "-100% 0";
+      water.style.maxWidth = `${maxAbove}px`;
+      void water.offsetHeight;
+      const h = water.offsetHeight || 22;
+      water.style.top = `${potPaint.top - frameBox.top - h - 4}px`;
     } else {
-      let floorY = potPaint.bottom;
-      for (const b of blockers) {
-        if (b.right <= potPaint.left + 6 || b.left >= potPaint.right - 6) continue;
-        floorY = Math.max(floorY, b.bottom);
-      }
-      water.dataset.side = "below";
-      water.style.top = `${floorY - frameBox.top + 8}px`;
-      water.style.left = `${potPaint.left - frameBox.left}px`;
-      water.style.translate = "0 0";
-      water.style.maxWidth = `${Math.max(72, Math.min(potPaint.width, frameBox.width - margin * 2))}px`;
+      water.dataset.side = "above";
+      water.style.left = `${(potPaint.left + potPaint.right) / 2 - frameBox.left}px`;
+      water.style.translate = "-50% 0";
+      water.style.maxWidth = `${maxAbove}px`;
+      void water.offsetHeight;
+      const h = water.offsetHeight || 22;
+      water.style.top = `${potPaint.top - frameBox.top - h - 4}px`;
     }
   };
 
-  const order: ("left" | "right" | "below")[] =
-    spaceLeft >= spaceRight ? ["left", "right", "below"] : ["right", "left", "below"];
-  for (const side of order) {
-    placeSide(side);
+  const tryBesideRight = () => {
+    water.dataset.side = "right";
+    water.style.top = `${anchorTop}px`;
+    water.style.left = `${potPaint.right - frameBox.left + gap}px`;
+    water.style.translate = "0 -50%";
+    water.style.maxWidth = `${maxBeside}px`;
+  };
+
+  const tryBesideRightMid = () => {
+    water.dataset.side = "right";
+    water.style.top = `${anchorMidTop}px`;
+    water.style.left = `${potPaint.right - frameBox.left + gap}px`;
+    water.style.translate = "0 -50%";
+    water.style.maxWidth = `${maxBeside}px`;
+  };
+
+  const trySlots: (PhonePillSlot | "rim-right")[] = [
+    "rim-right",
+    { kind: "beside", side: "right" },
+    { kind: "above", align: "right" },
+    { kind: "above", align: "center" },
+    { kind: "beside", side: "left" },
+  ];
+  for (const slot of trySlots) {
+    if (slot === "rim-right") {
+      tryBesideRight();
+    } else if (slot.kind === "beside" && slot.side === "right") {
+      tryBesideRightMid();
+    } else {
+      apply(slot);
+    }
     void water.offsetHeight;
     if (fits(water.getBoundingClientRect())) return;
   }
-  placeSide("below");
-  void water.offsetHeight;
-  let pill = water.getBoundingClientRect();
-  for (let n = 0; n < 4 && !fits(pill); n++) {
-    water.style.top = `${parseFloat(water.style.top || "0") + 12}px`;
-    void water.offsetHeight;
-    pill = water.getBoundingClientRect();
-  }
+  apply({ kind: "above", align: "center" });
 }
 
 export function spaTreePotPaintRect(
