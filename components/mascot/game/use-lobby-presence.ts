@@ -45,7 +45,8 @@ import {
 } from "@/lib/mascot/game/lobby-hall-ui";
 import { LobbyConnection, type LobbySocketLike } from "@/lib/mascot/game/lobby-socket";
 
-const HIDE_KEY = "beda-lobby-hide";
+const LEGACY_LOBBY_HIDE_KEY = "beda-lobby-hide";
+const LEGACY_SPA_HIDE_KEY = "beda-spa-hide";
 
 export type LobbyYou = {
   x: number;
@@ -73,7 +74,6 @@ export function useLobbyPresence(options: {
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(readDeviceNickname);
   const [nicknameError, setNicknameError] = useState(false);
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
   const [hallUi, setHallUi] = useState<HallSwitchUi>(initialHallSwitchUi);
   const [clock, setClock] = useState(() => Date.now());
@@ -90,7 +90,6 @@ export function useLobbyPresence(options: {
   genderRef.current = gender;
   const youRef = useRef(you);
   const nickRef = useRef(nickname);
-  const hiddenRef = useRef(hidden);
   const hallRef = useRef(hall);
   const liveRef = useRef(live);
   const lobbyRef = useRef(0);
@@ -101,7 +100,6 @@ export function useLobbyPresence(options: {
   lookRef.current = look;
   youRef.current = you;
   nickRef.current = nickname;
-  hiddenRef.current = hidden;
   hallRef.current = hall;
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
@@ -109,7 +107,6 @@ export function useLobbyPresence(options: {
   function currentJoin(): LobbyClientFrame {
     const here = youRef.current;
     const worn = lookRef.current;
-    const hide = [...hiddenRef.current].filter(isSessionId);
     return {
       op: "join",
       nickname: nickRef.current,
@@ -122,20 +119,13 @@ export function useLobbyPresence(options: {
       facing: here.facing,
       action: "idle",
       lobby: lobbyRef.current > 0 ? lobbyRef.current : undefined,
-      hide: hide.length > 0 ? hide : undefined,
     };
   }
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(HIDE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) return;
-      const ids = parsed.filter((id): id is string => typeof id === "string");
-      const nextHidden = new Set(ids);
-      hiddenRef.current = nextHidden;
-      setHidden(nextHidden);
+      sessionStorage.removeItem(LEGACY_LOBBY_HIDE_KEY);
+      sessionStorage.removeItem(LEGACY_SPA_HIDE_KEY);
     } catch {
       /* storage unavailable */
     }
@@ -164,7 +154,7 @@ export function useLobbyPresence(options: {
           if (event.op !== "wave" && event.op !== "heart" && event.op !== "compliment") continue;
           if (!event.from || event.from === sessionRef.current) continue;
           const person = known.find((item) => item.id === event.from);
-          if (!person || hiddenRef.current.has(person.id)) continue;
+          if (!person) continue;
           showPose(event.from, lobbyPose(event.op) ?? "wave");
           remoteRef.current?.({
             name: person.nickname,
@@ -268,10 +258,10 @@ export function useLobbyPresence(options: {
         live,
         people: hall.people,
         selfId: hall.sessionId,
-        hidden,
+        hidden: new Set(),
         poses,
       }),
-    [live, hall.people, hall.sessionId, hidden, poses],
+    [live, hall.people, hall.sessionId, poses],
   );
   const occupancy = hallOccupancy(hall, live, actors.length + 1);
 
@@ -338,20 +328,6 @@ export function useLobbyPresence(options: {
     }, 1400);
   }
 
-  function hide(id: string) {
-    const next = new Set(hiddenRef.current);
-    next.add(id);
-    hiddenRef.current = next;
-    setHidden(next);
-    try {
-      sessionStorage.setItem(HIDE_KEY, JSON.stringify([...next]));
-    } catch {
-      /* ignore */
-    }
-    if (!liveRef.current) return;
-    connRef.current?.send({ op: "hide", hide: [...next].filter(isSessionId) });
-  }
-
   function switchHall(lobby: number) {
     if (lobby < 1 || hallSwitchBlocked(hallUi, Date.now())) return;
     lobbyRef.current = lobby;
@@ -409,7 +385,6 @@ export function useLobbyPresence(options: {
     setNickname,
     walkTo,
     emote,
-    hide,
     switchHall,
     switchLeastFull,
     openHallPicker,

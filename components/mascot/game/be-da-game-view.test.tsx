@@ -254,10 +254,8 @@ describe("Bé Da game screen", () => {
     assert.match(html, /data-testid="beda-hall"/);
     assert.match(html, /beda-hall-chip/);
     assert.match(html, /data-lobby-mode="sample"/);
-    assert.match(html, /Ẩn bạn này/);
     assert.match(html, /data-testid="beda-friend-card-close"/);
-    assert.match(html, /data-hide-step="idle"/);
-    assert.equal(html.includes("Bạn sẽ không thấy bạn này nữa"), false);
+    assert.equal(html.includes("Ẩn bạn này"), false);
     assert.match(html, /Bé Da 4821/);
     assert.equal(html.includes("access_token"), false);
     assert.equal(html.includes('data-testid="beda-coins"'), false);
@@ -339,7 +337,7 @@ describe("Bé Da game screen", () => {
     assert.equal((html.match(/class="beda-cheeks"/g) ?? []).length, 5);
     assert.equal(html.includes("beda-spa-cucumber"), false);
     assert.equal(html.includes("beda-spa-mat"), false);
-    assert.match(html, /Ẩn bạn này/);
+    assert.equal(html.includes("Ẩn bạn này"), false);
     assert.match(html, /Vẫy tay/);
     assert.match(html, /Thả tim/);
     assert.match(html, /Khen đồ/);

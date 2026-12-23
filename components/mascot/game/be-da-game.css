@@ -4412,8 +4412,7 @@ html.dark .beda-progress-retry {
 .beda-friend-card.beda-actions {
   position: fixed;
   align-items: stretch;
-  transform: translateX(-50%);
-  transform-origin: center bottom;
+  transform-origin: center center;
 }
 
 .beda-lobby-chrome .beda-friend-card,
@@ -4422,14 +4421,14 @@ html.dark .beda-progress-retry {
   z-index: 90;
   left: 50%;
   right: auto;
-  top: auto;
-  bottom: calc(var(--beda-nav-reserve, 112px) + 14px + env(safe-area-inset-bottom, 0px));
+  top: calc((var(--beda-hud-clearance) + 100dvh - var(--beda-nav-reserve)) / 2);
+  bottom: auto;
   box-sizing: border-box;
   width: min(360px, calc(100% - 24px));
   max-width: min(360px, calc(100% - 24px));
   padding: 12px 12px 10px;
   gap: 10px;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: auto;
   text-align: center;
 }
@@ -4491,6 +4490,16 @@ html.dark .beda-progress-retry {
   min-height: 44px;
   padding: 6px 4px;
   font-size: 11px;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-primary .beda-action,
+.beda-friend-card.beda-actions .beda-action-row.is-gesture .beda-action {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
 }
 
 .beda-friend-card-foot {
@@ -7197,10 +7206,6 @@ html.dark .beda-spa-view {
   flex: 0 0 auto;
   width: auto;
   gap: 6px;
-}
-
-.beda-spa > .beda-friend-card {
-  bottom: calc(var(--beda-nav-reserve, 112px) + 80px + env(safe-area-inset-bottom, 0px));
 }
 
 .beda-room-dock button,

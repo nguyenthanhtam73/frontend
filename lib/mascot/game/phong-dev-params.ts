@@ -19,6 +19,10 @@ export type PhongDevParams = {
   progressPreview: PhongProgressPreview;
   /** Show a speech bubble on room dev shots (iPad QA). */
   speechBubble: boolean;
+  /** Open Phòng bạn bè instead of the care room (screenshot QA). */
+  spaOpen: boolean;
+  /** Selected guest on the friend card when `spaOpen` is true. */
+  spaFriendId: string;
 };
 
 export const PHONG_DEV_DEFAULTS: PhongDevParams = {
@@ -35,6 +39,8 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   progressOpen: false,
   progressPreview: "populated",
   speechBubble: false,
+  spaOpen: false,
+  spaFriendId: "",
 };
 
 /** Parse `/dev/phong` query from Next `searchParams`. */
@@ -84,5 +90,8 @@ export function phongDevParamsFromSearch(
     progressOpen: get("progressOpen") === "1",
     progressPreview,
     speechBubble: get("bubble") === "1" || get("speech") === "1",
+    spaOpen: get("spa") === "1",
+    spaFriendId:
+      get("friend") === "1" ? "tra-sua" : typeof get("friend") === "string" && get("friend") !== "0" ? get("friend")! : "",
   };
 }

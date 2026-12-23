@@ -108,7 +108,6 @@ export function BeDaSpaRoom({
   room,
   onSelect,
   onAction,
-  onHide,
   onLeave,
   onToggleSound,
   onWalk,
@@ -140,7 +139,6 @@ export function BeDaSpaRoom({
   room: SpaRoomState;
   onSelect: (id: string) => void;
   onAction: (kind: "wave" | "heart" | "outfit" | "cheer" | "poke") => void;
-  onHide: (id: string) => void;
   onLeave: () => void;
   onLobby: () => void;
   onToggleSound: () => void;
@@ -384,11 +382,9 @@ export function BeDaSpaRoom({
     <div ref={frameRef} className={stageLandscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
         <BeDaFriendCard
-          friendId={selectedGuest.id}
           nickname={selectedGuest.nickname}
           onClose={() => onSelect("")}
           onAction={onAction}
-          onHide={onHide}
           extraActions={
             <div className="beda-action-row is-gesture">
               <button type="button" className="beda-action is-cheer" data-testid="beda-cheer" onClick={() => onAction("cheer")}>

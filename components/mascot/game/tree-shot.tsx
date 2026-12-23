@@ -411,7 +411,6 @@ export function TreeShot() {
         }}
         onSelect={() => undefined}
         onAction={() => undefined}
-        onHide={() => undefined}
         onLeave={() => undefined}
         onLobby={() => undefined}
         onToggleSound={() => undefined}

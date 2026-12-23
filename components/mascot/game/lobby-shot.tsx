@@ -27,6 +27,7 @@ export function LobbyShot() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
+  const [friendId, setFriendId] = useState("");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setOpen(params.get("open") === "1");
@@ -34,6 +35,14 @@ export function LobbyShot() {
     const asked = params.get("tab");
     if (asked === "care" || asked === "wardrobe" || asked === "quests" || asked === "lobby") setTab(asked);
     else if (params.get("card") === "1") setTab("care");
+    const friend = params.get("friend");
+    if (friend === "1") {
+      setFriendId("keo-deo");
+      setTab("lobby");
+    } else if (friend) {
+      setFriendId(friend);
+      setTab("lobby");
+    }
     setTheme(params.get("theme") === "dark" ? "dark" : "light");
     const w = params.get("w");
     const h = params.get("h");
@@ -73,7 +82,7 @@ export function LobbyShot() {
           showPrettyLine={false}
           chestOpen={false}
           friendCount={4}
-          selectedFriendId=""
+          selectedFriendId={friendId}
           toast={null}
           wavingId={null}
           look={DEFAULT_GAME_LOOK}

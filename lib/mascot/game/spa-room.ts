@@ -42,7 +42,6 @@ export const SPA_ROOM_CODE_LENGTH = 6;
 export const SPA_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const SPA_INVITE_ORIGIN = "https://dadiary.vn";
 export const SPA_TAB_KEY = "beda-spa-tab";
-export const SPA_HIDE_KEY = "beda-spa-hide";
 
 const WIRE_KEYS = new Set([
   "v",
