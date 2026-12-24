@@ -214,7 +214,7 @@ export function readRoomTree(data: unknown): RoomTree | null {
   const progress = typeof body.progress === "number" && Number.isFinite(body.progress) ? Math.max(0, body.progress) : 0;
   const justGranted = readRewards(body.just_granted);
   const leveled = body.leveled === true || justGranted.length > 0;
-  return {
+  return withTreeRewardLists({
     stage,
     stageName: treeStageName(stage, text(body.stage_name, 80)),
     treeType: text(body.tree_type, 64) || "leaf",
@@ -238,7 +238,7 @@ export function readRoomTree(data: unknown): RoomTree | null {
     canDraw: body.can_draw === true,
     myShard: readTreeShard(body.my_shard),
     draws: readTreeDraws(body.draws),
-  };
+  });
 }
 
 function readTreeShard(value: unknown): TreeShard | null {
@@ -399,9 +399,23 @@ export function newTreeIdempotencyKey(): string {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Reward lists are always arrays in typed code; socket/merge paths may omit them. */
+export function withTreeRewardLists(tree: RoomTree): RoomTree {
+  return {
+    ...tree,
+    watered: Array.isArray(tree.watered) ? tree.watered : [],
+    rewards: Array.isArray(tree.rewards) ? tree.rewards : [],
+    myRewards: Array.isArray(tree.myRewards) ? tree.myRewards : [],
+    justGranted: Array.isArray(tree.justGranted) ? tree.justGranted : [],
+    unseenRewards: Array.isArray(tree.unseenRewards) ? tree.unseenRewards : [],
+    draws: Array.isArray(tree.draws) ? tree.draws : [],
+  };
+}
+
 export function nextTreeReward(tree: Pick<RoomTree, "stage" | "rewards" | "bloomed">): TreeReward | null {
   if (tree.bloomed || tree.stage >= 7) return null;
-  return tree.rewards.find((reward) => reward.stage === tree.stage + 1) ?? null;
+  const rewards = Array.isArray(tree.rewards) ? tree.rewards : [];
+  return rewards.find((reward) => reward.stage === tree.stage + 1) ?? null;
 }
 
 /** Stages still left until stage 7. One watered day levels at most once, so this is the day count. Null once the tree has bloomed. */

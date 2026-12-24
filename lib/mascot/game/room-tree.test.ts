@@ -8,6 +8,7 @@ import {
   msUntilVietnamMidnight,
   newTreeIdempotencyKey,
   nextTreeReward,
+  withTreeRewardLists,
   prefersLightMotion,
   readRoomTree,
   readTreeTick,
@@ -60,6 +61,14 @@ describe("shared room tree", () => {
     assert.equal(tree.balance, 50);
     assert.equal(tree.rewards[1]?.previewOnly, true);
     assert.equal(nextTreeReward(tree)?.itemName, "Nhãn dán lá xanh");
+    assert.equal(nextTreeReward({ stage: 2, bloomed: false, rewards: undefined as unknown as [] }), null);
+    const sparse = withTreeRewardLists({
+      ...tree,
+      justGranted: undefined as unknown as [],
+      unseenRewards: undefined as unknown as [],
+    });
+    assert.deepEqual(sparse.justGranted, []);
+    assert.deepEqual(sparse.unseenRewards, []);
     assert.equal(watersUntilLevel(tree), 1);
     assert.equal(treeDaysUntilBloom(tree.stage, tree.bloomed), 4);
     assert.equal(treeBloomMissesRoom(4, 6), false);

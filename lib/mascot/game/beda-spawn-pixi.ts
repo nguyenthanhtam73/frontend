@@ -36,7 +36,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
 
   if (reduced) {
     const padA = 0.38 + frame.portal * 0.28;
-    const rx = u * 0.44;
+    const rx = u * 0.29;
     const ry = rx * ryScale;
     gfx.ellipse(0, 2, rx, ry);
     gfx.fill({ color: 0x7cf4d8, alpha: padA * 0.45 });
@@ -44,14 +44,14 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
     gfx.fill({ color: 0xfff6d6, alpha: padA * 0.35 });
     groundEllipse(gfx, rx * 1.02, ry * 1.02, { color: 0x34d399, width: 3, alpha: padA * 0.55 });
     const haloH = u * 0.38;
-    const haloW = u * 0.14;
+    const haloW = u * 0.12;
     gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.35);
     gfx.fill({ color: 0xe0fff8, alpha: frame.halo * 0.32 });
     return;
   }
 
   const portalPulse = frame.portal;
-  const padRx = u * (0.36 + portalPulse * 0.2);
+  const padRx = u * (0.24 + portalPulse * 0.13);
   const padRy = padRx * ryScale;
   gfx.ellipse(0, 3, padRx * 1.08, padRy * 1.08);
   gfx.fill({ color: 0x5eead4, alpha: 0.22 + portalPulse * 0.48 });
@@ -60,7 +60,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.ellipse(0, 1, padRx * 0.58, padRy * 0.58);
   gfx.fill({ color: 0xfff6d6, alpha: 0.35 + portalPulse * 0.35 });
 
-  const ring1Rx = u * (0.34 + frame.ring * 0.88);
+  const ring1Rx = u * (0.23 + frame.ring * 0.59);
   const ring1Ry = ring1Rx * ryScale;
   const ring1A = (1 - frame.t * 0.85) * 0.92;
   gfx.ellipse(0, 0, ring1Rx, ring1Ry);
@@ -71,7 +71,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.ellipse(0, 0, ring1Rx * 0.78, ring1Ry * 0.78);
   gfx.stroke({ color: 0xfff4c2, width: 2, alpha: ring1A * 0.95 });
 
-  const ring2Rx = u * (0.3 + frame.ripple2 * 0.95);
+  const ring2Rx = u * (0.2 + frame.ripple2 * 0.64);
   const ring2Ry = ring2Rx * ryScale;
   const ring2A = (1 - frame.t * 0.92) * 0.85;
   gfx.ellipse(0, 0, ring2Rx, ring2Ry);
@@ -80,7 +80,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.stroke({ color: 0xfde68a, width: 3, alpha: ring2A * 0.72 });
 
   const haloH = u * (0.42 + frame.halo * 1.05);
-  const haloW = u * (0.2 + frame.halo * 0.14);
+  const haloW = u * (0.17 + frame.halo * 0.12);
   const haloA = frame.halo * 0.42;
   gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.42);
   gfx.fill({ color: 0xcffafe, alpha: haloA * 0.55 });
@@ -91,12 +91,12 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
     const spark = frame.sparkle;
     const peak = spark * 0.95;
     const motes: [number, number, number, number][] = [
-      [-0.38, -0.52, 0x34d399, 5.5],
-      [0.36, -0.58, 0xfbbf24, 5],
-      [-0.14, -0.76, 0xffffff, 6],
-      [0.24, -0.46, 0xf472b6, 4.5],
-      [0.48, -0.34, 0x34d399, 4],
-      [-0.52, -0.38, 0xfde68a, 3.5],
+      [-0.26, -0.35, 0x34d399, 5.5],
+      [0.24, -0.39, 0xfbbf24, 5],
+      [-0.09, -0.51, 0xffffff, 6],
+      [0.16, -0.31, 0xf472b6, 4.5],
+      [0.32, -0.23, 0x34d399, 4],
+      [-0.35, -0.26, 0xfde68a, 3.5],
     ];
     for (const [nx, ny, color, size] of motes) {
       const r = size * (0.55 + spark * 0.45);

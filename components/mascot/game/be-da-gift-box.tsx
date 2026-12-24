@@ -24,9 +24,17 @@ import { XU_SHOP_QUERY_KEY } from "@/lib/mascot/game/xu-shop";
 import { giftLoiTrigger, pushLoiEvent } from "@/lib/mascot/loi-noi";
 import type { RoomTree } from "@/lib/mascot/game/room-tree";
 
+function treeRewardRows(tree: RoomTree) {
+  return [
+    ...(Array.isArray(tree.justGranted) ? tree.justGranted : []),
+    ...(Array.isArray(tree.unseenRewards) ? tree.unseenRewards : []),
+    ...(Array.isArray(tree.myRewards) ? tree.myRewards : []),
+    ...(Array.isArray(tree.rewards) ? tree.rewards : []),
+  ];
+}
+
 function boxIdFromTree(tree: RoomTree): string {
-  const rows = [...tree.justGranted, ...tree.unseenRewards, ...tree.myRewards, ...tree.rewards];
-  return rows.find((row) => row.giftBox && row.boxId)?.boxId ?? "";
+  return treeRewardRows(tree).find((row) => row.giftBox && row.boxId)?.boxId ?? "";
 }
 
 export function TreeGiftBox({ tree, locale }: { tree: RoomTree; locale: string }) {

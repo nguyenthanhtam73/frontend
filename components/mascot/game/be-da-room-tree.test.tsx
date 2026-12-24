@@ -247,6 +247,40 @@ describe("room tree card", () => {
     assert.equal(html.includes('class="beda-tree-can"'), false);
   });
 
+  it("survives tea-table open when reward lists were omitted from the tree payload", () => {
+    const sparse = tree({
+      justGranted: undefined as unknown as [],
+      unseenRewards: undefined as unknown as [],
+      rewards: undefined as unknown as [],
+      myRewards: undefined as unknown as [],
+    });
+    const open = render(
+      <RoomTreePreview panel={panel({}, sparse)} locale="vi" startOpen />,
+    );
+    assert.match(open, /data-testid="beda-tree-sheet"/);
+    assert.match(open, />Tưới cây</);
+
+    const bloom = render(
+      <RoomTreePreview
+        panel={panel(
+          {},
+          {
+            stage: 7,
+            stageName: "Cây hoa rực rỡ",
+            bloomed: true,
+            canWater: false,
+            reason: "bloomed",
+            justGranted: undefined as unknown as [],
+            unseenRewards: undefined as unknown as [],
+          },
+        )}
+        locale="vi"
+      />,
+    );
+    assert.match(bloom, /data-testid="beda-tree-open"/);
+    assert.equal(bloom.includes("data-testid=\"beda-gift-box\""), false);
+  });
+
   it("stays out of the room when the gate hides it", () => {
     const html = render(
       <BeDaSpaRoom
