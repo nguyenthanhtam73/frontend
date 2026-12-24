@@ -1,5 +1,5 @@
 import { isDefaultLobbySpawn, lobbyChromePad, lobbyNavReservePx } from "@/lib/mascot/game/lobby";
-import { followCamera, type Camera, type CameraPad } from "@/lib/mascot/game/walk";
+import { clampCamera, followCamera, type Camera, type CameraPad } from "@/lib/mascot/game/walk";
 
 /** Live lobby: wait for hello or a non-default feet position before revealing Bé Da. */
 export function lobbyLocalSpawnSettled(input: {
@@ -36,5 +36,42 @@ export function lobbySnapCameraOnPlayer(
   worldH: number,
   pad: CameraPad,
 ): Camera {
-  return followCamera(camera, playerX, playerY, viewW, viewH, worldW, worldH, 1, true, pad);
+  const aimed = followCamera(camera, playerX, playerY, viewW, viewH, worldW, worldH, 1, true, pad);
+  const clamped = clampCamera(aimed, viewW, viewH, worldW, worldH, pad);
+  const feetScreen = clamped.y + playerY * worldH * clamped.scale;
+  const maxFeet = viewH - pad.bottom - (viewW < 420 ? 36 : 28);
+  if (feetScreen <= maxFeet) return clamped;
+  const lifted = { ...clamped, y: clamped.y - (feetScreen - maxFeet) };
+  return clampCamera(lifted, viewW, viewH, worldW, worldH, pad);
+}
+
+type PixiViewportFocus = {
+  position: { set: (x: number, y: number) => void };
+  scale: { x: number };
+  x: number;
+  y: number;
+};
+
+/** Pixi-viewport focus via viewport translation (no moveCenter — it resets plugins). */
+export function applyLobbyPixiViewportFocus(
+  viewport: PixiViewportFocus,
+  playerX: number,
+  playerY: number,
+  viewW: number,
+  viewH: number,
+  worldW: number,
+  worldH: number,
+  pad: CameraPad,
+): void {
+  const focus = lobbySnapCameraOnPlayer(
+    { x: viewport.x, y: viewport.y, scale: viewport.scale.x },
+    playerX,
+    playerY,
+    viewW,
+    viewH,
+    worldW,
+    worldH,
+    pad,
+  );
+  viewport.position.set(focus.x, focus.y);
 }

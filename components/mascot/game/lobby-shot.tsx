@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
@@ -21,29 +21,47 @@ const MOCK_HALLS: LobbyCount[] = [
   { lobby: 5, count: 28, cap: 28, label: "Sảnh 5 · 28/28", has_friend: false },
 ];
 
+function shotSearchParams(): URLSearchParams {
+  if (typeof window === "undefined") return new URLSearchParams();
+  return new URLSearchParams(window.location.search);
+}
+
+function shotYouFromUrl(): {
+  x: number;
+  y: number;
+  facing: "right";
+  pose: GamePose | null;
+  nickname: string;
+} {
+  const params = shotSearchParams();
+  const youX = Number(params.get("youX"));
+  const youY = Number(params.get("youY"));
+  return {
+    x: Number.isFinite(youX) ? youX : LOBBY_PLAYER_SPOT.x,
+    y: Number.isFinite(youY) ? youY : LOBBY_PLAYER_SPOT.y,
+    facing: "right",
+    pose: null,
+    nickname: "Mày",
+  };
+}
+
 export function LobbyShot() {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
   const [tab, setTab] = useState<"lobby" | "care" | "wardrobe" | "quests">("lobby");
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [width, setWidth] = useState<number | null>(null);
-  const [height, setHeight] = useState<number | null>(null);
-  const [friendId, setFriendId] = useState("");
-  const [you, setYou] = useState<{
-    x: number;
-    y: number;
-    facing: "right";
-    pose: GamePose | null;
-    nickname: string;
-  }>({
-    x: LOBBY_PLAYER_SPOT.x,
-    y: LOBBY_PLAYER_SPOT.y,
-    facing: "right",
-    pose: null,
-    nickname: "Mày",
+  const [width, setWidth] = useState<number | null>(() => {
+    const w = shotSearchParams().get("w");
+    return w ? Number(w) : null;
   });
+  const [height, setHeight] = useState<number | null>(() => {
+    const h = shotSearchParams().get("h");
+    return h ? Number(h) : null;
+  });
+  const [friendId, setFriendId] = useState("");
+  const [you] = useState(shotYouFromUrl);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = shotSearchParams();
     setOpen(params.get("open") === "1");
     setPicker(params.get("picker") === "1");
     const asked = params.get("tab");
@@ -62,17 +80,12 @@ export function LobbyShot() {
     const h = params.get("h");
     if (w) setWidth(Number(w));
     if (h) setHeight(Number(h));
-    const youX = Number(params.get("youX"));
-    const youY = Number(params.get("youY"));
-    if (Number.isFinite(youX) && Number.isFinite(youY)) {
-      setYou((prev) => ({ ...prev, x: youX, y: youY }));
-    }
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (width == null && height == null) return;
     const shell = document.querySelector<HTMLElement>(".beda-game");
     if (!shell) return;

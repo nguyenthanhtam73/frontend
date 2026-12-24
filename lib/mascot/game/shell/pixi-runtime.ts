@@ -36,8 +36,8 @@ import { spawnDurationMs, spawnFrame } from "@/lib/mascot/game/beda-spawn-effect
 import { paintPixiSpawnBurst, pixiLocalFigureReady } from "@/lib/mascot/game/beda-spawn-pixi";
 import { pixiResumeFollowOnJoystick, pixiResumeFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
 import {
+  applyLobbyPixiViewportFocus,
   lobbyPixiCameraPad,
-  lobbySnapCameraOnPlayer,
 } from "@/lib/mascot/game/lobby-spawn-settle";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
@@ -171,6 +171,9 @@ export async function startPixiShell(options: {
   const remoteSpawnAt = new Map<string, number>();
   let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let centered = false;
+  let holdLobbyFocus = false;
+  let viewLayoutGen = 0;
+  let centeredLayoutGen = -1;
   let lastLobbyHall = options.getSnapshot().lobbyHall ?? -1;
   let lastSnapScene: ShellSceneName = options.getSnapshot().scene;
   let backdropScene = "";
@@ -203,6 +206,8 @@ export async function startPixiShell(options: {
     if (nextW === viewW && nextH === viewH) return;
     viewW = nextW;
     viewH = nextH;
+    viewLayoutGen += 1;
+    if (lobby) centered = false;
     backdropW = -1;
     const snap = options.getSnapshot();
     const size = worldSize(snap.scene, viewW, viewH);
@@ -531,6 +536,8 @@ export async function startPixiShell(options: {
       aimPixiMoveDest(moveDest, point);
     }
     owned = true;
+    holdLobbyFocus = false;
+    viewport.plugins.resume("clamp");
   };
 
   const aim = (worldX: number, worldY: number) => {
@@ -551,7 +558,7 @@ export async function startPixiShell(options: {
       // Gentle coast after a drag. friction is per frame; 0.95 is the documented glide.
       // https://davidfig.github.io/pixi-viewport/jsdoc/js_plugins_Decelerate.js.html
       .decelerate({ friction: 0.95, minSpeed: 0.25 })
-      .clamp({ direction: "all", underflow: "center" })
+      .clamp({ direction: "all", underflow: "none" })
       .clampZoom({
         minScale: lobbyMinScale(viewW, viewH, initialW, initialH),
         maxScale: ZOOM_MAX,
@@ -562,9 +569,22 @@ export async function startPixiShell(options: {
     viewport.plugins.pause("follow");
     const pauseFollow = () => viewport.plugins.pause("follow");
     const resumeFollow = () => viewport.plugins.resume("follow");
-    viewport.on("drag-start", pauseFollow);
-    viewport.on("pinch-start", pauseFollow);
-    viewport.on("wheel", pauseFollow);
+    const releaseLobbyFocus = () => {
+      holdLobbyFocus = false;
+      viewport.plugins.resume("clamp");
+    };
+    viewport.on("drag-start", () => {
+      pauseFollow();
+      releaseLobbyFocus();
+    });
+    viewport.on("pinch-start", () => {
+      pauseFollow();
+      releaseLobbyFocus();
+    });
+    viewport.on("wheel", () => {
+      pauseFollow();
+      releaseLobbyFocus();
+    });
     viewport.on("pointerdown", () => {
       downAt = performance.now();
     });
@@ -599,19 +619,10 @@ export async function startPixiShell(options: {
       const normX = walker?.x ?? 0.5;
       const normY = walker?.y ?? 0.55;
       const pad = lobbyPixiCameraPad(options.labels.current, viewW);
-      const focus = lobbySnapCameraOnPlayer(
-        { x: viewport.x, y: viewport.y, scale: viewport.scale.x },
-        normX,
-        normY,
-        viewW,
-        viewH,
-        size.worldW,
-        size.worldH,
-        pad,
-      );
       viewport.plugins.pause("follow");
-      viewport.x = focus.x;
-      viewport.y = focus.y;
+      viewport.plugins.pause("clamp");
+      applyLobbyPixiViewportFocus(viewport, normX, normY, viewW, viewH, size.worldW, size.worldH, pad);
+      holdLobbyFocus = true;
       scheduleRecenterResume(
         life,
         reduced ? 30 : 460,
@@ -638,22 +649,27 @@ export async function startPixiShell(options: {
         localSpawnPending = true;
         localSpawnAt = -1;
         centered = false;
+        centeredLayoutGen = -1;
+        holdLobbyFocus = false;
         spawnSettledSeen = false;
       }
       if (lastSnapScene !== "lobby") {
         localSpawnPending = true;
         localSpawnAt = -1;
         spawnSettledSeen = false;
+        centeredLayoutGen = -1;
       }
       if (spawnSettled && !spawnSettledSeen) {
         localSpawnPending = true;
         localSpawnAt = -1;
         centered = false;
+        centeredLayoutGen = -1;
         spawnSettledSeen = true;
       }
       if (!spawnSettled) {
         localSpawnAt = -1;
         centered = false;
+        centeredLayoutGen = -1;
         spawnSettledSeen = false;
       }
     } else if (snap.scene !== "lobby") {
@@ -784,24 +800,9 @@ export async function startPixiShell(options: {
         viewport.plugins.resume("follow");
       }
       feet.position.set(walker.x * worldW, walker.y * worldH);
-      if (lobby && spawnSettled && !centered) {
-        const pad = lobbyPixiCameraPad(options.labels.current, viewW);
-        const focus = lobbySnapCameraOnPlayer(
-          { x: viewport.x, y: viewport.y, scale: viewport.scale.x },
-          walker.x,
-          walker.y,
-          viewW,
-          viewH,
-          worldW,
-          worldH,
-          pad,
-        );
-        viewport.x = focus.x;
-        viewport.y = focus.y;
-        viewport.plugins.resume("follow");
-        centered = true;
-      }
     }
+    const needsLobbyFocus =
+      walker && lobby && spawnSettled && (!centered || centeredLayoutGen !== viewLayoutGen);
     if (lobby) {
       viewport.update(ticker.deltaMS);
       if (parkSprites.length > 0 && !reduced) {
@@ -826,6 +827,24 @@ export async function startPixiShell(options: {
           }
         }
       }
+    }
+    const paintLobbyFocus = () => {
+      const pad = lobbyPixiCameraPad(options.labels.current, viewW);
+      applyLobbyPixiViewportFocus(viewport, walker!.x, walker!.y, viewW, viewH, worldW, worldH, pad);
+    };
+    if (needsLobbyFocus) {
+      viewport.plugins.pause("follow");
+      viewport.plugins.pause("clamp");
+      paintLobbyFocus();
+      holdLobbyFocus = true;
+      centered = true;
+      centeredLayoutGen = viewLayoutGen;
+      if (typeof document !== "undefined") {
+        document.body.dataset.bedaLobbyFocus = `${walker!.x.toFixed(3)},${walker!.y.toFixed(3)}`;
+        document.body.dataset.bedaLobbyView = `${viewW}x${viewH}@${viewLayoutGen}`;
+      }
+    } else if (holdLobbyFocus && walker && spawnSettled) {
+      paintLobbyFocus();
     }
     if (hit.x !== viewport.left || hit.y !== viewport.top || hit.width !== viewport.worldScreenWidth || hit.height !== viewport.worldScreenHeight) {
       hit.x = viewport.left;

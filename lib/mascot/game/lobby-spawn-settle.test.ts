@@ -104,12 +104,23 @@ describe("lobby spawn settle", () => {
     }
   });
 
+  it("clamps Pixi lobby focus after aiming at the player", () => {
+    const settleSrc = readFileSync(
+      fileURLToPath(new URL("./lobby-spawn-settle.ts", import.meta.url)),
+      "utf8",
+    );
+    assert.match(settleSrc, /clampCamera\(aimed/);
+  });
+
   it("hides Pixi Bé Da until lobby spawn settles and snaps with dock padding", () => {
     assert.match(pixiSrc, /lobbySpawnSettled/);
     assert.match(pixiSrc, /lobbyPixiCameraPad/);
-    assert.match(pixiSrc, /lobbySnapCameraOnPlayer/);
+    assert.match(pixiSrc, /applyLobbyPixiViewportFocus/);
     assert.match(pixiSrc, /hideLocalSpawn/);
-    assert.match(pixiSrc, /spawnSettled && !centered/);
+    assert.match(pixiSrc, /centeredLayoutGen !== viewLayoutGen/);
+    assert.match(pixiSrc, /holdLobbyFocus/);
+    assert.match(pixiSrc, /underflow: "none"/);
+    assert.match(pixiSrc, /viewport\.update\(ticker\.deltaMS\)/);
   });
 
   it("defers DOM lobby camera boot until spawn settles", () => {
