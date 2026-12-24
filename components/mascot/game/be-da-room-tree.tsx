@@ -23,6 +23,7 @@ import {
   treeBloomMissesRoom,
   treeDaysUntilBloom,
   treeReveal,
+  withTreeRewardLists,
   watersUntilLevel,
   type RoomTree,
   type TreeFrame,
@@ -107,26 +108,27 @@ function useTreeChrome(
   const t = useTranslations("mascot");
   const [open, setOpen] = useState(startOpen);
   const [drawOpen, setDrawOpen] = useState(false);
-  const tree = panel?.visible ? panel.tree : null;
+  const treeRaw = panel?.visible ? panel.tree : null;
+  const tree = treeRaw ? withTreeRewardLists(treeRaw) : null;
   const motion = panel?.motion ?? null;
   const light = useLightMotion(panel?.reduced ?? null);
   const ms = useMotionMs(motion, panel?.level === true, light, panel?.animMs ?? null, panel?.onMotionEnd ?? noop);
   if (!panel || !tree) return { plant: null, dock: null };
+  const beforeSafe = panel.before ? withTreeRewardLists(panel.before) : null;
   const reveal = revealed(ms, motion, panel.level, light);
-  const before = panel.before;
-  const countReady = !motion || !before || reveal.count;
-  const stageReady = !motion || !before || reveal.stage;
+  const countReady = !motion || !beforeSafe || reveal.count;
+  const stageReady = !motion || !beforeSafe || reveal.stage;
   const shown: RoomTree = {
     ...tree,
-    waters: countReady ? tree.waters : before.waters,
-    required: countReady ? tree.required : before.required,
-    progress: countReady ? tree.progress : before.progress,
-    watered: countReady ? tree.watered : before.watered,
-    canWater: countReady ? tree.canWater : before.canWater,
-    reason: countReady ? tree.reason : before.reason,
-    stage: stageReady ? tree.stage : before.stage,
-    stageName: stageReady ? tree.stageName : before.stageName,
-    bloomed: stageReady ? tree.bloomed : before.bloomed,
+    waters: countReady ? tree.waters : beforeSafe!.waters,
+    required: countReady ? tree.required : beforeSafe!.required,
+    progress: countReady ? tree.progress : beforeSafe!.progress,
+    watered: countReady ? tree.watered : beforeSafe!.watered,
+    canWater: countReady ? tree.canWater : beforeSafe!.canWater,
+    reason: countReady ? tree.reason : beforeSafe!.reason,
+    stage: stageReady ? tree.stage : beforeSafe!.stage,
+    stageName: stageReady ? tree.stageName : beforeSafe!.stageName,
+    bloomed: stageReady ? tree.bloomed : beforeSafe!.bloomed,
   };
   const frame = motion ? treeFrame(ms, motion, panel.level, light) : null;
   const popupOn = panel.popup != null && panel.popup.length > 0 && (!motion || reveal.popup);

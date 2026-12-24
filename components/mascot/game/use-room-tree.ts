@@ -16,6 +16,7 @@ import {
   treeStageName,
   vietnamDayKey,
   waterRoomTree,
+  withTreeRewardLists,
   type RoomTree,
   type RoomTreeTick,
   type TreeMotion,
@@ -117,11 +118,12 @@ export function useRoomTree(
   treeRef.current = tree;
 
   const publish = useCallback((next: RoomTree) => {
-    treeRef.current = next;
-    setTree(next);
+    const safe = withTreeRewardLists(next);
+    treeRef.current = safe;
+    setTree(safe);
     setVisible(true);
-    balanceRef.current(next.balance);
-    if (next.justGranted.length > 0) {
+    balanceRef.current(safe.balance);
+    if (safe.justGranted.length > 0) {
       void queryClient.invalidateQueries({ queryKey: mascotQueryKey });
     }
   }, [queryClient]);
