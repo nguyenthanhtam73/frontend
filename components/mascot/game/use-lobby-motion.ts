@@ -22,6 +22,7 @@ import {
   spaBottomAlignedY,
   spaBunCrownScreen,
   placeSpaPhoneTreeStatusPill,
+  restoreTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_HAIR_GAP_PX,
   SPA_DEFAULT_SPAWN,
@@ -929,7 +930,16 @@ export function useSpaMotion(input: {
       const worldH = view.offsetHeight || 1;
       const minScale = spaDefaultScale(viewW, viewH, worldW, worldH);
       const padClamp = viewPad();
-      const padAlign = { top: padClamp.top, right: 0, bottom: 0, left: 0 };
+      const navReserve = Math.ceil(
+        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 120,
+      );
+      const floorDockClear = viewW < 420 ? 18 : 12;
+      const padAlign = {
+        top: padClamp.top,
+        right: 0,
+        bottom: Math.max(padClamp.bottom, navReserve) + floorDockClear,
+        left: 0,
+      };
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
       if (!follow && !pull && cam.scale <= minScale + 1e-4) {
         cam = {
@@ -1180,7 +1190,11 @@ export function useSpaMotion(input: {
       const water =
         frame.querySelector<HTMLElement>('[data-testid="beda-tree-status"]') ??
         spot?.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
-      if (water && spot && potImg) {
+      const treeSheetOpen =
+        spot?.dataset.open === "1" || Boolean(frame.querySelector('[data-testid="beda-tree-sheet"]'));
+      if (water && spot && treeSheetOpen) {
+        restoreTreeStatusPill(spot, water);
+      } else if (water && spot && potImg) {
         const artEl = spot.querySelector<HTMLElement>(".beda-tree-art");
         let potPaint = spaTreePotPaintRect(potImg);
         if ((!potImg.naturalWidth || potImg.naturalWidth < 2) && artEl) {

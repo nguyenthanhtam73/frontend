@@ -3,6 +3,8 @@ import { Graphics } from "pixi.js";
 import type { SpawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
 
 const ISOMETRIC_RY = 0.34;
+/** Second tighten pass after PR #224 (~35–40% smaller rings at peak). */
+const SPAWN_RING_TIGHT = 0.62;
 
 export function pixiLocalFigureReady(figure: {
   nodes: unknown | null;
@@ -33,25 +35,26 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   if (frame.done) return;
   const u = Math.max(52, footScale);
   const ryScale = ISOMETRIC_RY;
+  const tight = SPAWN_RING_TIGHT;
 
   if (reduced) {
     const padA = 0.38 + frame.portal * 0.28;
-    const rx = u * 0.29;
+    const rx = u * 0.29 * tight;
     const ry = rx * ryScale;
     gfx.ellipse(0, 2, rx, ry);
     gfx.fill({ color: 0x7cf4d8, alpha: padA * 0.45 });
     gfx.ellipse(0, 1, rx * 0.72, ry * 0.72);
     gfx.fill({ color: 0xfff6d6, alpha: padA * 0.35 });
     groundEllipse(gfx, rx * 1.02, ry * 1.02, { color: 0x34d399, width: 3, alpha: padA * 0.55 });
-    const haloH = u * 0.38;
-    const haloW = u * 0.12;
+    const haloH = u * 0.38 * tight;
+    const haloW = u * 0.12 * tight;
     gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.35);
     gfx.fill({ color: 0xe0fff8, alpha: frame.halo * 0.32 });
     return;
   }
 
   const portalPulse = frame.portal;
-  const padRx = u * (0.24 + portalPulse * 0.13);
+  const padRx = u * (0.24 + portalPulse * 0.13) * tight;
   const padRy = padRx * ryScale;
   gfx.ellipse(0, 3, padRx * 1.08, padRy * 1.08);
   gfx.fill({ color: 0x5eead4, alpha: 0.22 + portalPulse * 0.48 });
@@ -60,7 +63,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.ellipse(0, 1, padRx * 0.58, padRy * 0.58);
   gfx.fill({ color: 0xfff6d6, alpha: 0.35 + portalPulse * 0.35 });
 
-  const ring1Rx = u * (0.23 + frame.ring * 0.59);
+  const ring1Rx = u * (0.23 + frame.ring * 0.59) * tight;
   const ring1Ry = ring1Rx * ryScale;
   const ring1A = (1 - frame.t * 0.85) * 0.92;
   gfx.ellipse(0, 0, ring1Rx, ring1Ry);
@@ -71,7 +74,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.ellipse(0, 0, ring1Rx * 0.78, ring1Ry * 0.78);
   gfx.stroke({ color: 0xfff4c2, width: 2, alpha: ring1A * 0.95 });
 
-  const ring2Rx = u * (0.2 + frame.ripple2 * 0.64);
+  const ring2Rx = u * (0.2 + frame.ripple2 * 0.64) * tight;
   const ring2Ry = ring2Rx * ryScale;
   const ring2A = (1 - frame.t * 0.92) * 0.85;
   gfx.ellipse(0, 0, ring2Rx, ring2Ry);
@@ -79,8 +82,8 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
   gfx.ellipse(0, 0, ring2Rx * 0.88, ring2Ry * 0.88);
   gfx.stroke({ color: 0xfde68a, width: 3, alpha: ring2A * 0.72 });
 
-  const haloH = u * (0.42 + frame.halo * 1.05);
-  const haloW = u * (0.17 + frame.halo * 0.12);
+  const haloH = u * (0.42 + frame.halo * 1.05) * tight;
+  const haloW = u * (0.17 + frame.halo * 0.12) * tight;
   const haloA = frame.halo * 0.42;
   gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.42);
   gfx.fill({ color: 0xcffafe, alpha: haloA * 0.55 });
@@ -100,7 +103,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
     ];
     for (const [nx, ny, color, size] of motes) {
       const r = size * (0.55 + spark * 0.45);
-      gfx.star(nx * u, ny * u, 4, r, r * 0.42, frame.t * 0.8);
+      gfx.star(nx * u * tight, ny * u * tight, 4, r * tight, r * 0.42 * tight, frame.t * 0.8);
       gfx.fill({ color, alpha: peak });
     }
   }

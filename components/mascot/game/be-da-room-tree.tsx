@@ -9,7 +9,8 @@ import { TreeGiftBox } from "@/components/mascot/game/be-da-gift-box";
 import { Link } from "@/i18n/navigation";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { formatRoomCoins } from "@/lib/mascot/game/room-shared";
-import { spaStackZ, spaTreeFootY } from "@/lib/mascot/game/spa-room";
+import { BedaRoomPopupErrorBoundary } from "@/components/mascot/game/beda-room-popup-error-boundary";
+import { restoreTreeStatusPill, spaStackZ, spaTreeFootY } from "@/lib/mascot/game/spa-room";
 import {
   TREE_STAGE_NAMES,
   nextTreeReward,
@@ -150,15 +151,19 @@ function useTreeChrome(
         sparkle={shown.bloomed && shown.reason !== "room_ended" && !light}
         softGlow={shown.bloomed && shown.reason !== "room_ended" && light}
         open={open}
-        onOpen={() => setOpen(true)}
+        onOpen={() => {
+          restoreTreeStatusBeforeOpen();
+          setOpen(true);
+        }}
         openLabel={t("game.tree.title")}
         gift={shown.bloomed ? <TreeGiftBox tree={tree} locale={locale} /> : null}
         status={
-          bloomDays == null || open ? null : (
+          bloomDays == null ? null : (
             <TreeWaterLine
               count={t("game.tree.statusLine", { waters: shown.waters, required: shown.required })}
               rest={bloomLate ? t("game.tree.bloomLate") : t("game.tree.bloomIn", { days: bloomDays })}
               late={bloomLate}
+              hidden={open}
             />
           )
         }
@@ -166,6 +171,7 @@ function useTreeChrome(
     ),
     dock: (
       <>
+        <BedaRoomPopupErrorBoundary onReset={() => setOpen(false)}>
         <TreeDock
           tree={shown}
           locale={locale}
@@ -202,6 +208,7 @@ function useTreeChrome(
             {t("game.seeds.bag")}
           </button>
         ) : null}
+        </BedaRoomPopupErrorBoundary>
       </>
     ),
   };
@@ -209,6 +216,13 @@ function useTreeChrome(
 
 function noop() {
   /* The room is closed. */
+}
+
+function restoreTreeStatusBeforeOpen() {
+  if (typeof document === "undefined") return;
+  const spot = document.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
+  const water = document.querySelector<HTMLElement>('[data-testid="beda-tree-status"]');
+  if (spot && water) restoreTreeStatusPill(spot, water);
 }
 
 function revealed(ms: number, motion: TreeMotion | null, level: boolean, light: boolean): { count: boolean; stage: boolean; popup: boolean } {
@@ -265,7 +279,7 @@ function useMotionMs(
 }
 
 /** One cream line under the pot. The second half drops to its own line when the room is too narrow. */
-function TreeWaterLine({ count, rest, late }: { count: string; rest: string; late: boolean }) {
+function TreeWaterLine({ count, rest, late, hidden = false }: { count: string; rest: string; late: boolean; hidden?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [wrapped, setWrapped] = useState(false);
   useLayoutEffect(() => {
@@ -301,6 +315,8 @@ function TreeWaterLine({ count, rest, late }: { count: string; rest: string; lat
       data-testid="beda-tree-status"
       data-late={late ? "1" : "0"}
       data-wrap={wrapped ? "1" : "0"}
+      data-hidden={hidden ? "1" : "0"}
+      aria-hidden={hidden}
     >
       <span data-part="count" className="beda-tree-status-count">
         {count}

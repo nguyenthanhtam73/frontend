@@ -247,6 +247,14 @@ describe("room tree card", () => {
     assert.equal(html.includes('class="beda-tree-can"'), false);
   });
 
+  it("keeps the status pill mounted but hidden while the sheet is open", () => {
+    const open = render(<RoomTreePreview panel={panel()} locale="vi" daysLeft={6} startOpen />);
+    assert.match(open, /data-testid="beda-tree-sheet"/);
+    assert.match(open, /data-testid="beda-tree-status"/);
+    assert.match(open, /data-hidden="1"/);
+    assert.match(open, /data-open="1"/);
+  });
+
   it("survives tea-table open when reward lists were omitted from the tree payload", () => {
     const sparse = tree({
       justGranted: undefined as unknown as [],
