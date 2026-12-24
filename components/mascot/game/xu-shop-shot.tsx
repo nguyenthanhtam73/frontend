@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { BeDaXuShop, XuShopPopup, type ShopDialog, type ShopShelf, type ShopTry } from "@/components/mascot/game/be-da-xu-shop";
+import { DockIcon } from "@/components/mascot/game/dock-icons";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { bubbleColour, bubbleFrameStyle } from "@/lib/mascot/game/bubble-colour";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
@@ -309,7 +310,7 @@ export function XuShopShot() {
       <nav className="beda-nav" aria-label="Bé Da">
         <button type="button" className="beda-nav-btn is-on">
           <span className="beda-nav-orb">
-            <GameIcon name="care" />
+            <DockIcon name="care" />
           </span>
           <span className="beda-nav-label">Chăm da</span>
         </button>

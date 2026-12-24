@@ -19,4 +19,4 @@ Every layer below is a full 220x250 canvas aligned to body_chibi (torso 86-134 x
 - hair/hair_{twin_tails,short_bob,high_pony}.svg: replace hair/hair_sleep_buns in the same slot. All keep the official bangs path.
 - accessory/accessory_{flower_clip,ribbon_bow}.svg: optional, left side, drawn after the headband. They don't clash with star_clip, which is on the right.
 Stack: [floor L5+] shadow, glow_back, body, OUTFIT, [ARMS__outfit], HAIR, [headband L3+], [ACC], cheeks, glow_middle, brows/eyes/mouth, [star L4+], glow_front.
-Icons: ../icons/*.svg, 64x64. xu_coin, streak_flame, sound_on/off, nav_cham_da, nav_tu_do, nav_nhiem_vu, nav_sanh_chung, wave, heart, khen_do, chest_closed/open, quest_check, door, minimap_pin.
+Icons: ../icons/*.svg, 64x64. xu_coin, streak_flame, sound_on/off, nav_cham_da, nav_tu_do, nav_nhiem_vu, wave, heart, khen_do, chest_closed/open, quest_check, door, minimap_pin. The bottom dock does not use these files: its four icons are inline SVG in components/mascot/game/dock-icons.tsx.

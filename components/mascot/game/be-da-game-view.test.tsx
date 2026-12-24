@@ -128,8 +128,6 @@ describe("Bé Da game screen", () => {
     assert.match(html, /\/mascot\/outfits\/outfit_pajamas\.svg/);
     assert.match(html, /\/mascot\/icons\/xu_coin\.svg/);
     assert.match(html, /\/mascot\/icons\/streak_flame\.svg/);
-    assert.match(html, /\/mascot\/icons\/nav_cham_da\.svg/);
-    assert.match(html, /\/mascot\/icons\/nav_tu_do\.svg/);
     assert.equal(html.includes("hue-rotate"), false);
     assert.match(html, /Có quà/);
     assert.equal(html.includes("mascot.game.gift"), false);
@@ -782,6 +780,22 @@ describe("Bé Da game screen", () => {
     assert.match(html, /data-testid="beda-toast"/);
     assert.match(html, /Lan đang chờ mày chăm da hôm nay đó 💕/);
     assert.equal(html.includes("đang chờ bạn chăm da"), false);
+  });
+
+  it("draws all four dock icons as inline vectors", () => {
+    const html = renderGame();
+    const labels = { care: "Chăm da", wardrobe: "Tủ đồ", quests: "Nhiệm vụ", lobby: "Sảnh chung" };
+    for (const [id, label] of Object.entries(labels)) {
+      const button = html.match(new RegExp(`<button[^>]*data-testid="beda-nav-${id}"[\\s\\S]*?</button>`))?.[0] ?? "";
+      assert.match(button, new RegExp(`<svg[^>]*data-dock-icon="${id}"[^>]*aria-hidden="true"`));
+      assert.match(button, new RegExp(`beda-nav-label">${label}<`));
+      assert.equal(button.includes("<img"), false);
+    }
+  });
+
+  it("keeps the label text shadow off the dock badge", () => {
+    const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
+    assert.match(block(css, ".beda-badge"), /text-shadow:\s*none/);
   });
 
   it("keeps the streak unit and lobby tab on one line at phone width", () => {
