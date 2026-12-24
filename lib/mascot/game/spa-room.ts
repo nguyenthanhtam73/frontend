@@ -11,7 +11,7 @@ import {
   type RegistrationNameSource,
   type WirePerson,
 } from "@/lib/mascot/game/lobby-live";
-import { SPA_BOUNDS, clamp, type Bounds } from "@/lib/mascot/game/walk";
+import { SPA_BOUNDS, clamp, clampPoint } from "@/lib/mascot/game/walk";
 
 /**
  * 8-person spa room (phòng nhóm).
@@ -72,39 +72,64 @@ const WIRE_KEYS = new Set([
   "bubble",
 ]);
 
-export type SpaSeatId =
-  | "back-left"
-  | "back-right"
-  | "left"
-  | "right"
-  | "front-left"
-  | "front-right"
-  | "back";
+/** Pixel size of `public/mascot/rooms/spa-room-landscape.webp`. Every viewport shows this plate. */
+export const SPA_LANDSCAPE_WIDTH = 1600;
+export const SPA_LANDSCAPE_HEIGHT = 1000;
+
+const SPA_BACK_ROW_Y = 0.668;
+const SPA_FRONT_ROW_Y = 0.74;
+
+/**
+ * Eight foot slots in plate pixels, in two staggered rows with a center aisle for
+ * the tree. The front row stays high enough to clear the pill row on a phone.
+ */
+export const SPA_SLOTS = [
+  { id: "back-1", x: 250, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-1", x: 375, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-2", x: 500, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-2", x: 625, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "front-3", x: 975, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-3", x: 1100, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-4", x: 1225, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-4", x: 1350, y: SPA_BACK_ROW_Y * 1000 },
+] as const;
+
+export const SPA_SELF_SLOT = "front-3";
+
+export type SpaSeatId = Exclude<(typeof SPA_SLOTS)[number]["id"], typeof SPA_SELF_SLOT>;
 
 export type SpaSeat = {
   id: SpaSeatId;
-  /** Percent across the stage. */
+  /** Percent across the plate. */
   x: number;
-  /** Percent down the stage. Feet sit on this line. */
+  /** Percent down the plate, at the feet. */
   y: number;
-  scale: number;
 };
 
-/**
- * Fill order. Feet stay on the floor and the rug, under the bottle shelves,
- * the bed, and the sofa. The middle stays open for the person already in the room.
- */
-export const SPA_SEATS: readonly SpaSeat[] = [
-  { id: "back-left", x: 14, y: 64, scale: 0.82 },
-  { id: "back-right", x: 86, y: 64, scale: 0.82 },
-  { id: "left", x: 28, y: 76, scale: 0.9 },
-  { id: "right", x: 72, y: 76, scale: 0.9 },
-  { id: "front-left", x: 30, y: 92, scale: 0.96 },
-  { id: "front-right", x: 70, y: 92, scale: 0.96 },
-  { id: "back", x: 50, y: 56, scale: 0.72 },
-];
+function seatAt(id: SpaSeatId): SpaSeat {
+  const slot = SPA_SLOTS.find((item) => item.id === id)!;
+  return { id, x: (slot.x / SPA_LANDSCAPE_WIDTH) * 100, y: (slot.y / SPA_LANDSCAPE_HEIGHT) * 100 };
+}
 
-export const SPA_YOU = { id: "you" as const, x: 50, y: 92, scale: 1.24 };
+/** Fill order for everyone but Bạn: the slots around Bạn first, so friends are on screen. */
+export const SPA_SEATS: readonly SpaSeat[] = (
+  ["front-2", "back-3", "front-4", "back-2", "front-1", "back-4", "back-1"] as const
+).map(seatAt);
+
+const SPA_SELF = SPA_SLOTS.find((slot) => slot.id === SPA_SELF_SLOT)!;
+
+export const SPA_YOU = {
+  id: "you" as const,
+  x: (SPA_SELF.x / SPA_LANDSCAPE_WIDTH) * 100,
+  y: (SPA_SELF.y / SPA_LANDSCAPE_HEIGHT) * 100,
+  scale: 1.1,
+};
+
+/** Matches the self slot, so a new arrival does not jump when the server answers. */
+export const SPA_DEFAULT_SPAWN = { x: SPA_SELF.x / SPA_LANDSCAPE_WIDTH, y: SPA_SELF.y / SPA_LANDSCAPE_HEIGHT };
+
+/** Foot depth of the shared DaDiary pot, in the aisle below the tea table. */
+export const SPA_TREE_FOOT_Y = 0.735;
 
 const SPA_SAMPLE: readonly {
   id: string;
@@ -128,8 +153,6 @@ export type SpaGuest = {
   x: number | null;
   /** 0..1 down the stage, at the feet. Null until the server sends a position. */
   y: number | null;
-  /** Landscape plate width fraction from the slot table. Portrait leaves this unset. */
-  foot?: number;
   facing: LobbyFacing;
   outfit: GameOutfitId;
   hair: GameHairId;
@@ -284,126 +307,60 @@ export function shouldCopyInviteLink(shared: boolean, errorName: string | null):
   return true;
 }
 
-/** Pixel size of `public/mascot/rooms/spa-room.webp`. The plate is taller than it is wide. */
-export const SPA_PLATE_WIDTH = 780;
-export const SPA_PLATE_HEIGHT = 1387;
-
-/** Landscape plate `public/mascot/rooms/spa-room-landscape.webp`. */
-export const SPA_LANDSCAPE_WIDTH = 1600;
-export const SPA_LANDSCAPE_HEIGHT = 1000;
-/** Free frame wider than this uses the landscape plate. */
-export const SPA_LANDSCAPE_ASPECT = 1.2;
+/** Screen room kept under the front-row feet for the name tag. */
+export const SPA_NAME_ROOM_PX = 30;
+/** A short screen may enlarge the plate this far past its height to lift the floor over the HUD. */
+const SPA_MAX_OVERSCAN = 1.35;
 
 /**
- * Eight foot slots on the 1600×1000 plate. `w` is the Bé Da frame width in plate pixels.
- * «Bạn» stands on front-3. Keep this table in sync with the CapCut slots file.
+ * World size that covers the whole frame with the wide plate, never with side bars.
+ * `hud` is the pill row plus dock at the bottom: a short screen grows the plate so
+ * the front row still stands above it, cropping some of the back wall instead.
  */
-export const SPA_SEATS_LANDSCAPE = [
-  { id: "back-1", row: "back" as const, x: 410, y: 700, w: 244 },
-  { id: "front-1", row: "front" as const, x: 255, y: 935, w: 264 },
-  { id: "back-2", row: "back" as const, x: 720, y: 700, w: 244 },
-  { id: "front-2", row: "front" as const, x: 565, y: 935, w: 264 },
-  { id: "back-3", row: "back" as const, x: 1030, y: 700, w: 244 },
-  { id: "front-3", row: "front" as const, x: 875, y: 935, w: 264 },
-  { id: "back-4", row: "back" as const, x: 1340, y: 700, w: 244 },
-  { id: "front-4", row: "front" as const, x: 1185, y: 935, w: 264 },
-] as const;
+export function coverSpaRoom(viewW: number, viewH: number, hud = 0): { width: number; height: number } {
+  const w = Number.isFinite(viewW) ? Math.max(0, viewW) : 0;
+  const h = Number.isFinite(viewH) ? Math.max(0, viewH) : 0;
+  if (w === 0 || h === 0) return { width: 0, height: 0 };
+  const aspect = SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT;
+  const cover = Math.max(h, w / aspect);
+  const lifted = hud > 0 ? (hud + SPA_NAME_ROOM_PX) / (1 - SPA_FRONT_ROW_Y) : 0;
+  const height = Math.max(cover, Math.min(lifted, h * SPA_MAX_OVERSCAN));
+  return { width: height * aspect, height };
+}
 
-/** The drawn anchor is the bottom of the figure plus its name. Slots are the feet, so drop by the tag. */
-export const SPA_LANDSCAPE_NAME_DROP = 50;
-
-export const SPA_LANDSCAPE_SELF_SLOT = "front-3";
-
-/** Walkable floor on the landscape plate: x 180–1420, y 660–950. */
-export const SPA_LANDSCAPE_BOUNDS: Bounds = {
-  minX: 180 / SPA_LANDSCAPE_WIDTH,
-  maxX: 1420 / SPA_LANDSCAPE_WIDTH,
-  minY: 660 / SPA_LANDSCAPE_HEIGHT,
-  maxY: 950 / SPA_LANDSCAPE_HEIGHT,
-};
-
-export type SpaPlateFit = {
-  width: number;
-  height: number;
-  landscape: boolean;
+export type SpaFrame = {
+  viewW: number;
+  viewH: number;
+  worldW: number;
+  worldH: number;
+  /** Top of the pill row, in frame px. */
+  floorBottom: number;
 };
 
 /**
- * Largest plate that fits the free rectangle without cropping the picture.
- * A wide frame (aspect ≥ 1.2) uses the 1600×1000 landscape plate. Anything
- * taller uses the portrait plate, whole.
+ * Where the camera wants to be. Sideways it centers Bé Da. Up and down it holds
+ * still at the default zoom, so walking never bobs the room, and follows only
+ * once the person has zoomed in.
  */
-/** True when the free stage rectangle should use the wide room plate. */
-export function spaStageLandscape(availWidth: number, availHeight: number): boolean {
-  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
-  const availH = Number.isFinite(availHeight) ? Math.max(1, availHeight) : 1;
-  if (availW === 0) return false;
-  return availW / availH >= SPA_LANDSCAPE_ASPECT;
+export function spaCameraTarget(
+  frame: SpaFrame,
+  feet: { x: number; y: number },
+  scale: number,
+): { x: number; y: number } {
+  const width = frame.worldW * scale;
+  const height = frame.worldH * scale;
+  const x = clamp(frame.viewW / 2 - feet.x * width, Math.min(0, frame.viewW - width), 0);
+  const wantY =
+    scale > 1.05
+      ? frame.floorBottom * 0.72 - feet.y * height
+      : frame.floorBottom - SPA_NAME_ROOM_PX - SPA_BOUNDS.maxY * height;
+  return { x, y: clamp(wantY, Math.min(0, frame.viewH - height), 0) };
 }
 
-/**
- * Largest plate that fits inside the free rectangle without cropping (contain).
- * Prefer {@link coverSpaPlate} for the live room stage.
- */
-export function fitSpaPlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
-  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
-  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
-  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
-  const wide = landscape ?? spaStageLandscape(availW, availH);
-  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
-  const width = Math.min(availW, availH * aspect);
-  return { width, height: width / aspect, landscape: wide };
-}
-
-/**
- * Live stage plate: fills the free width. Art height follows aspect; the camera
- * contain-fits the illustrated plate between the header and bottom pills.
- */
-export function spaStagePlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
-  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
-  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
-  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
-  const wide = landscape ?? spaStageLandscape(availW, availH);
-  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
-  return { width: availW, height: availW / aspect, landscape: wide };
-}
-
-export type SpaFramePad = { top: number; bottom: number; left?: number; right?: number };
-
-/** Default bottom clearance for the pill row + dock (tests without live chrome). */
-export const SPA_DEFAULT_FRAME_PAD: SpaFramePad = { top: 0, bottom: 132 };
-
-/**
- * Contain scale: show the full plate art inside the header-to-dock inset (not fill-width crop).
- * `plateArtH` is the illustrated plate height; extra world height under the art is dock bleed.
- */
-export function spaMinScale(
-  viewW: number,
-  viewH: number,
-  plateW: number,
-  plateArtH: number,
-  pad: SpaFramePad = SPA_DEFAULT_FRAME_PAD,
-): number {
-  const innerW = Math.max(1, viewW - (pad.left ?? 0) - (pad.right ?? 0));
-  const innerH = Math.max(1, viewH - pad.top - pad.bottom);
-  return Math.min(innerW / Math.max(1, plateW), innerH / Math.max(1, plateArtH));
-}
-
-/** Gentle zoom-out so the room feels airy on phone and iPad. */
-export const SPA_STAGE_PULLBACK = 0.96;
-
-export function spaStagePullback(_viewW?: number): number {
-  return SPA_STAGE_PULLBACK;
-}
-
-export function spaDefaultScale(
-  viewW: number,
-  viewH: number,
-  plateW: number,
-  plateArtH: number,
-  pad: SpaFramePad = SPA_DEFAULT_FRAME_PAD,
-): number {
-  return spaMinScale(viewW, viewH, plateW, plateArtH, pad) * spaStagePullback();
+/** Lowest foot line that keeps a name tag above the pill row on this screen. */
+export function spaFloorMaxY(frame: SpaFrame): number {
+  const reach = frame.floorBottom - SPA_NAME_ROOM_PX + (frame.worldH - frame.viewH);
+  return clamp(reach / Math.max(1, frame.worldH), SPA_FRONT_ROW_Y, SPA_BOUNDS.maxY);
 }
 
 /** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */
@@ -411,26 +368,6 @@ export function spaCharacterLabel(nickname: string, fallback = ""): string {
   const trimmed = nickname.trim();
   if (trimmed.length > 0) return trimmed;
   return fallback.trim();
-}
-
-/** Bottom-align a plate taller than the inset so the floor stays visible above chrome. */
-export function spaBottomAlignedY(
-  pad: { top: number; bottom: number },
-  innerH: number,
-  worldH: number,
-  scale: number,
-): number {
-  const scaledH = worldH * scale;
-  return pad.top + innerH - pad.bottom - scaledH;
-}
-
-/**
- * Default spa camera Y at min zoom: keep the illustrated plate (not dock bleed) between the
- * header and the bottom pill row. Top wall and bottom floor stay on screen together.
- */
-export function spaPlateFramedY(pad: SpaFramePad, viewH: number, plateArtH: number, scale: number): number {
-  const scaledPlate = plateArtH * scale;
-  return pad.top + viewH - pad.bottom - scaledPlate;
 }
 
 /** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */
@@ -450,121 +387,6 @@ export function domImagePaintRect(
 
 /** Visible pot pixels in {@link treePotSrc} (viewBox 0 0 200 260). */
 const TREE_POT_VIEWBOX_PAINT = { left: 40 / 200, top: 170 / 260, right: 40 / 200, bottom: 6 / 260 };
-
-const rectPad = 2;
-
-function screenRectsOverlap(
-  a: { left: number; top: number; right: number; bottom: number },
-  b: { left: number; top: number; right: number; bottom: number },
-): boolean {
-  return (
-    a.left < b.right - rectPad &&
-    a.right > b.left + rectPad &&
-    a.top < b.bottom - rectPad &&
-    a.bottom > b.top + rectPad
-  );
-}
-
-/** Phone: readable pill on open floor below pot + sofa (frame-local px). */
-export function placeSpaPhoneTreeStatusPill(
-  water: HTMLElement,
-  frame: HTMLElement,
-  potPaint: { left: number; top: number; right: number; bottom: number; width: number; height: number },
-  youArt?: { left: number; top: number; right: number; bottom: number },
-  tagRight?: number,
-  sofaFloor?: { left: number; top: number; right: number; bottom: number },
-): void {
-  const frameBox = frame.getBoundingClientRect();
-  const margin = 8;
-  const gap = 4;
-  const gapBelowPot = 5;
-  const sofaGap = 14;
-  water.style.position = "absolute";
-  water.style.right = "auto";
-  water.style.removeProperty("bottom");
-  water.style.zIndex = "15";
-  water.style.marginLeft = "0";
-  water.style.marginRight = "0";
-  water.dataset.spaPhone = "1";
-  water.setAttribute("data-wrap", "0");
-  water.style.translate = "none";
-  water.style.transform = "";
-  water.style.removeProperty("width");
-
-  let minLeftScreen = potPaint.left;
-  if (typeof tagRight === "number" && Number.isFinite(tagRight)) {
-    minLeftScreen = Math.max(minLeftScreen, tagRight + gap);
-  }
-  if (youArt) {
-    minLeftScreen = Math.max(minLeftScreen, youArt.right + gap);
-  }
-
-  const sofaPad = { left: 4, top: 8, right: 4, bottom: 4 };
-  const padSofa = sofaFloor
-    ? {
-        left: sofaFloor.left - sofaPad.left,
-        top: sofaFloor.top - sofaPad.top,
-        right: sofaFloor.right + sofaPad.right,
-        bottom: sofaFloor.bottom + sofaPad.bottom,
-      }
-    : null;
-
-  let topScreen = potPaint.bottom + gapBelowPot;
-  if (sofaFloor) topScreen = Math.max(topScreen, sofaFloor.bottom + sofaGap);
-  if (youArt) {
-    topScreen = Math.max(topScreen, youArt.top + (youArt.bottom - youArt.top) * 0.58);
-  }
-
-  const youBlock = youArt
-    ? {
-        left: youArt.left - 6,
-        top: youArt.top - 6,
-        right: youArt.right + 6,
-        bottom: youArt.bottom + 6,
-      }
-    : null;
-
-  const tagBlock =
-    typeof tagRight === "number" && Number.isFinite(tagRight) && youArt
-      ? {
-          left: youArt.left,
-          top: youArt.top - 32,
-          right: tagRight + 4,
-          bottom: youArt.top + 8,
-        }
-      : null;
-
-  const fits = (pill: DOMRect) => {
-    if (pill.right > frameBox.right - margin + 0.5) return false;
-    if (pill.left < frameBox.left + margin - 0.5) return false;
-    if (screenRectsOverlap(pill, potPaint)) return false;
-    if (youBlock && screenRectsOverlap(pill, youBlock)) return false;
-    if (tagBlock && screenRectsOverlap(pill, tagBlock)) return false;
-    if (padSofa && screenRectsOverlap(pill, padSofa)) return false;
-    return true;
-  };
-
-  water.dataset.side = "under";
-
-  const applyTop = (yScreen: number) => {
-    const topLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
-    const leftLocal = clientToLocalPoint(frame, minLeftScreen, yScreen);
-    const rightLocal = clientToLocalPoint(frame, frameBox.right - margin, yScreen);
-    water.style.setProperty("top", `${topLocal.y}px`);
-    water.style.setProperty("left", `${leftLocal.x}px`);
-    water.style.setProperty("max-width", `${Math.max(96, rightLocal.x - leftLocal.x)}px`);
-  };
-
-  for (let row = 0; row < 16; row++) {
-    applyTop(topScreen + row * 3);
-    void water.offsetHeight;
-    const pill = water.getBoundingClientRect();
-    if (fits(pill)) return;
-    if (pill.right > frameBox.right - margin) {
-      minLeftScreen += pill.right - (frameBox.right - margin) + 2;
-    }
-  }
-}
 
 export function spaTreePotPaintRect(
   img: Pick<Element, "getBoundingClientRect"> & { naturalWidth?: number; naturalHeight?: number },
@@ -591,66 +413,9 @@ export function restoreTreeStatusPill(spot: HTMLElement, water: HTMLElement): vo
   water.style.removeProperty("margin-left");
   water.style.removeProperty("margin-right");
   water.style.removeProperty("z-index");
-  delete water.dataset.spaPhone;
+  water.style.removeProperty("visibility");
   delete water.dataset.side;
 }
-
-/** Map viewport coords to a positioned element’s pre-transform local px. */
-export function clientToLocalPoint(
-  container: HTMLElement,
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } {
-  const rect = container.getBoundingClientRect();
-  const scaleX = container.offsetWidth > 0 ? rect.width / container.offsetWidth : 1;
-  const scaleY = container.offsetHeight > 0 ? rect.height / container.offsetHeight : 1;
-  return { x: (clientX - rect.left) / scaleX, y: (clientY - rect.top) / scaleY };
-}
-
-export function spaWidthAlignedX(
-  pad: { left: number; right: number },
-  innerW: number,
-  worldW: number,
-  scale: number,
-): number {
-  const scaledW = worldW * scale;
-  return pad.left + Math.max(0, (innerW - scaledW) / 2);
-}
-
-/**
- * Room plate sized to cover the header and bottom-bar inset. One dimension matches
- * the free box; the other extends so pan/zoom can reach the rest of the art.
- */
-export function coverSpaPlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
-  const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
-  const availH = Number.isFinite(availHeight) ? Math.max(0, availHeight) : 0;
-  if (availW === 0 || availH === 0) return { width: 0, height: 0, landscape: false };
-  const wide = landscape ?? spaStageLandscape(availW, availH);
-  const aspect = wide ? SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT : SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
-  let width: number;
-  let height: number;
-  if (availW / Math.max(1, availH) >= aspect) {
-    height = availH;
-    width = height * aspect;
-  } else {
-    width = availW;
-    height = width / aspect;
-  }
-  return { width, height, landscape: wide };
-}
-
-/** Foot depth for the shared DaDiary pot (portrait plate anchor ~68%). */
-export const SPA_TREE_FOOT_Y = 0.68;
-
-/** Landscape plate anchor (~62% top in CSS). */
-export const SPA_TREE_FOOT_Y_LANDSCAPE = 0.62;
-
-export function spaTreeFootY(landscape: boolean): number {
-  return landscape ? SPA_TREE_FOOT_Y_LANDSCAPE : SPA_TREE_FOOT_Y;
-}
-
-/** Default spawn on the open rug, left of the tree. */
-export const SPA_DEFAULT_SPAWN = { x: 0.28, y: 0.88 } as const;
 
 /** True when a tick adds or removes a member, so the header should reread member_count. */
 export function spaMembershipChanged(
@@ -968,85 +733,31 @@ export function spaRoomGuests(input: {
   selfId: string | null;
   hidden: ReadonlySet<string>;
   poses?: Readonly<Record<string, GamePose | null | undefined>>;
-  landscape?: boolean;
 }): SpaGuest[] {
   if (input.code) {
     if (!input.live) return [];
-    return seatGuests(input.people, input.selfId, input.hidden, input.poses, input.landscape === true);
+    return seatGuests(input.people, input.selfId, input.hidden, input.poses);
   }
   if (input.notice != null || input.previewCount != null) return [];
   return sampleSpaGuests(input.hidden, input.poses);
 }
 
 const SPA_STACK_EPS = 0.02;
+/** Where the server puts someone who has not walked yet. */
+const SPA_SERVER_SPAWN = { x: 0.5, y: 0.7 };
+const SPA_STACK_STEP = 0.09;
 
-function clampSpaPoint(point: { x: number; y: number }): { x: number; y: number } {
-  return {
-    x: clamp(point.x, SPA_BOUNDS.minX, SPA_BOUNDS.maxX),
-    y: clamp(point.y, SPA_BOUNDS.minY, SPA_BOUNDS.maxY),
-  };
-}
+export type SpaSpreadOptions = { selfId?: string | null };
 
 /**
- * Members who join on the same floor point get a stable spread so one Bé Da
- * does not cover the next. Two or three stay on one row. Four or more use two
- * staggered rows: the back row is 0.08 above the anchor, the front row is 0.03
- * below it and half a step to the side, so back faces sit in the gaps.
- * A point that has already moved stays put. Every result stays inside the floor.
+ * Feet as they are drawn. Members still on the server spawn stand on the room
+ * slots, Bạn on the self slot. Members who walked onto one point stand side by
+ * side. Anyone alone stays put. Every result stays inside the floor.
  */
-export type SpaSpreadOptions = { landscape?: boolean; selfId?: string | null };
-
-function landscapeNorm(slot: (typeof SPA_SEATS_LANDSCAPE)[number]): { x: number; y: number; foot: number } {
-  return {
-    x: slot.x / SPA_LANDSCAPE_WIDTH,
-    y: Math.min(0.99, (slot.y + SPA_LANDSCAPE_NAME_DROP) / SPA_LANDSCAPE_HEIGHT),
-    foot: slot.w / SPA_LANDSCAPE_WIDTH,
-  };
-}
-
-function clampLandscape(point: { x: number; y: number }): { x: number; y: number } {
-  return {
-    x: clamp(point.x, SPA_LANDSCAPE_BOUNDS.minX, SPA_LANDSCAPE_BOUNDS.maxX),
-    y: clamp(point.y, SPA_LANDSCAPE_BOUNDS.minY, SPA_LANDSCAPE_BOUNDS.maxY),
-  };
-}
-
-/** Stacked members, and anyone still on the shared spawn, stand on the landscape slots. */
-function spreadLandscapeFeet(
-  groups: { anchor: { x: number; y: number }; members: { id: string; x: number; y: number }[] }[],
-  selfId: string | null,
-): Map<string, { x: number; y: number; foot?: number }> {
-  const out = new Map<string, { x: number; y: number; foot?: number }>();
-  const waiting: string[] = [];
-  for (const group of groups) {
-    const stacked = group.members.length >= 2 || Math.hypot(group.anchor.x - 0.5, group.anchor.y - 0.7) < 0.03;
-    if (!stacked) {
-      for (const person of group.members) out.set(person.id, clampLandscape(person));
-      continue;
-    }
-    waiting.push(...group.members.map((person) => person.id));
-  }
-  const selfSlot = landscapeNorm(SPA_SEATS_LANDSCAPE.find((slot) => slot.id === SPA_LANDSCAPE_SELF_SLOT)!);
-  const rest = SPA_SEATS_LANDSCAPE.filter((slot) => slot.id !== SPA_LANDSCAPE_SELF_SLOT)
-    .slice()
-    .sort((a, b) => a.x - b.x)
-    .map(landscapeNorm);
-  let index = 0;
-  for (const id of waiting) {
-    if (id === selfId) {
-      out.set(id, selfSlot);
-      continue;
-    }
-    out.set(id, rest[index] ?? selfSlot);
-    index += 1;
-  }
-  return out;
-}
-
 export function spreadSpaFeet(
   people: readonly { id: string; x: number; y: number }[],
   options: SpaSpreadOptions = {},
-): Map<string, { x: number; y: number; foot?: number }> {
+): Map<string, { x: number; y: number }> {
   const sorted = [...people].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const groups: { anchor: { x: number; y: number }; members: typeof sorted }[] = [];
   for (const person of sorted) {
@@ -1054,120 +765,27 @@ export function spreadSpaFeet(
     if (group) group.members.push(person);
     else groups.push({ anchor: { x: person.x, y: person.y }, members: [person] });
   }
-  if (options.landscape) return spreadLandscapeFeet(groups, options.selfId ?? null);
-  const out = new Map<string, { x: number; y: number; foot?: number }>();
-  const span = SPA_BOUNDS.maxX - SPA_BOUNDS.minX;
+  const out = new Map<string, { x: number; y: number }>();
+  let seat = 0;
   for (const group of groups) {
-    if (group.members.length < 2) {
-      const only = group.members[0]!;
-      out.set(only.id, { x: only.x, y: only.y });
+    if (Math.hypot(group.anchor.x - SPA_SERVER_SPAWN.x, group.anchor.y - SPA_SERVER_SPAWN.y) < 0.002) {
+      for (const person of group.members) {
+        const next = person.id === options.selfId ? undefined : SPA_SEATS[seat++];
+        out.set(person.id, next ? { x: next.x / 100, y: next.y / 100 } : { ...SPA_DEFAULT_SPAWN });
+      }
       continue;
     }
     const count = group.members.length;
-    if (count < 4) {
-      const step = Math.min(0.12, span / count);
-      group.members.forEach((person, index) => {
-        const shift = (index - (count - 1) / 2) * step;
-        const lift = index % 2 === 0 ? -0.03 : 0.025;
-        out.set(person.id, clampSpaPoint({ x: group.anchor.x + shift, y: group.anchor.y + lift }));
-      });
-      continue;
-    }
-    const perRow = Math.ceil(count / 2);
-    // 0.20 clears the front-row heads, including Bạn at 1.24×, and stays inside the floor.
-    const backY = clamp(group.anchor.y - 0.20, SPA_BOUNDS.minY, SPA_BOUNDS.maxY);
-    const frontY = clamp(group.anchor.y + 0.03, SPA_BOUNDS.minY, SPA_BOUNDS.maxY);
-    const slots = [
-      ...portraitLine(perRow).map((x) => ({ x, y: backY })),
-      ...portraitLine(count - perRow).map((x) => ({ x, y: frontY })),
-    ];
-    const members = [...group.members];
-    const selfAt = options.selfId ? members.findIndex((person) => person.id === options.selfId) : -1;
-    if (selfAt >= 0) {
-      const self = members.splice(selfAt, 1)[0]!;
-      let frontSlot = perRow;
-      let nearest = Infinity;
-      for (let index = perRow; index < slots.length; index += 1) {
-        const distance = Math.abs(slots[index]!.x - 0.5);
-        if (distance < nearest) {
-          nearest = distance;
-          frontSlot = index;
-        }
-      }
-      const seated: ({ id: string } | undefined)[] = new Array(slots.length);
-      seated[frontSlot] = self;
-      let cursor = 0;
-      for (const person of members) {
-        while (seated[cursor]) cursor += 1;
-        seated[cursor] = person;
-        cursor += 1;
-      }
-      seated.forEach((person, index) => {
-        if (person) out.set(person.id, slots[index]!);
-      });
-    } else {
-      members.forEach((person, index) => {
-        const slot = slots[index];
-        if (slot) out.set(person.id, slot);
-      });
-    }
+    group.members.forEach((person, index) => {
+      const shift = (index - (count - 1) / 2) * SPA_STACK_STEP;
+      out.set(person.id, clampPoint({ x: person.x + shift, y: person.y }, SPA_BOUNDS));
+    });
   }
   return out;
 }
 
-/** Even feet from the left safe edge to the right safe edge. One person stands in the middle. */
-function portraitLine(count: number): number[] {
-  if (count <= 1) return [(SPA_BOUNDS.minX + SPA_BOUNDS.maxX) / 2];
-  const step = (SPA_BOUNDS.maxX - SPA_BOUNDS.minX) / (count - 1);
-  return Array.from({ length: count }, (_, index) => SPA_BOUNDS.minX + index * step);
-}
-
-/** Widest a 12px name pill may be before it runs into the next person on the same row. */
+/** Widest a 12px name pill may be. */
 export const SPA_TAG_MAX_PX = 152;
-const SPA_TAG_ROW_EPS = 0.03;
-const SPA_TAG_GAP_PX = 6;
-
-export type SpaPillBox = {
-  id: string;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-  maxWidth: number;
-};
-
-/**
- * Maximum on-screen rect of each name pill. Width is the gap to the nearest
- * person on the same row, capped at 9.5rem, so two pills cannot meet.
- * `top`/`bottom` use a 22px pill whose bottom sits on the foot anchor.
- */
-export function spaNamePillBoxes(
-  people: readonly { id: string; x: number; y: number }[],
-  plateWidth: number,
-  plateHeight: number,
-): SpaPillBox[] {
-  const width = Number.isFinite(plateWidth) ? Math.max(0, plateWidth) : 0;
-  const height = Number.isFinite(plateHeight) ? Math.max(0, plateHeight) : 0;
-  const pillHeight = 22;
-  return people.map((person) => {
-    let budget = SPA_TAG_MAX_PX;
-    for (const other of people) {
-      if (other.id === person.id || Math.abs(other.y - person.y) >= SPA_TAG_ROW_EPS) continue;
-      const distance = Math.abs(other.x - person.x) * width;
-      budget = Math.min(budget, Math.max(0, distance - SPA_TAG_GAP_PX));
-    }
-    const center = person.x * width;
-    const bottom = person.y * height;
-    return {
-      id: person.id,
-      left: center - budget / 2,
-      right: center + budget / 2,
-      top: bottom - pillHeight,
-      bottom,
-      maxWidth: budget,
-    };
-  });
-}
 
 export type SpaNameLabel = {
   id: string;
@@ -1348,20 +966,23 @@ export function seatGuests(
   selfId: string | null,
   hidden: ReadonlySet<string>,
   poses: Readonly<Record<string, GamePose | null | undefined>> = {},
-  landscape = false,
 ): SpaGuest[] {
   const others = people.filter((person) => person.id !== selfId && !hidden.has(person.id));
   others.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const spots = spreadSpaFeet(
     people.filter((person) => person.placed !== false).map((person) => ({ id: person.id, x: person.x, y: person.y })),
-    { landscape, selfId },
+    { selfId },
+  );
+  const taken = [...spots.values()];
+  const free = SPA_SEATS.filter(
+    (seat) => !taken.some((spot) => Math.hypot(spot.x - seat.x / 100, spot.y - seat.y / 100) < SPA_STACK_EPS),
   );
   const guests: SpaGuest[] = [];
   let seatIndex = 0;
   for (const person of others) {
     const look = lobbyLook(person.outfit, person.hair, person.accessory);
     const standing = person.placed !== false;
-    const seat = standing ? null : SPA_SEATS[seatIndex] ?? null;
+    const seat = standing ? null : free[seatIndex] ?? null;
     if (!standing) seatIndex += 1;
     if (!standing && !seat) continue;
     guests.push({
@@ -1370,7 +991,6 @@ export function seatGuests(
       seat: seat?.id ?? null,
       x: standing ? spots.get(person.id)?.x ?? person.x : null,
       y: standing ? spots.get(person.id)?.y ?? person.y : null,
-      ...(standing && spots.get(person.id)?.foot != null ? { foot: spots.get(person.id)?.foot } : {}),
       facing: person.facing,
       outfit: look.outfit,
       hair: look.hair,

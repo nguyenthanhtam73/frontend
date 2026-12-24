@@ -5802,7 +5802,7 @@ html.dark .beda-spa-room-bg {
 
 .beda-spa {
   /* Room-relative figure width on the walk layer (cqw of .beda-spa-floor). */
-  --beda-spa-friend: 24cqw;
+  --beda-spa-friend: 11cqw;
   /* Pill row (~48px) + breathing room above the nav quest badge. */
   --beda-spa-bar-strip: 76px;
   --beda-spa-nav-badge-clear: 22px;
@@ -5810,46 +5810,9 @@ html.dark .beda-spa-room-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* Matte gutter when the plate is narrower than the frame (iPad pullback). */
   background-color: #f4e8e2;
   color: #3c2a30;
   touch-action: none;
-}
-
-/* Blurred room fill only on full-bleed phone; wide viewports use a solid matte gutter. */
-.beda-spa::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: -10%;
-  background-color: #f4e8e2;
-  background-image: url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802");
-  background-image: image-set(
-    url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802") 1x,
-    url("/mascot/rooms/spa-room@2x.webp?v=5&h=9435973f95") 2x
-  );
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-  filter: blur(26px);
-  transform: scale(1.08);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-@media (min-width: 640px) {
-  .beda-spa::before {
-    content: none;
-  }
-
-  .beda-spa-view {
-    filter: drop-shadow(0 8px 28px rgba(58, 42, 48, 0.12)) drop-shadow(0 0 0 1px rgba(58, 42, 48, 0.06));
-  }
-
-  html.dark .beda-spa-view,
-  html:not(.light) .beda-spa-view {
-    filter: drop-shadow(0 10px 32px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 0 1px rgba(255, 255, 255, 0.05));
-  }
 }
 
 .beda-room-entry {
@@ -5862,10 +5825,10 @@ html.dark .beda-spa-room-bg {
   justify-content: center;
   gap: 16px;
   padding: 24px;
-  background: #f6d5e6 url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802") center / contain no-repeat;
+  background: #f6d5e6 url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658") center / cover no-repeat;
   background-image: image-set(
-    url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802") 1x,
-    url("/mascot/rooms/spa-room@2x.webp?v=5&h=9435973f95") 2x
+    url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658") 1x,
+    url("/mascot/rooms/spa-room-landscape@2x.webp?v=5&h=8295fddc4c") 2x
   );
   text-align: center;
 }
@@ -5997,32 +5960,26 @@ html.dark .beda-room-entry {
 .beda-spa-room-bg {
   position: absolute;
   z-index: 0;
-  top: 0;
-  right: 0;
-  left: 0;
-  bottom: calc(-1 * var(--beda-dock-floor-fill, 0px));
-  height: calc(100% + var(--beda-dock-floor-fill, 0px));
-  background-color: transparent;
-  background-image: url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802");
+  inset: 0;
+  background-image: url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658");
   background-image: image-set(
-    url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802") 1x,
-    url("/mascot/rooms/spa-room@2x.webp?v=5&h=9435973f95") 2x
+    url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658") 1x,
+    url("/mascot/rooms/spa-room-landscape@2x.webp?v=5&h=8295fddc4c") 2x
   );
   background-repeat: no-repeat;
-  background-position: center bottom;
+  /* The view is always 1600×1000, so this never stretches the art. */
   background-size: 100% 100%;
   pointer-events: none;
 }
 
+/* The world is larger than the frame; the camera moves it. */
 .beda-spa-view {
   position: absolute;
   z-index: 1;
   left: 0;
   top: 0;
-  right: 0;
-  bottom: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   transform-origin: 0 0;
   will-change: transform;
   background: transparent;
@@ -6218,12 +6175,6 @@ html.dark .beda-room-entry {
   background: linear-gradient(#f0a07a, #d98462);
 }
 
-.beda-spa-stage {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-}
-
 /* Feet use the whole plate, so y 0.46–0.70 is the floor of the picture. */
 .beda-spa-floor {
   position: absolute;
@@ -6333,36 +6284,6 @@ html.dark .beda-room-entry {
     repeating-linear-gradient(90deg, transparent 0 7px, rgba(70, 120, 40, 0.2) 7px 9px),
     linear-gradient(#dff7a0, #6eaf45);
   box-shadow: inset 0 -3px 0 rgba(60, 110, 30, 0.25);
-}
-
-.beda-spa-open {
-  position: absolute;
-  width: 36px;
-  height: 36px;
-  border: 4px solid rgba(255, 255, 255, 0.95);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0 30%, transparent 31%);
-  box-shadow: 0 4px 0 rgba(120, 170, 160, 0.25);
-  transform: translate(-50%, -50%);
-}
-
-.beda-spa-open.is-far {
-  width: 22px;
-  height: 22px;
-  border-width: 3px;
-  opacity: 0.8;
-}
-
-.beda-spa-open::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  transform: translate(-50%, -50%);
 }
 
 .beda-spa-person {
@@ -7276,10 +7197,6 @@ html.dark .beda-spa-art::after {
   box-shadow: 0 4px 0 #1d6e62;
 }
 
-.beda-spa-open {
-  display: none;
-}
-
 .beda-one-room {
   flex-basis: 100%;
   border-radius: 18px;
@@ -7433,15 +7350,6 @@ html.dark .beda-spa-art::after {
 
 .beda-room-bar::-webkit-scrollbar {
   display: none;
-}
-
-.beda-spa.is-landscape::before,
-.beda-spa.is-landscape .beda-spa-room-bg {
-  background-image: url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658");
-  background-image: image-set(
-    url("/mascot/rooms/spa-room-landscape.webp?v=5&h=cd2b64e658") 1x,
-    url("/mascot/rooms/spa-room-landscape@2x.webp?v=5&h=8295fddc4c") 2x
-  );
 }
 
 .beda-room-dock {
@@ -7907,9 +7815,10 @@ html.dark .beda-spa-art::after {
 .beda-spa-floor .beda-tree-spot {
   position: absolute;
   left: 50%;
-  top: 68%;
+  /* SPA_TREE_FOOT_Y */
+  top: 73.5%;
   bottom: auto;
-  width: 26cqw;
+  width: 11cqw;
   max-width: 220px;
   height: auto;
   transform: translate(-50%, -100%);
@@ -7974,22 +7883,9 @@ html.dark .beda-spa-art::after {
   border-radius: 12px;
 }
 
-.beda-tree-status[data-spa-phone="1"] {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
 .beda-tree-status[data-hidden="1"] {
   visibility: hidden;
   pointer-events: none;
-}
-
-.beda-spa > .beda-tree-status[data-spa-phone="1"] {
-  margin-left: 0;
-  translate: none;
-  right: auto;
-  bottom: auto;
-  max-width: none;
 }
 
 .beda-spa-floor .beda-tree-spot > .beda-tree-status {
@@ -8000,10 +7896,6 @@ html.dark .beda-spa-art::after {
   margin-right: 0;
   max-width: min(38cqi, 190px);
   z-index: 12;
-}
-
-.beda-spa-floor .beda-tree-spot > .beda-tree-status[data-side="left"] {
-  /* Placement comes from inline styles in the spa camera loop. */
 }
 
 .beda-invite-toast {
@@ -9325,12 +9217,14 @@ html.dark .beda-tree-water.is-lock {
   }
 }
 
-.beda-spa.is-landscape .beda-zoom {
-  right: 20px;
-}
+@media (min-aspect-ratio: 6 / 5) {
+  .beda-spa .beda-zoom {
+    right: 20px;
+  }
 
-.beda-spa.is-landscape .beda-spa-head {
-  padding-right: 20px;
+  .beda-spa .beda-spa-head {
+    padding-right: 20px;
+  }
 }
 
 /* Shared in-room sheet skeletons (stable frame while data loads). */
@@ -9553,22 +9447,19 @@ html.dark .beda-sheet-skeleton-tile {
   flex-direction: column;
 }
 
-.beda-spa.is-landscape .beda-tree-chip {
-  left: 50%;
-  right: auto;
-  bottom: calc(var(--beda-nav-reserve, 120px) + 56px);
-  width: min(320px, calc(100% - 32px));
-  max-width: calc(100% - 32px);
-  transform: translateX(-50%);
-}
+@media (min-aspect-ratio: 6 / 5) {
+  .beda-spa .beda-tree-chip {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--beda-nav-reserve, 120px) + 56px);
+    width: min(320px, calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    transform: translateX(-50%);
+  }
 
-.beda-spa.is-landscape .beda-tree-card {
-  width: min(520px, calc(100% - 32px));
-}
-
-.beda-spa.is-landscape .beda-spa-floor .beda-tree-spot {
-  left: 50%;
-  top: 62%;
+  .beda-spa .beda-tree-card {
+    width: min(520px, calc(100% - 32px));
+  }
 }
 
 /* Virtual thumbstick — bottom-left, frosted; hides when friend card is open. */

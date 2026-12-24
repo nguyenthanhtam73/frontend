@@ -40,7 +40,6 @@ import {
   spaRoomOnlineCount,
   spaFootScale,
   spaStackZ,
-  type SpaPlateFit,
   type RoomClock,
   type SpaBoardRow,
   type SpaGuest,
@@ -56,10 +55,8 @@ export type SpaRoomState = {
   cap: number;
   guests: readonly SpaGuest[];
   notice: SpaNotice;
-  /** My last server position, when the room has sent one. `foot` is the landscape plate fraction. */
-  you?: { x: number; y: number; foot?: number } | null;
-  /** Wide viewport uses the 1600×1000 plate and its foot slots. */
-  landscape?: boolean;
+  /** My last server position, when the room has sent one. */
+  you?: { x: number; y: number } | null;
   youStreak?: number;
   /** My room nickname, used to mark the «Mày» row. Empty in the sample room. */
   youNickname?: string;
@@ -238,7 +235,6 @@ export function BeDaSpaRoom({
   const stageRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [barOverflow, setBarOverflow] = useState(false);
-  const [stageLandscape, setStageLandscape] = useState(room.landscape === true);
   useEffect(() => {
     const el = barRef.current;
     if (!el) return;
@@ -255,35 +251,32 @@ export function BeDaSpaRoom({
       observer.disconnect();
       el.removeEventListener("scroll", check);
     };
-  }, [together?.visible, room.entry, room.landscape]);
-  const onPlateFit = useCallback((fit: SpaPlateFit) => {
-    setStageLandscape(fit.landscape);
-  }, []);
-  const placed = room.guests.filter(
-    (guest): guest is SpaGuest & { x: number; y: number } => guest.x != null && guest.y != null,
-  );
+  }, [together?.visible, room.entry]);
+  // Members the server has not placed yet wait on their room slot.
+  const standing = room.guests.map((guest) => {
+    const seat = SPA_SEATS.find((item) => item.id === guest.seat) ?? SPA_SEATS[0]!;
+    return { ...guest, x: guest.x ?? seat.x / 100, y: guest.y ?? seat.y / 100 };
+  });
   const cap = room.cap || SPA_ROOM_CAP;
   const count = Math.min(cap, Math.max(0, room.count));
   const showYou = room.notice !== "full";
   const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
   const spawnPulse = useBedaSpawnPulse([
-    ...placed.map((guest) => guest.id),
+    ...standing.map((guest) => guest.id),
     ...(showYou ? (["you"] as const) : []),
   ]);
   const motion = useSpaMotion({
     frameRef,
     viewRef,
     stageRef,
-    guests: placed.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, facing: guest.facing })),
+    guests: standing.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, facing: guest.facing })),
     you: room.you ?? null,
     onWalk,
     stickRef: stickDrive,
     enabled: entryPhase !== "loading" && entryPhase !== "error",
-    onPlateFit,
   });
   const youStreak = room.youStreak ?? 0;
   const youTagName = spaCharacterLabel(room.youNickname ?? "");
-  const takenSeats = new Set(room.guests.map((guest) => guest.seat).filter((seat) => seat != null));
   const notice =
     room.notice === "full"
       ? t("game.spaFull")
@@ -399,8 +392,8 @@ export function BeDaSpaRoom({
   }
 
   return (
-    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag} spaLandscape={stageLandscape}>
-    <div ref={frameRef} className={stageLandscape ? "beda-spa is-landscape" : "beda-spa"} data-testid="beda-spa" onClick={onBackground}>
+    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
+    <div ref={frameRef} className="beda-spa" data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
         <BeDaFriendCard
           nickname={selectedGuest.nickname}
@@ -421,64 +414,24 @@ export function BeDaSpaRoom({
       <div ref={viewRef} className="beda-spa-view">
         <div className="beda-spa-room-bg" aria-hidden />
         {showActors ? <BeDaActorLayer /> : null}
-      <div className="beda-spa-stage">
-        {stageLandscape
-          ? null
-          : SPA_SEATS.map((seat) =>
-              takenSeats.has(seat.id) ? null : (
-                <i
-                  key={seat.id}
-                  className={seat.id === "back" ? "beda-spa-open is-far" : "beda-spa-open"}
-                  data-testid={`beda-spa-open-${seat.id}`}
-                  style={{ left: `${seat.x}%`, top: `${seat.y}%` }}
-                />
-              ),
-            )}
-        {room.guests.map((guest) => {
-          const x = guest.x;
-          const y = guest.y;
-          if (x != null && y != null) return null;
-          const seat = SPA_SEATS.find((item) => item.id === guest.seat) ?? null;
-          return (
-            <SpaPerson
-              key={guest.id}
-              guest={guest}
-              locale={locale}
-              selected={guest.id === selectedId}
-              seatX={seat?.x ?? 50}
-              seatY={seat?.y ?? 70}
-              scale={seat?.scale ?? 1}
-              standing={false}
-              onSelect={onSelect}
-            />
-          );
-        })}
-      </div>
       <div ref={stageRef} className="beda-spa-floor" data-testid="beda-spa-floor">
         <RoomTreePlant />
-        {room.guests.map((guest) => {
-          const x = guest.x;
-          const y = guest.y;
-          if (x == null || y == null) return null;
-          return (
-            <SpaPerson
-              key={guest.id}
-              guest={guest}
-              locale={locale}
-              selected={guest.id === selectedId}
-              seatX={x * 100}
-              seatY={y * 100}
-              scale={spaFootScale(y)}
-              standing
-              spawning={spawnPulse.has(guest.id)}
-              onSelect={(id) => {
-                seenSelect.current = id;
-                onSelect(id);
-                armReveal(id);
-              }}
-            />
-          );
-        })}
+        {standing.map((guest) => (
+          <SpaPerson
+            key={guest.id}
+            guest={guest}
+            locale={locale}
+            selected={guest.id === selectedId}
+            y={guest.y}
+            scale={spaFootScale(guest.y)}
+            spawning={spawnPulse.has(guest.id)}
+            onSelect={(id) => {
+              seenSelect.current = id;
+              onSelect(id);
+              armReveal(id);
+            }}
+          />
+        ))}
         {showYou ? (
           <div
             className={
@@ -533,24 +486,21 @@ export function BeDaSpaRoom({
         data-revealed={shownGuest ?? ""}
         data-fading={labelFading ? "1" : "0"}
       >
-        {room.guests.map((guest) => {
-          if (guest.x == null || guest.y == null) return null;
-          return (
-            <button
-              key={guest.id}
-              type="button"
-              className="beda-spa-label"
-              data-label-for={guest.id}
-              onClick={() => {
-                seenSelect.current = guest.id;
-                onSelect(guest.id);
-                armReveal(guest.id);
-              }}
-            >
-              <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
-            </button>
-          );
-        })}
+        {standing.map((guest) => (
+          <button
+            key={guest.id}
+            type="button"
+            className="beda-spa-label"
+            data-label-for={guest.id}
+            onClick={() => {
+              seenSelect.current = guest.id;
+              onSelect(guest.id);
+              armReveal(guest.id);
+            }}
+          >
+            <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
+          </button>
+        ))}
         {showYou && youTagName ? (
           <div className="beda-spa-label" data-label-for="you">
             <NamePill nickname={youTagName} streak={youStreak} mine />
@@ -772,20 +722,16 @@ function SpaPerson({
   guest,
   locale,
   selected,
-  seatX,
-  seatY,
+  y,
   scale,
-  standing,
   spawning,
   onSelect,
 }: {
   guest: SpaGuest;
   locale: string;
   selected: boolean;
-  seatX: number;
-  seatY: number;
+  y: number;
   scale: number;
-  standing: boolean;
   spawning?: boolean;
   onSelect: (id: string) => void;
 }) {
@@ -796,19 +742,13 @@ function SpaPerson({
   const dress = gameDress({ outfit: guest.outfit, hair: guest.hair, clip: guest.clip }, guest.pose);
   return (
     <div
-      className={
-        standing
-          ? selected
-            ? spawning
-              ? "beda-spa-person beda-pose is-selected beda-spawn-active"
-              : "beda-spa-person beda-pose is-selected"
-            : spawning
-              ? "beda-spa-person beda-pose beda-spawn-active"
-              : "beda-spa-person beda-pose"
-          : selected
-            ? "beda-spa-person is-selected"
-            : "beda-spa-person"
-      }
+      className={[
+        "beda-spa-person beda-pose",
+        selected ? "is-selected" : "",
+        spawning ? "beda-spawn-active" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-sample={guest.sample ? "true" : "false"}
       data-friend-id={guest.id}
       data-actor=""
@@ -817,19 +757,10 @@ function SpaPerson({
       data-pose={guest.pose ?? ""}
       data-art={lookArt(view, { outfit: guest.outfit, hair: guest.hair, clip: guest.clip }, true).join(" ")}
       data-testid={`beda-spa-guest-${guest.id}`}
-      style={
-        standing
-          ? {
-              zIndex: spaStackZ(seatY / 100),
-              ["--scale" as string]: String(scale),
-            }
-          : {
-              left: `${seatX}%`,
-              top: `${seatY}%`,
-              zIndex: 10 + Math.round(seatY),
-              ["--scale" as string]: String(scale),
-            }
-      }
+      style={{
+        zIndex: spaStackZ(y),
+        ["--scale" as string]: String(scale),
+      }}
     >
       <button type="button" className="beda-spa-hit" onClick={() => onSelect(guest.id)}>
         <span className="beda-spa-art">
@@ -848,11 +779,7 @@ function SpaPerson({
             {guest.pose === "cheer" ? t("game.cheerBubble") : t("game.pokeBubble")}
           </span>
         ) : null}
-        {standing ? (
-          <span className="beda-name-slot" aria-hidden />
-        ) : (
-          <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
-        )}
+        <span className="beda-name-slot" aria-hidden />
       </button>
     </div>
   );

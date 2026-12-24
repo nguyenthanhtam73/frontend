@@ -62,7 +62,7 @@ function base(extra: Partial<RoomTree> = {}): RoomTree {
   };
 }
 
-function shotPanel(scene: string, ms: number | null): RoomTreePanel {
+export function shotPanel(scene: string, ms: number | null): RoomTreePanel {
   const idle = {
     visible: true,
     before: null,
@@ -215,7 +215,7 @@ function ClosetShot() {
   );
 }
 
-const barTogether: RoomTogether = {
+export const barTogether: RoomTogether = {
   visible: true,
   loading: false,
   quest: null,
@@ -288,7 +288,6 @@ const BOARD_GUESTS: SpaGuest[] = [
 export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | "dark" }) {
   const [scene, setScene] = useState("stage1");
   const [ms, setMs] = useState<number | null>(null);
-  const [landscape, setLandscape] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [daysLeft, setDaysLeft] = useState<number | null>(6);
   const [board, setBoard] = useState<"" | "2" | "8">("");
@@ -335,11 +334,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
     }
     const raw = params.get("ms");
     setMs(raw == null ? null : Number(raw));
-    const media = window.matchMedia("(min-aspect-ratio: 1.2)");
-    const apply = () => setLandscape(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
   }, []);
 
   useLayoutEffect(() => {
@@ -434,7 +428,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
           notice: null,
           daysLeft,
           name: "Phòng bạn bè",
-          landscape,
           onlineCount: 3,
         }}
         onSelect={() => undefined}

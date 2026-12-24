@@ -47,48 +47,45 @@ import {
   spaRoomGuests,
   spaRoomOnlineCount,
   spaRoomProblem,
-  coverSpaPlate,
   domImagePaintRect,
   spaTreePotPaintRect,
-  fitSpaPlate,
   SPA_DEFAULT_SPAWN,
-  spaMinScale,
-  spaDefaultScale,
-  SPA_STAGE_PULLBACK,
-  spaStagePullback,
   spaCharacterLabel,
   wirePersonLabel,
-  spaBottomAlignedY,
-  spaPlateFramedY,
-  SPA_DEFAULT_FRAME_PAD,
-  spaStageLandscape,
-  spaStagePlate,
   SPA_TREE_FOOT_Y,
-  SPA_TREE_FOOT_Y_LANDSCAPE,
-  spaTreeFootY,
   shouldCopyInviteLink,
   spaFootScale,
-  spaNamePillBoxes,
   placeSpaNameLabels,
   shownNameLabelIds,
   SPA_LABEL_FADE_MS,
   SPA_LABEL_MAX_DROP,
   SPA_LABEL_MAX_NUDGE,
   SPA_LABEL_REVEAL_MS,
-  SPA_LANDSCAPE_BOUNDS,
   SPA_LANDSCAPE_HEIGHT,
-  SPA_LANDSCAPE_SELF_SLOT,
   SPA_LANDSCAPE_WIDTH,
-  SPA_PLATE_HEIGHT,
-  SPA_PLATE_WIDTH,
-  SPA_SEATS_LANDSCAPE,
+  coverSpaRoom,
+  spaCameraTarget,
+  spaFloorMaxY,
+  SPA_NAME_ROOM_PX,
+  SPA_SELF_SLOT,
+  SPA_SLOTS,
   spaMembershipChanged,
   spaStackZ,
   spreadSpaFeet,
   zaloShareUrl,
 } from "@/lib/mascot/game/spa-room";
 import { mergeSpaRoomCodes, readSpaRoom } from "@/lib/mascot/game/spa-room-api";
-import { SPA_BOUNDS } from "@/lib/mascot/game/walk";
+import { ellipseContains, SPA_BOUNDS, SPA_TREE } from "@/lib/mascot/game/walk";
+
+/** Frame sizes with the pill row's top edge, as measured in the room. */
+function room(viewW: number, viewH: number, floorBottom: number) {
+  const size = coverSpaRoom(viewW, viewH, viewH - floorBottom);
+  return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom };
+}
+
+const PHONE = room(390, 844, 656);
+const IPAD = room(820, 1180, 972);
+const DESKTOP = room(1440, 900, 692);
 
 const SELF = "k3m8p2q9w4xn";
 const OTHER = "a9b8c7d6e5f4";
@@ -155,116 +152,51 @@ describe("spa character labels", () => {
 });
 
 describe("spa join spots", () => {
-  it("stands stacked members apart inside the floor and leaves a walk alone", () => {
+  const slot = (id: string) => {
+    const found = SPA_SLOTS.find((item) => item.id === id)!;
+    return { x: found.x / SPA_LANDSCAPE_WIDTH, y: found.y / SPA_LANDSCAPE_HEIGHT };
+  };
+
+  it("stands newcomers on the room slots and leaves a walk alone", () => {
     const you = "k3m8p2q9w4xn";
     const friend = "a9b8c7d6e5h4";
     const stacked = [
       { id: you, x: 0.5, y: 0.7 },
       { id: friend, x: 0.5, y: 0.7 },
     ];
-    const once = spreadSpaFeet(stacked);
-    const again = spreadSpaFeet([...stacked].reverse());
-    const mine = once.get(you)!;
-    const theirs = once.get(friend)!;
-    assert.ok(Math.hypot(mine.x - theirs.x, mine.y - theirs.y) > 0.08);
-    assert.deepEqual(mine, again.get(you));
-    assert.deepEqual(theirs, again.get(friend));
-    for (const spot of [mine, theirs]) {
-      assert.ok(spot.x >= SPA_BOUNDS.minX && spot.x <= SPA_BOUNDS.maxX);
-      assert.ok(spot.y >= SPA_BOUNDS.minY && spot.y <= SPA_BOUNDS.maxY);
-    }
+    const once = spreadSpaFeet(stacked, { selfId: you });
+    const again = spreadSpaFeet([...stacked].reverse(), { selfId: you });
+    assert.deepEqual(once.get(you), slot(SPA_SELF_SLOT));
+    assert.deepEqual(once.get(friend), slot("front-2"));
+    assert.deepEqual(once.get(you), again.get(you));
+    assert.deepEqual(once.get(friend), again.get(friend));
     const walked = spreadSpaFeet([
-      { id: you, x: 0.22, y: 0.55 },
-      { id: friend, x: 0.8, y: 0.62 },
+      { id: you, x: 0.22, y: 0.7 },
+      { id: friend, x: 0.8, y: 0.72 },
     ]);
-    assert.deepEqual(walked.get(you), { x: 0.22, y: 0.55 });
-    assert.deepEqual(walked.get(friend), { x: 0.8, y: 0.62 });
+    assert.deepEqual(walked.get(you), { x: 0.22, y: 0.7 });
+    assert.deepEqual(walked.get(friend), { x: 0.8, y: 0.72 });
   });
 
-  it("keeps two and three members on one row", () => {
-    for (const count of [2, 3]) {
-      const people = Array.from({ length: count }, (_, index) => ({
-        id: `p${index}`,
-        x: 0.5,
-        y: 0.7,
-      }));
-      const spots = [...spreadSpaFeet(people).values()];
-      const ys = new Set(spots.map((spot) => Number(spot.y.toFixed(3))));
-      assert.equal(ys.has(Number((0.7 - 0.08).toFixed(3))), false);
-      for (const spot of spots) {
-        assert.ok(Math.abs(spot.y - 0.7) < 0.05);
-        assert.ok(spot.x >= SPA_BOUNDS.minX && spot.x <= SPA_BOUNDS.maxX);
-      }
+  it("stands members who walked onto one point side by side, not across the room", () => {
+    const spots = [
+      ...spreadSpaFeet([
+        { id: "p0", x: 0.3, y: 0.72 },
+        { id: "p1", x: 0.3, y: 0.72 },
+      ]).values(),
+    ];
+    assert.ok(Math.abs(spots[0]!.x - spots[1]!.x) > 0.08);
+    for (const spot of spots) {
+      assert.equal(spot.y, 0.72);
+      assert.ok(Math.abs(spot.x - 0.3) < 0.06);
     }
   });
 
-  it("staggers four, six, and eight members into two rows across the safe floor", () => {
-    const line = (count: number) => {
-      if (count <= 1) return [(SPA_BOUNDS.minX + SPA_BOUNDS.maxX) / 2];
-      const step = (SPA_BOUNDS.maxX - SPA_BOUNDS.minX) / (count - 1);
-      return Array.from({ length: count }, (_, index) => SPA_BOUNDS.minX + index * step);
-    };
-    for (const count of [4, 6, 8]) {
-      const people = Array.from({ length: count }, (_, index) => ({
-        id: `m${String(index).padStart(2, "0")}`,
-        x: 0.5,
-        y: 0.7,
-      }));
-      const spots = spreadSpaFeet(people);
-      const again = spreadSpaFeet([...people].reverse());
-      const perRow = Math.ceil(count / 2);
-      const xs = [...line(perRow), ...line(count - perRow)];
-      people.forEach((person, index) => {
-        const spot = spots.get(person.id)!;
-        assert.deepEqual(spot, again.get(person.id));
-        const back = index < perRow;
-        const y = back ? Math.max(SPA_BOUNDS.minY, 0.7 - 0.20) : Math.min(SPA_BOUNDS.maxY, 0.7 + 0.03);
-        assert.ok(Math.abs(spot.x - xs[index]!) < 1e-9, `${count} ${person.id} x`);
-        assert.ok(Math.abs(spot.y - y) < 1e-9, `${count} ${person.id} y`);
-      });
-      const frontY = Math.min(SPA_BOUNDS.maxY, 0.7 + 0.03);
-      const backY = Math.max(SPA_BOUNDS.minY, 0.7 - 0.20);
-      assert.ok(spaStackZ(frontY) > spaStackZ(backY));
-      const withSelf = spreadSpaFeet(
-        people.map((person, index) => (index === count - 1 ? { ...person, id: "self" } : person)),
-        { selfId: "self" },
-      );
-      const frontXs = line(count - perRow);
-      const middle = frontXs.reduce((best, x) => (Math.abs(x - 0.5) < Math.abs(best - 0.5) ? x : best), frontXs[0]!);
-      assert.ok(Math.abs((withSelf.get("self")?.x ?? -1) - middle) < 1e-9);
-    }
-  });
-
-  it("keeps portrait name pills from touching at phone and iPad widths", () => {
-    const chrome = 229;
-    const plates = [
-      [360, 780],
-      [390, 844],
-      [820, 1180],
-    ].map(([width, height]) => fitSpaPlate(width!, Math.max(1, height! - chrome)));
-    for (const plate of plates) {
-      for (const count of [4, 5, 6, 7, 8]) {
-        const people = Array.from({ length: count }, (_, index) => ({
-          id: `m${index}`,
-          x: 0.5,
-          y: 0.7,
-        }));
-        const spots = spreadSpaFeet(people, { selfId: "m0" });
-        const boxes = spaNamePillBoxes(
-          people.map((person) => ({ id: person.id, ...spots.get(person.id)! })),
-          plate.width,
-          plate.height,
-        );
-        for (let i = 0; i < boxes.length; i += 1) {
-          for (let j = i + 1; j < boxes.length; j += 1) {
-            const a = boxes[i]!;
-            const b = boxes[j]!;
-            const hit = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-            assert.equal(hit, false, `${plate.width}x${plate.height} ${count} ${a.id} ${b.id}`);
-          }
-        }
-      }
-    }
+  it("gives a full room of eight its own slot each, with Bạn on the self slot", () => {
+    const people = Array.from({ length: 8 }, (_, index) => ({ id: `m${index}`, x: 0.5, y: 0.7 }));
+    const spots = spreadSpaFeet(people, { selfId: "m5" });
+    assert.deepEqual(spots.get("m5"), slot(SPA_SELF_SLOT));
+    assert.equal(new Set([...spots.values()].map((spot) => `${spot.x},${spot.y}`)).size, 8);
   });
 
   it("slides close name pills sideways and hides a pile that still touches", () => {
@@ -341,66 +273,60 @@ describe("spa join spots", () => {
     assert.deepEqual(shownNameLabelIds(apart, "you", "tra-sua"), ["you", "tra-sua", "may-hong", "oc-que"]);
   });
 
-  it("uses the landscape plate only when the free frame is wide", () => {
-    assert.equal(SPA_PLATE_WIDTH, 780);
-    assert.equal(SPA_PLATE_HEIGHT, 1387);
+  it("covers every frame with the wide plate, so no side bars show", () => {
     assert.equal(SPA_LANDSCAPE_WIDTH, 1600);
     assert.equal(SPA_LANDSCAPE_HEIGHT, 1000);
-    const portrait = SPA_PLATE_WIDTH / SPA_PLATE_HEIGHT;
-    const landscape = SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT;
-    for (const [width, height] of [
-      [390, 620],
-      [360, 560],
-      [820, 930],
+    for (const [viewW, viewH] of [
+      [390, 844],
+      [820, 1180],
+      [1180, 820],
+      [1440, 900],
+      [2560, 1080],
+      [360, 640],
     ] as const) {
-      const plate = fitSpaPlate(width, height);
-      assert.equal(plate.landscape, false);
-      assert.ok(Math.abs(plate.width / plate.height - portrait) < 1e-9);
+      const size = coverSpaRoom(viewW, viewH, 210);
+      assert.ok(size.width >= viewW - 1e-6 && size.height >= viewH - 1e-6, `${viewW}x${viewH}`);
+      assert.ok(Math.abs(size.width / size.height - 1.6) < 1e-9);
     }
-    const wide = fitSpaPlate(1024, 500);
-    assert.equal(wide.landscape, true);
-    assert.ok(Math.abs(wide.width / wide.height - landscape) < 1e-9);
-    assert.ok(wide.width <= 1024 && wide.height <= 500 + 1e-6);
-    assert.deepEqual(fitSpaPlate(0, 400), { width: 0, height: 0, landscape: false });
+    assert.deepEqual(coverSpaRoom(390, 844, 188), { width: 844 * 1.6, height: 844 });
+    assert.ok(coverSpaRoom(360, 640, 188).height > 640);
+    assert.deepEqual(coverSpaRoom(0, 400), { width: 0, height: 0 });
   });
 
-  it("zooms out to fit the full plate between header and dock on phone and iPad", () => {
+  it("keeps the front row and its name tags above the pill row", () => {
+    for (const frame of [PHONE, IPAD, DESKTOP, room(360, 640, 452), room(1180, 820, 612)]) {
+      const camera = spaCameraTarget(frame, slot(SPA_SELF_SLOT), 1);
+      for (const item of SPA_SLOTS) {
+        const feet = camera.y + slot(item.id).y * frame.worldH;
+        assert.ok(feet + SPA_NAME_ROOM_PX <= frame.floorBottom + 1, `${frame.viewW} ${item.id}`);
+      }
+      const max = spaFloorMaxY(frame);
+      assert.ok(max >= slot(SPA_SELF_SLOT).y && max <= SPA_BOUNDS.maxY);
+    }
+  });
+
+  it("opens centered on Bạn and never pans past a wall", () => {
+    for (const frame of [PHONE, IPAD]) {
+      const mine = slot(SPA_SELF_SLOT);
+      const camera = spaCameraTarget(frame, mine, 1);
+      assert.ok(Math.abs(camera.x + mine.x * frame.worldW - frame.viewW / 2) < 1e-6);
+      assert.equal(camera.y, 0);
+      assert.equal(spaCameraTarget(frame, { x: 0, y: 0.7 }, 1).x, 0);
+      assert.equal(spaCameraTarget(frame, { x: 1, y: 0.7 }, 1).x, frame.viewW - frame.worldW);
+      assert.equal(spaCameraTarget(frame, { x: 0.5, y: SPA_BOUNDS.minY }, 1).y, 0);
+    }
+  });
+
+  it("follows Bạn up and down only once zoomed in", () => {
+    const high = spaCameraTarget(PHONE, { x: 0.5, y: SPA_BOUNDS.minY }, 2);
+    const low = spaCameraTarget(PHONE, { x: 0.5, y: SPA_BOUNDS.maxY }, 2);
+    assert.ok(high.y > low.y);
+    assert.ok(low.y >= PHONE.viewH - PHONE.worldH * 2);
+  });
+
+  it("measures the painted pot and copies an invite only when sharing failed", () => {
     assert.equal(spaFootScale(0.2), 1);
     assert.equal(spaFootScale(0.95), 1);
-    const availW = 390;
-    const availH = 620;
-    const stage = spaStagePlate(availW, availH);
-    const contained = fitSpaPlate(availW, availH);
-    assert.equal(stage.landscape, false);
-    assert.ok(Math.abs(stage.width - availW) < 0.5);
-    assert.ok(stage.height > availH);
-    assert.ok(contained.width < stage.width);
-    const pad = { top: 0, bottom: 132 };
-    const min = spaMinScale(availW, availH, stage.width, stage.height, pad);
-    assert.ok(min < 1, "phone inset should contain-zoom, not crop the top wall");
-    assert.equal(spaStagePullback(), SPA_STAGE_PULLBACK);
-    const defPhone = spaDefaultScale(availW, availH, stage.width, stage.height, pad);
-    assert.ok(Math.abs(defPhone - min * SPA_STAGE_PULLBACK) < 1e-6);
-    const stagePad = spaStagePlate(820, availH);
-    const minPad = spaMinScale(820, availH, stagePad.width, stagePad.height, pad);
-    const defPad = spaDefaultScale(820, availH, stagePad.width, stagePad.height, pad);
-    assert.ok(minPad < 1);
-    assert.ok(Math.abs(defPad - minPad * SPA_STAGE_PULLBACK) < 1e-6);
-    for (const [viewW, viewH] of [
-      [390, 776],
-      [820, 1112],
-    ] as const) {
-      const plate = spaStagePlate(viewW, viewH - 68);
-      const framePad = SPA_DEFAULT_FRAME_PAD;
-      const scale = spaDefaultScale(viewW, viewH, plate.width, plate.height, framePad);
-      const y = spaPlateFramedY(framePad, viewH, plate.height, scale);
-      const plateTop = y;
-      const plateBottom = y + plate.height * scale;
-      assert.ok(plateTop >= framePad.top - 0.5, `${viewW} top`);
-      assert.ok(plateBottom <= viewH - framePad.bottom + 0.5, `${viewW} bottom`);
-    }
-    const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
-    assert.ok(y < 8);
     const paint = domImagePaintRect({
       getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80, right: 110, bottom: 100 } as DOMRect),
       naturalWidth: 50,
@@ -416,7 +342,6 @@ describe("spa join spots", () => {
     });
     assert.ok(Math.abs(pot.width - 120) < 0.01);
     assert.ok(Math.abs(pot.top - 170) < 0.01);
-    assert.equal(coverSpaPlate(0, 400).width, 0);
     assert.equal(shouldCopyInviteLink(true, null), false);
     assert.equal(shouldCopyInviteLink(false, "AbortError"), false);
     assert.equal(shouldCopyInviteLink(false, null), true);
@@ -438,50 +363,16 @@ describe("spa join spots", () => {
     assert.match(treeSrc, /BedaRoomPopupErrorBoundary/);
   });
 
-  it("picks landscape from the free stage aspect, not a fixed window hint", () => {
-    assert.equal(spaStageLandscape(820, 900), false);
-    assert.equal(spaStageLandscape(900, 600), true);
-    const plate = coverSpaPlate(1024, 500);
-    assert.equal(plate.landscape, true);
-  });
-
-  it("sorts the tree with foot depth and spawns away from the pot", () => {
-    assert.equal(spaTreeFootY(false), SPA_TREE_FOOT_Y);
-    assert.equal(spaTreeFootY(true), SPA_TREE_FOOT_Y_LANDSCAPE);
-    assert.equal(spaStackZ(SPA_TREE_FOOT_Y), 680);
-    assert.equal(spaStackZ(SPA_TREE_FOOT_Y_LANDSCAPE), 620);
-    assert.ok(SPA_DEFAULT_SPAWN.x < 0.5);
-    assert.ok(SPA_DEFAULT_SPAWN.y >= SPA_BOUNDS.minY && SPA_DEFAULT_SPAWN.y <= SPA_BOUNDS.maxY);
-    assert.ok(SPA_DEFAULT_SPAWN.y > SPA_TREE_FOOT_Y + 0.12);
-  });
-
-  it("stands a landscape party on the CapCut slots, with Bạn on front-3", () => {
-    assert.equal(SPA_SEATS_LANDSCAPE.length, 8);
-    const self = "self-beda";
-    const people = [
-      { id: self, x: 0.5, y: 0.7 },
-      ...["f0", "f1", "f2", "f3", "f4"].map((id) => ({ id, x: 0.5, y: 0.7 })),
-    ];
-    const spots = spreadSpaFeet(people, { landscape: true, selfId: self });
-    const mine = spots.get(self)!;
-    assert.equal(mine.x, 875 / 1600);
-    assert.equal(mine.y, Math.min(0.99, (935 + 50) / 1000));
-    assert.equal(mine.foot, 264 / 1600);
-    const feet = [...spots.values()];
-    for (const spot of feet) {
-      assert.ok(spot.x >= SPA_LANDSCAPE_BOUNDS.minX && spot.x <= SPA_LANDSCAPE_BOUNDS.maxX);
-      assert.ok(spot.y <= 0.99);
+  it("keeps the pot in the center aisle and spawns Bạn on the self slot", () => {
+    assert.equal(spaStackZ(SPA_TREE_FOOT_Y), 735);
+    assert.deepEqual(SPA_DEFAULT_SPAWN, slot(SPA_SELF_SLOT));
+    for (const item of SPA_SLOTS) {
+      assert.equal(ellipseContains(slot(item.id), SPA_TREE), false, item.id);
+      assert.ok(Math.abs(item.x - SPA_LANDSCAPE_WIDTH / 2) >= 175, item.id);
     }
-    const walked = spreadSpaFeet(
-      [
-        { id: self, x: 0.4, y: 0.8 },
-        { id: "f0", x: 0.7, y: 0.75 },
-      ],
-      { landscape: true, selfId: self },
-    );
-    assert.equal(walked.get(self)?.foot, undefined);
-    assert.ok(Math.abs((walked.get(self)?.x ?? 0) - 0.4) < 1e-9);
-    assert.equal(SPA_LANDSCAPE_SELF_SLOT, "front-3");
+  });
+
+  it("tells a membership change from a gesture", () => {
     assert.equal(spaMembershipChanged({ upserts: [{ id: "new" }], left: [], events: [] }, new Set(["old"])), true);
     assert.equal(spaMembershipChanged({ upserts: [], left: ["old"], events: [] }, new Set(["old"])), true);
     assert.equal(
@@ -662,33 +553,21 @@ describe("spa room code", () => {
 });
 
 describe("spa room seats", () => {
-  it("keeps every mockup seat on the floor under the shelves, bed, and sofa", () => {
+  it("keeps seven friend seats on the floor, the ones beside Bạn first", () => {
+    assert.equal(SPA_SLOTS.length, 8);
     assert.equal(SPA_SEATS.length, 7);
     for (const seat of SPA_SEATS) {
-      assert.equal(seat.y >= 56, true, seat.id);
-      assert.equal(seat.x >= 8 && seat.x <= 92, true, seat.id);
+      assert.ok(seat.x / 100 >= SPA_BOUNDS.minX && seat.x / 100 <= SPA_BOUNDS.maxX, seat.id);
+      assert.ok(seat.y / 100 >= SPA_BOUNDS.minY && seat.y / 100 <= SPA_BOUNDS.maxY, seat.id);
     }
-    const back = SPA_SEATS.find((seat) => seat.id === "back");
-    const backLeft = SPA_SEATS.find((seat) => seat.id === "back-left");
-    const backRight = SPA_SEATS.find((seat) => seat.id === "back-right");
-    assert.equal(back?.y, 56);
-    assert.equal(backLeft && backLeft.y > 48, true);
-    assert.equal(backRight && backRight.y > 48, true);
-    const right = SPA_SEATS.find((seat) => seat.id === "right");
-    const left = SPA_SEATS.find((seat) => seat.id === "left");
-    assert.equal(right && right.x <= 74 && right.x >= 68, true);
-    assert.equal(left && right && left.x + right.x === 100, true);
-    const frontLeft = SPA_SEATS.find((seat) => seat.id === "front-left");
-    const frontRight = SPA_SEATS.find((seat) => seat.id === "front-right");
-    assert.equal(frontLeft?.x, 30);
-    assert.equal(frontRight?.x, 70);
-    assert.equal(SPA_YOU.x, 50);
-    for (const y of new Set(SPA_SEATS.map((seat) => seat.y))) {
-      const row = SPA_SEATS.filter((seat) => seat.y === y).map((seat) => seat.x).sort((a, b) => a - b);
-      for (let i = 1; i < row.length; i += 1) {
-        assert.equal(row[i]! - row[i - 1]! >= 8, true);
-      }
-    }
+    assert.deepEqual(
+      SPA_SEATS.slice(0, 2).map((seat) => seat.id),
+      ["front-2", "back-3"],
+    );
+    assert.equal(
+      SPA_SEATS.some((seat) => Math.abs(seat.x - SPA_YOU.x) < 1e-9 && Math.abs(seat.y - SPA_YOU.y) < 1e-9),
+      false,
+    );
   });
 
   it("sits the sample friends on the mockup seats and leaves three open", () => {
@@ -699,12 +578,12 @@ describe("spa room seats", () => {
     );
     assert.deepEqual(
       guests.map((guest) => guest.seat),
-      ["back-left", "back-right", "left", "right"],
+      ["front-2", "back-3", "front-4", "back-2"],
     );
     const hidden = sampleSpaGuests(new Set(["tra-sua"]));
     assert.deepEqual(
       hidden.map((guest) => guest.seat),
-      ["back-right", "left", "right"],
+      ["back-3", "front-4", "back-2"],
     );
     assert.equal(spaHeadCount({ live: false, notice: null, serverCount: 0, visibleGuests: 4 }), 5);
     assert.equal(spaHeadCount({ live: false, notice: "missing", serverCount: 0, visibleGuests: 0 }), 1);
@@ -724,7 +603,7 @@ describe("spa room seats", () => {
       [
         { ...person(OTHER, "Mây Hồng"), placed: false },
         person(SELF, "Bé Da 4821"),
-        { ...person("b7n6m5k4j3h2", "Ốc Quế"), x: 0.22, y: 0.81, facing: "left", placed: true },
+        { ...person("b7n6m5k4j3h2", "Ốc Quế"), x: 0.22, y: 0.79, facing: "left", placed: true },
       ],
       SELF,
       new Set(),
@@ -732,13 +611,13 @@ describe("spa room seats", () => {
     assert.equal(seated.some((guest) => guest.id === SELF), false);
     assert.equal(seated.length, 2);
     const waiting = seated.find((guest) => guest.id === OTHER);
-    assert.equal(waiting?.seat, "back-left");
+    assert.equal(waiting?.seat, "front-2");
     assert.equal(waiting?.x, null);
     assert.equal(waiting?.y, null);
     const walking = seated.find((guest) => guest.id === "b7n6m5k4j3h2");
     assert.equal(walking?.seat, null);
     assert.equal(walking?.x, 0.22);
-    assert.equal(walking?.y, 0.81);
+    assert.equal(walking?.y, 0.79);
     assert.equal(walking?.facing, "left");
   });
 });

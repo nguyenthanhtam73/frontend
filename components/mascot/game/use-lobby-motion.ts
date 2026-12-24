@@ -19,20 +19,17 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
-  spaPlateFramedY,
-  placeSpaPhoneTreeStatusPill,
+  coverSpaRoom,
+  spaCameraTarget,
+  spaFloorMaxY,
   restoreTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_FEET_GAP_PX,
   SPA_DEFAULT_SPAWN,
-  spaDefaultScale,
-  spaTreeFootY,
-  spaStagePlate,
-  spaWidthAlignedX,
-  type SpaPlateFit,
+  SPA_TREE_FOOT_Y,
+  type SpaFrame,
   nameTagDrop,
   soloNameHug,
-  SPA_LANDSCAPE_BOUNDS,
   SPA_TAG_MAX_PX,
   placeSpaNameLabels,
   shownNameLabelIds,
@@ -41,8 +38,6 @@ import {
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
-  SPA_BED,
-  SPA_SOFA,
   SPA_BOUNDS,
   adoptServerPoint,
   clampCamera,
@@ -74,6 +69,11 @@ import { lobbyFollowOnJoystick, lobbyFollowOnWalkTap } from "@/lib/mascot/game/l
 
 const HOLD_MS = 280;
 const PAN_PX = 10;
+/** Drag inertia, matching the lobby viewport's decelerate. */
+const SPA_FLING_FRICTION = 0.95;
+/** px per second below which a fling stops. */
+const SPA_FLING_MIN = 15;
+const SPA_TREE_STATUS_MAX_PX = 160;
 
 type ActorSpot = {
   id: string;
@@ -798,7 +798,7 @@ export function useLobbyMotion(input: {
 
 type SpaSpot = { id: string; x: number; y: number; facing: "left" | "right" };
 
-/** Spa floor uses the same camera and walk, with the mat instead of the fountain. */
+/** Spa floor walk, plus a camera over the wide room plate that covers the whole frame. */
 export function useSpaMotion(input: {
   frameRef: React.RefObject<HTMLDivElement | null>;
   viewRef: React.RefObject<HTMLDivElement | null>;
@@ -809,18 +809,14 @@ export function useSpaMotion(input: {
   stickRef?: React.RefObject<JoystickDrive>;
   /** False while the entry card is up, so the floor loop starts once the stage exists. */
   enabled?: boolean;
-  /** Notified when the plate fit or landscape mode changes (stage aspect, not window). */
-  onPlateFit?: (fit: SpaPlateFit) => void;
 }) {
   const guestsProp = useRef(input.guests ?? []);
   const youProp = useRef(input.you ?? null);
   const onWalk = useRef(input.onWalk);
-  const onPlateFit = useRef(input.onPlateFit);
   const stickProp = useRef(input.stickRef);
   guestsProp.current = input.guests ?? [];
   youProp.current = input.you ?? null;
   onWalk.current = input.onWalk;
-  onPlateFit.current = input.onPlateFit;
   stickProp.current = input.stickRef;
 
   const api = useRef({
@@ -836,12 +832,11 @@ export function useSpaMotion(input: {
     const view = input.viewRef.current;
     const stage = input.stageRef.current;
     if (!frame || !view || !stage) return;
-    let cam: Camera = { x: 0, y: 0, scale: 0 };
-    let follow = false;
-    let pull = false;
+    let cam: Camera = { x: 0, y: 0, scale: 1 };
+    let screen: SpaFrame = { viewW: 0, viewH: 0, worldW: 0, worldH: 0, floorBottom: 0 };
+    let follow = true;
+    let fling = { x: 0, y: 0 };
     let reduced = reducedMotion();
-    let landscape = false;
-    const walkBounds = () => (landscape ? SPA_LANDSCAPE_BOUNDS : SPA_BOUNDS);
     const start = youProp.current ?? SPA_DEFAULT_SPAWN;
     const walker = createWalker(start);
     let last = performance.now();
@@ -862,6 +857,10 @@ export function useSpaMotion(input: {
     let pinch: { dist: number; x: number; y: number } | null = null;
     let holdTimer = 0;
     let downPoint = { x: 0, y: 0 };
+    let pressedPerson = false;
+    let dragged = false;
+    let dragSpeed = { x: 0, y: 0 };
+    let dragAt = 0;
 
     const moveDest = ensureDomMoveDest(stage);
     let destAnchor: { x: number; y: number } | null = null;
@@ -872,103 +871,65 @@ export function useSpaMotion(input: {
       paintDomMoveDest(moveDest, point, { reduced, rippleKey: replay ? rippleKey : undefined });
     };
 
-    const chrome = () => {
-      const head = frame.querySelector<HTMLElement>(".beda-spa-head");
-      const nav = Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 0;
-      const barStrip =
-        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-spa-bar-strip")) || 58;
-      const top = Math.ceil((head?.getBoundingClientRect().height ?? 64) + 4);
-      const bottom = Math.ceil(nav + barStrip);
-      return { top, right: 0, bottom, left: 0 };
-    };
-
-    const viewInset = () => {
-      const pad = chrome();
+    const measure = (): SpaFrame => {
       const viewW = frame.clientWidth;
-      const viewH = Math.max(0, frame.clientHeight - pad.top);
-      return { viewW, viewH, availW: viewW, availH: viewH };
+      const viewH = frame.clientHeight;
+      const style = getComputedStyle(frame);
+      const nav = Number.parseFloat(style.getPropertyValue("--beda-nav-reserve")) || 0;
+      const barStrip = Number.parseFloat(style.getPropertyValue("--beda-spa-bar-strip")) || 58;
+      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
+      const floorBottom = bar
+        ? bar.getBoundingClientRect().top - frame.getBoundingClientRect().top
+        : viewH - nav - barStrip;
+      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom);
+      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom };
     };
 
-    const fitPlate = () => {
-      const { availW, availH } = viewInset();
-      const plate = spaStagePlate(availW, availH);
-      landscape = plate.landscape;
-      if (plate.width > 0 && plate.height > 0) {
-        const dockFill = chrome().bottom;
-        view.style.width = `${plate.width}px`;
-        view.style.height = `${plate.height + dockFill}px`;
-        view.style.backgroundSize = "100% 100%";
-        view.style.backgroundPosition = "center bottom";
-        onPlateFit.current?.(plate);
+    const walkBounds = () => ({ ...SPA_BOUNDS, maxY: spaFloorMaxY(screen) });
+
+    const clampCam = () => {
+      cam = clampCamera(cam, screen.viewW, screen.viewH, screen.worldW, screen.worldH);
+    };
+
+    const layout = () => {
+      const next = measure();
+      if (next.worldW <= 0) return;
+      const sized = next.worldW !== screen.worldW || next.worldH !== screen.worldH;
+      if (
+        !sized &&
+        next.viewW === screen.viewW &&
+        next.viewH === screen.viewH &&
+        Math.abs(next.floorBottom - screen.floorBottom) < 0.5
+      ) {
+        return;
       }
-    };
-
-    const viewPad = () => {
-      const frameBox = frame.getBoundingClientRect();
-      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
-      const barBox = bar?.getBoundingClientRect();
-      const bottom =
-        barBox != null
-          ? Math.max(12, Math.ceil(frameBox.bottom - barBox.top + 10))
-          : Math.ceil((bar?.offsetHeight ?? 44) + 16);
-      return { top: 0, right: 0, bottom, left: 0 };
-    };
-
-    const spaFeetScreenBottom = () => {
-      const you = stage.querySelector<HTMLElement>("[data-spa-you]");
-      const art = you?.querySelector<HTMLElement>(".beda-spa-art");
-      if (!art) return 0;
-      const box = art.getBoundingClientRect();
-      const shadowUnder = box.height * (42 / 250);
-      return box.bottom + shadowUnder;
-    };
-
-    const liftCamAboveRoomBar = () => {
-      if (follow || pull) return;
-      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
-      if (!bar) return;
-      const { viewW } = viewInset();
-      const feet = spaFeetScreenBottom();
-      const barTop = bar.getBoundingClientRect().top;
-      const gap = viewW < 420 ? 16 : 10;
-      let overflow = feet - (barTop - gap);
-      if (viewW < 420 && overflow > -8) overflow = Math.max(overflow, 4);
-      if (overflow > 0.5) cam = { ...cam, y: cam.y - overflow };
+      const center = screen.worldW
+        ? {
+            x: (screen.viewW / 2 - cam.x) / (screen.worldW * cam.scale),
+            y: (screen.viewH / 2 - cam.y) / (screen.worldH * cam.scale),
+          }
+        : null;
+      screen = next;
+      if (sized) {
+        view.style.width = `${screen.worldW}px`;
+        view.style.height = `${screen.worldH}px`;
+      }
+      if (follow || !center) {
+        cam = { ...cam, ...spaCameraTarget(screen, walker, cam.scale) };
+      } else {
+        cam = {
+          ...cam,
+          x: screen.viewW / 2 - center.x * screen.worldW * cam.scale,
+          y: screen.viewH / 2 - center.y * screen.worldH * cam.scale,
+        };
+      }
     };
 
     const apply = () => {
-      fitPlate();
-      const { viewW, viewH } = viewInset();
-      const worldW = view.offsetWidth || 1;
-      const worldH = view.offsetHeight || 1;
-      const dockFill = chrome().bottom;
-      const plateArtH = Math.max(1, worldH - dockFill);
-      const padClamp = viewPad();
-      const navReserve = Math.ceil(
-        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 120,
-      );
-      const floorDockClear = viewW < 420 ? 18 : 12;
-      const padAlign = {
-        top: padClamp.top,
-        right: 0,
-        bottom: Math.max(padClamp.bottom, navReserve) + floorDockClear,
-        left: 0,
-      };
-      const minScale = spaDefaultScale(viewW, viewH, worldW, plateArtH, padAlign);
-      if (cam.scale < minScale) cam = { ...cam, scale: minScale };
-      if (!follow && !pull && cam.scale <= minScale + 1e-4) {
-        cam = {
-          ...cam,
-          x: spaWidthAlignedX({ left: 0, right: 0 }, viewW, worldW, cam.scale),
-          y: spaPlateFramedY(padAlign, viewH, plateArtH, cam.scale),
-        };
-      }
-      cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
-      liftCamAboveRoomBar();
-      cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
+      layout();
+      clampCam();
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
-      frame.style.setProperty("--beda-dock-floor-fill", `${chrome().bottom + 32}px`);
     };
 
     const measureMat = (): Obstacle => {
@@ -1027,51 +988,32 @@ export function useSpaMotion(input: {
       owned = true;
     };
 
-    const spaPlateMetrics = () => {
-      const dockFill = chrome().bottom;
-      const worldH = view.offsetHeight || 1;
-      return { worldW: view.offsetWidth || 1, plateArtH: Math.max(1, worldH - dockFill) };
-    };
-
-    const minSpaZoom = () => {
-      const { viewW, viewH } = viewInset();
-      const padClamp = viewPad();
-      const navReserve = Math.ceil(
-        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 120,
-      );
-      const floorDockClear = viewW < 420 ? 18 : 12;
-      const padAlign = {
-        top: padClamp.top,
-        right: 0,
-        bottom: Math.max(padClamp.bottom, navReserve) + floorDockClear,
-        left: 0,
-      };
-      const { worldW, plateArtH } = spaPlateMetrics();
-      return spaDefaultScale(viewW, viewH, worldW, plateArtH, padAlign);
+    const zoomRoom = (factor: number, focusX: number, focusY: number) => {
+      fling = { x: 0, y: 0 };
+      cam = zoomAt(cam, factor, focusX, focusY, 1);
     };
 
     api.current.zoomBy = (factor) => {
-      const { viewW, viewH } = viewInset();
-      const minScale = minSpaZoom();
-      cam = zoomAt(cam, factor, viewW / 2, viewH / 2, minScale);
-      if (cam.scale > 1.05) follow = true;
+      zoomRoom(factor, screen.viewW / 2, screen.viewH / 2);
       apply();
     };
     api.current.recenter = () => {
       follow = true;
-      pull = true;
+      fling = { x: 0, y: 0 };
     };
-    apply();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
+      layout();
       const speed = lobbyWorldSpeed(stage.offsetWidth || 1, 1);
       const mat = obstacle(now);
       const floorBounds = walkBounds();
       const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
       const stickMove = stick.active && stick.magnitude > 0;
       if (stickMove) {
+        follow = true;
+        fling = { x: 0, y: 0 };
         walker.goal = null;
         destAnchor = null;
         owned = true;
@@ -1097,7 +1039,7 @@ export function useSpaMotion(input: {
         if (!walker.goal) destAnchor = null;
         syncMoveDest();
       }
-      const planted = snapOutsideSpaFurniture({ x: walker.x, y: walker.y });
+      const planted = snapOutsideSpaFurniture(clampPoint(walker, floorBounds));
       walker.x = planted.x;
       walker.y = planted.y;
       const server = youProp.current;
@@ -1106,8 +1048,9 @@ export function useSpaMotion(input: {
         if (!walker.goal && !stickMove) {
           const next = adoptServerPoint(walker, server, owned);
           if (next.x !== walker.x || next.y !== walker.y) {
-            walker.x = next.x;
-            walker.y = next.y;
+            const kept = clampPoint(next, floorBounds);
+            walker.x = kept.x;
+            walker.y = kept.y;
             walker.vx = 0;
             walker.vy = 0;
           }
@@ -1153,33 +1096,18 @@ export function useSpaMotion(input: {
         }
       }
       stickHeld = stickMove;
-      if (!reduced && follow && cam.scale > 1.05) {
-        const { viewW, viewH } = viewInset();
-        const px = (stage.offsetLeft + walker.x * stage.offsetWidth) / (view.offsetWidth || 1);
-        const py = (stage.offsetTop + walker.y * stage.offsetHeight) / (view.offsetHeight || 1);
-        cam = followCamera(
-          cam,
-          px,
-          py,
-          viewW,
-          viewH,
-          view.offsetWidth || 1,
-          view.offsetHeight || 1,
-          dt,
-          true,
-        );
-        pull = false;
-      } else if (pull && !reduced) {
-        const { viewW, viewH } = viewInset();
-        const px = (stage.offsetLeft + walker.x * stage.offsetWidth) / (view.offsetWidth || 1);
-        const py = (stage.offsetTop + walker.y * stage.offsetHeight) / (view.offsetHeight || 1);
-        const anchorX = viewW * 0.5;
-        const anchorY = viewH * 0.46;
-        const tx = anchorX - px * (view.offsetWidth || 1) * cam.scale;
-        const ty = anchorY - py * (view.offsetHeight || 1) * cam.scale;
-        const k = 1 - Math.exp(-3.2 * dt);
-        cam = { ...cam, x: cam.x + (tx - cam.x) * k, y: cam.y + (ty - cam.y) * k };
-        if (Math.hypot(tx - cam.x, ty - cam.y) < 2) pull = false;
+      if (fling.x || fling.y) {
+        const x = cam.x + fling.x * dt;
+        const y = cam.y + fling.y * dt;
+        cam = { ...cam, x, y };
+        clampCam();
+        const decay = Math.pow(SPA_FLING_FRICTION, dt * 60);
+        fling = { x: cam.x === x ? fling.x * decay : 0, y: cam.y === y ? fling.y * decay : 0 };
+        if (Math.hypot(fling.x, fling.y) < SPA_FLING_MIN) fling = { x: 0, y: 0 };
+      } else if (follow) {
+        const target = spaCameraTarget(screen, walker, cam.scale);
+        const k = reduced ? 1 : 1 - Math.exp(-4 * dt);
+        cam = { ...cam, x: cam.x + (target.x - cam.x) * k, y: cam.y + (target.y - cam.y) * k };
       }
       apply();
       const pose = stage.querySelector<HTMLElement>("[data-spa-you].beda-pose");
@@ -1204,22 +1132,18 @@ export function useSpaMotion(input: {
         const glide = glides.get(guest.id);
         const drawn = glide && !reduced ? sampleGlide(glide, now) : { x: guest.x, y: guest.y };
         const moving = !!glide && !reduced && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + Math.max(glide.dur, 1);
+        const drawnY = Math.min(drawn.y, floorBounds.maxY);
         guestPose.style.setProperty("--mx", `${drawn.x * stageW}px`);
-        guestPose.style.setProperty("--my", `${drawn.y * stageH}px`);
+        guestPose.style.setProperty("--my", `${drawnY * stageH}px`);
         guestPose.style.setProperty("--sy", "1");
-        guestPose.style.zIndex = String(spaStackZ(drawn.y));
+        guestPose.style.zIndex = String(spaStackZ(drawnY));
         setFacing(guestPose, moving ? glide!.face : guest.facing === "left" ? -1 : 1, moving ? now / 159 : 0, moving, true);
       }
       const actorHost = frame.querySelector<HTMLElement>(".beda-actor-host");
       if (actorHost) {
-        const treeFoot = spaTreeFootY(landscape);
-        actorHost.style.zIndex = walker.y >= treeFoot - 0.02 ? "5" : "3";
+        actorHost.style.zIndex = walker.y >= SPA_TREE_FOOT_Y - 0.02 ? "5" : "3";
       }
-      const zoom = cam.scale || 1;
       const frameBox = frame.getBoundingClientRect();
-      const stageBox = stage.getBoundingClientRect();
-      const { viewW } = viewInset();
-      const narrowPhone = Math.min(viewW, frameBox.width) < 440;
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
       const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");
       const water =
@@ -1246,95 +1170,20 @@ export function useSpaMotion(input: {
           };
         }
         if (water.parentElement !== frame) frame.appendChild(water);
-        const gap = 4;
-        const margin = 8;
-        const anchorY = potPaint.bottom - potPaint.height * 0.1;
-        const spaceRight = frameBox.right - margin - (potPaint.right + gap);
-        const spaceLeft = potPaint.left - gap - (frameBox.left + margin);
+        const potCenter = (potPaint.left + potPaint.right) / 2 - frameBox.left;
+        water.dataset.side = "under";
+        water.style.visibility = potCenter > 0 && potCenter < frameBox.width ? "" : "hidden";
         water.style.position = "absolute";
         water.style.right = "auto";
         water.style.zIndex = "15";
-        water.style.marginLeft = "0";
-        water.style.marginRight = "0";
-        spot.style.removeProperty("--beda-pill-top");
-        spot.style.removeProperty("--beda-pill-left");
-        spot.style.removeProperty("--beda-pill-translate");
-        const placeRight = () => {
-          water.dataset.side = "right";
-          water.style.top = `${anchorY - frameBox.top}px`;
-          water.style.left = `${potPaint.right - frameBox.left + gap}px`;
-          water.style.translate = "0 -50%";
-        };
-        const placeLeft = () => {
-          water.dataset.side = "left";
-          water.style.top = `${anchorY - frameBox.top}px`;
-          water.style.left = `${potPaint.left - frameBox.left - gap}px`;
-          water.style.translate = "-100% -50%";
-        };
-        if (narrowPhone) {
-          const youArt = stage.querySelector<HTMLElement>("[data-spa-you] .beda-spa-art");
-          let youRect: { left: number; top: number; right: number; bottom: number } | undefined;
-          if (youArt) {
-            const b = youArt.getBoundingClientRect();
-            youRect = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
-          }
-          const tag = frame.querySelector<HTMLElement>(".beda-tag");
-          const tagRight = tag ? tag.getBoundingClientRect().right : undefined;
-          const floorBox = stage.getBoundingClientRect();
-          const furnitureBlock = (piece: Obstacle) => {
-            const cx = floorBox.left + piece.x * floorBox.width;
-            const cy = floorBox.top + piece.y * floorBox.height;
-            const rx = piece.rx * floorBox.width;
-            const ry = piece.ry * floorBox.height;
-            return { left: cx - rx, top: cy - ry, right: cx + rx, bottom: cy + ry };
-          };
-          const sofaFloor = furnitureBlock(SPA_SOFA);
-          placeSpaPhoneTreeStatusPill(water, frame, potPaint, youRect, tagRight, sofaFloor);
-          let bandTopScreen = Math.max(
-            potPaint.bottom + 5,
-            sofaFloor.bottom + 18,
-            youRect ? youRect.top + (youRect.bottom - youRect.top) * 0.62 : 0,
-          );
-          for (let i = 0; i < 14; i++) {
-            water.style.setProperty("top", `${bandTopScreen - frameBox.top}px`);
-            void water.offsetHeight;
-            const pillBox = water.getBoundingClientRect();
-            const clearRight = pillBox.right <= frameBox.right - margin - 1;
-            const onOpenFloor = pillBox.top >= sofaFloor.bottom + 5;
-            if (clearRight && onOpenFloor) break;
-            if (!clearRight) {
-              const shift = pillBox.right - (frameBox.right - margin) + 2;
-              const leftPx = pillBox.left - frameBox.left - shift;
-              water.style.setProperty("left", `${leftPx}px`);
-              const room = frameBox.right - margin - (pillBox.left - shift);
-              water.style.setProperty("max-width", `${Math.max(88, room)}px`);
-            }
-            if (!onOpenFloor) bandTopScreen += 5;
-          }
-        } else {
-          delete water.dataset.spaPhone;
-          water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
-          placeRight();
-          void water.offsetHeight;
-          let pill = water.getBoundingClientRect();
-          if (pill.right > frameBox.right - margin) {
-            water.style.maxWidth = `${Math.max(92, Math.min(190, spaceLeft))}px`;
-            placeLeft();
-            pill = water.getBoundingClientRect();
-          }
-          if (pill.left < frameBox.left + margin) {
-            water.style.maxWidth = `${Math.max(92, Math.min(190, spaceRight))}px`;
-            placeRight();
-          }
-        }
-      } else if (water) {
-        water.style.removeProperty("position");
-        water.style.removeProperty("top");
-        water.style.removeProperty("left");
-        water.style.removeProperty("right");
-        water.style.removeProperty("translate");
+        water.style.margin = "0";
+        water.style.maxWidth = `${SPA_TREE_STATUS_MAX_PX}px`;
+        const half = water.offsetWidth / 2 + 8;
+        water.style.left = `${Math.min(Math.max(potCenter, half), frameBox.width - half)}px`;
+        water.style.top = `${potPaint.bottom - frameBox.top + 2}px`;
+        water.style.translate = "-50% 0";
       }
-      const waterBox = water?.getBoundingClientRect() ?? null;
+      const waterBox = water && water.style.visibility !== "hidden" ? water.getBoundingClientRect() : null;
       const heads: { id: string; label: HTMLElement; x: number; y: number }[] = [];
       for (const label of frame.querySelectorAll<HTMLElement>(".beda-spa-label")) {
         const id = label.dataset.labelFor;
@@ -1349,11 +1198,16 @@ export function useSpaMotion(input: {
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
         const artBox = art.getBoundingClientRect();
+        const center = artBox.left + artBox.width / 2 - frameBox.left;
+        // Someone panned out of view must not leave a name pinned to the screen edge.
+        if (center < 0 || center > frameBox.width) {
+          label.classList.remove("is-placed", "is-crowd-hidden", "is-revealed", "is-fading");
+          continue;
+        }
         let feetY = artBox.bottom;
         if (person.dataset.moving === "1" && id === "you") {
           feetY += walkPose(walker.phase, true, true).bob;
         }
-        const center = artBox.left + artBox.width / 2 - frameBox.left;
         const top = feetY - frameBox.top + SPA_NAME_FEET_GAP_PX;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
@@ -1428,15 +1282,14 @@ export function useSpaMotion(input: {
     tick(last);
 
     const onWheel = (event: WheelEvent) => {
-      if (!(event.target as HTMLElement).closest(".beda-spa-view, .beda-spa-stage")) return;
+      if (!(event.target as HTMLElement).closest(".beda-spa-view, .beda-spa-labels")) return;
       event.preventDefault();
       const box = frame.getBoundingClientRect();
-      const minScale = minSpaZoom();
-      cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, minScale);
-      if (cam.scale > 1.05) follow = true;
+      zoomRoom(Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top);
       apply();
     };
     frame.addEventListener("wheel", onWheel, { passive: false });
+
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onReduce = () => {
       reduced = media.matches;
@@ -1445,19 +1298,29 @@ export function useSpaMotion(input: {
 
     const down = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest("button, a, .beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-labels")) return;
-      if (!target.closest(".beda-spa-view")) return;
+      dragged = false;
+      fling = { x: 0, y: 0 };
+      if (target.closest(".beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet")) return;
+      // A drag may start on a friend or a name. A tap there still selects them.
+      const onPerson = target.closest(".beda-spa-hit, .beda-spa-label") != null;
+      if (!onPerson && (target.closest("button, a") || !target.closest(".beda-spa-view"))) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       downPoint = { x: event.clientX, y: event.clientY };
+      pressedPerson = onPerson;
+      dragSpeed = { x: 0, y: 0 };
+      dragAt = event.timeStamp;
       if (pointers.size >= 2) {
         window.clearTimeout(holdTimer);
         gesture = "pan";
+        follow = false;
+        dragged = true;
         const [a, b] = [...pointers.values()];
         pinch = { dist: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1, x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
         return;
       }
       gesture = "pending";
       window.clearTimeout(holdTimer);
+      if (onPerson) return;
       holdTimer = window.setTimeout(() => {
         if (gesture !== "pending") return;
         gesture = "follow";
@@ -1474,24 +1337,34 @@ export function useSpaMotion(input: {
         const midX = (a!.x + b!.x) / 2;
         const midY = (a!.y + b!.y) / 2;
         const box = frame.getBoundingClientRect();
-        const minScale = minSpaZoom();
-        cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, minScale);
+        zoomRoom(dist / pinch.dist, midX - box.left, midY - box.top);
         cam = { ...cam, x: cam.x + midX - pinch.x, y: cam.y + midY - pinch.y };
         pinch = { dist, x: midX, y: midY };
-        follow = false;
-        pull = false;
         apply();
         return;
       }
-      const dx = event.clientX - prev.x;
-      const dy = event.clientY - prev.y;
+      let dx = event.clientX - prev.x;
+      let dy = event.clientY - prev.y;
       if (gesture === "pending" && Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y) > PAN_PX) {
         gesture = "pan";
         follow = false;
-        pull = false;
+        dragged = true;
+        dx = event.clientX - downPoint.x;
+        dy = event.clientY - downPoint.y;
         window.clearTimeout(holdTimer);
+        try {
+          frame.setPointerCapture(event.pointerId);
+        } catch {
+          /* The pointer already lifted. */
+        }
       }
       if (gesture === "pan") {
+        const ms = Math.max(8, event.timeStamp - dragAt);
+        dragSpeed = {
+          x: dragSpeed.x * 0.2 + (dx / ms) * 1000 * 0.8,
+          y: dragSpeed.y * 0.2 + (dy / ms) * 1000 * 0.8,
+        };
+        dragAt = event.timeStamp;
         cam = { ...cam, x: cam.x + dx, y: cam.y + dy };
         apply();
       } else if (gesture === "follow") aim(event.clientX, event.clientY);
@@ -1501,25 +1374,36 @@ export function useSpaMotion(input: {
       pointers.delete(event.pointerId);
       window.clearTimeout(holdTimer);
       pinch = null;
-      if (gesture === "pending" && Math.hypot(event.clientX - downPoint.x, event.clientY - downPoint.y) <= PAN_PX) {
-        aim(event.clientX, event.clientY);
+      const lifted = event.type === "pointerup";
+      if (gesture === "pan" && lifted && !reduced && pointers.size === 0 && event.timeStamp - dragAt < 80) {
+        fling = dragSpeed;
       }
+      if (lifted && gesture === "pending" && !pressedPerson) aim(event.clientX, event.clientY);
       gesture = "pending";
     };
+    // A drag that ends on a friend must not also select them.
+    const swallowDragClick = (event: MouseEvent) => {
+      if (!dragged) return;
+      dragged = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    frame.addEventListener("click", swallowDragClick, true);
     frame.addEventListener("pointerdown", down);
     frame.addEventListener("pointermove", move);
-    frame.addEventListener("pointerup", up);
-    frame.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(holdTimer);
       window.clearTimeout(releaseTimer);
       frame.removeEventListener("wheel", onWheel);
+      frame.removeEventListener("click", swallowDragClick, true);
       frame.removeEventListener("pointerdown", down);
       frame.removeEventListener("pointermove", move);
-      frame.removeEventListener("pointerup", up);
-      frame.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       media.removeEventListener("change", onReduce);
       paintDomMoveDest(moveDest, null, { reduced });
     };
