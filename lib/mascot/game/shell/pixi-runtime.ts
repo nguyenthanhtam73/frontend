@@ -33,6 +33,8 @@ import {
   joystickReleaseDelay,
 } from "@/lib/mascot/game/joystick-presence";
 import { spawnDurationMs, spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
+import { paintPixiSpawnBurst, pixiLocalFigureReady } from "@/lib/mascot/game/beda-spawn-pixi";
+import { pixiResumeFollowOnJoystick, pixiResumeFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
 import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
@@ -147,6 +149,9 @@ export async function startPixiShell(options: {
   viewport.addChild(feet);
   const moveDest = createPixiMoveDest();
   viewport.addChild(moveDest.root);
+  const spawnBurst = new Graphics();
+  spawnBurst.eventMode = "none";
+  viewport.addChild(spawnBurst);
 
   const figures = new Map<string, Figure>();
   const book = emptyRemoteBook();
@@ -157,9 +162,12 @@ export async function startPixiShell(options: {
   let stickHeld = false;
   let releaseTimer = 0;
   let localSpawnAt = -1;
+  let localSpawnPending = lobby;
   const remoteSpawnAt = new Map<string, number>();
   let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let centered = false;
+  let lastLobbyHall = options.getSnapshot().lobbyHall ?? -1;
+  let lastSnapScene: ShellSceneName = options.getSnapshot().scene;
   let backdropScene = "";
   let backdropSky = "";
   let backdropW = -1;
@@ -561,7 +569,7 @@ export async function startPixiShell(options: {
       if (performance.now() - downAt > TAP_MS) return;
       const world = payload?.world;
       if (!world) return;
-      resumeFollow();
+      if (pixiResumeFollowOnWalkTap()) resumeFollow();
       aim(world.x, world.y);
       options.onEmptyTap?.();
     });
@@ -611,6 +619,22 @@ export async function startPixiShell(options: {
     const dt = secondsFromDeltaTime(ticker.deltaTime);
     const now = performance.now();
     const snap = options.getSnapshot();
+    if (lobby && snap.scene === "lobby") {
+      if (snap.lobbyHall != null && snap.lobbyHall !== lastLobbyHall) {
+        lastLobbyHall = snap.lobbyHall;
+        localSpawnPending = true;
+        localSpawnAt = -1;
+        centered = false;
+      }
+      if (lastSnapScene !== "lobby") {
+        localSpawnPending = true;
+        localSpawnAt = -1;
+      }
+    } else if (snap.scene !== "lobby") {
+      localSpawnPending = false;
+      localSpawnAt = -1;
+    }
+    lastSnapScene = snap.scene;
     const { worldW, worldH } = worldSize(snap.scene, viewW, viewH);
     if (snap.scene !== "lobby" || !parkGround) paintBackdrop(snap.scene, snap.sky, worldW, worldH);
     if (snap.sprites !== lastSprites) {
@@ -620,7 +644,10 @@ export async function startPixiShell(options: {
     const local = snap.sprites.find((sprite) => sprite.local);
     if (!walker && local) {
       walker = lobbyWalker(local);
-      localSpawnAt = now;
+      if (lobby) {
+        localSpawnPending = true;
+        localSpawnAt = -1;
+      }
     }
     const grid = snap.scene === "lobby" ? ensureWalkGrid(worldW, worldH) : null;
     if (walker) {
@@ -726,6 +753,9 @@ export async function startPixiShell(options: {
         }
       }
       stickHeld = stickMove;
+      if (lobby && stickMove && pixiResumeFollowOnJoystick(true)) {
+        viewport.plugins.resume("follow");
+      }
       feet.position.set(walker.x * worldW, walker.y * worldH);
       if (lobby && !centered) {
         viewport.moveCenter(feet.x, feet.y);
@@ -797,6 +827,20 @@ export async function startPixiShell(options: {
       figure.root.zIndex = depthRank(at.y);
       const face = sprite.local && walker ? (walker.face < 0 ? -1 : 1) : sprite.facing === "left" ? -1 : 1;
       const height = heightFor(at.y);
+      if (
+        sprite.local &&
+        lobby &&
+        snap.scene === "lobby" &&
+        parkGround &&
+        localSpawnPending &&
+        pixiLocalFigureReady(figure)
+      ) {
+        localSpawnAt = now;
+        localSpawnPending = false;
+        if (typeof document !== "undefined") {
+          document.body.dataset.bedaLocalSpawnAt = String(Math.round(now));
+        }
+      }
       let spawnElapsed = -1;
       if (sprite.local && localSpawnAt > 0) spawnElapsed = now - localSpawnAt;
       else if (remoteSpawnAt.has(sprite.id)) spawnElapsed = now - remoteSpawnAt.get(sprite.id)!;
@@ -810,9 +854,17 @@ export async function startPixiShell(options: {
           figure.root.alpha = 1;
           figure.root.scale.y = 1;
         } else {
-          const opacity = sprite.local ? Math.max(0.78, frame.opacity) : frame.opacity;
+          const opacity = sprite.local ? Math.max(0.62, frame.opacity) : frame.opacity;
           figure.root.alpha = opacity;
           figure.root.scale.y = frame.scale;
+          if (sprite.local && lobby && !spawnDone) {
+            spawnBurst.position.set(pixelSnap(worldX), pixelSnap(worldY));
+            spawnBurst.zIndex = Math.max(1, depthRank(at.y) - 1);
+            paintPixiSpawnBurst(spawnBurst, frame, height, reduced);
+            if (typeof document !== "undefined") {
+              document.body.dataset.bedaSpawnBurstMs = String(Math.round(spawnElapsed));
+            }
+          }
         }
       } else {
         figure.root.alpha = 1;
@@ -873,6 +925,7 @@ export async function startPixiShell(options: {
       if (roomActor) actorNodes.push(roomActor);
     }
     stepActors(actorNodes, ticker);
+    if (lobby && localSpawnAt < 0 && !localSpawnPending) spawnBurst.clear();
     for (const label of stackNameLabels(pendingLabels)) {
       const pos = `${Math.round(label.x)}:${Math.round(label.y)}:${label.w}`;
       if (labelPos.get(label.el) !== pos) {

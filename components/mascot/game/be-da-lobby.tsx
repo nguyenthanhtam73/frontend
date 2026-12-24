@@ -156,7 +156,8 @@ export function BeDaLobby({
   ];
   const selected = actors.find((actor) => actor.id === selectedId) ?? null;
   const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
-  const spawnPulse = useBedaSpawnPulse([...actors.map((actor) => actor.id), "you"]);
+  const youSpawnKey = `you-h${hall}`;
+  const spawnPulse = useBedaSpawnPulse([...actors.map((actor) => actor.id), youSpawnKey]);
   const motion = useLobbyMotion({
     frameRef,
     worldRef,
@@ -170,9 +171,15 @@ export function BeDaLobby({
       onSelect("");
     },
   });
+  useEffect(() => {
+    if (pixi) return;
+    motion.current.recenter();
+  }, [hall, pixi]);
+
   snapRef.current = {
     scene: "lobby",
     sky,
+    lobbyHall: hall,
     sprites: [
       ...actors.map((actor) => ({
         id: actor.id,
@@ -413,7 +420,7 @@ export function BeDaLobby({
         ))}
         <div
           className={
-            spawnPulse.has("you")
+            spawnPulse.has(youSpawnKey)
               ? "beda-friend beda-pose beda-spawn-active"
               : "beda-friend beda-pose"
           }

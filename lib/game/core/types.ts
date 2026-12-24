@@ -15,6 +15,8 @@ export type ShellSnapshot = {
   scene: ShellSceneName;
   sky: string;
   sprites: readonly ShellSprite[];
+  /** Bumps when the player lands in another Sảnh so Pixi can replay the arrival. */
+  lobbyHall?: number;
 };
 
 export type ShellApi = {
