@@ -19,7 +19,7 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
-  spaBottomAlignedY,
+  spaPlateFramedY,
   spaBunCrownScreen,
   placeSpaPhoneTreeStatusPill,
   restoreTreeStatusPill,
@@ -944,7 +944,8 @@ export function useSpaMotion(input: {
       const { viewW, viewH } = viewInset();
       const worldW = view.offsetWidth || 1;
       const worldH = view.offsetHeight || 1;
-      const minScale = spaDefaultScale(viewW, viewH, worldW, worldH);
+      const dockFill = chrome().bottom;
+      const plateArtH = Math.max(1, worldH - dockFill);
       const padClamp = viewPad();
       const navReserve = Math.ceil(
         Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 120,
@@ -956,19 +957,17 @@ export function useSpaMotion(input: {
         bottom: Math.max(padClamp.bottom, navReserve) + floorDockClear,
         left: 0,
       };
+      const minScale = spaDefaultScale(viewW, viewH, worldW, plateArtH, padAlign);
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
       if (!follow && !pull && cam.scale <= minScale + 1e-4) {
         cam = {
           ...cam,
           x: spaWidthAlignedX({ left: 0, right: 0 }, viewW, worldW, cam.scale),
-          y: spaBottomAlignedY(padAlign, viewH, worldH, cam.scale),
+          y: spaPlateFramedY(padAlign, viewH, plateArtH, cam.scale),
         };
       }
       cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
       liftCamAboveRoomBar();
-      if (!follow && !pull && cam.scale <= minScale + 1e-4 && viewW < 420) {
-        cam = { ...cam, y: cam.y - 6 };
-      }
       cam = clampCamera(cam, viewW, viewH, worldW, worldH, padClamp);
       view.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
       frame.style.setProperty("--beda-zoom", String(cam.scale));
@@ -1031,9 +1030,32 @@ export function useSpaMotion(input: {
       owned = true;
     };
 
+    const spaPlateMetrics = () => {
+      const dockFill = chrome().bottom;
+      const worldH = view.offsetHeight || 1;
+      return { worldW: view.offsetWidth || 1, plateArtH: Math.max(1, worldH - dockFill) };
+    };
+
+    const minSpaZoom = () => {
+      const { viewW, viewH } = viewInset();
+      const padClamp = viewPad();
+      const navReserve = Math.ceil(
+        Number.parseFloat(getComputedStyle(frame).getPropertyValue("--beda-nav-reserve")) || 120,
+      );
+      const floorDockClear = viewW < 420 ? 18 : 12;
+      const padAlign = {
+        top: padClamp.top,
+        right: 0,
+        bottom: Math.max(padClamp.bottom, navReserve) + floorDockClear,
+        left: 0,
+      };
+      const { worldW, plateArtH } = spaPlateMetrics();
+      return spaDefaultScale(viewW, viewH, worldW, plateArtH, padAlign);
+    };
+
     api.current.zoomBy = (factor) => {
       const { viewW, viewH } = viewInset();
-      const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+      const minScale = minSpaZoom();
       cam = zoomAt(cam, factor, viewW / 2, viewH / 2, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
@@ -1470,8 +1492,7 @@ export function useSpaMotion(input: {
       if (!(event.target as HTMLElement).closest(".beda-spa-view, .beda-spa-stage")) return;
       event.preventDefault();
       const box = frame.getBoundingClientRect();
-      const { viewW, viewH } = viewInset();
-      const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+      const minScale = minSpaZoom();
       cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
@@ -1514,8 +1535,7 @@ export function useSpaMotion(input: {
         const midX = (a!.x + b!.x) / 2;
         const midY = (a!.y + b!.y) / 2;
         const box = frame.getBoundingClientRect();
-        const { viewW, viewH } = viewInset();
-        const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+        const minScale = minSpaZoom();
         cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, minScale);
         cam = { ...cam, x: cam.x + midX - pinch.x, y: cam.y + midY - pinch.y };
         pinch = { dist, x: midX, y: midY };
