@@ -671,6 +671,7 @@ export async function startPixiShell(options: {
         centered = false;
         centeredLayoutGen = -1;
         spawnSettledSeen = false;
+        if (typeof document !== "undefined") delete document.body.dataset.bedaLobbyCameraSettled;
       }
     } else if (snap.scene !== "lobby") {
       localSpawnPending = false;
@@ -842,6 +843,7 @@ export async function startPixiShell(options: {
       if (typeof document !== "undefined") {
         document.body.dataset.bedaLobbyFocus = `${walker!.x.toFixed(3)},${walker!.y.toFixed(3)}`;
         document.body.dataset.bedaLobbyView = `${viewW}x${viewH}@${viewLayoutGen}`;
+        document.body.dataset.bedaLobbyCameraSettled = "1";
       }
     } else if (holdLobbyFocus && walker && spawnSettled) {
       paintLobbyFocus();

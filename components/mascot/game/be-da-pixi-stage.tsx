@@ -139,11 +139,24 @@ export function BeDaPixiStage({
 }
 
 /** Opening line over the room while the first frame is still missing. */
-export function BeDaDrawWait({ retry, onRetry }: { retry: boolean; onRetry: () => void }) {
+export function BeDaDrawWait({
+  retry,
+  onRetry,
+  messageKey = "game.opening",
+  testId = "beda-draw-wait",
+  className = "beda-draw-wait",
+}: {
+  retry: boolean;
+  onRetry: () => void;
+  messageKey?: "game.opening" | "game.lobbyEntering" | "game.spaEnteringWarm" | "game.spaEntering";
+  testId?: string;
+  className?: string;
+}) {
   return (
     <BeDaGameOpening
-      testId="beda-draw-wait"
-      className="beda-draw-wait"
+      testId={testId}
+      className={className}
+      messageKey={messageKey}
       retry={retry}
       onRetry={onRetry}
       retryTestId="beda-draw-retry"

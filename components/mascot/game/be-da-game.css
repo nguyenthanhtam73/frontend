@@ -85,6 +85,79 @@
   pointer-events: none;
 }
 
+.beda-entrance-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, #fff6f0 88%, transparent) 0%,
+    color-mix(in oklab, #f8e4ee 72%, transparent) 55%,
+    color-mix(in oklab, #9fd48e 24%, transparent) 100%
+  );
+  color: #3c2a30;
+  pointer-events: none;
+  animation: beda-entrance-veil-in 280ms ease;
+}
+
+html.dark .beda-entrance-veil {
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, #1a1820 94%, transparent) 0%,
+    color-mix(in oklab, #2a2430 88%, transparent) 50%,
+    color-mix(in oklab, #3d5248 36%, transparent) 100%
+  );
+  color: #f5ebe6;
+}
+
+.beda-entrance-veil.is-fading {
+  animation: beda-entrance-veil-out 360ms ease forwards;
+  pointer-events: none;
+}
+
+@keyframes beda-entrance-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes beda-entrance-veil-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.beda-spa-view.beda-room-reveal-ready {
+  animation: beda-room-reveal-in 420ms ease;
+}
+
+@keyframes beda-room-reveal-in {
+  from {
+    opacity: 0.72;
+    transform: scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-entrance-veil,
+  .beda-spa-view.beda-room-reveal-ready {
+    animation: none;
+  }
+}
+
 .beda-draw-wait .beda-gate-card {
   pointer-events: none;
 }
@@ -132,22 +205,12 @@ html.dark .beda-draw-wait {
 
 .beda-pixi-host[data-loading="1"]::after,
 .beda-actor-host[data-loading="1"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 62%;
-  z-index: 2;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  border-top-color: #2b8c86;
-  border-radius: 50%;
-  animation: beda-spin 0.7s linear infinite;
+  content: none;
 }
 
-@keyframes beda-spin {
-  to { transform: rotate(360deg); }
+.beda-pixi-host[data-loading="1"] .beda-actor-loading-pill,
+.beda-actor-host[data-loading="1"] .beda-actor-loading-pill {
+  display: flex;
 }
 
 .beda-actor-host {
@@ -4097,11 +4160,15 @@ html.dark .beda-progress-retry {
 }
 
 .beda-lobby .beda-ground-shadow {
-  /* Center sits on the shoe soles. A little darker than the grass so the contact reads. */
   bottom: -2px;
-  height: 8px;
-  background: rgba(48, 86, 64, 0.42);
+  height: 12px;
+  border-radius: 50%;
+  background: var(--beda-lobby-shadow, radial-gradient(ellipse 100% 100% at 50% 50%, rgba(52, 86, 68, 0.38) 0%, rgba(52, 86, 68, 0.14) 46%, rgba(52, 86, 68, 0) 72%));
   transform-origin: center center;
+}
+
+html.dark .beda-lobby .beda-ground-shadow {
+  --beda-lobby-shadow: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(32, 44, 38, 0.3) 0%, rgba(24, 34, 30, 0.12) 48%, rgba(18, 24, 22, 0) 74%);
 }
 
 .beda-lobby .beda-tag.is-label-fade {
@@ -4138,16 +4205,23 @@ html.dark .beda-progress-retry {
 
 .beda-ground-shadow {
   position: absolute;
-  left: 24%;
-  right: 24%;
-  bottom: 1%;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
   z-index: 0;
-  height: 10px;
+  height: 14px;
   border-radius: 50%;
-  background: rgba(70, 110, 90, 0.28);
+  background: var(
+    --beda-ground-shadow,
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(88, 62, 48, 0.32) 0%, rgba(88, 62, 48, 0.12) 44%, rgba(88, 62, 48, 0) 72%)
+  );
   pointer-events: none;
-  transform: scale(1, 0.85);
+  transform: scale(1, 0.88);
   transform-origin: center;
+}
+
+html.dark .beda-ground-shadow {
+  --beda-ground-shadow: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(36, 48, 42, 0.26) 0%, rgba(24, 32, 28, 0.1) 46%, rgba(16, 20, 18, 0) 74%);
 }
 
 .beda-foot {
@@ -5796,6 +5870,21 @@ html.dark .beda-spa-room-bg {
   text-align: center;
 }
 
+.beda-room-entry {
+  background-color: #f0dce8;
+}
+
+html.dark .beda-room-entry {
+  background-color: #1c1a22;
+}
+
+.beda-room-entry .beda-gate-wait {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  background: transparent;
+}
+
 .beda-room-entry p {
   margin: 0;
   max-width: 280px;
@@ -6324,20 +6413,23 @@ html.dark .beda-spa-room-bg {
   content: "";
   position: absolute;
   z-index: 2;
-  left: 22%;
-  right: 22%;
+  left: 20%;
+  right: 20%;
   top: auto;
   bottom: 16.8%;
-  height: 14px;
+  height: 16px;
   margin-top: 0;
   border-radius: 50%;
-  transform: translateY(-50%);
-  background: rgba(70, 48, 32, 0.32);
+  transform: translateY(-48%);
+  background: var(
+    --beda-spa-shadow,
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(88, 62, 48, 0.34) 0%, rgba(88, 62, 48, 0.14) 42%, rgba(88, 62, 48, 0) 72%)
+  );
   pointer-events: none;
 }
 
 html.dark .beda-spa-art::after {
-  background: rgba(10, 8, 14, 0.72);
+  --beda-spa-shadow: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(36, 48, 42, 0.28) 0%, rgba(24, 32, 28, 0.12) 45%, rgba(16, 20, 18, 0) 74%);
 }
 
 .beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {

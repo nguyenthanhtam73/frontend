@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
+import { lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
@@ -133,6 +134,10 @@ export function BeDaLobby({
   const seenSelect = useRef<string | null>(null);
   const [pixi, setPixi] = useState(true);
   const [framed, setFramed] = useState(false);
+  const [cameraSettled, setCameraSettled] = useState(false);
+  const [entranceTick, setEntranceTick] = useState(0);
+  const veilStartedRef = useRef(performance.now());
+  const [entranceOpenGen, setEntranceOpenGen] = useState(0);
   const told = useRef(false);
   const drawRetry = useDrawRetry(pixi && !framed);
   function tell(engine: "pixi" | "dom") {
@@ -158,8 +163,45 @@ export function BeDaLobby({
   ];
   const selected = actors.find((actor) => actor.id === selectedId) ?? null;
   const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
-  const youSpawnKey = `you-h${hall}`;
+  const entranceVeil =
+    pixi &&
+    lobbyEntranceVeilVisible({
+      sampleHall: !live,
+      arrivalSettled: spawnSettled,
+      pixiFramed: framed,
+      cameraSettled,
+      veilStartedAt: veilStartedRef.current,
+      now: entranceTick || performance.now(),
+    });
+  const youSpawnKey = `you-h${hall}-e${entranceOpenGen}`;
   const spawnPulse = useBedaSpawnPulse([...actors.map((actor) => actor.id), youSpawnKey]);
+  const wasVeilRef = useRef(true);
+
+  useEffect(() => {
+    veilStartedRef.current = performance.now();
+    setCameraSettled(false);
+  }, [hall]);
+
+  useEffect(() => {
+    if (!pixi) {
+      setCameraSettled(false);
+      return;
+    }
+    let raf = 0;
+    const tick = () => {
+      const settled = document.body.dataset.bedaLobbyCameraSettled === "1";
+      setCameraSettled(settled);
+      setEntranceTick(performance.now());
+      if (!settled || !spawnSettled) raf = window.requestAnimationFrame(tick);
+    };
+    tick();
+    return () => window.cancelAnimationFrame(raf);
+  }, [pixi, spawnSettled, framed, you.x, you.y, hall]);
+
+  useEffect(() => {
+    if (wasVeilRef.current && !entranceVeil) setEntranceOpenGen((value) => value + 1);
+    wasVeilRef.current = entranceVeil;
+  }, [entranceVeil]);
   const motion = useLobbyMotion({
     frameRef,
     worldRef,
@@ -342,11 +384,19 @@ export function BeDaLobby({
           }}
         />
       ) : null}
-      {pixi && !framed ? <BeDaDrawWait retry={drawRetry} onRetry={() => {
-        setPixi(false);
-        setFramed(true);
-        tell("dom");
-      }} /> : null}
+      {pixi && (!framed || entranceVeil) ? (
+        <BeDaDrawWait
+          testId={framed ? "beda-lobby-entrance" : "beda-draw-wait"}
+          className={framed ? "beda-entrance-veil" : "beda-draw-wait"}
+          messageKey={framed ? "game.lobbyEntering" : "game.opening"}
+          retry={drawRetry && !framed}
+          onRetry={() => {
+            setPixi(false);
+            setFramed(true);
+            tell("dom");
+          }}
+        />
+      ) : null}
       <div ref={worldRef} className="beda-lobby-world">
         <div className={`beda-lobby-sky beda-sky beda-sky-${sky}`} />
         <div

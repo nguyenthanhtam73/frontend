@@ -3485,6 +3485,8 @@
       "spaOnline": "{count} here",
       "spaDaysLeft": "{left}/{total} days left",
       "spaEntering": "Joining the room…",
+      "spaEnteringWarm": "Opening your cozy room…",
+      "lobbyEntering": "Stepping into the lobby…",
       "spaEnterFailed": "Couldn't get into the room.",
       "spaRetry": "Try again",
       "spaInviteOpen": "Invite",

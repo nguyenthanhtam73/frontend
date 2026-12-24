@@ -128,4 +128,15 @@ describe("lobby spawn settle", () => {
     assert.match(lobbyMotionSrc, /bootedCamera/);
     assert.match(lobbyMotionSrc, /spawnProp\.current/);
   });
+
+  it("keeps the warm entrance veil until spawn and Pixi camera focus settle", () => {
+    const lobbySrc = readFileSync(
+      fileURLToPath(new URL("../../../components/mascot/game/be-da-lobby.tsx", import.meta.url)),
+      "utf8",
+    );
+    assert.match(lobbySrc, /lobbyEntranceVeilVisible/);
+    assert.match(lobbySrc, /bedaLobbyCameraSettled/);
+    assert.match(lobbySrc, /beda-lobby-entrance/);
+    assert.match(pixiSrc, /bedaLobbyCameraSettled/);
+  });
 });
