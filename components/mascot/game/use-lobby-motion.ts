@@ -50,7 +50,7 @@ import {
   sampleGlide,
   screenToWorld,
   snapOutsideSpaFurniture,
-  steerSpaGoal,
+  stepSpaWalker,
   stepWalker,
   stepWalkerAnalog,
   walkPose,
@@ -1031,11 +1031,7 @@ export function useSpaMotion(input: {
           ),
         );
       } else {
-        const headed =
-          walker.goal != null
-            ? { ...walker, goal: steerSpaGoal(walker, walker.goal, mat, floorBounds) }
-            : walker;
-        Object.assign(walker, stepWalker(headed, dt, mat, floorBounds, reduced, speed, true));
+        Object.assign(walker, stepSpaWalker(walker, dt, mat, floorBounds, reduced, speed));
         if (!walker.goal) destAnchor = null;
         syncMoveDest();
       }

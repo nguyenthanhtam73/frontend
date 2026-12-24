@@ -63,7 +63,7 @@ export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.665, maxY: 0
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };
 
 /** Shared DaDiary pot: blocks walking through. Foot depth matches SPA_TREE_FOOT_Y. */
-export const SPA_TREE: Obstacle = { x: 0.5, y: 0.725, rx: 0.055, ry: 0.028 };
+export const SPA_TREE: Obstacle = { x: 0.458, y: 0.725, rx: 0.055, ry: 0.028 };
 export const SPA_FURNITURE: readonly Obstacle[] = [SPA_TREE];
 
 /** Push feet off the furniture ellipses (reuses rim math from the fountain). */
@@ -269,6 +269,24 @@ export function stepWalker(
     squash,
     face: face === 0 ? wantFace : face,
   };
+}
+
+/** One step of a tap walk in the spa. The tapped goal outlives any detour round the pot. */
+export function stepSpaWalker(
+  walker: Walker,
+  dt: number,
+  mat: Obstacle,
+  bounds: Bounds,
+  reduced: boolean,
+  speed: number,
+): Walker {
+  const goal = walker.goal;
+  if (!goal) return stepWalker(walker, dt, mat, bounds, reduced, speed, true);
+  const headed = { ...walker, goal: steerSpaGoal(walker, goal, mat, bounds) };
+  const next = stepWalker(headed, dt, mat, bounds, reduced, speed, true);
+  const end = clampPoint(goal, bounds);
+  const arrived = Math.hypot(end.x - next.x, end.y - next.y) < 0.014;
+  return { ...next, goal: arrived ? null : goal };
 }
 
 /**
