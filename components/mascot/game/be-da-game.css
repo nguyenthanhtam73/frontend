@@ -9693,12 +9693,15 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   --skin-line: #f3d3dc;
   --skin-mint: #e3f6ef;
   --skin-mint-ink: #1f6d65;
+  --skin-card-shadow: 0 18px 44px rgba(54, 30, 44, 0.22), 0 6px 16px rgba(54, 30, 44, 0.12);
   position: absolute;
   z-index: 1240;
   inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px));
   color: var(--skin-ink);
 }
 
@@ -9710,6 +9713,7 @@ html.dark .beda-skin {
   --skin-line: #4a3f68;
   --skin-mint: #223d45;
   --skin-mint-ink: #a9ead9;
+  --skin-card-shadow: 0 22px 52px rgba(8, 4, 22, 0.55), 0 8px 24px rgba(8, 4, 22, 0.35);
 }
 
 .beda-skin-shade {
@@ -9731,11 +9735,11 @@ html.dark .beda-skin-shade {
   flex-direction: column;
   box-sizing: border-box;
   width: min(100%, 560px);
-  max-height: calc(100% - 20px - env(safe-area-inset-top, 0px));
-  padding: 8px 18px calc(16px + env(safe-area-inset-bottom, 0px));
-  border-radius: 30px 30px 0 0;
+  max-height: min(100%, calc(100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  padding: 8px 18px 16px;
+  border-radius: 28px;
   background: var(--skin-card);
-  box-shadow: 0 -10px 36px rgba(54, 30, 44, 0.24);
+  box-shadow: var(--skin-card-shadow);
   animation: beda-skin-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
@@ -10281,6 +10285,28 @@ html.dark .beda-skin-error {
 @keyframes beda-skin-shimmer {
   from { background-position: 200% 0; }
   to { background-position: 0 0; }
+}
+
+@media (min-width: 640px) {
+  .beda-skin {
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .beda-skin-card {
+    width: min(100%, 560px);
+    max-height: min(88dvh, 720px);
+    animation: beda-skin-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .beda-skin[data-leaving="1"] .beda-skin-card {
+    animation: beda-skin-pop 0.22s ease-in reverse both;
+  }
+
+  .beda-skin-handle {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
