@@ -72,6 +72,7 @@ import {
   joystickReleaseDelay,
 } from "@/lib/mascot/game/joystick-presence";
 import { ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
+import { lobbyFollowOnJoystick, lobbyFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
 
 const HOLD_MS = 280;
 const PAN_PX = 10;
@@ -378,7 +379,7 @@ export function useLobbyMotion(input: {
       queuedAim = point;
       if (now - lastAim < 150) return;
       lastAim = now;
-      follow = true;
+      if (lobbyFollowOnWalkTap()) follow = true;
       walker.goal = queuedAim;
       queuedAim = null;
     };
@@ -428,7 +429,7 @@ export function useLobbyMotion(input: {
       last = now;
       if (queuedAim && now - lastAim >= 150) {
         lastAim = now;
-        follow = true;
+        if (lobbyFollowOnWalkTap()) follow = true;
         walker.goal = queuedAim;
         queuedAim = null;
         syncMoveDest();
@@ -442,6 +443,7 @@ export function useLobbyMotion(input: {
       const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
       const stickMove = stick.active && stick.magnitude > 0;
       if (stickMove) {
+        if (lobbyFollowOnJoystick(true)) follow = true;
         walker.goal = null;
         queuedAim = null;
         destAnchor = null;
