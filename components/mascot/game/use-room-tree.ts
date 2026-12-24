@@ -40,6 +40,8 @@ export type RoomTreePanel = {
   /** Force the fade-only motion. Null follows the device. */
   reduced: boolean | null;
   onWater: () => void;
+  /** Read the pot again, e.g. after a skin check unlocks watering. */
+  onRefresh: () => void;
   onTakeGift: () => void;
   onMotionEnd: () => void;
 };
@@ -56,6 +58,7 @@ const HIDDEN: RoomTreePanel = {
   animMs: null,
   reduced: null,
   onWater: () => undefined,
+  onRefresh: () => undefined,
   onTakeGift: () => undefined,
   onMotionEnd: () => undefined,
 };
@@ -324,9 +327,21 @@ export function useRoomTree(
       });
   }, [code, presentGifts, publish]);
 
+  const onRefresh = useCallback(() => {
+    const room = code;
+    if (!room) return;
+    void getRoomTree(room)
+      .then((next) => {
+        if (codeRef.current !== room) return;
+        publish(next);
+        presentGifts(next.unseenRewards);
+      })
+      .catch(() => undefined);
+  }, [code, presentGifts, publish]);
+
   const onTakeGift = useCallback(() => setPopup(null), []);
 
-  if (!visible || !tree) return { ...HIDDEN, onWater, onTakeGift, onMotionEnd: finishMotion };
+  if (!visible || !tree) return { ...HIDDEN, onWater, onRefresh, onTakeGift, onMotionEnd: finishMotion };
 
   return {
     visible,
@@ -340,6 +355,7 @@ export function useRoomTree(
     animMs: null,
     reduced: null,
     onWater,
+    onRefresh,
     onTakeGift,
     onMotionEnd: finishMotion,
   };

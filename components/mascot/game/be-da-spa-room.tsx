@@ -10,6 +10,7 @@ import { BeDaActorLayer } from "@/components/mascot/game/be-da-actor-layer";
 import { StreakBoard } from "@/components/mascot/game/be-da-streak-board";
 import { RoomQuestCard, RoomTodayList, RoomTogetherDock } from "@/components/mascot/game/be-da-room-shared";
 import { RoomTreeDock, RoomTreePlant, RoomTreeProvider } from "@/components/mascot/game/be-da-room-tree";
+import { BeDaSkinSheet } from "@/components/mascot/game/be-da-skin-sheet";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
 import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
@@ -200,6 +201,8 @@ export function BeDaSpaRoom({
   const [boardRows, setBoardRows] = useState<readonly SpaBoardRow[]>(previewBoard ?? []);
   const [boardLoading, setBoardLoading] = useState(false);
   const [quitAsk, setQuitAsk] = useState(false);
+  /** Null until the first open, so the check-in hooks stay idle for everyone else. */
+  const [skinSheet, setSkinSheet] = useState<"open" | "closed" | null>(null);
   const [shownGuest, setShownGuest] = useState<string | null>(holdReveal ? revealGuestId : null);
   const [labelFading, setLabelFading] = useState(false);
   const revealTimer = useRef(0);
@@ -404,7 +407,7 @@ export function BeDaSpaRoom({
   return (
     <>
     {loading}
-    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
+    <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag} onSkinCheck={() => setSkinSheet("open")}>
     <div ref={frameRef} className="beda-spa" data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
         <BeDaFriendCard
@@ -727,6 +730,16 @@ export function BeDaSpaRoom({
       ) : null}
     </div>
     </RoomTreeProvider>
+    {skinSheet ? (
+      <BeDaSkinSheet
+        open={skinSheet === "open"}
+        locale={locale}
+        player={player}
+        look={look}
+        tree={tree}
+        onClose={() => setSkinSheet("closed")}
+      />
+    ) : null}
     </>
   );
 }

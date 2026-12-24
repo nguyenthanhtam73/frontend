@@ -74,6 +74,7 @@ export function shotPanel(scene: string, ms: number | null): RoomTreePanel {
     animMs: ms,
     reduced: false,
     onWater: () => undefined,
+    onRefresh: () => undefined,
     onTakeGift: () => undefined,
     onMotionEnd: () => undefined,
   } satisfies Partial<RoomTreePanel>;

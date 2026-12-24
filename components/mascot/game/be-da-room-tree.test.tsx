@@ -70,6 +70,7 @@ function panel(extra: Partial<RoomTreePanel> = {}, body: Partial<RoomTree> = {})
     animMs: null,
     reduced: true,
     onWater: () => undefined,
+    onRefresh: () => undefined,
     onTakeGift: () => undefined,
     onMotionEnd: () => undefined,
     ...extra,
@@ -138,7 +139,8 @@ describe("room tree card", () => {
     );
     assert.match(html, /data-testid="beda-tree-skin"/);
     assert.match(html, /Soi da để tưới cây/);
-    assert.match(html, /href="\/check-in"/);
+    assert.equal(html.includes("/check-in"), false);
+    assert.match(html, /<button type="button" class="beda-tree-water is-lock" data-testid="beda-tree-skin"/);
     assert.equal(html.includes("data-testid=\"beda-tree-water\""), false);
   });
 
