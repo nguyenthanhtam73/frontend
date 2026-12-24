@@ -25,10 +25,12 @@ import {
   restoreTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_FEET_GAP_PX,
+  spaFeetLine,
+  spaNameRoom,
+  waterPillShift,
   SPA_DEFAULT_SPAWN,
   SPA_TREE_FOOT_Y,
   type SpaFrame,
-  nameTagDrop,
   soloNameHug,
   SPA_TAG_MAX_PX,
   placeSpaNameLabels,
@@ -881,8 +883,9 @@ export function useSpaMotion(input: {
       const floorBottom = bar
         ? bar.getBoundingClientRect().top - frame.getBoundingClientRect().top
         : viewH - nav - barStrip;
-      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom);
-      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom };
+      const labelH = frame.querySelector<HTMLElement>('.beda-spa-label[data-label-for="you"] .beda-name')?.offsetHeight || 22;
+      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom, labelH);
+      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom, nameRoom: spaNameRoom(size.width, labelH) };
     };
 
     const walkBounds = () => ({ ...SPA_BOUNDS, maxY: spaFloorMaxY(screen) });
@@ -899,7 +902,8 @@ export function useSpaMotion(input: {
         !sized &&
         next.viewW === screen.viewW &&
         next.viewH === screen.viewH &&
-        Math.abs(next.floorBottom - screen.floorBottom) < 0.5
+        Math.abs(next.floorBottom - screen.floorBottom) < 0.5 &&
+        next.nameRoom === screen.nameRoom
       ) {
         return;
       }
@@ -1200,10 +1204,8 @@ export function useSpaMotion(input: {
           label.classList.remove("is-placed", "is-crowd-hidden", "is-revealed", "is-fading");
           continue;
         }
-        let feetY = artBox.bottom;
-        if (person.dataset.moving === "1" && id === "you") {
-          feetY += walkPose(walker.phase, true, true).bob;
-        }
+        // The ground line, not the bobbing sprite, so a walking name does not bounce.
+        const feetY = spaFeetLine(artBox, view.dataset.actors === "pixi" && person.dataset.actorReady === "1");
         const top = feetY - frameBox.top + SPA_NAME_FEET_GAP_PX;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
@@ -1217,7 +1219,7 @@ export function useSpaMotion(input: {
           head.label.style.top = `${head.y}px`;
         }
       }
-      const placed: { id: string; label: HTMLElement; x: number; y: number; w: number; h: number; water: number }[] = [];
+      const placed: { id: string; label: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
       for (const head of heads) {
         const tag = head.label.querySelector<HTMLElement>(".beda-tag");
         const box = tag?.getBoundingClientRect() ?? head.label.getBoundingClientRect();
@@ -1225,22 +1227,7 @@ export function useSpaMotion(input: {
         const h = box.height >= 8 ? box.height : 22;
         const left = box.width >= 8 ? box.left : frameBox.left + head.x - w / 2;
         const topBox = box.height >= 8 ? box.top : frameBox.top + head.y;
-        const waterDrop = nameTagDrop(
-          { top: topBox, bottom: topBox + h, left, right: left + w },
-          waterBox
-            ? { top: waterBox.top, bottom: waterBox.bottom, left: waterBox.left, right: waterBox.right }
-            : null,
-          0,
-        );
-        placed.push({
-          id: head.id,
-          label: head.label,
-          x: left + w / 2,
-          y: topBox + waterDrop,
-          w,
-          h,
-          water: waterDrop,
-        });
+        placed.push({ id: head.id, label: head.label, x: left + w / 2, y: topBox, w, h });
       }
       const labelRoot = frame.querySelector<HTMLElement>(".beda-spa-labels");
       const revealed = labelRoot?.dataset.revealed || null;
@@ -1260,11 +1247,9 @@ export function useSpaMotion(input: {
         shifts = shifts.map((shift) => againById.get(shift.id) ?? shift);
       }
       const byId = new Map(shifts.map((shift) => [shift.id, shift]));
-      const placedById = new Map(placed.map((item) => [item.id, item]));
       for (const head of heads) {
-        const item = placedById.get(head.id);
         const shift = byId.get(head.id);
-        const drop = Math.round((item?.water ?? 0) + (shift?.drop ?? 0));
+        const drop = Math.round(shift?.drop ?? 0);
         const nudge = Math.round(shift?.nudge ?? 0);
         head.label.style.setProperty("--beda-tag-drop", `${drop}px`);
         head.label.style.setProperty("--nudge", `${nudge}px`);
@@ -1272,6 +1257,16 @@ export function useSpaMotion(input: {
         head.label.classList.toggle("is-crowd-hidden", !visible);
         head.label.classList.toggle("is-revealed", visible && head.id === revealed);
         head.label.classList.toggle("is-fading", visible && head.id === revealed && fading);
+      }
+      if (water && waterBox && !treeSheetOpen) {
+        const tags = heads.filter((head) => show.has(head.id)).map((head) => head.label.getBoundingClientRect());
+        const move = waterPillShift(waterBox, tags, {
+          left: bounds.left,
+          right: bounds.right,
+          top: frameBox.top,
+          bottom: frameBox.top + screen.floorBottom - 2,
+        });
+        if (move.x || move.y) water.style.translate = `calc(-50% + ${move.x}px) ${move.y}px`;
       }
       frameId = window.requestAnimationFrame(tick);
     };

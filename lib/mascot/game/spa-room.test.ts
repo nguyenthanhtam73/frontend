@@ -10,7 +10,6 @@ import {
   applyRoomMessage,
   emptyRoom,
   boardMedals,
-  nameTagDrop,
   spaSheetHairTopScreen,
   spaSpriteHeadTop,
   spaSpriteHeadTopFromFeet,
@@ -67,6 +66,10 @@ import {
   spaCameraTarget,
   spaFloorMaxY,
   SPA_NAME_ROOM_PX,
+  SPA_NAME_FEET_GAP_PX,
+  spaFeetLine,
+  spaNameRoom,
+  waterPillShift,
   SPA_SELF_SLOT,
   SPA_SLOTS,
   spaMembershipChanged,
@@ -303,6 +306,36 @@ describe("spa join spots", () => {
       const max = spaFloorMaxY(frame);
       assert.ok(max >= slot(SPA_SELF_SLOT).y && max <= SPA_BOUNDS.maxY);
     }
+  });
+
+  it("hangs a name under the shoes and their shadow, clear of the pill row", () => {
+    const art = { bottom: 800, height: 200 };
+    assert.ok(Math.abs(spaFeetLine(art, false) - 800 - 200 * 0.036) < 1e-9);
+    assert.ok(Math.abs(spaFeetLine(art, true) - 800 - 200 * (0.175 + 0.036)) < 1e-9);
+    assert.equal(spaNameRoom(0, 22), SPA_NAME_ROOM_PX);
+    for (const [viewW, viewH, floorBottom] of [
+      [390, 844, 656],
+      [820, 1180, 972],
+    ] as const) {
+      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom, 22);
+      const nameRoom = spaNameRoom(size.width, 22);
+      const frame = { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom, nameRoom };
+      const camera = spaCameraTarget(frame, slot(SPA_SELF_SLOT), 1);
+      const foot = camera.y + spaFloorMaxY(frame) * frame.worldH;
+      // `.beda-name-slot` puts the art box 12px above the foot point.
+      const artHeight = size.width * 0.11 * (250 / 220);
+      const tagTop = spaFeetLine({ bottom: foot - 12, height: artHeight }, true) + SPA_NAME_FEET_GAP_PX;
+      assert.ok(tagTop + 22 <= floorBottom, `${viewW}: ${tagTop}`);
+    }
+  });
+
+  it("moves the water pill, never the name, when the two collide", () => {
+    const area = { left: 0, top: 0, right: 390, bottom: 650 };
+    const pill = { left: 150, top: 600, right: 250, bottom: 622 };
+    assert.deepEqual(waterPillShift(pill, [], area), { x: 0, y: 0 });
+    assert.deepEqual(waterPillShift(pill, [{ left: 230, top: 610, right: 300, bottom: 632 }], area), { x: -24, y: 0 });
+    const move = waterPillShift(pill, [{ left: 160, top: 590, right: 240, bottom: 612 }], area);
+    assert.deepEqual(move, { x: 0, y: 16 });
   });
 
   it("opens centered on Bạn and never pans past a wall", () => {
@@ -882,9 +915,6 @@ describe("spa room protocol", () => {
       ]),
       ["gold", "gold", "silver", "bronze", null],
     );
-    assert.equal(nameTagDrop({ top: 40, bottom: 62, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 36);
-    assert.equal(nameTagDrop({ top: 76, bottom: 98, left: 10, right: 80 }, { top: 50, bottom: 72, left: 0, right: 100 }, 36), 36);
-    assert.equal(nameTagDrop({ top: 80, bottom: 100, left: 10, right: 40 }, { top: 50, bottom: 72, left: 0, right: 100 }, 0), 0);
     const drawn = 110 * (250 / 220);
     const hair = 400 - (208 / 250) * drawn + (58 / 250) * drawn;
     assert.equal(spaSpriteHeadTop({ top: 80, bottom: 400, width: 110, height: 250 }), hair);

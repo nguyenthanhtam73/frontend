@@ -6127,10 +6127,14 @@ html.dark .beda-room-entry {
   transform: none;
 }
 
+/* Labels sit outside the zoomed room, so they must not be scaled back down. */
+.beda-spa-label .beda-fire {
+  transform: none;
+}
+
 .beda-spa-label .beda-tag {
   margin-top: 0;
-  transform-origin: top center;
-  transform: scale(calc(1 / var(--beda-zoom, 1)));
+  transform: none;
   padding: 3px 8px;
   font-size: 12px;
   font-weight: 700;
