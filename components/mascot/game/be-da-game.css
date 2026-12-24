@@ -65,77 +65,6 @@
   visibility: hidden;
 }
 
-.beda-draw-wait {
-  position: absolute;
-  z-index: 7;
-  left: 50%;
-  top: 38%;
-  display: flex;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  transform: translate(-50%, -50%);
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  background: transparent;
-  color: #3c2a30;
-  font-weight: 800;
-  text-align: center;
-  pointer-events: none;
-}
-
-.beda-entrance-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklab, #fff6f0 88%, transparent) 0%,
-    color-mix(in oklab, #f8e4ee 72%, transparent) 55%,
-    color-mix(in oklab, #9fd48e 24%, transparent) 100%
-  );
-  color: #3c2a30;
-  pointer-events: none;
-  animation: beda-entrance-veil-in 280ms ease;
-}
-
-html.dark .beda-entrance-veil {
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklab, #1a1820 94%, transparent) 0%,
-    color-mix(in oklab, #2a2430 88%, transparent) 50%,
-    color-mix(in oklab, #3d5248 36%, transparent) 100%
-  );
-  color: #f5ebe6;
-}
-
-.beda-entrance-veil.is-fading {
-  animation: beda-entrance-veil-out 360ms ease forwards;
-  pointer-events: none;
-}
-
-@keyframes beda-entrance-veil-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes beda-entrance-veil-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 .beda-spa-view.beda-room-reveal-ready {
   animation: beda-room-reveal-in 420ms ease;
 }
@@ -152,45 +81,8 @@ html.dark .beda-entrance-veil {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beda-entrance-veil,
   .beda-spa-view.beda-room-reveal-ready {
     animation: none;
-  }
-}
-
-.beda-draw-wait .beda-gate-card {
-  pointer-events: none;
-}
-
-.beda-draw-wait button {
-  pointer-events: auto;
-}
-
-html.dark .beda-draw-wait {
-  color: #f8efe9;
-}
-
-.beda-game-bridge {
-  position: fixed;
-  inset: 0;
-  z-index: 1900;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  animation: beda-game-bridge-in 320ms ease;
-}
-
-.beda-game-bridge-inner {
-  min-height: auto;
-  pointer-events: none;
-}
-
-@keyframes beda-game-bridge-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
@@ -5841,13 +5733,6 @@ html.dark .beda-room-entry {
   background-color: #1c1a22;
 }
 
-.beda-room-entry .beda-gate-wait {
-  position: relative;
-  inset: auto;
-  min-height: 0;
-  background: transparent;
-}
-
 .beda-room-entry > p {
   margin: 0;
   max-width: 280px;
@@ -5858,18 +5743,6 @@ html.dark .beda-room-entry {
   font-size: 18px;
   font-weight: 800;
   line-height: 1.35;
-}
-
-.beda-room-entry .beda-gate-card p.beda-gate-label {
-  margin: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  max-width: none;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  color: inherit;
 }
 
 .beda-room-quit {

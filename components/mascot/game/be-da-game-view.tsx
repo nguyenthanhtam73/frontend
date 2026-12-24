@@ -565,6 +565,7 @@ export function BeDaGameView({
           hideYouFigure={
             playerFigureHidden || (!lobbySampleHall && !lobbySpawnSettled)
           }
+          loaderGender={playerFigureHidden ? null : player.gender}
           locale={locale}
           look={equipped}
           dragLabel={t("game.drag")}
@@ -1171,11 +1172,16 @@ function Room({
           }}
         />
       ) : null}
-      {pixi && !framed ? <BeDaDrawWait retry={drawRetry} onRetry={() => {
-        setPixi(false);
-        setFramed(true);
-        tell("dom");
-      }} /> : null}
+      <BeDaDrawWait
+        open={pixi && !framed}
+        gender={hidePlayerFigure ? null : player.gender}
+        retry={drawRetry}
+        onRetry={() => {
+          setPixi(false);
+          setFramed(true);
+          tell("dom");
+        }}
+      />
       <div className="beda-room-wall" />
       <div className="beda-room-stripes" />
       <div className="beda-room-floor" />

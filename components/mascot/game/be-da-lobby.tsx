@@ -98,12 +98,15 @@ export function BeDaLobby({
   createProblem = null,
   activeRoom = null,
   hideYouFigure = false,
+  loaderGender = player.gender,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
   locale: string;
   look: GameLook;
   hideYouFigure?: boolean;
+  /** `null` while the account's gender is unknown. */
+  loaderGender?: BeDaView["gender"] | null;
   dragLabel: string;
   selectedId: string;
   actors: readonly LobbyActor[];
@@ -416,19 +419,18 @@ export function BeDaLobby({
           }}
         />
       ) : null}
-      {pixi && (!framed || entranceVeil) ? (
-        <BeDaDrawWait
-          testId={framed ? "beda-lobby-entrance" : "beda-draw-wait"}
-          className={framed ? "beda-entrance-veil" : "beda-draw-wait"}
-          messageKey={framed ? "game.lobbyEntering" : "game.opening"}
-          retry={drawRetry && !framed}
-          onRetry={() => {
-            setPixi(false);
-            setFramed(true);
-            tell("dom");
-          }}
-        />
-      ) : null}
+      <BeDaDrawWait
+        open={pixi && (!framed || entranceVeil)}
+        testId={framed ? "beda-lobby-entrance" : "beda-draw-wait"}
+        messageKey="game.lobbyEntering"
+        gender={loaderGender}
+        retry={drawRetry && !framed}
+        onRetry={() => {
+          setPixi(false);
+          setFramed(true);
+          tell("dom");
+        }}
+      />
       <div ref={worldRef} className="beda-lobby-world">
         <div className={`beda-lobby-sky beda-sky beda-sky-${sky}`} />
         <div

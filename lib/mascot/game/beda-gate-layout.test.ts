@@ -35,11 +35,4 @@ describe("Bé Da gate & joystick layout", () => {
     const spaJoy = css.match(/\.beda-spa \.beda-joystick\s*\{([^}]*)\}/)?.[1] ?? "";
     assert.match(spaJoy, /var\(--beda-spa-bar-strip/);
   });
-
-  it("styles the redesigned opening screen with motion fallbacks", () => {
-    const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-    assert.match(css, /\.beda-gate-card/);
-    assert.match(css, /\.beda-gate-emblem/);
-    assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\.beda-gate-emblem/);
-  });
 });

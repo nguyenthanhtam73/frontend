@@ -895,11 +895,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         return true;
       }}
     />
-    {figureDeferred ? (
-      <div className="beda-game-bridge" data-testid="beda-mascot-bridge">
-        <BeDaGameOpening testId="beda-mascot-bridge-card" className="beda-gate-wait beda-game-bridge-inner" />
-      </div>
-    ) : null}
+    <BeDaGameOpening testId="beda-mascot-bridge" open={figureDeferred} gender={null} portal topmost />
     </>
   );
 }
