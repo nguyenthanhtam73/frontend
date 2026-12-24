@@ -53,12 +53,13 @@ import {
   SPA_DEFAULT_SPAWN,
   spaMinScale,
   spaDefaultScale,
-  SPA_STAGE_PULLBACK_WIDE,
-  SPA_PULLBACK_MIN_VIEW_W,
+  SPA_STAGE_PULLBACK,
   spaStagePullback,
   spaCharacterLabel,
   wirePersonLabel,
   spaBottomAlignedY,
+  spaPlateFramedY,
+  SPA_DEFAULT_FRAME_PAD,
   spaStageLandscape,
   spaStagePlate,
   SPA_TREE_FOOT_Y,
@@ -362,7 +363,7 @@ describe("spa join spots", () => {
     assert.deepEqual(fitSpaPlate(0, 400), { width: 0, height: 0, landscape: false });
   });
 
-  it("fills width without the old compact shrink", () => {
+  it("zooms out to fit the full plate between header and dock on phone and iPad", () => {
     assert.equal(spaFootScale(0.2), 1);
     assert.equal(spaFootScale(0.95), 1);
     const availW = 390;
@@ -373,16 +374,30 @@ describe("spa join spots", () => {
     assert.ok(Math.abs(stage.width - availW) < 0.5);
     assert.ok(stage.height > availH);
     assert.ok(contained.width < stage.width);
-    const min = spaMinScale(availW, availH, stage.width, stage.height);
-    assert.ok(Math.abs(min - 1) < 1e-6);
-    assert.equal(spaStagePullback(390), 1);
-    assert.equal(spaStagePullback(SPA_PULLBACK_MIN_VIEW_W), SPA_STAGE_PULLBACK_WIDE);
-    const defPhone = spaDefaultScale(390, availH, stage.width, stage.height);
+    const pad = { top: 0, bottom: 132 };
+    const min = spaMinScale(availW, availH, stage.width, stage.height, pad);
+    assert.ok(min < 1, "phone inset should contain-zoom, not crop the top wall");
+    assert.equal(spaStagePullback(), SPA_STAGE_PULLBACK);
+    const defPhone = spaDefaultScale(availW, availH, stage.width, stage.height, pad);
+    assert.ok(Math.abs(defPhone - min * SPA_STAGE_PULLBACK) < 1e-6);
     const stagePad = spaStagePlate(820, availH);
-    const minPad = spaMinScale(820, availH, stagePad.width, stagePad.height);
-    const defPad = spaDefaultScale(820, availH, stagePad.width, stagePad.height);
-    assert.ok(Math.abs(defPhone - min) < 1e-6);
-    assert.ok(Math.abs(defPad - minPad * SPA_STAGE_PULLBACK_WIDE) < 1e-6);
+    const minPad = spaMinScale(820, availH, stagePad.width, stagePad.height, pad);
+    const defPad = spaDefaultScale(820, availH, stagePad.width, stagePad.height, pad);
+    assert.ok(minPad < 1);
+    assert.ok(Math.abs(defPad - minPad * SPA_STAGE_PULLBACK) < 1e-6);
+    for (const [viewW, viewH] of [
+      [390, 776],
+      [820, 1112],
+    ] as const) {
+      const plate = spaStagePlate(viewW, viewH - 68);
+      const framePad = SPA_DEFAULT_FRAME_PAD;
+      const scale = spaDefaultScale(viewW, viewH, plate.width, plate.height, framePad);
+      const y = spaPlateFramedY(framePad, viewH, plate.height, scale);
+      const plateTop = y;
+      const plateBottom = y + plate.height * scale;
+      assert.ok(plateTop >= framePad.top - 0.5, `${viewW} top`);
+      assert.ok(plateBottom <= viewH - framePad.bottom + 0.5, `${viewW} bottom`);
+    }
     const y = spaBottomAlignedY({ top: 8, bottom: 120 }, availH - 128, stage.height, 1);
     assert.ok(y < 8);
     const paint = domImagePaintRect({

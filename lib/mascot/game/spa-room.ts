@@ -353,8 +353,8 @@ export function fitSpaPlate(availWidth: number, availHeight: number, landscape?:
 }
 
 /**
- * Live stage plate: fills the free width (no pink side gutters). Height keeps the
- * full room art; when taller than the inset, the camera crops the top wall only.
+ * Live stage plate: fills the free width. Art height follows aspect; the camera
+ * contain-fits the illustrated plate between the header and bottom pills.
  */
 export function spaStagePlate(availWidth: number, availHeight: number, landscape?: boolean): SpaPlateFit {
   const availW = Number.isFinite(availWidth) ? Math.max(0, availWidth) : 0;
@@ -365,24 +365,42 @@ export function spaStagePlate(availWidth: number, availHeight: number, landscape
   return { width: availW, height: availW / aspect, landscape: wide };
 }
 
-/** Fill-width scale (1 = plate width matches the free inset). */
-export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  void viewH;
-  void plateH;
-  return viewW / Math.max(1, plateW);
+export type SpaFramePad = { top: number; bottom: number; left?: number; right?: number };
+
+/** Default bottom clearance for the pill row + dock (tests without live chrome). */
+export const SPA_DEFAULT_FRAME_PAD: SpaFramePad = { top: 0, bottom: 132 };
+
+/**
+ * Contain scale: show the full plate art inside the header-to-dock inset (not fill-width crop).
+ * `plateArtH` is the illustrated plate height; extra world height under the art is dock bleed.
+ */
+export function spaMinScale(
+  viewW: number,
+  viewH: number,
+  plateW: number,
+  plateArtH: number,
+  pad: SpaFramePad = SPA_DEFAULT_FRAME_PAD,
+): number {
+  const innerW = Math.max(1, viewW - (pad.left ?? 0) - (pad.right ?? 0));
+  const innerH = Math.max(1, viewH - pad.top - pad.bottom);
+  return Math.min(innerW / Math.max(1, plateW), innerH / Math.max(1, plateArtH));
 }
 
-/** Wide stages only: gentle zoom-out. Phones stay fill-width to avoid side gutters. */
-export const SPA_PULLBACK_MIN_VIEW_W = 640;
-export const SPA_STAGE_PULLBACK_WIDE = 0.93;
+/** Gentle zoom-out so the room feels airy on phone and iPad. */
+export const SPA_STAGE_PULLBACK = 0.96;
 
-export function spaStagePullback(viewW: number): number {
-  if (!Number.isFinite(viewW) || viewW < SPA_PULLBACK_MIN_VIEW_W) return 1;
-  return SPA_STAGE_PULLBACK_WIDE;
+export function spaStagePullback(_viewW?: number): number {
+  return SPA_STAGE_PULLBACK;
 }
 
-export function spaDefaultScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
-  return spaMinScale(viewW, viewH, plateW, plateH) * spaStagePullback(viewW);
+export function spaDefaultScale(
+  viewW: number,
+  viewH: number,
+  plateW: number,
+  plateArtH: number,
+  pad: SpaFramePad = SPA_DEFAULT_FRAME_PAD,
+): number {
+  return spaMinScale(viewW, viewH, plateW, plateArtH, pad) * spaStagePullback();
 }
 
 /** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */
@@ -401,6 +419,15 @@ export function spaBottomAlignedY(
 ): number {
   const scaledH = worldH * scale;
   return pad.top + innerH - pad.bottom - scaledH;
+}
+
+/**
+ * Default spa camera Y at min zoom: keep the illustrated plate (not dock bleed) between the
+ * header and the bottom pill row. Top wall and bottom floor stay on screen together.
+ */
+export function spaPlateFramedY(pad: SpaFramePad, viewH: number, plateArtH: number, scale: number): number {
+  const scaledPlate = plateArtH * scale;
+  return pad.top + viewH - pad.bottom - scaledPlate;
 }
 
 /** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */
