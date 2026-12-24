@@ -602,6 +602,10 @@ export function BeDaGameView({
           showHero={!chestOpen}
           plainRoom={plainRoom}
           holdFrame={holdFrame}
+          introResetAdmin={
+            introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen
+          }
+          onIntroReset={onIntroReset}
           onOpenLobby={() => onTab("lobby")}
           onOpenWardrobe={() => onTab("wardrobe")}
           loiText={loiText}
@@ -693,10 +697,6 @@ export function BeDaGameView({
             onOpenSeedBag={() => setSeedBag(true)}
           />
         </>
-      ) : null}
-
-      {introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen ? (
-        <BeDaIntroReset onDone={onIntroReset} />
       ) : null}
 
       {toast ? <Toast toast={toast} /> : null}
@@ -1037,6 +1037,8 @@ function Room({
   plainRoom = false,
   holdFrame = false,
   hidePlayerFigure = false,
+  introResetAdmin = false,
+  onIntroReset,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -1065,6 +1067,8 @@ function Room({
   plainRoom?: boolean;
   holdFrame?: boolean;
   hidePlayerFigure?: boolean;
+  introResetAdmin?: boolean;
+  onIntroReset?: () => void;
 }) {
   const t = useTranslations("mascot");
   const pct = progress == null ? 0 : Math.round(progress * 100);
@@ -1312,12 +1316,15 @@ function Room({
               })
             )}
           </section>
-          <button type="button" className="beda-card beda-door" onClick={onOpenLobby}>
-            <GameIcon name="door" />
-            <span>
-              <strong>{doorCountLabel}</strong>
-            </span>
-          </button>
+          <div className="beda-private-bar-trail">
+            <button type="button" className="beda-card beda-door" data-testid="beda-playing-pill" onClick={onOpenLobby}>
+              <GameIcon name="door" />
+              <span>
+                <strong>{doorCountLabel}</strong>
+              </span>
+            </button>
+            {introResetAdmin ? <BeDaIntroReset onDone={onIntroReset} /> : null}
+          </div>
         </div>
       ) : null}
 

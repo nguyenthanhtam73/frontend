@@ -17,12 +17,14 @@ describe("Bé Da gate & joystick layout", () => {
     assert.match(css, /\.beda-joystick\[data-active="1"\]/);
   });
 
-  it("moves the admin intro reset pill under the HUD", () => {
+  it("stacks the admin intro reset pill below the playing-count door card", () => {
     const css = readFileSync(path.join(root, "components/mascot/game/be-da-game.css"), "utf8");
+    const trail = css.match(/(?:^|\n)\.beda-private-bar-trail\s*\{[^}]*\}/)?.[0] ?? "";
+    assert.match(trail, /flex-direction:\s*column/);
+    assert.match(trail, /align-items:\s*flex-end/);
     const pill = css.match(/(?:^|\n)\.beda-intro-reset\s*\{[^}]*\}/)?.[0] ?? "";
-    assert.match(pill, /top:\s*calc\(var\(--beda-hud-clearance/);
-    assert.match(pill, /right:\s*max\(10px/);
-    assert.equal(/bottom:\s*calc\(var\(--beda-nav-reserve\)/.test(pill), false);
+    assert.match(pill, /position:\s*relative/);
+    assert.equal(/top:\s*calc\(var\(--beda-hud-clearance/.test(pill), false);
   });
 
   it("styles the redesigned opening screen with motion fallbacks", () => {
