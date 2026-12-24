@@ -306,6 +306,7 @@ describe("Bé Da game screen", () => {
         guests: sampleSpaGuests(new Set()),
         notice: null,
         daysLeft: 5,
+        youNickname: "Nguyễn An",
       },
     });
     const text = visibleText(html);
@@ -315,7 +316,7 @@ describe("Bé Da game screen", () => {
     assert.match(text, /Còn 5\/8 ngày/);
     assert.equal(text.includes("đang ở đây"), false);
     assert.match(text, /Rủ bạn/);
-    assert.match(html, /beda-tag beda-tag-me[\s\S]*?beda-spa-star[\s\S]*?beda-tag-label[^>]*>Mày</);
+    assert.match(html, /beda-tag beda-tag-me[\s\S]*?beda-spa-star[\s\S]*?beda-tag-label[^>]*>Nguyễn An</);
     assert.equal(text.includes("Mời bạn"), false);
     const roomCss = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(roomCss, /\.beda-invite-open\s*\{[^}]*white-space:\s*nowrap/);
@@ -358,13 +359,14 @@ describe("Bé Da game screen", () => {
         guests: sampleSpaGuests(new Set()),
         notice: null,
         daysLeft: 5,
+        youNickname: "Nguyễn An",
       },
       spaInviteOpen: true,
     });
     const text = visibleText(html);
     assert.match(html, /data-testid="beda-invite-open"/);
     assert.match(text, /Rủ bạn/);
-    assert.match(html, /beda-tag-me[\s\S]*beda-tag-label[^>]*>Mày</);
+    assert.match(html, /beda-tag-me[\s\S]*beda-tag-label[^>]*>Nguyễn An</);
     assert.equal(text.includes("Mời bạn"), false);
     assert.equal(html.includes("data-testid=\"beda-invite-card\""), false);
     assert.equal(html.includes("data-testid=\"beda-spa-code\""), false);

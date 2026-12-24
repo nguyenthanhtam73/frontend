@@ -266,6 +266,36 @@ export function defaultLobbyNickname(random: () => number = Math.random): string
   return `${LOBBY_NICKNAME_PREFIX} ${lobbyNicknameDigits(random)}`;
 }
 
+export type RegistrationNameSource = {
+  display_name?: string | null;
+  username?: string | null;
+};
+
+/** Profile name from sign-up (`display_name`, else `username`). Not the device mascot slot. */
+export function registrationNickname(source: RegistrationNameSource | null | undefined): string | null {
+  if (!source) return null;
+  const raw = (source.display_name?.trim() || source.username?.trim() || "");
+  if (!raw) return null;
+  return normalizeNickname(raw);
+}
+
+/**
+ * Nickname for lobby/spa join and name tags: registration name when signed in, else the device slot.
+ * When registration wins, it overwrites `beda-lobby-nickname` so reconnects stay consistent.
+ */
+export function resolveLobbyNickname(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  user: RegistrationNameSource | null | undefined,
+  random: () => number = Math.random,
+): string {
+  const fromReg = registrationNickname(user);
+  if (fromReg) {
+    storage.setItem(LOBBY_NICKNAME_KEY, fromReg);
+    return fromReg;
+  }
+  return loadLobbyNickname(storage, random);
+}
+
 /**
  * The nickname saved on this device. Generated once. A later rename replaces it.
  * Storage is only `beda-lobby-nickname` — never a profile display name.

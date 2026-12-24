@@ -1,7 +1,16 @@
 import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
-import { lobbyCoord, lobbyLook, lobbyPose, isSessionId, type LobbyFacing, type WirePerson } from "@/lib/mascot/game/lobby-live";
+import {
+  lobbyCoord,
+  lobbyLook,
+  lobbyPose,
+  isSessionId,
+  registrationNickname,
+  type LobbyFacing,
+  type RegistrationNameSource,
+  type WirePerson,
+} from "@/lib/mascot/game/lobby-live";
 import { SPA_BOUNDS, clamp, type Bounds } from "@/lib/mascot/game/walk";
 
 /**
@@ -356,11 +365,31 @@ export function spaStagePlate(availWidth: number, availHeight: number, landscape
   return { width: availW, height: availW / aspect, landscape: wide };
 }
 
-/** Default zoom: plate width matches the free inset (scale 1). */
+/** Fill-width scale (1 = plate width matches the free inset). */
 export function spaMinScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
   void viewH;
   void plateH;
   return viewW / Math.max(1, plateW);
+}
+
+/** Wide stages only: gentle zoom-out. Phones stay fill-width to avoid side gutters. */
+export const SPA_PULLBACK_MIN_VIEW_W = 640;
+export const SPA_STAGE_PULLBACK_WIDE = 0.93;
+
+export function spaStagePullback(viewW: number): number {
+  if (!Number.isFinite(viewW) || viewW < SPA_PULLBACK_MIN_VIEW_W) return 1;
+  return SPA_STAGE_PULLBACK_WIDE;
+}
+
+export function spaDefaultScale(viewW: number, viewH: number, plateW: number, plateH: number): number {
+  return spaMinScale(viewW, viewH, plateW, plateH) * spaStagePullback(viewW);
+}
+
+/** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */
+export function spaCharacterLabel(nickname: string, fallback = ""): string {
+  const trimmed = nickname.trim();
+  if (trimmed.length > 0) return trimmed;
+  return fallback.trim();
 }
 
 /** Bottom-align a plate taller than the inset so the floor stays visible. */
@@ -1427,17 +1456,35 @@ function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+/** Prefer wire `nickname`; optional `display_name` / `username` for a backend follow-up. */
+export function wirePersonLabel(
+  person: Pick<WirePerson, "nickname"> & RegistrationNameSource,
+): string {
+  const nick = person.nickname.trim();
+  if (nick.length > 0) return nick;
+  return registrationNickname(person) ?? "";
+}
+
 function readPerson(value: unknown): WirePerson | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   if (typeof row.id !== "string" || !isSessionId(row.id)) return null;
-  if (typeof row.nickname !== "string" || row.nickname.length < 1 || row.nickname.length > 24) return null;
+  const nickRaw =
+    typeof row.nickname === "string"
+      ? row.nickname
+      : typeof row.display_name === "string"
+        ? row.display_name
+        : typeof row.username === "string"
+          ? row.username
+          : null;
+  if (nickRaw == null || nickRaw.length < 1 || nickRaw.length > 24) return null;
+  const nickname = nickRaw;
   const x = num(row.x);
   const y = num(row.y);
   const placed = x != null && y != null;
   const person: WirePerson = {
     id: row.id,
-    nickname: row.nickname,
+    nickname,
     outfit: typeof row.outfit === "string" ? row.outfit : "",
     hair: typeof row.hair === "string" ? row.hair : "",
     accessory: typeof row.accessory === "string" ? row.accessory : "",

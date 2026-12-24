@@ -36,6 +36,8 @@ import {
   nextOpenHall,
   defaultLobbyNickname,
   loadLobbyNickname,
+  registrationNickname,
+  resolveLobbyNickname,
   normalizeNickname,
   parseLobbyMessage,
   reconnectDelayMs,
@@ -120,6 +122,22 @@ describe("lobby nickname", () => {
     assert.equal(normalizeNickname("a".repeat(25)), null);
     assert.equal(normalizeNickname("hello@mail"), null);
     assert.equal(normalizeNickname("a_b"), null);
+  });
+
+  it("prefers the registration display name for lobby join", () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+    };
+    assert.equal(registrationNickname({ display_name: "  Chanh Leo  ", username: "chanh" }), "Chanh Leo");
+    assert.equal(registrationNickname({ username: "chanh_leo" }), "chanh_leo");
+    assert.equal(registrationNickname(null), null);
+    const nick = resolveLobbyNickname(storage, { display_name: "Nguyễn An", username: "na" });
+    assert.equal(nick, "Nguyễn An");
+    assert.equal(store.get("beda-lobby-nickname"), "Nguyễn An");
   });
 
   it("makes Bé Da plus four digits once and keeps a rename", () => {

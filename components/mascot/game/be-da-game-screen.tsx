@@ -477,6 +477,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     active: tab === "lobby" && !inSpa,
     look: presented,
     gender: view.gender,
+    user,
     onRemoteEmote: (event) => {
       setToast(event);
       setBurst((n) => n + 1);
@@ -489,6 +490,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     code,
     look: presented,
     gender: view.gender,
+    user,
     onTreeEvent: (event) => treeListen.current(event),
     onRemoteEmote: (event) => {
       if (event.kind === "nudge") {

@@ -25,7 +25,8 @@ import {
   spaTreePotPaintRect,
   SPA_NAME_HAIR_GAP_PX,
   SPA_DEFAULT_SPAWN,
-  spaMinScale,
+  spaDefaultScale,
+  spaTreeFootY,
   spaStagePlate,
   spaWidthAlignedX,
   type SpaPlateFit,
@@ -755,7 +756,7 @@ export function useSpaMotion(input: {
     const view = input.viewRef.current;
     const stage = input.stageRef.current;
     if (!frame || !view || !stage) return;
-    let cam: Camera = { x: 0, y: 0, scale: 1 };
+    let cam: Camera = { x: 0, y: 0, scale: 0 };
     let follow = false;
     let pull = false;
     let reduced = reducedMotion();
@@ -858,7 +859,7 @@ export function useSpaMotion(input: {
       const { viewW, viewH } = viewInset();
       const worldW = view.offsetWidth || 1;
       const worldH = view.offsetHeight || 1;
-      const minScale = spaMinScale(viewW, viewH, worldW, worldH);
+      const minScale = spaDefaultScale(viewW, viewH, worldW, worldH);
       const padClamp = viewPad();
       const padAlign = { top: padClamp.top, right: 0, bottom: 0, left: 0 };
       if (cam.scale < minScale) cam = { ...cam, scale: minScale };
@@ -938,7 +939,7 @@ export function useSpaMotion(input: {
 
     api.current.zoomBy = (factor) => {
       const { viewW, viewH } = viewInset();
-      const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+      const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
       cam = zoomAt(cam, factor, viewW / 2, viewH / 2, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
@@ -1047,6 +1048,11 @@ export function useSpaMotion(input: {
         guestPose.style.setProperty("--sy", "1");
         guestPose.style.zIndex = String(spaStackZ(drawn.y));
         setFacing(guestPose, moving ? glide!.face : guest.facing === "left" ? -1 : 1, moving ? now / 159 : 0, moving, true);
+      }
+      const actorHost = frame.querySelector<HTMLElement>(".beda-actor-host");
+      if (actorHost) {
+        const treeFoot = spaTreeFootY(landscape);
+        actorHost.style.zIndex = walker.y >= treeFoot - 0.02 ? "5" : "3";
       }
       const zoom = cam.scale || 1;
       const frameBox = frame.getBoundingClientRect();
@@ -1319,7 +1325,7 @@ export function useSpaMotion(input: {
       event.preventDefault();
       const box = frame.getBoundingClientRect();
       const { viewW, viewH } = viewInset();
-      const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+      const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
       cam = zoomAt(cam, Math.exp(-event.deltaY * 0.0016), event.clientX - box.left, event.clientY - box.top, minScale);
       if (cam.scale > 1.05) follow = true;
       apply();
@@ -1363,7 +1369,7 @@ export function useSpaMotion(input: {
         const midY = (a!.y + b!.y) / 2;
         const box = frame.getBoundingClientRect();
         const { viewW, viewH } = viewInset();
-        const minScale = spaMinScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
+        const minScale = spaDefaultScale(viewW, viewH, view.offsetWidth || 1, view.offsetHeight || 1);
         cam = zoomAt(cam, dist / pinch.dist, midX - box.left, midY - box.top, minScale);
         cam = { ...cam, x: cam.x + midX - pinch.x, y: cam.y + midY - pinch.y };
         pinch = { dist, x: midX, y: midY };

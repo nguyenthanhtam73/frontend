@@ -67,7 +67,9 @@ export const SPA_BED: Obstacle = { x: 0.17, y: 0.58, rx: 0.15, ry: 0.11 };
 export const SPA_SOFA: Obstacle = { x: 0.83, y: 0.58, rx: 0.15, ry: 0.11 };
 /** Small stool / table in the middle of the rug. */
 export const SPA_TABLE: Obstacle = { x: 0.5, y: 0.64, rx: 0.09, ry: 0.07 };
-export const SPA_FURNITURE: readonly Obstacle[] = [SPA_BED, SPA_SOFA, SPA_TABLE];
+/** Shared DaDiary pot — blocks walking through; foot depth matches {@link SPA_TREE_FOOT_Y}. */
+export const SPA_TREE: Obstacle = { x: 0.5, y: 0.68, rx: 0.12, ry: 0.09 };
+export const SPA_FURNITURE: readonly Obstacle[] = [SPA_BED, SPA_SOFA, SPA_TABLE, SPA_TREE];
 
 /** Push feet off the bed and sofa ellipses (reuses rim math from the fountain). */
 export function snapOutsideSpaFurniture(point: Point): Point {

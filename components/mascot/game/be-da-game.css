@@ -4444,25 +4444,30 @@ html.dark .beda-progress-retry {
 .beda-friend-card.beda-actions {
   position: fixed;
   align-items: stretch;
-  transform-origin: center center;
+  transform-origin: left bottom;
 }
 
 .beda-lobby-chrome .beda-friend-card,
 .beda-spa > .beda-friend-card {
   position: fixed;
   z-index: 90;
-  left: 50%;
+  left: 16px;
   right: auto;
-  top: calc((var(--beda-hud-clearance) + 100dvh - var(--beda-nav-reserve)) / 2);
-  bottom: auto;
+  top: auto;
+  bottom: calc(var(--beda-nav-reserve) + 12px);
   box-sizing: border-box;
-  width: min(360px, calc(100% - 24px));
-  max-width: min(360px, calc(100% - 24px));
+  width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 32px));
   padding: 12px 12px 10px;
   gap: 10px;
-  transform: translate(-50%, -50%);
+  transform: none;
   pointer-events: auto;
   text-align: center;
+}
+
+/* Phòng bạn bè: sit above the secondary room-bar pill row and the dock. */
+.beda-spa > .beda-friend-card {
+  bottom: calc(var(--beda-nav-reserve) + var(--beda-spa-bar-strip, 58px) + 12px);
 }
 
 .beda-friend-card-head {
@@ -5658,22 +5663,22 @@ html.dark .beda-chest-plus,
 /* Group spa room. A small skin-care room: mat, cucumber, jars. Not a tea table. */
 
 html.dark .beda-spa {
-  background-color: #141018;
+  background-color: #2b242c;
   color: #f8efe9;
 }
 
 html.dark .beda-spa-room-bg {
-  filter: brightness(0.58) saturate(0.88);
+  filter: brightness(0.82) saturate(0.96);
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.light) .beda-spa {
-    background-color: #141018;
+    background-color: #2b242c;
     color: #f8efe9;
   }
 
   html:not(.light) .beda-spa-room-bg {
-    filter: brightness(0.58) saturate(0.88);
+    filter: brightness(0.82) saturate(0.96);
   }
 }
 
@@ -5685,18 +5690,19 @@ html.dark .beda-spa-room-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* Wall pink. The plate sits in the middle; this is never a brown box. */
-  background-color: #f6d5e6;
+  /* Matte gutter when the plate is narrower than the frame (iPad pullback). */
+  background-color: #f4e8e2;
   color: #3c2a30;
   touch-action: none;
 }
 
+/* Blurred room fill only on full-bleed phone; wide viewports use a solid matte gutter. */
 .beda-spa::before {
   content: "";
   position: absolute;
   z-index: 0;
   inset: -10%;
-  background-color: #f6d5e6;
+  background-color: #f4e8e2;
   background-image: url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802");
   background-image: image-set(
     url("/mascot/rooms/spa-room.webp?v=5&h=1458c4b802") 1x,
@@ -5709,6 +5715,21 @@ html.dark .beda-spa-room-bg {
   transform: scale(1.08);
   opacity: 0.55;
   pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .beda-spa::before {
+    content: none;
+  }
+
+  .beda-spa-view {
+    filter: drop-shadow(0 8px 28px rgba(58, 42, 48, 0.12)) drop-shadow(0 0 0 1px rgba(58, 42, 48, 0.06));
+  }
+
+  html.dark .beda-spa-view,
+  html:not(.light) .beda-spa-view {
+    filter: drop-shadow(0 10px 32px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 0 1px rgba(255, 255, 255, 0.05));
+  }
 }
 
 .beda-room-entry {

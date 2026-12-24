@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import playwright from "playwright";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = "/opt/cursor/artifacts/spa-room-fixes";
+const outDir = "/opt/cursor/artifacts/spa-room-brighter";
 mkdirSync(outDir, { recursive: true });
 
 type Shot = {
@@ -89,7 +89,11 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
       const spa = document.querySelector('[data-testid="beda-spa"]');
       if (!spa) return false;
       const bg = getComputedStyle(spa).backgroundColor;
-      const okBg = bg === "rgb(246, 213, 230)" || bg === "rgb(20, 16, 24)";
+      const okBg =
+        bg === "rgb(244, 232, 226)" ||
+        bg === "rgb(43, 36, 44)" ||
+        bg === "rgb(246, 213, 230)" ||
+        bg === "rgb(20, 16, 24)";
       const nav = document.querySelector(".beda-nav");
       const navFlex = nav != null && getComputedStyle(nav).display === "flex";
       const game = document.querySelector(".beda-game.is-spa");
