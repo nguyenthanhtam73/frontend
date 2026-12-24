@@ -54,31 +54,26 @@ export const LOBBY_BOUNDS: Bounds = LOBBY_WORLD.walk;
 export const LOBBY_FOUNTAIN: Obstacle = { x: 0.5113, y: 0.5094, rx: 0.078, ry: 0.08 };
 
 /**
- * Walkable spa floor in the room box below the top bar.
- * Portrait floor runs nearly to the rug edge; y 0.46–0.93 keeps a thin wall margin.
+ * Walkable floor on the 1600×1000 room plate: below the bed, sofa, and tea table,
+ * above the front plants. A screen with a low HUD line may stop short of maxY.
  */
-export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.93 };
+export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.665, maxY: 0.8 };
 
 /** Fallback mat in that same room box. The spa hook measures the real mat. */
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };
 
-/** Portrait plate: bed on the left, sofa on the right — feet stay on open floor only. */
-export const SPA_BED: Obstacle = { x: 0.17, y: 0.58, rx: 0.15, ry: 0.11 };
-export const SPA_SOFA: Obstacle = { x: 0.83, y: 0.58, rx: 0.15, ry: 0.11 };
-/** Small stool / table in the middle of the rug. */
-export const SPA_TABLE: Obstacle = { x: 0.5, y: 0.64, rx: 0.09, ry: 0.07 };
-/** Shared DaDiary pot — blocks walking through; foot depth matches {@link SPA_TREE_FOOT_Y}. */
-export const SPA_TREE: Obstacle = { x: 0.5, y: 0.675, rx: 0.12, ry: 0.12 };
-export const SPA_FURNITURE: readonly Obstacle[] = [SPA_BED, SPA_SOFA, SPA_TABLE, SPA_TREE];
+/** Shared DaDiary pot: blocks walking through. Foot depth matches SPA_TREE_FOOT_Y. */
+export const SPA_TREE: Obstacle = { x: 0.458, y: 0.725, rx: 0.055, ry: 0.028 };
+export const SPA_FURNITURE: readonly Obstacle[] = [SPA_TREE];
 
-/** Push feet off the bed and sofa ellipses (reuses rim math from the fountain). */
+/** Push feet off the furniture ellipses (reuses rim math from the fountain). */
 export function snapOutsideSpaFurniture(point: Point): Point {
   let next = point;
   for (const piece of SPA_FURNITURE) next = snapOutsideFountain(next, piece);
   return next;
 }
 
-/** Steer around the mat and both furniture zones. */
+/** Steer around the mat and the furniture. */
 export function steerSpaGoal(from: Point, goal: Point, mat: Obstacle, bounds: Bounds): Point {
   let target = steerGoal(from, goal, mat, bounds);
   for (const piece of SPA_FURNITURE) {
@@ -274,6 +269,24 @@ export function stepWalker(
     squash,
     face: face === 0 ? wantFace : face,
   };
+}
+
+/** One step of a tap walk in the spa. The tapped goal outlives any detour round the pot. */
+export function stepSpaWalker(
+  walker: Walker,
+  dt: number,
+  mat: Obstacle,
+  bounds: Bounds,
+  reduced: boolean,
+  speed: number,
+): Walker {
+  const goal = walker.goal;
+  if (!goal) return stepWalker(walker, dt, mat, bounds, reduced, speed, true);
+  const headed = { ...walker, goal: steerSpaGoal(walker, goal, mat, bounds) };
+  const next = stepWalker(headed, dt, mat, bounds, reduced, speed, true);
+  const end = clampPoint(goal, bounds);
+  const arrived = Math.hypot(end.x - next.x, end.y - next.y) < 0.014;
+  return { ...next, goal: arrived ? null : goal };
 }
 
 /**

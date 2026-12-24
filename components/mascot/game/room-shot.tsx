@@ -9,6 +9,7 @@ import type { BedaCabinetDevPreview } from "@/components/mascot/game/be-da-cabin
 import type { BedaJournalDevPreview } from "@/components/mascot/game/be-da-journal-sheet";
 import type { BedaProgressDevPreview } from "@/components/mascot/game/be-da-progress-sheet";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
+import { barTogether, shotPanel } from "@/components/mascot/game/tree-shot";
 import { MOCK_CABINET_PRODUCTS } from "@/lib/mascot/game/beda-cabinet";
 import { bedaJournalTodayKey } from "@/lib/mascot/game/beda-journal";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
@@ -266,6 +267,8 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           chestOpen={false}
           friendCount={4}
           selectedFriendId={spaFriendId}
+          together={spaOpen ? barTogether : null}
+          tree={spaOpen ? shotPanel("s3", null) : null}
           spa={
             spaOpen
               ? {

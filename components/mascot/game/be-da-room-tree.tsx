@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { formatRoomCoins } from "@/lib/mascot/game/room-shared";
 import { BedaRoomPopupErrorBoundary } from "@/components/mascot/game/beda-room-popup-error-boundary";
-import { restoreTreeStatusPill, spaStackZ, spaTreeFootY } from "@/lib/mascot/game/spa-room";
+import { restoreTreeStatusPill, spaStackZ, SPA_TREE_FOOT_Y } from "@/lib/mascot/game/spa-room";
 import {
   TREE_STAGE_NAMES,
   nextTreeReward,
@@ -51,7 +51,6 @@ export function RoomTreeProvider({
   roomCode = null,
   daysLeft = null,
   onOpenBag,
-  spaLandscape = false,
   children,
 }: {
   panel: RoomTreePanel | null;
@@ -62,10 +61,9 @@ export function RoomTreeProvider({
   daysLeft?: number | null;
   onOpenBag?: () => void;
   /** Phòng bạn bè wide plate — pot anchor and stack depth use 62% not 68%. */
-  spaLandscape?: boolean;
   children: ReactNode;
 }) {
-  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft, spaLandscape);
+  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft);
   return <TreeChromeContext.Provider value={chrome}>{children}</TreeChromeContext.Provider>;
 }
 
@@ -104,7 +102,6 @@ function useTreeChrome(
   roomCode: string | null,
   onOpenBag: (() => void) | undefined,
   daysLeft: number | null,
-  spaLandscape: boolean,
 ): TreeChrome {
   const t = useTranslations("mascot");
   const [open, setOpen] = useState(startOpen);
@@ -140,7 +137,7 @@ function useTreeChrome(
   return {
     plant: (
       <TreeArt
-        footY={spaTreeFootY(spaLandscape)}
+        footY={SPA_TREE_FOOT_Y}
         stage={shown.stage}
         nextStage={tree.stage}
         frame={frame}
@@ -286,10 +283,6 @@ function TreeWaterLine({ count, rest, late, hidden = false }: { count: string; r
     const el = ref.current;
     if (!el) return;
     const measure = () => {
-      if (el.dataset.spaPhone === "1") {
-        setWrapped((prev) => (prev ? false : prev));
-        return;
-      }
       const room = el.closest(".beda-spa-floor") ?? el.closest('[data-testid="beda-spa"]');
       const limit = Math.max(0, (room?.clientWidth ?? 0) - 12);
       const countEl = el.querySelector<HTMLElement>("[data-part='count']");

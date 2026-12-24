@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
-  SPA_BED,
   SPA_BOUNDS,
-  SPA_SOFA,
+  SPA_MAT,
+  stepSpaWalker,
   SPA_TREE,
   snapOutsideSpaFurniture,
   clampCamera,
@@ -229,20 +229,28 @@ describe("lobby walk", () => {
 });
 
 describe("spa floor", () => {
-  it("matches the Android room box walk range", () => {
-    assert.deepEqual(SPA_BOUNDS, { minX: 0.08, maxX: 0.92, minY: 0.46, maxY: 0.93 });
+  it("walks the open floor of the wide room plate", () => {
+    assert.deepEqual(SPA_BOUNDS, { minX: 0.08, maxX: 0.92, minY: 0.665, maxY: 0.8 });
   });
 
-  it("keeps taps off the bed and sofa", () => {
-    assert.equal(ellipseContains({ x: 0.17, y: 0.58 }, SPA_BED), true);
-    assert.equal(ellipseContains({ x: 0.83, y: 0.58 }, SPA_SOFA), true);
-    const offBed = snapOutsideSpaFurniture({ x: 0.17, y: 0.58 });
-    assert.equal(ellipseContains(offBed, SPA_BED), false);
-    const offSofa = snapOutsideSpaFurniture({ x: 0.83, y: 0.58 });
-    assert.equal(ellipseContains(offSofa, SPA_SOFA), false);
-    assert.equal(ellipseContains({ x: 0.5, y: 0.68 }, SPA_TREE), true);
-    const offTree = snapOutsideSpaFurniture({ x: 0.5, y: 0.68 });
+  it("keeps taps off the tree pot", () => {
+    assert.equal(ellipseContains({ x: 0.458, y: 0.73 }, SPA_TREE), true);
+    const offTree = snapOutsideSpaFurniture({ x: 0.458, y: 0.73 });
     assert.equal(ellipseContains(offTree, SPA_TREE), false);
+  });
+
+  it("walks round the pot and still reaches the tapped spot", () => {
+    // The second floor is the phone's, where the pill row leaves no way in front of the pot.
+    const floors = [SPA_BOUNDS, { ...SPA_BOUNDS, maxY: 0.741 }];
+    for (const [reduced, floor] of [false, true].flatMap((r) => floors.map((f) => [r, f] as const))) {
+      let walker: Walker = { ...createWalker({ x: 0.57, y: 0.74 }), goal: { x: 0.14, y: 0.73 } };
+      for (let n = 0; n < 2000 && walker.goal; n += 1) {
+        walker = stepSpaWalker(walker, 1 / 60, SPA_MAT, floor, reduced, 0.1);
+        assert.equal(ellipseContains(walker, SPA_TREE), false);
+      }
+      assert.equal(walker.goal, null);
+      assert.ok(Math.hypot(walker.x - 0.14, walker.y - 0.73) < 0.02, `${walker.x},${walker.y}`);
+    }
   });
 
   it("clamps a walk into that floor", () => {

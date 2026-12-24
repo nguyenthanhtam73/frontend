@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { apiBaseUrl } from "@/lib/api";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
@@ -45,7 +45,6 @@ import {
   spaHeadCount,
   spaMembershipChanged,
   spaRoomProblem,
-  spaStageLandscape,
   type RoomClientFrame,
   type RoomClock,
   type RoomEvent,
@@ -57,26 +56,6 @@ import {
 
 const LEGACY_LOBBY_HIDE_KEY = "beda-lobby-hide";
 const LEGACY_SPA_HIDE_KEY = "beda-spa-hide";
-
-/** Stage aspect inside spa chrome (header + bottom bar), not raw window size. */
-export function useLandscapeRoom(): boolean {
-  const [on, setOn] = useState(false);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const nav = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--beda-nav-reserve")) || 112;
-      const top = 68;
-      const bottom = nav + 8 + 44 + 8;
-      const availH = Math.max(1, h - top - bottom);
-      setOn(spaStageLandscape(w, availH));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-  return on;
-}
 
 export type SpaEmoteKind = "wave" | "heart" | "outfit" | "cheer" | "poke";
 
@@ -101,7 +80,6 @@ export function useSpaRoom(options: {
   onTreeEvent?: (event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void;
 }) {
   const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onTreeEvent } = options;
-  const landscape = useLandscapeRoom();
   const [live, setLive] = useState(false);
   const [notice, setNotice] = useState<SpaNotice>(null);
   const [room, setRoom] = useState<RoomSnapshot>(() => emptyRoom(code ?? ""));
@@ -483,9 +461,8 @@ export function useSpaRoom(options: {
         selfId: notice === "full" ? null : room.sessionId,
         hidden: new Set(),
         poses,
-        landscape,
       }),
-    [code, notice, live, previewCount, room.people, room.sessionId, poses, landscape],
+    [code, notice, live, previewCount, room.people, room.sessionId, poses],
   );
 
   const you = useMemo(() => {
@@ -493,11 +470,11 @@ export function useSpaRoom(options: {
     if (!self?.placed) return null;
     const spots = spreadSpaFeet(
       room.people.filter((person) => person.placed !== false).map((person) => ({ id: person.id, x: person.x, y: person.y })),
-      { landscape, selfId: self.id },
+      { selfId: self.id },
     );
     const spot = spots.get(self.id);
     return spot ?? { x: self.x, y: self.y };
-  }, [room.people, room.sessionId, landscape]);
+  }, [room.people, room.sessionId]);
   const youStreak = useMemo(() => {
     const self = room.people.find((person) => person.id === room.sessionId);
     return self?.careStreak ?? 0;
@@ -574,7 +551,6 @@ export function useSpaRoom(options: {
     you,
     youStreak,
     youNickname: room.people.find((person) => person.id === room.sessionId)?.nickname || nickname,
-    landscape,
     conflict,
     roomName,
     endsAt,

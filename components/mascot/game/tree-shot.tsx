@@ -10,7 +10,7 @@ import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { mascotQueryKey } from "@/lib/api/mascot";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import type { RoomTree, TreeReward } from "@/lib/mascot/game/room-tree";
-import { sampleSpaGuests, type SpaBoardRow, type SpaGuest } from "@/lib/mascot/game/spa-room";
+import { SPA_DEFAULT_SPAWN, SPA_SEATS, sampleSpaGuests, type SpaBoardRow, type SpaGuest } from "@/lib/mascot/game/spa-room";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { GameClipId, GameHairId, GameOutfitId } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
@@ -62,7 +62,7 @@ function base(extra: Partial<RoomTree> = {}): RoomTree {
   };
 }
 
-function shotPanel(scene: string, ms: number | null): RoomTreePanel {
+export function shotPanel(scene: string, ms: number | null): RoomTreePanel {
   const idle = {
     visible: true,
     before: null,
@@ -215,7 +215,7 @@ function ClosetShot() {
   );
 }
 
-const barTogether: RoomTogether = {
+export const barTogether: RoomTogether = {
   visible: true,
   loading: false,
   quest: null,
@@ -283,12 +283,11 @@ const BOARD_GUESTS: SpaGuest[] = [
   boardGuest("oc-que", "Ốc Quế", "outfit_ao_len", "hair_high_pony"),
   boardGuest("che-thai", "Chè Thái", "outfit_ao_thun_yem", "hair_sleep_buns"),
   boardGuest("keo-dua", "Kẹo Dừa", "outfit_hoodie", "hair_short_bob"),
-];
+].map((guest, index) => ({ ...guest, seat: SPA_SEATS[index]?.id ?? null }));
 
 export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | "dark" }) {
   const [scene, setScene] = useState("stage1");
   const [ms, setMs] = useState<number | null>(null);
-  const [landscape, setLandscape] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [daysLeft, setDaysLeft] = useState<number | null>(6);
   const [board, setBoard] = useState<"" | "2" | "8">("");
@@ -335,11 +334,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
     }
     const raw = params.get("ms");
     setMs(raw == null ? null : Number(raw));
-    const media = window.matchMedia("(min-aspect-ratio: 1.2)");
-    const apply = () => setLandscape(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
   }, []);
 
   useLayoutEffect(() => {
@@ -429,12 +423,11 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
                 : sampleSpaGuests(new Set()).map((guest) =>
                     guest.id === "may-hong" ? { ...guest, seat: null, x: 0.62, y: 0.64 } : guest,
                   ),
-          you: solo ? { x: 0.4, y: 0.8 } : spread ? { x: youX, y: 0.64 } : { x: 0.4, y: 0.66 },
+          you: solo ? { x: 0.4, y: 0.8 } : spread ? { x: youX, y: 0.64 } : board === "8" ? SPA_DEFAULT_SPAWN : { x: 0.4, y: 0.66 },
           youNickname: boardRows ? "Lan" : solo ? "Nguyễn An" : "",
           notice: null,
           daysLeft,
           name: "Phòng bạn bè",
-          landscape,
           onlineCount: 3,
         }}
         onSelect={() => undefined}
