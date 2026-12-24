@@ -28,8 +28,12 @@ import {
   stepLocalAnalog,
   stepRemotes,
 } from "@/lib/game/core/movement";
-import { JOYSTICK_BROADCAST_MS, ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
-import { spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
+import {
+  joystickMoveDue,
+  joystickReleaseDelay,
+} from "@/lib/mascot/game/joystick-presence";
+import { spawnDurationMs, spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
+import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
 import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
 import { SHEET_ANCHOR_Y, actorClip } from "@/lib/mascot/game/actor-sheet";
@@ -148,9 +152,10 @@ export async function startPixiShell(options: {
   const book = emptyRemoteBook();
   let owned = false;
   let walker: Walker | null = null;
-  let lastSend = 0;
+  let lastSend = -1;
   let sentMoving = false;
   let stickHeld = false;
+  let releaseTimer = 0;
   let localSpawnAt = -1;
   const remoteSpawnAt = new Map<string, number>();
   let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -678,19 +683,46 @@ export async function startPixiShell(options: {
       } else {
         clearPixiMoveDest(moveDest);
       }
-      if (options.onWalk) {
-        const movingNow = stickMove || !!walker.goal;
-        const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
-        if (movingNow) {
-          if (now - lastSend > sendGap) {
-            options.onWalk(walker.x, walker.y, "walk");
+      if (options.onWalk && walker) {
+        const wasStick = stickHeld;
+        const wx = walker.x;
+        const wy = walker.y;
+        if (stickMove) {
+          window.clearTimeout(releaseTimer);
+          releaseTimer = 0;
+          if (joystickMoveDue(now, lastSend)) {
+            options.onWalk(wx, wy, "walk");
             lastSend = now;
             sentMoving = true;
           }
-        } else if (sentMoving || stickHeld) {
-          options.onWalk(walker.x, walker.y, "idle");
-          sentMoving = false;
-          lastSend = now;
+        } else if (walker.goal) {
+          if (now - lastSend > 480) {
+            options.onWalk(wx, wy, "walk");
+            lastSend = now;
+            sentMoving = true;
+          }
+        } else if (sentMoving) {
+          if (wasStick && !stickMove) {
+            const delay = joystickReleaseDelay(now, lastSend);
+            if (delay <= 0) {
+              options.onWalk(wx, wy, "idle");
+              sentMoving = false;
+              lastSend = now;
+            } else {
+              window.clearTimeout(releaseTimer);
+              releaseTimer = window.setTimeout(() => {
+                const here = walker;
+                if (here) options.onWalk?.(here.x, here.y, "idle");
+                sentMoving = false;
+                lastSend = performance.now();
+                releaseTimer = 0;
+              }, delay);
+            }
+          } else if (!wasStick) {
+            options.onWalk(wx, wy, "idle");
+            sentMoving = false;
+            lastSend = now;
+          }
         }
       }
       stickHeld = stickMove;
@@ -769,14 +801,17 @@ export async function startPixiShell(options: {
       if (sprite.local && localSpawnAt > 0) spawnElapsed = now - localSpawnAt;
       else if (remoteSpawnAt.has(sprite.id)) spawnElapsed = now - remoteSpawnAt.get(sprite.id)!;
       if (spawnElapsed >= 0) {
-        const frame = spawnFrame(spawnElapsed, reduced);
-        if (frame.done) {
+        const spawnDone =
+          spawnElapsed >= spawnDurationMs(reduced) + 40 || spawnFrame(spawnElapsed, reduced).done;
+        const frame = spawnDone ? spawnFrame(spawnDurationMs(reduced) + 100, reduced) : spawnFrame(spawnElapsed, reduced);
+        if (spawnDone) {
           if (sprite.local) localSpawnAt = -1;
           else remoteSpawnAt.delete(sprite.id);
           figure.root.alpha = 1;
           figure.root.scale.y = 1;
         } else {
-          figure.root.alpha = frame.opacity;
+          const opacity = sprite.local ? Math.max(0.78, frame.opacity) : frame.opacity;
+          figure.root.alpha = opacity;
           figure.root.scale.y = frame.scale;
         }
       } else {
@@ -915,6 +950,7 @@ export async function startPixiShell(options: {
 
   return {
     destroy() {
+      window.clearTimeout(releaseTimer);
       destroyShellLife(life, (id) => window.clearTimeout(id));
       app.ticker.remove(onPainted);
       app.ticker.stop();

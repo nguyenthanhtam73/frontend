@@ -66,7 +66,11 @@ import {
   type Obstacle,
 } from "@/lib/mascot/game/walk";
 import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
-import { JOYSTICK_BROADCAST_MS, ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
+import {
+  joystickMoveDue,
+  joystickReleaseDelay,
+} from "@/lib/mascot/game/joystick-presence";
+import { ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
 
 const HOLD_MS = 280;
 const PAN_PX = 10;
@@ -273,9 +277,10 @@ export function useLobbyMotion(input: {
       const point = destAnchor && (hasWalkGoal(walker.goal) || queuedAim) ? destAnchor : null;
       paintDomMoveDest(moveDest, point, { reduced, rippleKey: replay ? rippleKey : undefined });
     };
-    let lastSend = 0;
+    let lastSend = -1;
     let sentMoving = false;
     let stickHeld = false;
+    let releaseTimer = 0;
     let last = performance.now();
     let frameId = 0;
     let lastSolve = -LOBBY_SOLVE_INTERVAL_MS;
@@ -458,18 +463,42 @@ export function useLobbyMotion(input: {
         if (!hasWalkGoal(walker.goal) && !queuedAim) destAnchor = null;
         syncMoveDest();
       }
-      const movingNow = stickMove || !!walker.goal;
-      const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
-      if (movingNow) {
-        if (now - lastSend > sendGap) {
+      const wasStick = stickHeld;
+      if (stickMove) {
+        window.clearTimeout(releaseTimer);
+        releaseTimer = 0;
+        if (joystickMoveDue(now, lastSend)) {
           onWalk.current(walker.x, walker.y, "walk");
           lastSend = now;
           sentMoving = true;
         }
-      } else if (sentMoving || stickHeld) {
-        onWalk.current(walker.x, walker.y, "idle");
-        sentMoving = false;
-        lastSend = now;
+      } else if (walker.goal) {
+        if (now - lastSend > 480) {
+          onWalk.current(walker.x, walker.y, "walk");
+          lastSend = now;
+          sentMoving = true;
+        }
+      } else if (sentMoving) {
+        if (wasStick && !stickMove) {
+          const delay = joystickReleaseDelay(now, lastSend);
+          if (delay <= 0) {
+            onWalk.current(walker.x, walker.y, "idle");
+            sentMoving = false;
+            lastSend = now;
+          } else {
+            window.clearTimeout(releaseTimer);
+            releaseTimer = window.setTimeout(() => {
+              onWalk.current(walker.x, walker.y, "idle");
+              sentMoving = false;
+              lastSend = performance.now();
+              releaseTimer = 0;
+            }, delay);
+          }
+        } else if (!wasStick) {
+          onWalk.current(walker.x, walker.y, "idle");
+          sentMoving = false;
+          lastSend = now;
+        }
       }
       stickHeld = stickMove;
       if (follow) {
@@ -733,6 +762,7 @@ export function useLobbyMotion(input: {
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
+      window.clearTimeout(releaseTimer);
       window.cancelAnimationFrame(frameId);
       frameId = 0;
       paintDomMoveDest(moveDest, null, { reduced });
@@ -799,9 +829,10 @@ export function useSpaMotion(input: {
     const walker = createWalker(start);
     let last = performance.now();
     let frameId = 0;
-    let lastSend = 0;
+    let lastSend = -1;
     let sentMoving = false;
     let stickHeld = false;
+    let releaseTimer = 0;
     let owned = false;
     let seenServer = youProp.current ? { x: youProp.current.x, y: youProp.current.y } : null;
     const clearMat: Obstacle = { x: -2, y: -2, rx: 0, ry: 0 };
@@ -1035,18 +1066,42 @@ export function useSpaMotion(input: {
         }
       }
       if (onWalk.current) {
-        const movingNow = stickMove || !!walker.goal;
-        const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
-        if (movingNow) {
-          if (now - lastSend > sendGap) {
+        const wasStick = stickHeld;
+        if (stickMove) {
+          window.clearTimeout(releaseTimer);
+          releaseTimer = 0;
+          if (joystickMoveDue(now, lastSend)) {
             onWalk.current(walker.x, walker.y, "walk");
             lastSend = now;
             sentMoving = true;
           }
-        } else if (sentMoving || stickHeld) {
-          onWalk.current(walker.x, walker.y, "idle");
-          sentMoving = false;
-          lastSend = now;
+        } else if (walker.goal) {
+          if (now - lastSend > 480) {
+            onWalk.current(walker.x, walker.y, "walk");
+            lastSend = now;
+            sentMoving = true;
+          }
+        } else if (sentMoving) {
+          if (wasStick && !stickMove) {
+            const delay = joystickReleaseDelay(now, lastSend);
+            if (delay <= 0) {
+              onWalk.current(walker.x, walker.y, "idle");
+              sentMoving = false;
+              lastSend = now;
+            } else {
+              window.clearTimeout(releaseTimer);
+              releaseTimer = window.setTimeout(() => {
+                onWalk.current?.(walker.x, walker.y, "idle");
+                sentMoving = false;
+                lastSend = performance.now();
+                releaseTimer = 0;
+              }, delay);
+            }
+          } else if (!wasStick) {
+            onWalk.current(walker.x, walker.y, "idle");
+            sentMoving = false;
+            lastSend = now;
+          }
         }
       }
       stickHeld = stickMove;
@@ -1462,6 +1517,7 @@ export function useSpaMotion(input: {
     return () => {
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(holdTimer);
+      window.clearTimeout(releaseTimer);
       frame.removeEventListener("wheel", onWheel);
       frame.removeEventListener("pointerdown", down);
       frame.removeEventListener("pointermove", move);

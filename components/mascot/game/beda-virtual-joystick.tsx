@@ -116,7 +116,7 @@ export function BedaVirtualJoystick({ driveRef, onRelease, className }: Props) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onLost}
-      aria-hidden
+      aria-label="Di chuyển Bé Da"
     >
       <div className="beda-joystick-ring" />
       <div

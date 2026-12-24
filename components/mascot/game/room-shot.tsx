@@ -202,6 +202,22 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
     if (height != null) shell.style.height = `${height}px`;
   }, [width, height]);
 
+  useEffect(() => {
+    const ready = spaOpen ? "spa" : "care";
+    let cancelled = false;
+    const mark = () => {
+      if (cancelled || !document.querySelector(".beda-game")) return;
+      document.body.setAttribute("data-phong-shot-ready", ready);
+    };
+    mark();
+    const id = window.setInterval(mark, 50);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      document.body.removeAttribute("data-phong-shot-ready");
+    };
+  }, [spaOpen]);
+
   const routine = state === "filled" ? MOCK_ROUTINE : null;
   const careSteps =
     routine == null

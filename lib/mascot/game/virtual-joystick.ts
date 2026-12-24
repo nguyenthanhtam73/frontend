@@ -4,8 +4,8 @@
  */
 
 export const JOYSTICK_DEADZONE = 0.12;
-/** Move broadcasts while the stick is held (ms). */
-export const JOYSTICK_BROADCAST_MS = 200;
+/** @deprecated Use joystick-presence JOYSTICK_MOVE_INTERVAL_MS */
+export const JOYSTICK_BROADCAST_MS = 650;
 /** Outer ring diameter on narrow phones (CSS px). */
 export const JOYSTICK_RING_PHONE_PX = 88;
 /** Outer ring diameter on iPad-wide layouts (CSS px). */

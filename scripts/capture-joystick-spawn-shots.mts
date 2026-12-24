@@ -33,7 +33,7 @@ function waitForReady(port: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const start = Date.now();
     const tick = () => {
-      fetch(`http://127.0.0.1:${port}/vi/dev/sanh?tab=lobby`)
+      fetch(`http://127.0.0.1:${port}/dev/sanh?tab=lobby`)
         .then((res) => {
           if (res.ok) resolve();
           else if (Date.now() - start > 120_000) reject(new Error("dev server timeout"));
@@ -50,7 +50,7 @@ function waitForReady(port: number): Promise<void> {
 
 async function nudgeJoystick(page: playwright.Page) {
   const joy = page.locator('[data-testid="beda-joystick"]');
-  await joy.waitFor({ state: "visible", timeout: 30_000 });
+  await joy.waitFor({ state: "visible", timeout: 120_000 });
   const box = await joy.boundingBox();
   if (!box) return;
   const cx = box.x + box.width / 2;
@@ -61,18 +61,27 @@ async function nudgeJoystick(page: playwright.Page) {
   await page.waitForTimeout(280);
 }
 
-const port = 3212;
+const port = Number(process.env.CAPTURE_PORT ?? 3212);
+const skipServer = process.env.CAPTURE_SKIP_SERVER === "1";
 
-const server = spawn("npm", ["run", "dev", "--", "-p", String(port)], {
-  cwd: root,
-  stdio: "ignore",
-  env: { ...process.env },
-});
+const server = skipServer
+  ? null
+  : spawn("npm", ["run", "dev", "--", "-p", String(port)], {
+      cwd: root,
+      stdio: "ignore",
+      env: { ...process.env },
+    });
 
 const paths: string[] = [];
 
-try {
+async function warmDev(port: number) {
   await waitForReady(port);
+  await new Promise((r) => setTimeout(r, 3_000));
+}
+
+try {
+  if (!skipServer) await warmDev(port);
+  else await warmDev(port);
   const browser = await playwright.chromium.launch();
   for (const shot of shots) {
     const page = await browser.newPage({ viewport: { width: shot.w, height: shot.h } });
@@ -82,15 +91,34 @@ try {
       h: String(shot.h),
       ...(shot.extra ?? {}),
     });
-    await page.goto(`http://127.0.0.1:${port}/vi/dev/${shot.path}?${qs.toString()}`, { waitUntil: "load" });
-  if (shot.path === "sanh") {
-      await page.waitForSelector('[data-testid="beda-lobby"]', { timeout: 60_000 });
+    await page.goto(`http://127.0.0.1:${port}/dev/${shot.path}?${qs.toString()}`, {
+      waitUntil: "domcontentloaded",
+      timeout: 120_000,
+    });
+    const readyAttr = shot.path === "sanh" ? "data-lobby-shot-ready" : "data-phong-shot-ready";
+    const readyValue = shot.path === "sanh" ? "lobby" : "spa";
+    await page.waitForFunction(
+      ({ attr, value }) => document.body.getAttribute(attr) === value,
+      { attr: readyAttr, value: readyValue },
+      { timeout: 120_000 },
+    );
+    if (shot.path === "sanh") {
+      await page
+        .waitForFunction(
+          () =>
+            document.body.getAttribute("data-beda-ready") === "pixi" ||
+            document.querySelector(".beda-lobby[data-engine='dom']"),
+          { timeout: 90_000 },
+        )
+        .catch(() => undefined);
+      const locate = page.locator(".beda-zoom .beda-locate, [data-testid='beda-recenter']");
+      if (await locate.count()) await locate.first().click({ timeout: 5000 }).catch(() => undefined);
+      await page.waitForTimeout(900);
     } else {
-      await page.waitForSelector('[data-testid="beda-spa"]', { timeout: 60_000 });
-      await page.waitForSelector('[data-testid="beda-spa-floor"]', { timeout: 60_000 });
+      await page.waitForSelector('[data-testid="beda-spa-floor"]', { state: "attached", timeout: 120_000 });
+      await page.waitForTimeout(700);
     }
-    await page.waitForSelector('[data-testid="beda-joystick"]', { timeout: 30_000 });
-    await page.waitForTimeout(400);
+    await page.waitForSelector('[data-testid="beda-joystick"]', { state: "visible", timeout: 120_000 });
     await nudgeJoystick(page);
     const file = join(outDir, `${shot.name}.png`);
     await page.screenshot({ path: file, fullPage: false });
@@ -101,5 +129,5 @@ try {
   await browser.close();
   console.log(paths.join("\n"));
 } finally {
-  server.kill("SIGTERM");
+  server?.kill("SIGTERM");
 }
