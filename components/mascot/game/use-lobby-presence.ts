@@ -7,6 +7,7 @@ import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import type { AuthUser } from "@/lib/stores/auth-store";
 import { clampLobbyPoint, LOBBY_PLAYER_SPOT, lobbyYouArrival } from "@/lib/mascot/game/lobby";
+import { lobbyLocalSpawnSettled } from "@/lib/mascot/game/lobby-spawn-settle";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
 import {
   LOBBY_HALLS_PATH,
@@ -81,6 +82,7 @@ export function useLobbyPresence(options: {
   const [poses, setPoses] = useState<Record<string, GamePose | null>>({});
   const [hallUi, setHallUi] = useState<HallSwitchUi>(initialHallSwitchUi);
   const [clock, setClock] = useState(() => Date.now());
+  const [helloSeen, setHelloSeen] = useState(false);
   const [you, setYou] = useState<LobbyYou>(() => ({
     x: LOBBY_PLAYER_SPOT.x,
     y: LOBBY_PLAYER_SPOT.y,
@@ -147,7 +149,10 @@ export function useLobbyPresence(options: {
       connRef.current?.stop();
       connRef.current = null;
       setLive(false);
-      if (!active) setHallUi(initialHallSwitchUi());
+      if (!active) {
+        setHallUi(initialHallSwitchUi());
+        setHelloSeen(false);
+      }
       return;
     }
     const plan = readCookiePlan();
@@ -177,6 +182,7 @@ export function useLobbyPresence(options: {
         sessionRef.current = message.sessionId;
         lobbyRef.current = message.lobby;
         setNicknameError(false);
+        setHelloSeen(true);
         const here = youRef.current;
         const feet = lobbyYouArrival(message.sessionId, here, message.people);
         if (feet.x !== here.x || feet.y !== here.y) {
@@ -275,6 +281,10 @@ export function useLobbyPresence(options: {
     [live, hall.people, hall.sessionId, poses],
   );
   const occupancy = hallOccupancy(hall, live, actors.length + 1);
+  const spawnSettled = useMemo(
+    () => lobbyLocalSpawnSettled({ live, x: you.x, y: you.y, helloSeen }),
+    [live, you.x, you.y, helloSeen],
+  );
 
   function setNickname(raw: string): boolean {
     const next = normalizeNickname(raw);
@@ -342,12 +352,14 @@ export function useLobbyPresence(options: {
   function switchHall(lobby: number) {
     if (lobby < 1 || hallSwitchBlocked(hallUi, Date.now())) return;
     lobbyRef.current = lobby;
+    setHelloSeen(false);
     setHallUi((prev) => beginHallSwitch(prev));
     connRef.current?.send({ op: "switch", lobby });
   }
 
   function switchLeastFull() {
     if (hallSwitchBlocked(hallUi, Date.now())) return;
+    setHelloSeen(false);
     setHallUi((prev) => beginHallSwitch(prev));
     connRef.current?.send({ op: "switch", mode: "least_full" });
   }
@@ -380,6 +392,7 @@ export function useLobbyPresence(options: {
 
   return {
     live,
+    spawnSettled,
     hall: occupancy.lobby,
     count: occupancy.count,
     cap: occupancy.cap,

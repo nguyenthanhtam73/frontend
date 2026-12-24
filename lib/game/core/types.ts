@@ -17,6 +17,8 @@ export type ShellSnapshot = {
   sprites: readonly ShellSprite[];
   /** Bumps when the player lands in another Sảnh so Pixi can replay the arrival. */
   lobbyHall?: number;
+  /** False while live lobby feet are still the provisional spawn — hide Bé Da until hello. */
+  lobbySpawnSettled?: boolean;
 };
 
 export type ShellApi = {
