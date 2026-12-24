@@ -48,6 +48,7 @@ import {
   spaRoomUiEntryPhase,
 } from "@/lib/mascot/game/spa-room";
 import type { BeDaView } from "@/lib/mascot/model";
+import { useAuthStore } from "@/lib/stores/auth-store";
 
 export type SpaRoomState = {
   code: string;
@@ -179,6 +180,7 @@ export function BeDaSpaRoom({
   holdReveal?: boolean;
 }) {
   const t = useTranslations("mascot");
+  const userId = useAuthStore((s) => s.user?.id);
   const entryPhase = spaRoomUiEntryPhase(room.entry);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteToastTimer = useRef(0);
@@ -274,6 +276,7 @@ export function BeDaSpaRoom({
     onWalk,
     stickRef: stickDrive,
     enabled: entryPhase !== "loading" && entryPhase !== "error",
+    memory: { code: room.code, userId },
   });
   const youStreak = room.youStreak ?? 0;
   const youTagName = spaCharacterLabel(room.youNickname ?? "");

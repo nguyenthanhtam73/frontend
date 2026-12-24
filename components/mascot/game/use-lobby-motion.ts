@@ -37,6 +37,7 @@ import {
   shownNameLabelIds,
   spaStackZ,
 } from "@/lib/mascot/game/spa-room";
+import { readSpaPosition, walkableSpaPoint, writeSpaPosition, type SpaMemory } from "@/lib/mascot/game/spa-position";
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
@@ -811,6 +812,8 @@ export function useSpaMotion(input: {
   stickRef?: React.RefObject<JoystickDrive>;
   /** False while the entry card is up, so the floor loop starts once the stage exists. */
   enabled?: boolean;
+  /** Room and account whose last standing spot is restored and saved. */
+  memory?: SpaMemory;
 }) {
   const guestsProp = useRef(input.guests ?? []);
   const youProp = useRef(input.you ?? null);
@@ -827,6 +830,8 @@ export function useSpaMotion(input: {
     },
     recenter() {},
   });
+  const code = input.memory?.code ?? "";
+  const userId = input.memory?.userId ?? null;
 
   useLayoutEffect(() => {
     if (input.enabled === false) return;
@@ -839,15 +844,20 @@ export function useSpaMotion(input: {
     let follow = true;
     let fling = { x: 0, y: 0 };
     let reduced = reducedMotion();
-    const start = youProp.current ?? SPA_DEFAULT_SPAWN;
-    const walker = createWalker(start);
+    const memory: SpaMemory = { code, userId };
+    const remembered = readSpaPosition(memory);
+    const walker = createWalker(remembered ?? youProp.current ?? SPA_DEFAULT_SPAWN);
+    // Until the server is told about a restored spot, its own idea of where you are is stale.
+    let restoring = remembered != null;
+    let announceTimer = 0;
+    let savedAt = 0;
     let last = performance.now();
     let frameId = 0;
     let lastSend = -1;
     let sentMoving = false;
     let stickHeld = false;
     let releaseTimer = 0;
-    let owned = false;
+    let owned = restoring;
     let seenServer = youProp.current ? { x: youProp.current.x, y: youProp.current.y } : null;
     const clearMat: Obstacle = { x: -2, y: -2, rx: 0, ry: 0 };
     let mat: Obstacle = clearMat;
@@ -1006,6 +1016,22 @@ export function useSpaMotion(input: {
       fling = { x: 0, y: 0 };
     };
 
+    if (remembered) {
+      Object.assign(walker, walkableSpaPoint(remembered, { ...SPA_BOUNDS, maxY: spaFloorMaxY(measure()) }));
+      // The hub drops a frame sent right after `join`.
+      announceTimer = window.setTimeout(() => {
+        restoring = false;
+        if (!walker.goal && !stickHeld) onWalk.current?.(walker.x, walker.y, "idle");
+      }, 1100);
+    }
+    let saved = { x: walker.x, y: walker.y };
+    const savePosition = () => {
+      if (Math.hypot(walker.x - saved.x, walker.y - saved.y) < 0.0008) return;
+      saved = { x: walker.x, y: walker.y };
+      savedAt = performance.now();
+      writeSpaPosition(memory, saved);
+    };
+
     const tick = (now: number) => {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
@@ -1045,7 +1071,7 @@ export function useSpaMotion(input: {
       const server = youProp.current;
       if (server && (!seenServer || Math.hypot(server.x - seenServer.x, server.y - seenServer.y) > 0.0008)) {
         seenServer = { x: server.x, y: server.y };
-        if (!walker.goal && !stickMove) {
+        if (!walker.goal && !stickMove && !restoring) {
           const next = adoptServerPoint(walker, server, owned);
           if (next.x !== walker.x || next.y !== walker.y) {
             const kept = clampPoint(next, floorBounds);
@@ -1096,6 +1122,8 @@ export function useSpaMotion(input: {
         }
       }
       stickHeld = stickMove;
+      // Throttled while walking, at once when the walk settles.
+      if ((!walker.goal && !stickMove) || now - savedAt > 500) savePosition();
       if (fling.x || fling.y) {
         const x = cam.x + fling.x * dt;
         const y = cam.y + fling.y * dt;
@@ -1384,11 +1412,20 @@ export function useSpaMotion(input: {
     frame.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
+    const saveWhenHidden = () => {
+      if (document.visibilityState === "hidden") savePosition();
+    };
+    window.addEventListener("pagehide", savePosition);
+    document.addEventListener("visibilitychange", saveWhenHidden);
 
     return () => {
+      savePosition();
+      window.removeEventListener("pagehide", savePosition);
+      document.removeEventListener("visibilitychange", saveWhenHidden);
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(holdTimer);
       window.clearTimeout(releaseTimer);
+      window.clearTimeout(announceTimer);
       frame.removeEventListener("wheel", onWheel);
       frame.removeEventListener("click", swallowDragClick, true);
       frame.removeEventListener("pointerdown", down);
@@ -1398,7 +1435,7 @@ export function useSpaMotion(input: {
       media.removeEventListener("change", onReduce);
       paintDomMoveDest(moveDest, null, { reduced });
     };
-  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled]);
+  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled, code, userId]);
 
   return api;
 }
