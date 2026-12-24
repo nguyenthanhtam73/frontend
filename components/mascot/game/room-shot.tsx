@@ -179,6 +179,7 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
     progressOpen,
     spaOpen,
     spaFriendId,
+    spaNearTree,
   } = dev;
   const journalPreview = useMemo(() => journalDevPreview(dev), [dev]);
   const cabinetPreview = useMemo(() => cabinetDevPreview(dev), [dev]);
@@ -272,6 +273,8 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
                   count: 5,
                   cap: 8,
                   guests: sampleSpaGuests(new Set()),
+                  you: spaNearTree ? { x: 0.5, y: 0.795 } : undefined,
+                  youNickname: spaNearTree ? "Darwin" : undefined,
                   notice: null,
                   daysLeft: 5,
                 }

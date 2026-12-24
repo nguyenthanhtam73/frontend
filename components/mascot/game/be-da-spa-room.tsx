@@ -15,6 +15,7 @@ import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joyst
 import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
 import { useSpaMotion } from "@/components/mascot/game/use-lobby-motion";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
+import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
@@ -377,7 +378,11 @@ export function BeDaSpaRoom({
       <div className="beda-spa" data-testid="beda-spa">
         <div className="beda-room-entry">
           {room.entry === "loading" ? (
-            <p data-testid="beda-room-loading">{t("game.spaEntering")}</p>
+            <BeDaGameOpening
+              testId="beda-room-loading"
+              className="beda-gate-wait"
+              messageKey="game.spaEnteringWarm"
+            />
           ) : (
             <>
               <p data-testid="beda-room-error">{room.notice === "rate" ? t("game.spaRate") : t("game.spaEnterFailed")}</p>

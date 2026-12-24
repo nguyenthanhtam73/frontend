@@ -28,6 +28,7 @@ import {
   sheetKeyFromArt,
   type ActorClip,
 } from "@/lib/mascot/game/actor-sheet";
+import { paintSoftGroundShadow } from "@/lib/mascot/game/ground-shadow";
 
 /**
  * Bé Da on a spritesheet.
@@ -117,10 +118,8 @@ function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 }
 
-function paintGroundShadow(shadow: Graphics, width: number, bodyHeight: number): void {
-  shadow.clear();
-  shadow.ellipse(0, 0, width * 0.24, bodyHeight * 0.034);
-  shadow.fill({ color: 0x5a3e38, alpha: 0.24 });
+function paintGroundShadow(shadow: Graphics, width: number, bodyHeight: number, night = false): void {
+  paintSoftGroundShadow(shadow, width, bodyHeight, night);
 }
 
 export function createActor(sheet: Spritesheet, key: string): ActorNodes {
@@ -172,7 +171,11 @@ export function layoutActor(actor: ActorNodes, height: number): void {
     actor.height = next;
     actor.anim.height = cropH;
     actor.anim.width = width;
-    paintGroundShadow(actor.groundShadow, width, next);
+    const night =
+      typeof document !== "undefined" &&
+      (document.documentElement.classList.contains("dark") ||
+        document.documentElement.style.colorScheme === "dark");
+    paintGroundShadow(actor.groundShadow, width, next, night);
   }
   if (actor.blink && (actor.blink.height !== cropH || actor.blink.width !== width)) {
     actor.blink.height = cropH;

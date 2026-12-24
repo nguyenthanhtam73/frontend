@@ -3485,6 +3485,8 @@
       "spaOnline": "{count} đang ở đây",
       "spaDaysLeft": "Còn {left}/{total} ngày",
       "spaEntering": "Đang vào phòng…",
+      "spaEnteringWarm": "Đang mở phòng ấm áp…",
+      "lobbyEntering": "Đang bước vào Sảnh chung…",
       "spaEnterFailed": "Chưa vào được phòng.",
       "spaRetry": "Thử lại",
       "spaInviteOpen": "Rủ bạn",

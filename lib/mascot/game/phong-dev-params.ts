@@ -25,6 +25,8 @@ export type PhongDevParams = {
   spaFriendId: string;
   /** Admin reset pill on the home room (screenshot QA). */
   admin: boolean;
+  /** Stand near the front of the DaDiary tree pot (screenshot QA). */
+  spaNearTree: boolean;
 };
 
 export const PHONG_DEV_DEFAULTS: PhongDevParams = {
@@ -44,6 +46,7 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   spaOpen: false,
   spaFriendId: "",
   admin: false,
+  spaNearTree: false,
 };
 
 /** Parse `/dev/phong` query from Next `searchParams`. */
@@ -97,5 +100,6 @@ export function phongDevParamsFromSearch(
     spaFriendId:
       get("friend") === "1" ? "tra-sua" : typeof get("friend") === "string" && get("friend") !== "0" ? get("friend")! : "",
     admin: get("admin") === "1",
+    spaNearTree: get("nearTree") === "1",
   };
 }

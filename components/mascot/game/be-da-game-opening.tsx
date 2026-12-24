@@ -6,6 +6,8 @@ type Props = {
   /** Wrapper test id (gate wait, draw wait, mascot bridge). */
   testId: string;
   className?: string;
+  /** `mascot` message key for the status line (default `game.opening`). */
+  messageKey?: "game.opening" | "game.lobbyEntering" | "game.spaEnteringWarm" | "game.spaEntering";
   retry?: boolean;
   onRetry?: () => void;
   retryTestId?: string;
@@ -15,11 +17,13 @@ type Props = {
 export function BeDaGameOpening({
   testId,
   className = "beda-gate-wait",
+  messageKey = "game.opening",
   retry = false,
   onRetry,
   retryTestId = "beda-gate-retry",
 }: Props) {
   const t = useTranslations("mascot");
+  const label = t(messageKey);
   return (
     <div className={className} data-testid={testId} data-retry={retry ? "1" : "0"}>
       <div className="beda-gate-card" data-testid="beda-gate-card">
@@ -49,11 +53,11 @@ export function BeDaGameOpening({
             />
           </svg>
         </div>
-        <p className="beda-gate-label">{t("game.opening")}</p>
+        <p className="beda-gate-label">{label}</p>
         <div
           className="beda-gate-progress"
           role="progressbar"
-          aria-label={t("game.opening")}
+          aria-label={label}
           aria-valuemin={0}
           aria-valuemax={100}
         >

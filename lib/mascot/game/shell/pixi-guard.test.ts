@@ -173,5 +173,6 @@ describe("pixi shell lifetime", () => {
     assert.match(source, /groundShadow/);
     assert.match(source, /root\.addChild\(groundShadow\)/);
     assert.match(source, /paintGroundShadow/);
+    assert.match(source, /paintSoftGroundShadow/);
   });
 });
