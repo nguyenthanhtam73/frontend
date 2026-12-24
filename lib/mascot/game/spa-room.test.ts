@@ -41,6 +41,7 @@ import {
   shouldRetryRoomJoin,
   SPA_ENTRY_TIMEOUT_MS,
   spaEntryPhase,
+  spaRoomUiEntryPhase,
   spaMembershipEnds,
   spaHeadCount,
   spaRoomGuests,
@@ -487,6 +488,11 @@ describe("spa join spots", () => {
       spaMembershipChanged({ upserts: [{ id: "old" }], left: [], events: [{ op: "wave" }] }, new Set(["old"])),
       false,
     );
+  });
+
+  it("treats a missing entry flag as the open room shell", () => {
+    assert.equal(spaRoomUiEntryPhase(undefined), "room");
+    assert.equal(spaRoomUiEntryPhase("loading"), "loading");
   });
 
   it("keeps the sample cast off a real room code and times out the wait", () => {

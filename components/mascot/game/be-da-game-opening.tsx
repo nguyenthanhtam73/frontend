@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 
 type Props = {
@@ -23,6 +24,7 @@ export function BeDaGameOpening({
   retryTestId = "beda-gate-retry",
 }: Props) {
   const t = useTranslations("mascot");
+  const glowId = useId().replace(/:/g, "");
   const label = t(messageKey);
   return (
     <div className={className} data-testid={testId} data-retry={retry ? "1" : "0"}>
@@ -30,13 +32,13 @@ export function BeDaGameOpening({
         <div className="beda-gate-emblem" data-testid="beda-gate-emblem" aria-hidden>
           <svg viewBox="0 0 64 64" className="beda-gate-emblem-svg">
             <defs>
-              <radialGradient id="beda-gate-glow" cx="40%" cy="32%" r="68%">
+              <radialGradient id={`beda-gate-glow-${glowId}`} cx="40%" cy="32%" r="68%">
                 <stop offset="0%" stopColor="#fff8f4" stopOpacity="0.95" />
                 <stop offset="55%" stopColor="#ffd8e8" stopOpacity="0.72" />
                 <stop offset="100%" stopColor="#f5a8c4" stopOpacity="0.35" />
               </radialGradient>
             </defs>
-            <circle cx="32" cy="32" r="26" fill="url(#beda-gate-glow)" opacity="0.92" />
+            <circle cx="32" cy="32" r="26" fill={`url(#beda-gate-glow-${glowId})`} opacity="0.92" />
             <path
               d="M32 14c-6 8-14 14-14 24a14 14 0 0 0 28 0c0-10-8-16-14-24z"
               fill="#fffaf7"

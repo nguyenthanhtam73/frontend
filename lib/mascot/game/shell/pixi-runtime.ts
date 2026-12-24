@@ -670,6 +670,7 @@ export async function startPixiShell(options: {
         localSpawnAt = -1;
         centered = false;
         centeredLayoutGen = -1;
+        holdLobbyFocus = false;
         spawnSettledSeen = false;
         if (typeof document !== "undefined") delete document.body.dataset.bedaLobbyCameraSettled;
       }

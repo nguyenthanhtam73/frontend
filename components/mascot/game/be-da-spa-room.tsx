@@ -46,6 +46,7 @@ import {
   type SpaGuest,
   type SpaNotice,
   spaCharacterLabel,
+  spaRoomUiEntryPhase,
 } from "@/lib/mascot/game/spa-room";
 import type { BeDaView } from "@/lib/mascot/model";
 
@@ -181,6 +182,7 @@ export function BeDaSpaRoom({
   holdReveal?: boolean;
 }) {
   const t = useTranslations("mascot");
+  const entryPhase = spaRoomUiEntryPhase(room.entry);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteToastTimer = useRef(0);
   // Sharing happens on the button. The old sheet flag no longer opens a card.
@@ -276,7 +278,7 @@ export function BeDaSpaRoom({
     you: room.you ?? null,
     onWalk,
     stickRef: stickDrive,
-    enabled: room.entry !== "loading" && room.entry !== "error",
+    enabled: entryPhase !== "loading" && entryPhase !== "error",
     onPlateFit,
   });
   const youStreak = room.youStreak ?? 0;
@@ -373,11 +375,11 @@ export function BeDaSpaRoom({
   const lockDate = lock?.endsAt ? formatRoomEndDate(new Date(lock.endsAt), locale) : "";
 
   const selectedGuest = room.guests.find((guest) => guest.id === selectedId) ?? null;
-  if (room.entry === "loading" || room.entry === "error") {
+  if (entryPhase === "loading" || entryPhase === "error") {
     return (
       <div className="beda-spa" data-testid="beda-spa">
         <div className="beda-room-entry">
-          {room.entry === "loading" ? (
+          {entryPhase === "loading" ? (
             <BeDaGameOpening
               testId="beda-room-loading"
               className="beda-gate-wait"

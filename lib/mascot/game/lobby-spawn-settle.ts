@@ -3,12 +3,15 @@ import { clampCamera, followCamera, type Camera, type CameraPad } from "@/lib/ma
 
 /** Live lobby: wait for hello or a non-default feet position before revealing Bé Da. */
 export function lobbyLocalSpawnSettled(input: {
+  /** Socket join in flight — keep veil until hello even when `live` is still false. */
+  expectingLive: boolean;
   live: boolean;
   x: number;
   y: number;
   helloSeen: boolean;
 }): boolean {
-  if (!input.live) return true;
+  if (input.expectingLive && !input.helloSeen) return false;
+  if (!input.live) return !input.expectingLive;
   if (input.helloSeen) return true;
   return !isDefaultLobbySpawn(input.x, input.y);
 }

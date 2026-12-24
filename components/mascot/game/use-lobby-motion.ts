@@ -20,11 +20,10 @@ import {
 } from "@/lib/mascot/game/lobby";
 import {
   spaPlateFramedY,
-  spaBunCrownScreen,
   placeSpaPhoneTreeStatusPill,
   restoreTreeStatusPill,
   spaTreePotPaintRect,
-  SPA_NAME_HAIR_GAP_PX,
+  SPA_NAME_FEET_GAP_PX,
   SPA_DEFAULT_SPAWN,
   spaDefaultScale,
   spaTreeFootY,
@@ -32,8 +31,6 @@ import {
   spaWidthAlignedX,
   type SpaPlateFit,
   nameTagDrop,
-  spaSheetHairTopScreen,
-  spaSpriteDrawnH,
   soloNameHug,
   SPA_LANDSCAPE_BOUNDS,
   SPA_TAG_MAX_PX,
@@ -1351,47 +1348,15 @@ export function useSpaMotion(input: {
         label.style.setProperty("--beda-tag-max", `${SPA_TAG_MAX_PX}px`);
         label.style.setProperty("--beda-tag-drop", "0px");
         label.style.setProperty("--nudge", "0px");
-        const height = Math.max(label.offsetHeight, 22);
         const artBox = art.getBoundingClientRect();
-        const feetY = artBox.bottom;
-        const painted = person.dataset.spaHairTop;
-        const domHairTop = spaSheetHairTopScreen(feetY, artBox.width);
-        const pixiHairTop =
-          painted != null && painted !== "" && Number.isFinite(Number(painted)) ? Number(painted) : null;
-        const phoneTag = narrowPhone;
-        let headTop = domHairTop;
-        if (phoneTag) {
-          const walkBob =
-            person.dataset.moving === "1" && id === "you"
-              ? walkPose(walker.phase, true, true).bob
-              : 0;
-          headTop =
-            pixiHairTop != null
-              ? pixiHairTop - spaSpriteDrawnH(artBox.width) * (10 / 250)
-              : spaBunCrownScreen(feetY, artBox.width);
-          if (walkBob) headTop -= walkBob;
-        } else if (pixiHairTop != null) {
-          const hairTrim = person.dataset.moving === "1" ? 6 : 4;
-          headTop = pixiHairTop - hairTrim;
-          if (person.dataset.moving === "1" && id === "you") {
-            headTop -= walkPose(walker.phase, true, true).bob;
-          }
-        } else if (person.dataset.moving === "1" && id === "you") {
-          headTop -= walkPose(walker.phase, true, true).bob;
+        let feetY = artBox.bottom;
+        if (person.dataset.moving === "1" && id === "you") {
+          feetY += walkPose(walker.phase, true, true).bob;
         }
         const center = artBox.left + artBox.width / 2 - frameBox.left;
-        let top = headTop - frameBox.top - SPA_NAME_HAIR_GAP_PX - height;
+        const top = feetY - frameBox.top + SPA_NAME_FEET_GAP_PX;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
-        const tagEl = label.querySelector<HTMLElement>(".beda-tag");
-        const tagRect = tagEl?.getBoundingClientRect();
-        if (tagRect) {
-          const drift = headTop - SPA_NAME_HAIR_GAP_PX - tagRect.bottom;
-          if (Math.abs(drift) > 0.75) {
-            top += drift;
-            label.style.top = `${top}px`;
-          }
-        }
         label.classList.add("is-placed");
         heads.push({ id, label, x: center, y: top });
       }
@@ -1457,32 +1422,6 @@ export function useSpaMotion(input: {
         head.label.classList.toggle("is-crowd-hidden", !visible);
         head.label.classList.toggle("is-revealed", visible && head.id === revealed);
         head.label.classList.toggle("is-fading", visible && head.id === revealed && fading);
-      }
-      const youLabel = heads.find((head) => head.id === "you")?.label;
-      const youPerson = stage.querySelector<HTMLElement>("[data-spa-you]");
-      const youArt = youPerson?.querySelector<HTMLElement>(".beda-spa-art");
-      const pixiHair = youPerson?.dataset.spaHairTop;
-      if (
-        youLabel &&
-        youArt &&
-        pixiHair != null &&
-        pixiHair !== "" &&
-        Number.isFinite(Number(pixiHair))
-      ) {
-        void youLabel.offsetHeight;
-        const tagEl = youLabel.querySelector<HTMLElement>(".beda-tag");
-        const tagBox = tagEl?.getBoundingClientRect();
-        if (tagBox) {
-          const drawn = spaSpriteDrawnH(youArt.getBoundingClientRect().width);
-          const crown = narrowPhone
-            ? Number(pixiHair) - drawn * (10 / 250)
-            : Number(pixiHair);
-          const fix = crown - SPA_NAME_HAIR_GAP_PX - tagBox.bottom;
-          if (Math.abs(fix) > 0.5) {
-            const cur = parseFloat(youLabel.style.top || "0");
-            youLabel.style.top = `${cur + fix}px`;
-          }
-        }
       }
       frameId = window.requestAnimationFrame(tick);
     };

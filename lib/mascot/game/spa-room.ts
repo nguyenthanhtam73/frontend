@@ -214,6 +214,9 @@ export const SOLO_NAME_HUG_PX = 0;
 /** Gap between a name tag bottom and the painted hair crown (screen px). */
 export const SPA_NAME_HAIR_GAP_PX = 4;
 
+/** Gap between the feet and a name tag placed below (screen px). */
+export const SPA_NAME_FEET_GAP_PX = 6;
+
 /** Extra downward shift for the self label. 0 once anyone else is in the room. */
 export function soloNameHug(people: number): number {
   return people <= 1 ? SOLO_NAME_HUG_PX : 0;
@@ -931,6 +934,13 @@ const ENTRY_ERRORS = new Set<Exclude<SpaNotice, null>>(["offline", "missing", "b
  * Once the room has been entered, a later socket drop or the 10s timer
  * must not replace the room with the entry error. Only the first wait can.
  */
+/** UI gate before the room shell mounts refs and motion hooks. */
+export function spaRoomUiEntryPhase(
+  entry: "loading" | "room" | "error" | undefined,
+): "loading" | "room" | "error" {
+  return entry ?? "room";
+}
+
 export function spaEntryPhase(input: {
   live: boolean;
   entered?: boolean;
