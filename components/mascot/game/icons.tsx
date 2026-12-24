@@ -8,7 +8,6 @@ export const GAME_ICONS = {
   care: mascotAssetUrl("/mascot/icons/nav_cham_da.svg"),
   wardrobe: mascotAssetUrl("/mascot/icons/nav_tu_do.svg"),
   quests: mascotAssetUrl("/mascot/icons/nav_nhiem_vu.svg"),
-  lobby: mascotAssetUrl("/mascot/icons/nav_sanh_chung.svg"),
   wave: mascotAssetUrl("/mascot/icons/wave.svg"),
   heart: mascotAssetUrl("/mascot/icons/heart.svg"),
   outfit: mascotAssetUrl("/mascot/icons/khen_do.svg"),

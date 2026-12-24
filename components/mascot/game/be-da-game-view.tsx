@@ -16,7 +16,8 @@ import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
 import { BeDaQuestChest, useCoinTicker } from "@/components/mascot/game/be-da-quest-chest";
-import { GameIcon, IconBack, type GameIconName } from "@/components/mascot/game/icons";
+import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
+import { GameIcon, IconBack } from "@/components/mascot/game/icons";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
@@ -92,7 +93,7 @@ export type GameToast =
   | { kind: "nudge"; message: string; variant?: unknown; type?: unknown; nudgeType?: unknown }
   | null;
 
-const NAV: { id: GameTab; icon: GameIconName; label: "care" | "wardrobe" | "quests" | "lobby" }[] = [
+const NAV: { id: GameTab; icon: DockIconName; label: "care" | "wardrobe" | "quests" | "lobby" }[] = [
   { id: "care", icon: "care", label: "care" },
   { id: "wardrobe", icon: "wardrobe", label: "wardrobe" },
   { id: "quests", icon: "quests", label: "quests" },
@@ -1005,7 +1006,7 @@ export function BeDaGameView({
               }}
             >
               <span className={burst > 0 && on ? "beda-nav-orb beda-pop" : "beda-nav-orb"}>
-                <GameIcon name={item.icon} />
+                <DockIcon name={item.icon} />
               </span>
               {item.id === "quests" && questDot ? <span className="beda-nav-dot" data-testid="beda-quest-dot" /> : null}
               {item.id === "quests" && !questDot && openSteps > 0 ? <span className="beda-badge">{openSteps}</span> : null}

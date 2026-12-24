@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { BeDaSpaRoom } from "@/components/mascot/game/be-da-spa-room";
-import { GameIcon, type GameIconName } from "@/components/mascot/game/icons";
+import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
 import { TreeClosetSection } from "@/components/mascot/game/be-da-room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { mascotQueryKey } from "@/lib/api/mascot";
@@ -16,7 +16,7 @@ import type { GameClipId, GameHairId, GameOutfitId } from "@/lib/mascot/game/loo
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import "@/components/mascot/game/be-da-game.css";
 
-const SHOT_NAV: { id: string; icon: GameIconName; label: string }[] = [
+const SHOT_NAV: { id: string; icon: DockIconName; label: string }[] = [
   { id: "care", icon: "care", label: "Chăm da" },
   { id: "wardrobe", icon: "wardrobe", label: "Tủ đồ" },
   { id: "quests", icon: "quests", label: "Nhiệm vụ" },
@@ -448,7 +448,7 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
         {SHOT_NAV.map((item) => (
           <button key={item.id} type="button" className="beda-nav-btn" data-testid={`beda-nav-${item.id}`}>
             <span className="beda-nav-orb">
-              <GameIcon name={item.icon} />
+              <DockIcon name={item.icon} />
             </span>
             <span className="beda-nav-label">{item.label}</span>
           </button>
