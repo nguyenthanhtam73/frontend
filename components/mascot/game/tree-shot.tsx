@@ -10,7 +10,7 @@ import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { mascotQueryKey } from "@/lib/api/mascot";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import type { RoomTree, TreeReward } from "@/lib/mascot/game/room-tree";
-import { sampleSpaGuests, type SpaBoardRow, type SpaGuest } from "@/lib/mascot/game/spa-room";
+import { SPA_SEATS, sampleSpaGuests, type SpaBoardRow, type SpaGuest } from "@/lib/mascot/game/spa-room";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { GameClipId, GameHairId, GameOutfitId } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
@@ -283,7 +283,7 @@ const BOARD_GUESTS: SpaGuest[] = [
   boardGuest("oc-que", "Ốc Quế", "outfit_ao_len", "hair_high_pony"),
   boardGuest("che-thai", "Chè Thái", "outfit_ao_thun_yem", "hair_sleep_buns"),
   boardGuest("keo-dua", "Kẹo Dừa", "outfit_hoodie", "hair_short_bob"),
-];
+].map((guest, index) => ({ ...guest, seat: SPA_SEATS[index]?.id ?? null }));
 
 export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | "dark" }) {
   const [scene, setScene] = useState("stage1");

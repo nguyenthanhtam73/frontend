@@ -363,12 +363,12 @@ describe("spa join spots", () => {
     assert.match(treeSrc, /BedaRoomPopupErrorBoundary/);
   });
 
-  it("keeps the pot in the center aisle and spawns Bạn on the self slot", () => {
+  it("keeps every slot clear of the pot and spawns Bạn on the self slot", () => {
     assert.equal(spaStackZ(SPA_TREE_FOOT_Y), 735);
     assert.deepEqual(SPA_DEFAULT_SPAWN, slot(SPA_SELF_SLOT));
     for (const item of SPA_SLOTS) {
       assert.equal(ellipseContains(slot(item.id), SPA_TREE), false, item.id);
-      assert.ok(Math.abs(item.x - SPA_LANDSCAPE_WIDTH / 2) >= 175, item.id);
+      assert.ok(Math.abs(item.x - SPA_TREE.x * SPA_LANDSCAPE_WIDTH) >= 145, item.id);
     }
   });
 
@@ -619,6 +619,23 @@ describe("spa room seats", () => {
     assert.equal(walking?.x, 0.22);
     assert.equal(walking?.y, 0.79);
     assert.equal(walking?.facing, "left");
+  });
+});
+
+describe("spa seats beside a walked friend", () => {
+  it("fills a seat someone is standing next to last", () => {
+    const waiting = (id: string) => ({ ...person(id, id), placed: false });
+    const front2 = SPA_SEATS[0]!;
+    const walked = { ...person("walked", "walked"), x: front2.x / 100 + 0.04, y: front2.y / 100, placed: true };
+    const seated = seatGuests([walked, waiting("a"), person(SELF, "self")], SELF, new Set());
+    assert.equal(seated.find((guest) => guest.id === "a")?.seat, "back-3");
+    const full = seatGuests(
+      [walked, ...["a", "b", "c", "d", "e", "f"].map(waiting), person(SELF, "self")],
+      SELF,
+      new Set(),
+    );
+    assert.equal(full.length, 7);
+    assert.equal(full.some((guest) => guest.seat === "front-2"), false);
   });
 });
 

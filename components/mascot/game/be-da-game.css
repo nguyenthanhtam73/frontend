@@ -5802,7 +5802,7 @@ html.dark .beda-spa-room-bg {
 
 .beda-spa {
   /* Room-relative figure width on the walk layer (cqw of .beda-spa-floor). */
-  --beda-spa-friend: 11cqw;
+  --beda-spa-friend: 10cqw;
   /* Pill row (~48px) + breathing room above the nav quest badge. */
   --beda-spa-bar-strip: 76px;
   --beda-spa-nav-badge-clear: 22px;
@@ -7814,11 +7814,12 @@ html.dark .beda-spa-art::after {
 
 .beda-spa-floor .beda-tree-spot {
   position: absolute;
-  left: 50%;
+  /* SPA_TREE.x, clear of the tea table */
+  left: 45.8%;
   /* SPA_TREE_FOOT_Y */
   top: 73.5%;
   bottom: auto;
-  width: 11cqw;
+  width: 9cqw;
   max-width: 220px;
   height: auto;
   transform: translate(-50%, -100%);
@@ -9504,6 +9505,13 @@ html.dark .beda-sheet-skeleton-tile {
 
   .beda-spa .beda-joystick {
     bottom: calc(var(--beda-nav-reserve) + var(--beda-spa-bar-strip, 58px) + 18px);
+  }
+}
+
+/* A tall screen puts the pot and tea table bottom-left, so the stick rides on the wall above them. */
+@media (max-aspect-ratio: 1/1) {
+  .beda-spa .beda-joystick {
+    bottom: 47%;
   }
 }
 

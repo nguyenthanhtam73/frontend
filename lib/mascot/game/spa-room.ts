@@ -84,14 +84,14 @@ const SPA_FRONT_ROW_Y = 0.74;
  * the tree. The front row stays high enough to clear the pill row on a phone.
  */
 export const SPA_SLOTS = [
-  { id: "back-1", x: 250, y: SPA_BACK_ROW_Y * 1000 },
-  { id: "front-1", x: 375, y: SPA_FRONT_ROW_Y * 1000 },
-  { id: "back-2", x: 500, y: SPA_BACK_ROW_Y * 1000 },
-  { id: "front-2", x: 625, y: SPA_FRONT_ROW_Y * 1000 },
-  { id: "front-3", x: 975, y: SPA_FRONT_ROW_Y * 1000 },
-  { id: "back-3", x: 1100, y: SPA_BACK_ROW_Y * 1000 },
-  { id: "front-4", x: 1225, y: SPA_FRONT_ROW_Y * 1000 },
-  { id: "back-4", x: 1350, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "back-1", x: 200, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-1", x: 325, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-2", x: 450, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-2", x: 575, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "front-3", x: 912, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-3", x: 1040, y: SPA_BACK_ROW_Y * 1000 },
+  { id: "front-4", x: 1165, y: SPA_FRONT_ROW_Y * 1000 },
+  { id: "back-4", x: 1295, y: SPA_BACK_ROW_Y * 1000 },
 ] as const;
 
 export const SPA_SELF_SLOT = "front-3";
@@ -747,12 +747,14 @@ const SPA_STACK_EPS = 0.02;
 const SPA_SERVER_SPAWN = { x: 0.5, y: 0.7 };
 const SPA_STACK_STEP = 0.09;
 
+const SPA_SEAT_CLEAR_X = 0.055;
+
 export type SpaSpreadOptions = { selfId?: string | null };
 
 /**
  * Feet as they are drawn. Members still on the server spawn stand on the room
  * slots, Bạn on the self slot. Members who walked onto one point stand side by
- * side. Anyone alone stays put. Every result stays inside the floor.
+ * side. Anyone alone elsewhere stays put. Every result stays inside the floor.
  */
 export function spreadSpaFeet(
   people: readonly { id: string; x: number; y: number }[],
@@ -974,9 +976,10 @@ export function seatGuests(
     { selfId },
   );
   const taken = [...spots.values()];
-  const free = SPA_SEATS.filter(
-    (seat) => !taken.some((spot) => Math.hypot(spot.x - seat.x / 100, spot.y - seat.y / 100) < SPA_STACK_EPS),
-  );
+  const crowded = (seat: SpaSeat) =>
+    taken.some((spot) => Math.abs(spot.x - seat.x / 100) < SPA_SEAT_CLEAR_X && Math.abs(spot.y - seat.y / 100) < 0.08);
+  // Seats someone is standing beside fill last, so a full room still shows everyone.
+  const free = [...SPA_SEATS.filter((seat) => !crowded(seat)), ...SPA_SEATS.filter(crowded)];
   const guests: SpaGuest[] = [];
   let seatIndex = 0;
   for (const person of others) {
