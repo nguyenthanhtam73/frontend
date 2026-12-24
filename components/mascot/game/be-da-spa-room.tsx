@@ -239,9 +239,9 @@ export function BeDaSpaRoom({
     const el = barRef.current;
     if (!el) return;
     const check = () => {
-      // The 16px end pad is room after the last pill, not a sign that another pill is hidden.
+      // The end pad is room after the last pill, not a sign that another pill is hidden.
       const hidden = el.scrollWidth - el.clientWidth - el.scrollLeft;
-      setBarOverflow(hidden > 18);
+      setBarOverflow(hidden > parseFloat(getComputedStyle(el).paddingRight) + 2);
     };
     check();
     const observer = new ResizeObserver(check);
