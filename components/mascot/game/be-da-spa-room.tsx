@@ -48,6 +48,7 @@ import {
   spaRoomUiEntryPhase,
 } from "@/lib/mascot/game/spa-room";
 import type { BeDaView } from "@/lib/mascot/model";
+import { useAuthStore } from "@/lib/stores/auth-store";
 
 export type SpaRoomState = {
   code: string;
@@ -179,6 +180,7 @@ export function BeDaSpaRoom({
   holdReveal?: boolean;
 }) {
   const t = useTranslations("mascot");
+  const userId = useAuthStore((s) => s.user?.id);
   const entryPhase = spaRoomUiEntryPhase(room.entry);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteToastTimer = useRef(0);
@@ -239,9 +241,9 @@ export function BeDaSpaRoom({
     const el = barRef.current;
     if (!el) return;
     const check = () => {
-      // The 16px end pad is room after the last pill, not a sign that another pill is hidden.
+      // The end pad is room after the last pill, not a sign that another pill is hidden.
       const hidden = el.scrollWidth - el.clientWidth - el.scrollLeft;
-      setBarOverflow(hidden > 18);
+      setBarOverflow(hidden > parseFloat(getComputedStyle(el).paddingRight) + 2);
     };
     check();
     const observer = new ResizeObserver(check);
@@ -274,6 +276,7 @@ export function BeDaSpaRoom({
     onWalk,
     stickRef: stickDrive,
     enabled: entryPhase !== "loading" && entryPhase !== "error",
+    memory: { code: room.code, userId },
   });
   const youStreak = room.youStreak ?? 0;
   const youTagName = spaCharacterLabel(room.youNickname ?? "");

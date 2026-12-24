@@ -25,16 +25,19 @@ import {
   restoreTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_FEET_GAP_PX,
+  spaFeetLine,
+  spaNameRoom,
+  waterPillShift,
   SPA_DEFAULT_SPAWN,
   SPA_TREE_FOOT_Y,
   type SpaFrame,
-  nameTagDrop,
   soloNameHug,
   SPA_TAG_MAX_PX,
   placeSpaNameLabels,
   shownNameLabelIds,
   spaStackZ,
 } from "@/lib/mascot/game/spa-room";
+import { readSpaPosition, walkableSpaPoint, writeSpaPosition, type SpaMemory } from "@/lib/mascot/game/spa-position";
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
@@ -809,6 +812,8 @@ export function useSpaMotion(input: {
   stickRef?: React.RefObject<JoystickDrive>;
   /** False while the entry card is up, so the floor loop starts once the stage exists. */
   enabled?: boolean;
+  /** Room and account whose last standing spot is restored and saved. */
+  memory?: SpaMemory;
 }) {
   const guestsProp = useRef(input.guests ?? []);
   const youProp = useRef(input.you ?? null);
@@ -825,6 +830,8 @@ export function useSpaMotion(input: {
     },
     recenter() {},
   });
+  const code = input.memory?.code ?? "";
+  const userId = input.memory?.userId ?? null;
 
   useLayoutEffect(() => {
     if (input.enabled === false) return;
@@ -837,15 +844,20 @@ export function useSpaMotion(input: {
     let follow = true;
     let fling = { x: 0, y: 0 };
     let reduced = reducedMotion();
-    const start = youProp.current ?? SPA_DEFAULT_SPAWN;
-    const walker = createWalker(start);
+    const memory: SpaMemory = { code, userId };
+    const remembered = readSpaPosition(memory);
+    const walker = createWalker(remembered ?? youProp.current ?? SPA_DEFAULT_SPAWN);
+    // Until the server is told about a restored spot, its own idea of where you are is stale.
+    let restoring = remembered != null;
+    let announceTimer = 0;
+    let savedAt = 0;
     let last = performance.now();
     let frameId = 0;
     let lastSend = -1;
     let sentMoving = false;
     let stickHeld = false;
     let releaseTimer = 0;
-    let owned = false;
+    let owned = restoring;
     let seenServer = youProp.current ? { x: youProp.current.x, y: youProp.current.y } : null;
     const clearMat: Obstacle = { x: -2, y: -2, rx: 0, ry: 0 };
     let mat: Obstacle = clearMat;
@@ -881,8 +893,9 @@ export function useSpaMotion(input: {
       const floorBottom = bar
         ? bar.getBoundingClientRect().top - frame.getBoundingClientRect().top
         : viewH - nav - barStrip;
-      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom);
-      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom };
+      const labelH = frame.querySelector<HTMLElement>('.beda-spa-label[data-label-for="you"] .beda-name')?.offsetHeight || 22;
+      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom, labelH);
+      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom, nameRoom: spaNameRoom(size.width, labelH) };
     };
 
     const walkBounds = () => ({ ...SPA_BOUNDS, maxY: spaFloorMaxY(screen) });
@@ -899,7 +912,8 @@ export function useSpaMotion(input: {
         !sized &&
         next.viewW === screen.viewW &&
         next.viewH === screen.viewH &&
-        Math.abs(next.floorBottom - screen.floorBottom) < 0.5
+        Math.abs(next.floorBottom - screen.floorBottom) < 0.5 &&
+        next.nameRoom === screen.nameRoom
       ) {
         return;
       }
@@ -1002,6 +1016,22 @@ export function useSpaMotion(input: {
       fling = { x: 0, y: 0 };
     };
 
+    if (remembered) {
+      Object.assign(walker, walkableSpaPoint(remembered, { ...SPA_BOUNDS, maxY: spaFloorMaxY(measure()) }));
+      // The hub drops a frame sent right after `join`.
+      announceTimer = window.setTimeout(() => {
+        restoring = false;
+        if (!walker.goal && !stickHeld) onWalk.current?.(walker.x, walker.y, "idle");
+      }, 1100);
+    }
+    let saved = { x: walker.x, y: walker.y };
+    const savePosition = () => {
+      if (Math.hypot(walker.x - saved.x, walker.y - saved.y) < 0.0008) return;
+      saved = { x: walker.x, y: walker.y };
+      savedAt = performance.now();
+      writeSpaPosition(memory, saved);
+    };
+
     const tick = (now: number) => {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
@@ -1041,7 +1071,7 @@ export function useSpaMotion(input: {
       const server = youProp.current;
       if (server && (!seenServer || Math.hypot(server.x - seenServer.x, server.y - seenServer.y) > 0.0008)) {
         seenServer = { x: server.x, y: server.y };
-        if (!walker.goal && !stickMove) {
+        if (!walker.goal && !stickMove && !restoring) {
           const next = adoptServerPoint(walker, server, owned);
           if (next.x !== walker.x || next.y !== walker.y) {
             const kept = clampPoint(next, floorBounds);
@@ -1092,6 +1122,8 @@ export function useSpaMotion(input: {
         }
       }
       stickHeld = stickMove;
+      // Throttled while walking, at once when the walk settles.
+      if ((!walker.goal && !stickMove) || now - savedAt > 500) savePosition();
       if (fling.x || fling.y) {
         const x = cam.x + fling.x * dt;
         const y = cam.y + fling.y * dt;
@@ -1200,10 +1232,8 @@ export function useSpaMotion(input: {
           label.classList.remove("is-placed", "is-crowd-hidden", "is-revealed", "is-fading");
           continue;
         }
-        let feetY = artBox.bottom;
-        if (person.dataset.moving === "1" && id === "you") {
-          feetY += walkPose(walker.phase, true, true).bob;
-        }
+        // The ground line, not the bobbing sprite, so a walking name does not bounce.
+        const feetY = spaFeetLine(artBox, view.dataset.actors === "pixi" && person.dataset.actorReady === "1");
         const top = feetY - frameBox.top + SPA_NAME_FEET_GAP_PX;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;
@@ -1217,7 +1247,7 @@ export function useSpaMotion(input: {
           head.label.style.top = `${head.y}px`;
         }
       }
-      const placed: { id: string; label: HTMLElement; x: number; y: number; w: number; h: number; water: number }[] = [];
+      const placed: { id: string; label: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
       for (const head of heads) {
         const tag = head.label.querySelector<HTMLElement>(".beda-tag");
         const box = tag?.getBoundingClientRect() ?? head.label.getBoundingClientRect();
@@ -1225,22 +1255,7 @@ export function useSpaMotion(input: {
         const h = box.height >= 8 ? box.height : 22;
         const left = box.width >= 8 ? box.left : frameBox.left + head.x - w / 2;
         const topBox = box.height >= 8 ? box.top : frameBox.top + head.y;
-        const waterDrop = nameTagDrop(
-          { top: topBox, bottom: topBox + h, left, right: left + w },
-          waterBox
-            ? { top: waterBox.top, bottom: waterBox.bottom, left: waterBox.left, right: waterBox.right }
-            : null,
-          0,
-        );
-        placed.push({
-          id: head.id,
-          label: head.label,
-          x: left + w / 2,
-          y: topBox + waterDrop,
-          w,
-          h,
-          water: waterDrop,
-        });
+        placed.push({ id: head.id, label: head.label, x: left + w / 2, y: topBox, w, h });
       }
       const labelRoot = frame.querySelector<HTMLElement>(".beda-spa-labels");
       const revealed = labelRoot?.dataset.revealed || null;
@@ -1260,11 +1275,9 @@ export function useSpaMotion(input: {
         shifts = shifts.map((shift) => againById.get(shift.id) ?? shift);
       }
       const byId = new Map(shifts.map((shift) => [shift.id, shift]));
-      const placedById = new Map(placed.map((item) => [item.id, item]));
       for (const head of heads) {
-        const item = placedById.get(head.id);
         const shift = byId.get(head.id);
-        const drop = Math.round((item?.water ?? 0) + (shift?.drop ?? 0));
+        const drop = Math.round(shift?.drop ?? 0);
         const nudge = Math.round(shift?.nudge ?? 0);
         head.label.style.setProperty("--beda-tag-drop", `${drop}px`);
         head.label.style.setProperty("--nudge", `${nudge}px`);
@@ -1272,6 +1285,16 @@ export function useSpaMotion(input: {
         head.label.classList.toggle("is-crowd-hidden", !visible);
         head.label.classList.toggle("is-revealed", visible && head.id === revealed);
         head.label.classList.toggle("is-fading", visible && head.id === revealed && fading);
+      }
+      if (water && waterBox && !treeSheetOpen) {
+        const tags = heads.filter((head) => show.has(head.id)).map((head) => head.label.getBoundingClientRect());
+        const move = waterPillShift(waterBox, tags, {
+          left: bounds.left,
+          right: bounds.right,
+          top: frameBox.top,
+          bottom: frameBox.top + screen.floorBottom - 2,
+        });
+        if (move.x || move.y) water.style.translate = `calc(-50% + ${move.x}px) ${move.y}px`;
       }
       frameId = window.requestAnimationFrame(tick);
     };
@@ -1389,11 +1412,20 @@ export function useSpaMotion(input: {
     frame.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
+    const saveWhenHidden = () => {
+      if (document.visibilityState === "hidden") savePosition();
+    };
+    window.addEventListener("pagehide", savePosition);
+    document.addEventListener("visibilitychange", saveWhenHidden);
 
     return () => {
+      savePosition();
+      window.removeEventListener("pagehide", savePosition);
+      document.removeEventListener("visibilitychange", saveWhenHidden);
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(holdTimer);
       window.clearTimeout(releaseTimer);
+      window.clearTimeout(announceTimer);
       frame.removeEventListener("wheel", onWheel);
       frame.removeEventListener("click", swallowDragClick, true);
       frame.removeEventListener("pointerdown", down);
@@ -1403,7 +1435,7 @@ export function useSpaMotion(input: {
       media.removeEventListener("change", onReduce);
       paintDomMoveDest(moveDest, null, { reduced });
     };
-  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled]);
+  }, [input.frameRef, input.viewRef, input.stageRef, input.enabled, code, userId]);
 
   return api;
 }

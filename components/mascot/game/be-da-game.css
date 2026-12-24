@@ -4313,9 +4313,13 @@ html.dark .beda-ground-shadow {
   opacity: 0.4;
 }
 
+.beda-spa {
+  --beda-spa-zoom-right: 10px;
+}
+
 .beda-spa .beda-zoom {
   top: calc(96px + env(safe-area-inset-top));
-  right: 10px;
+  right: var(--beda-spa-zoom-right);
   bottom: auto;
   flex-direction: row;
   align-items: center;
@@ -6123,10 +6127,14 @@ html.dark .beda-room-entry {
   transform: none;
 }
 
+/* Labels sit outside the zoomed room, so they must not be scaled back down. */
+.beda-spa-label .beda-fire {
+  transform: none;
+}
+
 .beda-spa-label .beda-tag {
   margin-top: 0;
-  transform-origin: top center;
-  transform: scale(calc(1 / var(--beda-zoom, 1)));
+  transform: none;
   padding: 3px 8px;
   font-size: 12px;
   font-weight: 700;
@@ -6445,10 +6453,14 @@ html.dark .beda-spa-art::after {
   position: absolute;
   z-index: 6;
   top: calc(96px + env(safe-area-inset-top));
-  right: 112px;
+  /* One 6px gap left of the two 44px zoom buttons. */
+  right: calc(var(--beda-spa-zoom-right, 10px) + 100px);
   bottom: auto;
+  width: 44px;
+  height: 44px;
   background: #fff6ee;
   color: #3a2a24;
+  box-shadow: 0 3px 0 rgba(40, 24, 16, 0.28);
 }
 
 .beda-spa-status {
@@ -7177,15 +7189,8 @@ html.dark .beda-spa-art::after {
     right: 28px;
   }
 
-  .beda-spa .beda-zoom {
-    top: calc(96px + env(safe-area-inset-top));
-    right: 12px;
-    bottom: auto;
-  }
-
-  .beda-spa-mute {
-    top: calc(96px + env(safe-area-inset-top));
-    right: 116px;
+  .beda-spa {
+    --beda-spa-zoom-right: 12px;
   }
 }
 
@@ -7201,7 +7206,7 @@ html.dark .beda-spa-art::after {
 /* Shared-room quest, today board, and cheer / poke. Mobile first, 390px wide. */
 
 .beda-spa .beda-room-bar {
-  bottom: calc(var(--beda-nav-reserve, 120px) + var(--beda-spa-nav-badge-clear, 22px) + 10px);
+  bottom: calc(var(--beda-nav-reserve, 120px) + var(--beda-spa-nav-badge-clear, 22px) + 2px);
 }
 
 .beda-room-bar {
@@ -7209,15 +7214,16 @@ html.dark .beda-spa-art::after {
   z-index: 9;
   left: 8px;
   right: 8px;
-  bottom: calc(var(--beda-nav-reserve, 120px) + 8px);
+  bottom: var(--beda-nav-reserve, 120px);
   display: flex;
   align-items: center;
   justify-content: center;
   justify-content: safe center;
   gap: 6px;
   box-sizing: border-box;
-  /* Room after the last pill so «Về Bé Da» can scroll fully into view. */
-  padding-right: 16px;
+  /* A scroller clips both axes, so the pill shadows and focus rings need room inside it.
+     The `bottom` offsets above are 8px lower to keep the pills where they were. */
+  padding: 4px 2px 8px;
   scroll-padding-right: 16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -7227,6 +7233,8 @@ html.dark .beda-spa-art::after {
 /* A cut pill fades instead of ending on a hard edge, so the row reads as scrollable. */
 .beda-room-bar.is-overflow {
   justify-content: flex-start;
+  /* Room after the last pill so «Về Bé Da» can scroll fully into view. */
+  padding-right: 16px;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
 }
@@ -9102,8 +9110,8 @@ html.dark .beda-tree-water.is-lock {
 }
 
 @media (min-aspect-ratio: 6 / 5) {
-  .beda-spa .beda-zoom {
-    right: 20px;
+  .beda-spa {
+    --beda-spa-zoom-right: 20px;
   }
 
   .beda-spa .beda-spa-head {

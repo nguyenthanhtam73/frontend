@@ -1,5 +1,6 @@
-import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y } from "@/lib/mascot/game/actor-sheet";
+import { SHEET_ANCHOR_Y, SHEET_CSS, SHEET_HAIR_TOP_Y, SPA_SOLE_ON_SHADOW_DROP_Y } from "@/lib/mascot/game/actor-sheet";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
+import { GROUND_SHADOW_RY } from "@/lib/mascot/game/ground-shadow";
 import type { GameClipId, GameHairId, GameLook, GameOutfitId, GamePose } from "@/lib/mascot/game/look";
 import {
   lobbyCoord,
@@ -237,26 +238,46 @@ export const SOLO_NAME_HUG_PX = 0;
 /** Gap between a name tag bottom and the painted hair crown (screen px). */
 export const SPA_NAME_HAIR_GAP_PX = 4;
 
-/** Gap between the feet and a name tag placed below (screen px). */
-export const SPA_NAME_FEET_GAP_PX = 6;
+/** Gap between the ground shadow and a name tag placed below (screen px). */
+export const SPA_NAME_FEET_GAP_PX = 3;
 
 /** Extra downward shift for the self label. 0 once anyone else is in the room. */
 export function soloNameHug(people: number): number {
   return people <= 1 ? SOLO_NAME_HUG_PX : 0;
 }
 
-/** How far to push a name tag so it sits under the watering pill. 0 when they do not meet. */
-export function nameTagDrop(
-  tag: { top: number; bottom: number; left: number; right: number },
-  pill: { top: number; bottom: number; left: number; right: number } | null,
-  currentDrop: number,
-): number {
-  if (!pill) return 0;
-  const top = tag.top - currentDrop;
-  const bottom = tag.bottom - currentDrop;
-  const hit = tag.left < pill.right - 1 && tag.right > pill.left + 1 && top < pill.bottom && bottom > pill.top;
-  if (!hit) return 0;
-  return Math.max(0, Math.ceil(pill.bottom - top + 4));
+/**
+ * Screen y under the drawn shoes and their ground shadow, from a `.beda-spa-art` box.
+ * The Pixi sprite draws its soles below that box. The HTML figure stands on its bottom edge.
+ * The shoes themselves reach about as far under that line as the shadow does.
+ */
+export function spaFeetLine(art: { bottom: number; height: number }, pixi: boolean): number {
+  return art.bottom + art.height * ((pixi ? SPA_SOLE_ON_SHADOW_DROP_Y : 0) + GROUND_SHADOW_RY);
+}
+
+export type ScreenRect = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * How far to move the pot's water pill so it clears the name tags. A name stays
+ * under its shoes, so the pill is what yields: beside the tag, or below it,
+ * whichever is the shorter move that stays inside `area`.
+ */
+export function waterPillShift(pill: ScreenRect, tags: readonly ScreenRect[], area: ScreenRect): { x: number; y: number } {
+  const hits = (box: ScreenRect) =>
+    tags.filter((tag) => box.left < tag.right && box.right > tag.left && box.top < tag.bottom && box.bottom > tag.top);
+  const blocking = hits(pill);
+  if (blocking.length === 0) return { x: 0, y: 0 };
+  const gap = 4;
+  const moves = [
+    { x: Math.min(...blocking.map((tag) => tag.left)) - gap - pill.right, y: 0 },
+    { x: Math.max(...blocking.map((tag) => tag.right)) + gap - pill.left, y: 0 },
+    { x: 0, y: Math.max(...blocking.map((tag) => tag.bottom)) + gap - pill.top },
+  ].sort((a, b) => Math.abs(a.x) + Math.abs(a.y) - (Math.abs(b.x) + Math.abs(b.y)));
+  const fits = moves.find((move) => {
+    const box = { left: pill.left + move.x, right: pill.right + move.x, top: pill.top + move.y, bottom: pill.bottom + move.y };
+    return box.left >= area.left && box.right <= area.right && box.bottom <= area.bottom && hits(box).length === 0;
+  });
+  return fits ?? { x: 0, y: 0 };
 }
 
 /** Pixel height of the drawn sprite when the art box is `width` wide. */
@@ -307,23 +328,40 @@ export function shouldCopyInviteLink(shared: boolean, errorName: string | null):
   return true;
 }
 
-/** Screen room kept under the front-row feet for the name tag. */
+/** Smallest screen room kept under the front-row foot line for the name tag. */
 export const SPA_NAME_ROOM_PX = 30;
 /** A short screen may enlarge the plate this far past its height to lift the floor over the HUD. */
 const SPA_MAX_OVERSCAN = 1.35;
+/** How far your shoes and their shadow reach under the art box, per px of plate width. */
+const SPA_SHOE_DROP_PER_PX = spaFeetLine({ bottom: 0, height: 0.1 * SPA_YOU.scale * (SHEET_CSS.h / SHEET_CSS.w) }, true);
+/** Name room besides the shoes. `.beda-name-slot` already holds the foot point 12px under the art box. */
+const spaNameRoomPad = (labelH: number) => SPA_NAME_FEET_GAP_PX + labelH + 2 - 12;
+
+/** Room under the foot point for the shoes, their shadow, and a name label `labelH` tall. */
+export function spaNameRoom(worldW: number, labelH: number): number {
+  return Math.max(SPA_NAME_ROOM_PX, Math.ceil(worldW * SPA_SHOE_DROP_PER_PX + spaNameRoomPad(labelH)));
+}
 
 /**
  * World size that covers the whole frame with the wide plate, never with side bars.
  * `hud` is the pill row plus dock at the bottom: a short screen grows the plate so
- * the front row still stands above it, cropping some of the back wall instead.
+ * the front row and its `labelH` name still stand above it, cropping some back wall.
  */
-export function coverSpaRoom(viewW: number, viewH: number, hud = 0): { width: number; height: number } {
+export function coverSpaRoom(viewW: number, viewH: number, hud = 0, labelH = 0): { width: number; height: number } {
   const w = Number.isFinite(viewW) ? Math.max(0, viewW) : 0;
   const h = Number.isFinite(viewH) ? Math.max(0, viewH) : 0;
   if (w === 0 || h === 0) return { width: 0, height: 0 };
   const aspect = SPA_LANDSCAPE_WIDTH / SPA_LANDSCAPE_HEIGHT;
   const cover = Math.max(h, w / aspect);
-  const lifted = hud > 0 ? (hud + SPA_NAME_ROOM_PX) / (1 - SPA_FRONT_ROW_Y) : 0;
+  const floor = 1 - SPA_FRONT_ROW_Y;
+  // The shoes grow with the plate, so the second term solves for the height that fits them.
+  const lifted =
+    hud > 0
+      ? Math.max(
+          (hud + SPA_NAME_ROOM_PX) / floor,
+          labelH > 0 ? (hud + spaNameRoomPad(labelH) + 1) / (floor - SPA_SHOE_DROP_PER_PX * aspect) : 0,
+        )
+      : 0;
   const height = Math.max(cover, Math.min(lifted, h * SPA_MAX_OVERSCAN));
   return { width: height * aspect, height };
 }
@@ -335,6 +373,8 @@ export type SpaFrame = {
   worldH: number;
   /** Top of the pill row, in frame px. */
   floorBottom: number;
+  /** See {@link spaNameRoom}. */
+  nameRoom?: number;
 };
 
 /**
@@ -353,13 +393,13 @@ export function spaCameraTarget(
   const wantY =
     scale > 1.05
       ? frame.floorBottom * 0.72 - feet.y * height
-      : frame.floorBottom - SPA_NAME_ROOM_PX - SPA_BOUNDS.maxY * height;
+      : frame.floorBottom - (frame.nameRoom ?? SPA_NAME_ROOM_PX) - SPA_BOUNDS.maxY * height;
   return { x, y: clamp(wantY, Math.min(0, frame.viewH - height), 0) };
 }
 
 /** Lowest foot line that keeps a name tag above the pill row on this screen. */
 export function spaFloorMaxY(frame: SpaFrame): number {
-  const reach = frame.floorBottom - SPA_NAME_ROOM_PX + (frame.worldH - frame.viewH);
+  const reach = frame.floorBottom - (frame.nameRoom ?? SPA_NAME_ROOM_PX) + (frame.worldH - frame.viewH);
   return clamp(reach / Math.max(1, frame.worldH), SPA_FRONT_ROW_Y, SPA_BOUNDS.maxY);
 }
 

@@ -29,6 +29,9 @@ const DARK_LAYERS: readonly ShadowLayer[] = [
   { sx: 0.5, sy: 0.66, alpha: 0.06, color: 0x2e2c32 },
 ];
 
+/** Half height of the Pixi ground shadow, as a share of the drawn body. */
+export const GROUND_SHADOW_RY = 0.036;
+
 /** Pixi {@link Graphics} fill — layered ellipses read as a soft feathered blob. */
 export function paintSoftGroundShadow(
   shadow: { clear: () => void; ellipse: (x: number, y: number, rx: number, ry: number) => void; fill: (style: { color: number; alpha: number }) => void },
@@ -38,7 +41,7 @@ export function paintSoftGroundShadow(
 ): void {
   shadow.clear();
   const baseRx = width * 0.26;
-  const baseRy = bodyHeight * 0.036;
+  const baseRy = bodyHeight * GROUND_SHADOW_RY;
   const layers = night ? DARK_LAYERS : LIGHT_LAYERS;
   for (const layer of layers) {
     shadow.ellipse(0, 0, baseRx * layer.sx, baseRy * layer.sy);
