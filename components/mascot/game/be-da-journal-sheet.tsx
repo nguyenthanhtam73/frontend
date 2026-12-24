@@ -38,8 +38,8 @@ import { useAuthStore } from "@/lib/stores/auth-store";
 import { mascotQueryKey } from "@/lib/mascot/query-key";
 import type { MascotSnapshot } from "@/lib/mascot/model";
 import { formatCheckDate } from "@/lib/progress/format-check-date";
-import { prepareCheckInPhoto, type PrepareCheckInPhotoError } from "@/lib/check-in/prepare-check-in-photo";
-import { CHECKIN_PHOTO_MAX_MB } from "@/lib/check-in/photo-upload-validation";
+import { prepareCheckInPhoto } from "@/lib/check-in/prepare-check-in-photo";
+import { checkInPhotoErrorText } from "@/lib/check-in/submit-error";
 import { toPublicCopy } from "@/lib/check-in/public-copy";
 import { routineTodayQueryKey } from "@/lib/routine/today-query";
 import { useSkillStore } from "@/lib/stores/skill-store";
@@ -150,7 +150,7 @@ export function BeDaJournalSheet({
     try {
       const prepared = await prepareCheckInPhoto(file);
       if ("error" in prepared) {
-        setPhotoError(checkInPhotoErrorMessage(checkInCopy, prepared.error));
+        setPhotoError(checkInPhotoErrorText(prepared.error, checkInCopy));
         return;
       }
       setDraft((cur) => ({ ...cur, photoFile: prepared.file }));
@@ -611,23 +611,5 @@ function translateTag(
     return checkInMessages(key as "conditions.dry");
   } catch {
     return key;
-  }
-}
-
-function checkInPhotoErrorMessage(
-  messages: ReturnType<typeof useTranslations<"checkIn">>,
-  code: PrepareCheckInPhotoError,
-): string {
-  switch (code) {
-    case "empty":
-      return messages("photoErrorEmpty");
-    case "invalid_type":
-      return messages("photoErrorInvalidTypeShort");
-    case "too_large":
-      return messages("photoErrorTooLargeShort", { maxMb: CHECKIN_PHOTO_MAX_MB });
-    case "heic_convert_failed":
-      return messages("photoErrorHeicConvert");
-    default:
-      return messages("photoErrorInvalidTypeShort");
   }
 }

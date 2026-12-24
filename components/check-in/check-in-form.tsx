@@ -77,6 +77,7 @@ import {
   checkInSubmitFailReason,
   type CheckInSkipSource,
 } from "@/lib/check-in/check-in-analytics";
+import { skinCheckSubmitErrorText } from "@/lib/check-in/submit-error";
 import {
   buildSkinCheckFormData,
   canSubmitCheckIn,
@@ -90,7 +91,6 @@ import {
   saveLocalGuestCheckIn,
   type GuestCheckInPayload,
 } from "@/lib/check-in/guest-check-in-persist";
-import { CHECKIN_PHOTO_MAX_MB } from "@/lib/check-in/photo-upload-validation";
 import {
   canRequestSubmitAfterD0StickySkip,
   isNeverCheckedInCheckIn,
@@ -677,51 +677,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             reason,
           });
           feedback.onSubmitError();
-          if (err instanceof ApiError) {
-            const errCode = err.code ?? "";
-            const status = err.status ?? 0;
-            if (err.kind === "unauthorized") {
-              showError(t("needAuth"));
-            } else if (status === 413 || errCode === "file_too_large") {
-              showError(
-                t("photoErrorTooLargeShort", { maxMb: CHECKIN_PHOTO_MAX_MB }),
-              );
-            } else if (errCode === "invalid_image") {
-              showError(t("photoErrorHeicConvert"));
-            } else if (errCode === "moderation_failed") {
-              showError(t("photoErrorModeration"));
-            } else if (errCode === "missing_images" && skipFaceCapture) {
-              showError(t("submitErrorMissingImages"));
-            } else if (err.kind === "rate_limited" || errCode === "rate_limited") {
-              showError(t("submitErrorRateLimited"));
-            } else if (
-              err.kind === "forbidden" &&
-              (errCode === "feature_denied" || errCode === "premium_required")
-            ) {
-              showError(t("photoAngleLockedHint"));
-            } else if (
-              err.kind === "server" ||
-              err.kind === "network" ||
-              err.kind === "timeout" ||
-              err.kind === "offline"
-            ) {
-              showError(t("submitErrorNetwork"));
-            } else {
-              showError(
-                err.serverMessage
-                  ? t("submitErrorGeneric", {
-                      status: status || 0,
-                      detail: err.serverMessage,
-                    })
-                  : t("submitErrorGeneric", {
-                      status: status || 0,
-                      detail: t("submitErrorUnknown"),
-                    }),
-              );
-            }
-            return;
-          }
-          showError(t("submitErrorNetwork"));
+          showError(skinCheckSubmitErrorText(err, skipFaceCapture, t));
         }
       }}
     >

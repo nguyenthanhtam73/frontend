@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { SeedDrawDialog } from "@/components/mascot/game/be-da-seed-bag";
 import { TreeGiftBox } from "@/components/mascot/game/be-da-gift-box";
-import { Link } from "@/i18n/navigation";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { formatRoomCoins } from "@/lib/mascot/game/room-shared";
 import { BedaRoomPopupErrorBoundary } from "@/components/mascot/game/beda-room-popup-error-boundary";
@@ -51,6 +50,7 @@ export function RoomTreeProvider({
   roomCode = null,
   daysLeft = null,
   onOpenBag,
+  onSkinCheck,
   children,
 }: {
   panel: RoomTreePanel | null;
@@ -60,10 +60,12 @@ export function RoomTreeProvider({
   /** Days until the room ends. Null when the server did not send an end. */
   daysLeft?: number | null;
   onOpenBag?: () => void;
+  /** The locked pot asks for today's skin check. The room opens it in place. */
+  onSkinCheck?: () => void;
   /** Phòng bạn bè wide plate — pot anchor and stack depth use 62% not 68%. */
   children: ReactNode;
 }) {
-  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft);
+  const chrome = useTreeChrome(panel, locale, startOpen, roomCode, onOpenBag, daysLeft, onSkinCheck);
   return <TreeChromeContext.Provider value={chrome}>{children}</TreeChromeContext.Provider>;
 }
 
@@ -102,6 +104,7 @@ function useTreeChrome(
   roomCode: string | null,
   onOpenBag: (() => void) | undefined,
   daysLeft: number | null,
+  onSkinCheck: (() => void) | undefined,
 ): TreeChrome {
   const t = useTranslations("mascot");
   const [open, setOpen] = useState(startOpen);
@@ -176,6 +179,10 @@ function useTreeChrome(
           watering={panel.watering}
           busy={motion === "water" && !countReady}
           onWater={panel.onWater}
+          onSkinCheck={() => {
+            setOpen(false);
+            onSkinCheck?.();
+          }}
           onToggle={() => setOpen((value) => !value)}
         />
         {popupOn && panel.popup ? (
@@ -465,6 +472,7 @@ function TreeDock({
   watering,
   busy,
   onWater,
+  onSkinCheck,
   onToggle,
 }: {
   tree: RoomTree;
@@ -473,10 +481,13 @@ function TreeDock({
   watering: boolean;
   busy: boolean;
   onWater: () => void;
+  onSkinCheck: () => void;
   onToggle: () => void;
 }) {
   if (!open) return null;
-  return <TreeDetail tree={tree} locale={locale} watering={watering} busy={busy} onWater={onWater} onClose={onToggle} />;
+  return (
+    <TreeDetail tree={tree} locale={locale} watering={watering} busy={busy} onWater={onWater} onSkinCheck={onSkinCheck} onClose={onToggle} />
+  );
 }
 
 function TreeDetail({
@@ -485,6 +496,7 @@ function TreeDetail({
   watering,
   busy,
   onWater,
+  onSkinCheck,
   onClose,
 }: {
   tree: RoomTree;
@@ -492,6 +504,7 @@ function TreeDetail({
   watering: boolean;
   busy: boolean;
   onWater: () => void;
+  onSkinCheck: () => void;
   onClose: () => void;
 }) {
   const t = useTranslations("mascot");
@@ -576,7 +589,7 @@ function TreeDetail({
             <small>{t("game.coinsUnit")}</small>
           </p>
         </div>
-        <TreeWater tree={tree} watering={watering} busy={busy} onWater={onWater} />
+        <TreeWater tree={tree} watering={watering} busy={busy} onWater={onWater} onSkinCheck={onSkinCheck} />
       </section>
     </div>
   );
@@ -587,19 +600,21 @@ function TreeWater({
   watering,
   busy,
   onWater,
+  onSkinCheck,
 }: {
   tree: RoomTree;
   watering: boolean;
   busy: boolean;
   onWater: () => void;
+  onSkinCheck: () => void;
 }) {
   const t = useTranslations("mascot");
   if (tree.reason === "needs_skin_check") {
     return (
-      <Link href="/check-in" className="beda-tree-water is-lock" data-testid="beda-tree-skin">
+      <button type="button" className="beda-tree-water is-lock" data-testid="beda-tree-skin" aria-haspopup="dialog" onClick={onSkinCheck}>
         <Lock />
         {t("game.tree.skin")}
-      </Link>
+      </button>
     );
   }
   if (tree.reason === "already_watered" || (busy === false && !tree.canWater && tree.reason == null && tree.waters > 0 && !tree.bloomed)) {
