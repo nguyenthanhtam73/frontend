@@ -83,6 +83,7 @@ export function useLobbyPresence(options: {
   const [hallUi, setHallUi] = useState<HallSwitchUi>(initialHallSwitchUi);
   const [clock, setClock] = useState(() => Date.now());
   const [helloSeen, setHelloSeen] = useState(false);
+  const [tokenFailed, setTokenFailed] = useState(false);
   const [you, setYou] = useState<LobbyYou>(() => ({
     x: LOBBY_PLAYER_SPOT.x,
     y: LOBBY_PLAYER_SPOT.y,
@@ -109,6 +110,17 @@ export function useLobbyPresence(options: {
   hallRef.current = hall;
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
+
+  const wantsLive =
+    active &&
+    genderReady &&
+    (typeof window !== "undefined" ? readCookiePlan()?.ok === true : false);
+  const expectingLive = wantsLive && !tokenFailed;
+  const sampleHall = active && genderReady && !expectingLive;
+
+  useEffect(() => {
+    setTokenFailed(false);
+  }, [active, genderReady, wantsLive]);
 
   useEffect(() => {
     const next = readPresenceNickname(user);
@@ -152,11 +164,17 @@ export function useLobbyPresence(options: {
       if (!active) {
         setHallUi(initialHallSwitchUi());
         setHelloSeen(false);
+        setYou((prev) =>
+          prev.x === LOBBY_PLAYER_SPOT.x && prev.y === LOBBY_PLAYER_SPOT.y
+            ? prev
+            : { ...prev, x: LOBBY_PLAYER_SPOT.x, y: LOBBY_PLAYER_SPOT.y, pose: null },
+        );
       }
       return;
     }
     const plan = readCookiePlan();
     if (!plan || !plan.ok) return;
+    setHelloSeen(false);
     let cancelled = false;
 
     const handle = (message: LobbyServerMessage) => {
@@ -213,7 +231,11 @@ export function useLobbyPresence(options: {
 
     void (async () => {
       const token = (await ensureFreshAccessToken(apiBaseUrl)) ?? getAccessToken();
-      if (cancelled || !token) return;
+      if (cancelled) return;
+      if (!token) {
+        setTokenFailed(true);
+        return;
+      }
       document.cookie = lobbyAccessCookie(token, plan, lobbyCookieMaxAge(token, Date.now()));
       sentLook.current = JSON.stringify(lookRef.current);
       const connection = new LobbyConnection({
@@ -282,8 +304,8 @@ export function useLobbyPresence(options: {
   );
   const occupancy = hallOccupancy(hall, live, actors.length + 1);
   const spawnSettled = useMemo(
-    () => lobbyLocalSpawnSettled({ live, x: you.x, y: you.y, helloSeen }),
-    [live, you.x, you.y, helloSeen],
+    () => lobbyLocalSpawnSettled({ expectingLive, live, x: you.x, y: you.y, helloSeen }),
+    [expectingLive, live, you.x, you.y, helloSeen],
   );
 
   function setNickname(raw: string): boolean {
@@ -392,6 +414,8 @@ export function useLobbyPresence(options: {
 
   return {
     live,
+    expectingLive,
+    sampleHall,
     spawnSettled,
     hall: occupancy.lobby,
     count: occupancy.count,

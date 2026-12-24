@@ -24,6 +24,17 @@ describe("lobby spawn settle", () => {
   it("waits on the default spawn while live until hello", () => {
     assert.equal(
       lobbyLocalSpawnSettled({
+        expectingLive: true,
+        live: false,
+        x: LOBBY_PLAYER_SPOT.x,
+        y: LOBBY_PLAYER_SPOT.y,
+        helloSeen: false,
+      }),
+      false,
+    );
+    assert.equal(
+      lobbyLocalSpawnSettled({
+        expectingLive: true,
         live: true,
         x: LOBBY_PLAYER_SPOT.x,
         y: LOBBY_PLAYER_SPOT.y,
@@ -33,6 +44,7 @@ describe("lobby spawn settle", () => {
     );
     assert.equal(
       lobbyLocalSpawnSettled({
+        expectingLive: true,
         live: true,
         x: LOBBY_PLAYER_SPOT.x,
         y: LOBBY_PLAYER_SPOT.y,
@@ -42,15 +54,17 @@ describe("lobby spawn settle", () => {
     );
     assert.equal(
       lobbyLocalSpawnSettled({
+        expectingLive: true,
         live: true,
         x: 0.71,
         y: 0.84,
         helloSeen: false,
       }),
-      true,
+      false,
     );
     assert.equal(
       lobbyLocalSpawnSettled({
+        expectingLive: false,
         live: false,
         x: LOBBY_PLAYER_SPOT.x,
         y: LOBBY_PLAYER_SPOT.y,
@@ -135,6 +149,8 @@ describe("lobby spawn settle", () => {
       "utf8",
     );
     assert.match(lobbySrc, /lobbyEntranceVeilVisible/);
+    assert.match(lobbySrc, /sampleHall/);
+    assert.match(lobbyMotionSrc, /SPA_NAME_FEET_GAP_PX/);
     assert.match(lobbySrc, /bedaLobbyCameraSettled/);
     assert.match(lobbySrc, /beda-lobby-entrance/);
     assert.match(pixiSrc, /bedaLobbyCameraSettled/);

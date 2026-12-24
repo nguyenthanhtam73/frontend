@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
-import { lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
+import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
@@ -80,6 +80,7 @@ export function BeDaLobby({
   actors,
   you,
   live,
+  sampleHall = false,
   spawnSettled = true,
   hall,
   hallFull,
@@ -108,6 +109,8 @@ export function BeDaLobby({
   actors: readonly LobbyActor[];
   you: LobbyYou;
   live: boolean;
+  /** True when the sample hall is shown (no live socket expected). */
+  sampleHall?: boolean;
   spawnSettled?: boolean;
   hall: number;
   hallFull: boolean;
@@ -135,7 +138,7 @@ export function BeDaLobby({
   const [pixi, setPixi] = useState(true);
   const [framed, setFramed] = useState(false);
   const [cameraSettled, setCameraSettled] = useState(false);
-  const [entranceTick, setEntranceTick] = useState(0);
+  const [veilClock, setVeilClock] = useState(0);
   const veilStartedRef = useRef(performance.now());
   const [entranceOpenGen, setEntranceOpenGen] = useState(0);
   const told = useRef(false);
@@ -166,12 +169,12 @@ export function BeDaLobby({
   const entranceVeil =
     pixi &&
     lobbyEntranceVeilVisible({
-      sampleHall: !live,
+      sampleHall,
       arrivalSettled: spawnSettled,
       pixiFramed: framed,
       cameraSettled,
       veilStartedAt: veilStartedRef.current,
-      now: entranceTick || performance.now(),
+      now: veilClock > 0 ? veilClock : performance.now(),
     });
   const youSpawnKey = `you-h${hall}-e${entranceOpenGen}`;
   const spawnPulse = useBedaSpawnPulse([...actors.map((actor) => actor.id), youSpawnKey]);
@@ -180,23 +183,52 @@ export function BeDaLobby({
   useEffect(() => {
     veilStartedRef.current = performance.now();
     setCameraSettled(false);
+    setVeilClock(performance.now());
+    delete document.body.dataset.bedaLobbyCameraSettled;
   }, [hall]);
 
   useEffect(() => {
-    if (!pixi) {
+    return () => {
+      delete document.body.dataset.bedaLobbyCameraSettled;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pixi || !spawnSettled) {
       setCameraSettled(false);
+      delete document.body.dataset.bedaLobbyCameraSettled;
       return;
     }
-    let raf = 0;
-    const tick = () => {
-      const settled = document.body.dataset.bedaLobbyCameraSettled === "1";
-      setCameraSettled(settled);
-      setEntranceTick(performance.now());
-      if (!settled || !spawnSettled) raf = window.requestAnimationFrame(tick);
+    const readSettled = () => document.body.dataset.bedaLobbyCameraSettled === "1";
+    const bump = () => setVeilClock(performance.now());
+    if (readSettled()) {
+      setCameraSettled(true);
+      bump();
+      return;
+    }
+    setCameraSettled(false);
+    const obs = new MutationObserver(() => {
+      if (!readSettled()) return;
+      setCameraSettled(true);
+      bump();
+      obs.disconnect();
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ["data-beda-lobby-camera-settled"] });
+    const fallback = window.setTimeout(() => {
+      if (readSettled()) setCameraSettled(true);
+      bump();
+    }, LOBBY_ENTRANCE_VEIL_MS + 50);
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(fallback);
     };
-    tick();
-    return () => window.cancelAnimationFrame(raf);
   }, [pixi, spawnSettled, framed, you.x, you.y, hall]);
+
+  useEffect(() => {
+    if (!entranceVeil) return;
+    const id = window.setTimeout(() => setVeilClock(performance.now()), LOBBY_ENTRANCE_VEIL_MS);
+    return () => window.clearTimeout(id);
+  }, [entranceVeil]);
 
   useEffect(() => {
     if (wasVeilRef.current && !entranceVeil) setEntranceOpenGen((value) => value + 1);

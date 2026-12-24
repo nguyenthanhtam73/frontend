@@ -3,7 +3,7 @@
  */
 
 /** Fallback if the socket is slow; never block the hall forever. */
-export const LOBBY_ENTRANCE_VEIL_MS = 2800;
+export const LOBBY_ENTRANCE_VEIL_MS = 4000;
 
 export type LobbyEntranceState = {
   /** Sample hall (no live socket) — no hello wait. */

@@ -187,6 +187,7 @@ export function BeDaGameView({
   hallFull = false,
   nextHall = null,
   lobbyLive = false,
+  lobbySampleHall = false,
   lobbySpawnSettled = true,
   nicknameError = false,
   onWalk = () => undefined,
@@ -327,6 +328,7 @@ export function BeDaGameView({
   hallFull?: boolean;
   nextHall?: number | null;
   lobbyLive?: boolean;
+  lobbySampleHall?: boolean;
   /** False while waiting for live lobby hello before showing Bé Da at the plaza. */
   lobbySpawnSettled?: boolean;
   nicknameError?: boolean;
@@ -560,7 +562,9 @@ export function BeDaGameView({
         <BeDaLobby
           sky={sky}
           player={player}
-          hideYouFigure={playerFigureHidden || (lobbyLive && !lobbySpawnSettled)}
+          hideYouFigure={
+            playerFigureHidden || (!lobbySampleHall && !lobbySpawnSettled)
+          }
           locale={locale}
           look={equipped}
           dragLabel={t("game.drag")}
@@ -568,6 +572,7 @@ export function BeDaGameView({
           actors={lobbyPeople}
           you={youSpot}
           live={lobbyLive}
+          sampleHall={lobbySampleHall}
           spawnSettled={lobbySpawnSettled}
           hall={hall}
           hallFull={hallFull}
