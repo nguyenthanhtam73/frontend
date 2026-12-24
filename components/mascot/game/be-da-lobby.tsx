@@ -21,7 +21,10 @@ import {
 import { type LobbyActor } from "@/lib/mascot/game/lobby-live";
 import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import type { ShellSnapshot } from "@/lib/game/core/types";
+import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
+import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
 import { useLobbyMotion } from "@/components/mascot/game/use-lobby-motion";
+import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import {
   SPA_CODE_ALPHABET,
   SPA_ROOM_CODE_LENGTH,
@@ -150,12 +153,15 @@ export function BeDaLobby({
     { id: "you", x: you.x, y: you.y },
   ];
   const selected = actors.find((actor) => actor.id === selectedId) ?? null;
+  const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
+  const spawnPulse = useBedaSpawnPulse([...actors.map((actor) => actor.id), "you"]);
   const motion = useLobbyMotion({
     frameRef,
     worldRef,
     you,
     actors,
     onWalk,
+    stickRef: stickDrive,
     enabled: !pixi,
     onEmptyTap: () => {
       setShowHint(false);
@@ -306,6 +312,7 @@ export function BeDaLobby({
           snapshot={() => snapRef.current}
           labels={frameRef}
           onWalk={onWalk}
+          getStick={() => stickDrive.current}
           onEmptyTap={() => {
             setShowHint(false);
             onSelect("");
@@ -399,10 +406,15 @@ export function BeDaLobby({
             art={actorArt(actor).join(" ")}
             pixi={pixi}
             onSelect={onSelect}
+            spawning={spawnPulse.has(actor.id)}
           />
         ))}
         <div
-          className="beda-friend beda-pose"
+          className={
+            spawnPulse.has("you")
+              ? "beda-friend beda-pose beda-spawn-active"
+              : "beda-friend beda-pose"
+          }
           data-lobby-you=""
           data-friend-id="you"
           data-pixi-label="you"
@@ -421,8 +433,9 @@ export function BeDaLobby({
             {pixi ? null : (
               <span className="beda-friend-art">
                 <span className="beda-ground-shadow" aria-hidden />
+                <span className="beda-spawn-burst" aria-hidden />
                 <span className="beda-ring" />
-                <span className="beda-feet">
+                <span className="beda-feet beda-spawn-figure">
                   <BeDaFigure view={player} locale={locale} dress={gameDress(look, you.pose)} crowd marks className="w-full" />
                 </span>
               </span>
@@ -589,6 +602,7 @@ export function BeDaLobby({
           </button>
         </div>
         {showHint && !editing ? <div className="beda-drag-hint">{dragLabel}</div> : null}
+        <BedaVirtualJoystick driveRef={stickDrive} />
       </div>
     </div>
   );
@@ -601,6 +615,7 @@ function FriendButton({
   nudge,
   art,
   pixi,
+  spawning,
   onSelect,
 }: {
   actor: LobbyActor;
@@ -609,6 +624,7 @@ function FriendButton({
   nudge: number;
   art: string;
   pixi: boolean;
+  spawning?: boolean;
   onSelect: (id: string) => void;
 }) {
   const sample = SAMPLE_LOBBY_FRIENDS.find((friend) => friend.id === actor.id);
@@ -617,7 +633,15 @@ function FriendButton({
   const dress = gameDress(actor.look, pose);
   return (
     <div
-      className={selected ? "beda-friend beda-pose is-selected" : "beda-friend beda-pose"}
+      className={
+        selected
+          ? spawning
+            ? "beda-friend beda-pose is-selected beda-spawn-active"
+            : "beda-friend beda-pose is-selected"
+          : spawning
+            ? "beda-friend beda-pose beda-spawn-active"
+            : "beda-friend beda-pose"
+      }
       data-sample={actor.sample ? "true" : "false"}
       data-friend-id={actor.id}
       data-pixi-label={actor.id}
@@ -628,8 +652,9 @@ function FriendButton({
         {pixi ? null : (
           <span className="beda-friend-art">
             <span className="beda-ground-shadow" aria-hidden />
+            <span className="beda-spawn-burst" aria-hidden />
             <span className="beda-ring" />
-            <span className="beda-feet">
+            <span className="beda-feet beda-spawn-figure">
               <BeDaFigure view={view} locale={locale} dress={dress} imageLoading="lazy" crowd className="w-full" />
             </span>
           </span>

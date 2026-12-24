@@ -25,8 +25,11 @@ import {
   lobbyWalker,
   placeLocal,
   stepLocal,
+  stepLocalAnalog,
   stepRemotes,
 } from "@/lib/game/core/movement";
+import { JOYSTICK_BROADCAST_MS, ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
+import { spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
 import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
 import { SHEET_ANCHOR_Y, actorClip } from "@/lib/mascot/game/actor-sheet";
@@ -77,6 +80,7 @@ export async function startPixiShell(options: {
   labels: { current: HTMLElement | null };
   getSnapshot: () => ShellSnapshot;
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
+  getStick?: () => JoystickDrive;
   onEmptyTap?: () => void;
   api?: { current: ShellApi };
   /** Fires once, after the ticker's render pass, not when `app.init` resolves. */
@@ -146,6 +150,9 @@ export async function startPixiShell(options: {
   let walker: Walker | null = null;
   let lastSend = 0;
   let sentMoving = false;
+  let stickHeld = false;
+  let localSpawnAt = -1;
+  const remoteSpawnAt = new Map<string, number>();
   let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let centered = false;
   let backdropScene = "";
@@ -408,6 +415,7 @@ export async function startPixiShell(options: {
       if (!live.has(id)) {
         destroyFigure(figure);
         figures.delete(id);
+        remoteSpawnAt.delete(id);
       }
     }
     for (const sprite of sprites) {
@@ -424,6 +432,7 @@ export async function startPixiShell(options: {
       if (life.destroyed) return;
       if (!packed) continue;
       if (have) destroyFigure(have);
+      else if (!sprite.local) remoteSpawnAt.set(sprite.id, performance.now());
       viewport.addChild(packed.root);
       figures.set(sprite.id, { key, root: packed.root, nodes: null, sheet: null, plates: packed.sheet });
     }
@@ -449,6 +458,7 @@ export async function startPixiShell(options: {
     }
     if (life.destroyed || !sheet) return null;
     if (have) destroyFigure(have);
+    else if (id !== "you") remoteSpawnAt.set(id, performance.now());
     if (life.destroyed) return null;
     const nodes = createActor(sheet, look.key);
     const attached = attachIfMounted(life, nodes, (ready) => {
@@ -603,7 +613,10 @@ export async function startPixiShell(options: {
       requestFigures(snap.sprites);
     }
     const local = snap.sprites.find((sprite) => sprite.local);
-    if (!walker && local) walker = lobbyWalker(local);
+    if (!walker && local) {
+      walker = lobbyWalker(local);
+      localSpawnAt = now;
+    }
     const grid = snap.scene === "lobby" ? ensureWalkGrid(worldW, worldH) : null;
     if (walker) {
       placeLocal(walker, local ? { x: local.x, y: local.y } : null, owned);
@@ -615,16 +628,38 @@ export async function startPixiShell(options: {
       const bounds = snap.scene === "room" ? ROOM_BOUNDS : LOBBY_BOUNDS;
       const obstacle = snap.scene === "lobby" ? LOBBY_FOUNTAIN : null;
       const span = snap.scene === "room" ? viewW : worldW;
-      if (reduced && route.length > 0) {
-        const last = snapOutsideFountain(route[route.length - 1]!);
-        walker.x = last.x;
-        walker.y = last.y;
+      const stick = options.getStick?.() ?? ZERO_JOYSTICK_DRIVE;
+      const stickMove = stick.active && stick.magnitude > 0;
+      if (stickMove) {
         walker.goal = null;
-        walker.vx = 0;
-        walker.vy = 0;
         route = [];
+        clearPixiMoveDest(moveDest);
+        Object.assign(
+          walker,
+          stepLocalAnalog(
+            walker,
+            dt,
+            { x: stick.x, y: stick.y, magnitude: stick.magnitude },
+            bounds,
+            obstacle,
+            span,
+            reduced,
+          ),
+        );
+      } else {
+        if (reduced && route.length > 0) {
+          const last = snapOutsideFountain(route[route.length - 1]!);
+          walker.x = last.x;
+          walker.y = last.y;
+          walker.goal = null;
+          walker.vx = 0;
+          walker.vy = 0;
+          route = [];
+        }
+        Object.assign(walker, stepLocal(walker, dt, bounds, obstacle, span, reduced));
+        if (walker.goal) walker.goal = snapOutsideFountain(walker.goal);
+        if (!walker.goal && route.length > 0) walker.goal = route.shift() ?? null;
       }
-      Object.assign(walker, stepLocal(walker, dt, bounds, obstacle, span, reduced));
       const outside = snapOutsideFountain(walker);
       if (outside.x !== walker.x || outside.y !== walker.y) {
         walker.x = outside.x;
@@ -632,8 +667,6 @@ export async function startPixiShell(options: {
         walker.vx = 0;
         walker.vy = 0;
       }
-      if (walker.goal) walker.goal = snapOutsideFountain(walker.goal);
-      if (!walker.goal && route.length > 0) walker.goal = route.shift() ?? null;
       if (lobby) {
         const anchor = routeEndpoint(walker.goal, route);
         if (anchor) {
@@ -646,18 +679,21 @@ export async function startPixiShell(options: {
         clearPixiMoveDest(moveDest);
       }
       if (options.onWalk) {
-        if (walker.goal) {
-          if (now - lastSend > 480) {
+        const movingNow = stickMove || !!walker.goal;
+        const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
+        if (movingNow) {
+          if (now - lastSend > sendGap) {
             options.onWalk(walker.x, walker.y, "walk");
             lastSend = now;
             sentMoving = true;
           }
-        } else if (sentMoving) {
+        } else if (sentMoving || stickHeld) {
           options.onWalk(walker.x, walker.y, "idle");
           sentMoving = false;
           lastSend = now;
         }
       }
+      stickHeld = stickMove;
       feet.position.set(walker.x * worldW, walker.y * worldH);
       if (lobby && !centered) {
         viewport.moveCenter(feet.x, feet.y);
@@ -729,13 +765,32 @@ export async function startPixiShell(options: {
       figure.root.zIndex = depthRank(at.y);
       const face = sprite.local && walker ? (walker.face < 0 ? -1 : 1) : sprite.facing === "left" ? -1 : 1;
       const height = heightFor(at.y);
+      let spawnElapsed = -1;
+      if (sprite.local && localSpawnAt > 0) spawnElapsed = now - localSpawnAt;
+      else if (remoteSpawnAt.has(sprite.id)) spawnElapsed = now - remoteSpawnAt.get(sprite.id)!;
+      if (spawnElapsed >= 0) {
+        const frame = spawnFrame(spawnElapsed, reduced);
+        if (frame.done) {
+          if (sprite.local) localSpawnAt = -1;
+          else remoteSpawnAt.delete(sprite.id);
+          figure.root.alpha = 1;
+          figure.root.scale.y = 1;
+        } else {
+          figure.root.alpha = frame.opacity;
+          figure.root.scale.y = frame.scale;
+        }
+      } else {
+        figure.root.alpha = 1;
+        figure.root.scale.y = 1;
+      }
+      const bodyScale = figure.root.scale.y;
       if (figure.nodes && figure.sheet) {
         setActorClip(figure.nodes, figure.sheet, actorClip(moving, sprite.motion));
         layoutActor(figure.nodes, height);
-        figure.root.scale.x = face;
+        figure.root.scale.x = face * bodyScale;
         actorNodes.push(figure.nodes);
-      } else if (figure.root.scale.x !== face) {
-        figure.root.scale.x = face;
+      } else if (Math.abs(figure.root.scale.x) !== Math.abs(face * bodyScale)) {
+        figure.root.scale.x = face * bodyScale;
       }
       if (!figure.nodes) {
         for (const child of figure.root.children) {

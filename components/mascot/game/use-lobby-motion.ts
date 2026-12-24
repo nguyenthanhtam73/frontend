@@ -58,12 +58,15 @@ import {
   snapOutsideSpaFurniture,
   steerSpaGoal,
   stepWalker,
+  stepWalkerAnalog,
   walkPose,
   zoomAt,
   type Camera,
   type Glide,
   type Obstacle,
 } from "@/lib/mascot/game/walk";
+import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
+import { JOYSTICK_BROADCAST_MS, ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
 
 const HOLD_MS = 280;
 const PAN_PX = 10;
@@ -217,6 +220,7 @@ export function useLobbyMotion(input: {
   actors: readonly ActorSpot[];
   onWalk: (x: number, y: number, pace?: "walk" | "idle") => void;
   onEmptyTap?: () => void;
+  stickRef?: React.RefObject<JoystickDrive>;
   /** The Pixi shell owns the lobby loop when this is false. */
   enabled?: boolean;
 }) {
@@ -224,10 +228,12 @@ export function useLobbyMotion(input: {
   const actorsProp = useRef(input.actors);
   const onWalk = useRef(input.onWalk);
   const onEmptyTap = useRef(input.onEmptyTap);
+  const stickProp = useRef(input.stickRef);
   youProp.current = input.you;
   actorsProp.current = input.actors;
   onWalk.current = input.onWalk;
   onEmptyTap.current = input.onEmptyTap;
+  stickProp.current = input.stickRef;
 
   const api = useRef({
     panBy(dx: number, dy: number, user?: boolean) {
@@ -269,6 +275,7 @@ export function useLobbyMotion(input: {
     };
     let lastSend = 0;
     let sentMoving = false;
+    let stickHeld = false;
     let last = performance.now();
     let frameId = 0;
     let lastSolve = -LOBBY_SOLVE_INTERVAL_MS;
@@ -426,21 +433,45 @@ export function useLobbyMotion(input: {
       }
       const size = viewSize();
       const speed = lobbyWorldSpeed(size.worldW || 1, cam.scale);
-      const stepped = stepWalker(walker, dt, LOBBY_FOUNTAIN, LOBBY_BOUNDS, false, speed, true);
-      Object.assign(walker, stepped);
-      if (!hasWalkGoal(walker.goal) && !queuedAim) destAnchor = null;
-      syncMoveDest();
-      if (walker.goal) {
-        if (now - lastSend > 480) {
+      const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
+      const stickMove = stick.active && stick.magnitude > 0;
+      if (stickMove) {
+        walker.goal = null;
+        queuedAim = null;
+        destAnchor = null;
+        syncMoveDest();
+        Object.assign(
+          walker,
+          stepWalkerAnalog(
+            walker,
+            dt,
+            { x: stick.x, y: stick.y, magnitude: stick.magnitude },
+            LOBBY_FOUNTAIN,
+            LOBBY_BOUNDS,
+            reduced,
+            speed,
+          ),
+        );
+      } else {
+        const stepped = stepWalker(walker, dt, LOBBY_FOUNTAIN, LOBBY_BOUNDS, false, speed, true);
+        Object.assign(walker, stepped);
+        if (!hasWalkGoal(walker.goal) && !queuedAim) destAnchor = null;
+        syncMoveDest();
+      }
+      const movingNow = stickMove || !!walker.goal;
+      const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
+      if (movingNow) {
+        if (now - lastSend > sendGap) {
           onWalk.current(walker.x, walker.y, "walk");
           lastSend = now;
           sentMoving = true;
         }
-      } else if (sentMoving) {
+      } else if (sentMoving || stickHeld) {
         onWalk.current(walker.x, walker.y, "idle");
         sentMoving = false;
         lastSend = now;
       }
+      stickHeld = stickMove;
       if (follow) {
         cam = followCamera(
           cam,
@@ -639,7 +670,7 @@ export function useLobbyMotion(input: {
     const down = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const target = event.target as HTMLElement;
-      if (target.closest("button, a, .beda-actions, .beda-nick, .beda-switch, .beda-zoom")) return;
+      if (target.closest("button, a, .beda-actions, .beda-nick, .beda-switch, .beda-zoom, .beda-joystick")) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       downPoint = { x: event.clientX, y: event.clientY };
       frame.setPointerCapture(event.pointerId);
@@ -728,6 +759,7 @@ export function useSpaMotion(input: {
   guests?: readonly SpaSpot[];
   you?: { x: number; y: number } | null;
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
+  stickRef?: React.RefObject<JoystickDrive>;
   /** False while the entry card is up, so the floor loop starts once the stage exists. */
   enabled?: boolean;
   /** Notified when the plate fit or landscape mode changes (stage aspect, not window). */
@@ -737,10 +769,12 @@ export function useSpaMotion(input: {
   const youProp = useRef(input.you ?? null);
   const onWalk = useRef(input.onWalk);
   const onPlateFit = useRef(input.onPlateFit);
+  const stickProp = useRef(input.stickRef);
   guestsProp.current = input.guests ?? [];
   youProp.current = input.you ?? null;
   onWalk.current = input.onWalk;
   onPlateFit.current = input.onPlateFit;
+  stickProp.current = input.stickRef;
 
   const api = useRef({
     zoomBy(factor: number) {
@@ -767,6 +801,7 @@ export function useSpaMotion(input: {
     let frameId = 0;
     let lastSend = 0;
     let sentMoving = false;
+    let stickHeld = false;
     let owned = false;
     let seenServer = youProp.current ? { x: youProp.current.x, y: youProp.current.y } : null;
     const clearMat: Obstacle = { x: -2, y: -2, rx: 0, ry: 0 };
@@ -955,20 +990,41 @@ export function useSpaMotion(input: {
       const speed = lobbyWorldSpeed(stage.offsetWidth || 1, 1);
       const mat = obstacle(now);
       const floorBounds = walkBounds();
-      const headed =
-        walker.goal != null
-          ? { ...walker, goal: steerSpaGoal(walker, walker.goal, mat, floorBounds) }
-          : walker;
-      Object.assign(walker, stepWalker(headed, dt, mat, floorBounds, reduced, speed, true));
+      const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
+      const stickMove = stick.active && stick.magnitude > 0;
+      if (stickMove) {
+        walker.goal = null;
+        destAnchor = null;
+        owned = true;
+        syncMoveDest();
+        Object.assign(
+          walker,
+          stepWalkerAnalog(
+            walker,
+            dt,
+            { x: stick.x, y: stick.y, magnitude: stick.magnitude },
+            mat,
+            floorBounds,
+            reduced,
+            speed,
+          ),
+        );
+      } else {
+        const headed =
+          walker.goal != null
+            ? { ...walker, goal: steerSpaGoal(walker, walker.goal, mat, floorBounds) }
+            : walker;
+        Object.assign(walker, stepWalker(headed, dt, mat, floorBounds, reduced, speed, true));
+        if (!walker.goal) destAnchor = null;
+        syncMoveDest();
+      }
       const planted = snapOutsideSpaFurniture({ x: walker.x, y: walker.y });
       walker.x = planted.x;
       walker.y = planted.y;
-      if (!walker.goal) destAnchor = null;
-      syncMoveDest();
       const server = youProp.current;
       if (server && (!seenServer || Math.hypot(server.x - seenServer.x, server.y - seenServer.y) > 0.0008)) {
         seenServer = { x: server.x, y: server.y };
-        if (!walker.goal) {
+        if (!walker.goal && !stickMove) {
           const next = adoptServerPoint(walker, server, owned);
           if (next.x !== walker.x || next.y !== walker.y) {
             walker.x = next.x;
@@ -979,18 +1035,21 @@ export function useSpaMotion(input: {
         }
       }
       if (onWalk.current) {
-        if (walker.goal) {
-          if (now - lastSend > 480) {
+        const movingNow = stickMove || !!walker.goal;
+        const sendGap = stickMove ? JOYSTICK_BROADCAST_MS : 480;
+        if (movingNow) {
+          if (now - lastSend > sendGap) {
             onWalk.current(walker.x, walker.y, "walk");
             lastSend = now;
             sentMoving = true;
           }
-        } else if (sentMoving) {
+        } else if (sentMoving || stickHeld) {
           onWalk.current(walker.x, walker.y, "idle");
           sentMoving = false;
           lastSend = now;
         }
       }
+      stickHeld = stickMove;
       if (!reduced && follow && cam.scale > 1.05) {
         const { viewW, viewH } = viewInset();
         const px = (stage.offsetLeft + walker.x * stage.offsetWidth) / (view.offsetWidth || 1);
@@ -1333,7 +1392,7 @@ export function useSpaMotion(input: {
 
     const down = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest("button, a, .beda-actions, .beda-zoom, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-labels")) return;
+      if (target.closest("button, a, .beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-labels")) return;
       if (!target.closest(".beda-spa-view")) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       downPoint = { x: event.clientX, y: event.clientY };

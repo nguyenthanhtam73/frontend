@@ -8,6 +8,7 @@ import {
   planRemoteGlide,
   sampleGlide,
   stepWalker,
+  stepWalkerAnalog,
   type Bounds,
   type Glide,
   type Obstacle,
@@ -68,6 +69,19 @@ export function stepLocal(
 ): Walker {
   const speed = lobbyWorldSpeed(worldPx, 1);
   return stepWalker(walker, dt, obstacle, bounds, reduced, speed, true);
+}
+
+export function stepLocalAnalog(
+  walker: Walker,
+  dt: number,
+  dir: Point & { magnitude: number },
+  bounds: Bounds,
+  obstacle: Obstacle | null,
+  worldPx: number,
+  reduced: boolean,
+): Walker {
+  const speed = lobbyWorldSpeed(worldPx, 1);
+  return stepWalkerAnalog(walker, dt, dir, obstacle, bounds, reduced, speed);
 }
 
 export function placeLocal(walker: Walker, server: Point | null, owned: boolean): void {

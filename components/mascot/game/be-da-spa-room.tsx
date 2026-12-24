@@ -11,7 +11,10 @@ import { StreakBoard } from "@/components/mascot/game/be-da-streak-board";
 import { RoomQuestCard, RoomTodayList, RoomTogetherDock } from "@/components/mascot/game/be-da-room-shared";
 import { RoomTreeDock, RoomTreePlant, RoomTreeProvider } from "@/components/mascot/game/be-da-room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
+import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
+import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
 import { useSpaMotion } from "@/components/mascot/game/use-lobby-motion";
+import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
@@ -253,6 +256,14 @@ export function BeDaSpaRoom({
   const placed = room.guests.filter(
     (guest): guest is SpaGuest & { x: number; y: number } => guest.x != null && guest.y != null,
   );
+  const cap = room.cap || SPA_ROOM_CAP;
+  const count = Math.min(cap, Math.max(0, room.count));
+  const showYou = room.notice !== "full";
+  const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
+  const spawnPulse = useBedaSpawnPulse([
+    ...placed.map((guest) => guest.id),
+    ...(showYou ? (["you"] as const) : []),
+  ]);
   const motion = useSpaMotion({
     frameRef,
     viewRef,
@@ -260,12 +271,10 @@ export function BeDaSpaRoom({
     guests: placed.map((guest) => ({ id: guest.id, x: guest.x, y: guest.y, facing: guest.facing })),
     you: room.you ?? null,
     onWalk,
+    stickRef: stickDrive,
     enabled: room.entry !== "loading" && room.entry !== "error",
     onPlateFit,
   });
-  const cap = room.cap || SPA_ROOM_CAP;
-  const count = Math.min(cap, Math.max(0, room.count));
-  const showYou = room.notice !== "full";
   const youStreak = room.youStreak ?? 0;
   const takenSeats = new Set(room.guests.map((guest) => guest.seat).filter((seat) => seat != null));
   const notice =
@@ -291,7 +300,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
     onSelect("");
   }
 
@@ -450,6 +459,7 @@ export function BeDaSpaRoom({
               seatY={y * 100}
               scale={spaFootScale(y)}
               standing
+              spawning={spawnPulse.has(guest.id)}
               onSelect={(id) => {
                 seenSelect.current = id;
                 onSelect(id);
@@ -460,7 +470,11 @@ export function BeDaSpaRoom({
         })}
         {showYou ? (
           <div
-            className="beda-spa-person is-you beda-pose"
+            className={
+              spawnPulse.has("you")
+                ? "beda-spa-person is-you beda-pose beda-spawn-active"
+                : "beda-spa-person is-you beda-pose"
+            }
             data-spa-you="you"
             data-actor=""
             data-outfit={look.outfit}
@@ -476,8 +490,11 @@ export function BeDaSpaRoom({
             }}
           >
             <span className="beda-spa-art">
-              <Cheeks />
-              <BeDaFigure view={player} locale={locale} dress={gameDress(look, youPose)} crowd marks className="w-full" />
+              <span className="beda-spawn-burst" aria-hidden />
+              <span className="beda-spawn-figure">
+                <Cheeks />
+                <BeDaFigure view={player} locale={locale} dress={gameDress(look, youPose)} crowd marks className="w-full" />
+              </span>
             </span>
             {youPose === "cheer" || youPose === "poke" ? (
               <span
@@ -556,6 +573,8 @@ export function BeDaSpaRoom({
           −
         </button>
       </div>
+
+      <BedaVirtualJoystick driveRef={stickDrive} />
 
       {quitAsk ? (
         <div className="beda-room-quit-shade" role="alertdialog" aria-modal="true" data-testid="beda-room-quit-dialog">
@@ -742,6 +761,7 @@ function SpaPerson({
   seatY,
   scale,
   standing,
+  spawning,
   onSelect,
 }: {
   guest: SpaGuest;
@@ -751,6 +771,7 @@ function SpaPerson({
   seatY: number;
   scale: number;
   standing: boolean;
+  spawning?: boolean;
   onSelect: (id: string) => void;
 }) {
   const t = useTranslations("mascot");
@@ -763,8 +784,12 @@ function SpaPerson({
       className={
         standing
           ? selected
-            ? "beda-spa-person beda-pose is-selected"
-            : "beda-spa-person beda-pose"
+            ? spawning
+              ? "beda-spa-person beda-pose is-selected beda-spawn-active"
+              : "beda-spa-person beda-pose is-selected"
+            : spawning
+              ? "beda-spa-person beda-pose beda-spawn-active"
+              : "beda-spa-person beda-pose"
           : selected
             ? "beda-spa-person is-selected"
             : "beda-spa-person"
@@ -793,8 +818,11 @@ function SpaPerson({
     >
       <button type="button" className="beda-spa-hit" onClick={() => onSelect(guest.id)}>
         <span className="beda-spa-art">
-          <Cheeks />
-          <BeDaFigure view={view} locale={locale} dress={dress} imageLoading="lazy" crowd className="w-full" />
+          <span className="beda-spawn-burst" aria-hidden />
+          <span className="beda-spawn-figure">
+            <Cheeks />
+            <BeDaFigure view={view} locale={locale} dress={dress} imageLoading="lazy" crowd className="w-full" />
+          </span>
         </span>
         {guest.pose === "cheer" || guest.pose === "poke" ? (
           <span

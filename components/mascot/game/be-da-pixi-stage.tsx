@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { ShellApi, ShellSnapshot } from "@/lib/game/core/types";
+import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { GAME_GATE_RETRY_MS } from "@/components/mascot/game/be-da-game-gate";
 import { PIXI_READY_MS, createFrameWatch, notePixiInitFailed } from "@/lib/mascot/game/shell/pixi-guard";
 
@@ -19,6 +20,7 @@ export function BeDaPixiStage({
   snapshot,
   labels,
   onWalk,
+  getStick,
   onEmptyTap,
   api,
   onReady,
@@ -31,6 +33,7 @@ export function BeDaPixiStage({
   snapshot: () => ShellSnapshot;
   labels: { current: HTMLElement | null };
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
+  getStick?: () => JoystickDrive;
   onEmptyTap?: () => void;
   api?: { current: ShellApi };
   onReady?: () => void;
@@ -43,9 +46,11 @@ export function BeDaPixiStage({
   const hostRef = useRef<HTMLDivElement>(null);
   const snapshotRef = useRef(snapshot);
   const walkRef = useRef(onWalk);
+  const stickRef = useRef(getStick);
   const emptyRef = useRef(onEmptyTap);
   snapshotRef.current = snapshot;
   walkRef.current = onWalk;
+  stickRef.current = getStick;
   emptyRef.current = onEmptyTap;
 
   useEffect(() => {
@@ -94,6 +99,7 @@ export function BeDaPixiStage({
             labels,
             getSnapshot: () => snapshotRef.current(),
             onWalk: (x, y, pace) => walkRef.current?.(x, y, pace),
+            getStick: () => stickRef.current?.() ?? { x: 0, y: 0, magnitude: 0, active: false },
             onEmptyTap: () => emptyRef.current?.(),
             api,
             onFirstFrame: hooks.onFirstFrame,
