@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 
@@ -13,6 +13,11 @@ import {
   type BeDaView,
 } from "@/lib/mascot/model";
 import { mascotQueryHidesUI } from "@/lib/mascot/feature";
+import {
+  readCachedMascotGender,
+  shouldDeferMascotFigure,
+  writeCachedMascotGender,
+} from "@/lib/mascot/game/mascot-gender-cache";
 import { useBeDaPoseStore } from "@/lib/mascot/pose-store";
 import { useStreak } from "@/lib/hooks/use-streak";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -23,6 +28,13 @@ export function useBeDaView(): {
   stepPose: ReturnType<typeof useBeDaPoseStore.getState>["stepPose"];
   /** True while loading, on error, and when GET /me/mascot is 404. */
   hidden: boolean;
+  /**
+   * Authenticated visit with no cached gender yet: keep the Bé Da figure hidden
+   * until GET /me/mascot resolves so we never flash the default female sprite.
+   */
+  figureDeferred: boolean;
+  /** False while `figureDeferred` — lobby/spa presence should wait to join. */
+  genderKnown: boolean;
   /** True for a short beat after the server says `level_up`. */
   glowCelebrate: boolean;
 } {
@@ -42,10 +54,35 @@ export function useBeDaView(): {
     refetchOnWindowFocus: "always",
   });
 
+  const cachedGender = useMemo(
+    () => (typeof window === "undefined" ? null : readCachedMascotGender(localStorage, user?.id)),
+    [user?.id],
+  );
+
+  useEffect(() => {
+    if (!user?.id || !query.isSuccess || query.data == null) return;
+    const gender = query.data.gender;
+    if (gender === "male" || gender === "female") {
+      writeCachedMascotGender(localStorage, user.id, gender);
+    }
+  }, [query.isSuccess, query.data, user?.id]);
+
+  const figureDeferred = shouldDeferMascotFigure({
+    hasAuth,
+    isPending: query.isPending,
+    data: query.data,
+    cachedGender,
+  });
+
   const snapshot = query.data === undefined ? null : query.data ?? defaultSnapshot();
   const missedDays = resolveMissedDays(snapshot, streak.data ?? null, streakDateKey());
+  const fallbackSnapshot = useMemo(() => {
+    const base = defaultSnapshot();
+    if (!cachedGender) return base;
+    return { ...base, gender: cachedGender, isDefault: false as const };
+  }, [cachedGender]);
   const view = resolveBeDaView({
-    snapshot: snapshot ?? defaultSnapshot(),
+    snapshot: snapshot ?? fallbackSnapshot,
     missedDays,
     sessionHappy,
     locale,
@@ -56,6 +93,8 @@ export function useBeDaView(): {
     view,
     stepPose: sessionHappy ? null : stepPose,
     hidden,
+    figureDeferred,
+    genderKnown: !figureDeferred,
     glowCelebrate,
   };
 }

@@ -69,7 +69,7 @@
   position: absolute;
   z-index: 7;
   left: 50%;
-  top: 34%;
+  top: 38%;
   display: flex;
   width: max-content;
   max-width: calc(100% - 32px);
@@ -77,12 +77,15 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  border-radius: 18px;
-  background: rgba(255, 250, 245, 0.94);
-  padding: 16px 18px;
+  padding: 0;
+  background: transparent;
   color: #3c2a30;
   font-weight: 800;
   text-align: center;
+  pointer-events: none;
+}
+
+.beda-draw-wait .beda-gate-card {
   pointer-events: none;
 }
 
@@ -91,8 +94,40 @@
 }
 
 html.dark .beda-draw-wait {
-  background: rgba(28, 22, 27, 0.94);
   color: #f8efe9;
+}
+
+.beda-game-bridge {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: beda-game-bridge-in 320ms ease;
+}
+
+.beda-game-bridge-inner {
+  min-height: auto;
+  pointer-events: none;
+}
+
+@keyframes beda-game-bridge-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.beda-figure-slot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  max-height: 100%;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .beda-pixi-host[data-loading="1"]::after,
@@ -7612,23 +7647,35 @@ html.dark .beda-spa-art::after {
 .beda-intro-reset {
   position: absolute;
   z-index: 20;
-  left: 50%;
-  bottom: calc(var(--beda-nav-reserve) + 8px);
-  min-height: 44px;
-  max-width: calc(100% - 24px);
-  transform: translateX(-50%);
+  top: calc(var(--beda-hud-clearance, 52px) + 4px);
+  right: max(10px, env(safe-area-inset-right, 0px));
+  left: auto;
+  bottom: auto;
+  min-height: 40px;
+  max-width: min(220px, calc(100% - 88px));
+  transform: none;
   border: 2px solid #fff;
   border-radius: 999px;
   background: #163036;
-  padding: 8px 14px;
+  padding: 7px 12px;
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
   box-shadow: 0 4px 0 #0c1d21;
   cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .beda-intro-reset {
+    top: calc(var(--beda-hud-clearance, 56px) + 8px);
+    right: max(16px, env(safe-area-inset-right, 0px));
+    font-size: 14px;
+    padding: 8px 14px;
+    max-width: min(240px, calc(100% - 120px));
+  }
 }
 
 .beda-intro-reset-shade {
@@ -9388,19 +9435,33 @@ html.dark .beda-sheet-skeleton-tile {
   top: 62%;
 }
 
-/* Virtual thumbstick — bottom-right, clear of the friend card on the left. */
+/* Virtual thumbstick — bottom-left, frosted; hides when friend card is open. */
 .beda-joystick {
   --beda-joy-ring: 88px;
+  --beda-joy-opacity: 0.48;
   position: fixed;
   z-index: 88;
-  right: max(14px, env(safe-area-inset-right, 0px));
+  left: max(14px, env(safe-area-inset-left, 0px));
+  right: auto;
   bottom: calc(var(--beda-nav-reserve) + 14px);
   width: var(--beda-joy-ring);
   height: var(--beda-joy-ring);
+  opacity: var(--beda-joy-opacity);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   pointer-events: auto;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.beda-joystick[data-active="1"] {
+  --beda-joy-opacity: 0.88;
+}
+
+.beda-joystick.is-hidden {
+  --beda-joy-opacity: 0;
+  pointer-events: none;
+  transform: scale(0.94);
 }
 
 .beda-spa .beda-joystick {
@@ -9410,7 +9471,7 @@ html.dark .beda-sheet-skeleton-tile {
 @media (min-width: 768px) {
   .beda-joystick {
     --beda-joy-ring: 96px;
-    right: max(18px, env(safe-area-inset-right, 0px));
+    left: max(18px, env(safe-area-inset-left, 0px));
     bottom: calc(var(--beda-nav-reserve) + 18px);
   }
 
@@ -9423,20 +9484,21 @@ html.dark .beda-sheet-skeleton-tile {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 248, 242, 0.55);
-  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.52), rgba(255, 230, 238, 0.22) 55%, rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(255, 252, 250, 0.42);
+  background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.38), rgba(255, 228, 238, 0.16) 58%, rgba(255, 255, 255, 0.06));
   box-shadow:
-    0 4px 18px rgba(80, 48, 56, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(10px);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+    0 3px 14px rgba(72, 44, 56, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
 .beda-joystick[data-active="1"] .beda-joystick-ring {
-  border-color: rgba(255, 235, 245, 0.78);
+  border-color: rgba(255, 245, 250, 0.68);
+  background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.58), rgba(255, 232, 244, 0.28) 58%, rgba(255, 255, 255, 0.12));
   box-shadow:
-    0 6px 22px rgba(80, 48, 56, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    0 5px 20px rgba(72, 44, 56, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .beda-joystick-thumb {
@@ -9447,45 +9509,50 @@ html.dark .beda-sheet-skeleton-tile {
   height: 34%;
   margin: -17% 0 0 -17%;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fffaf6, #ffd8e4 68%, #f5b8cc);
+  background: radial-gradient(circle at 34% 28%, rgba(255, 252, 248, 0.95), rgba(255, 218, 232, 0.82) 62%, rgba(245, 176, 200, 0.72));
   box-shadow:
-    0 2px 8px rgba(60, 36, 44, 0.16),
-    inset 0 -2px 0 rgba(210, 120, 150, 0.25);
-  transition: box-shadow 120ms ease;
+    0 2px 6px rgba(60, 36, 44, 0.12),
+    inset 0 -1px 0 rgba(210, 120, 150, 0.18);
+  transition: box-shadow 140ms ease, background 140ms ease;
   will-change: transform;
 }
 
 .beda-joystick[data-active="1"] .beda-joystick-thumb {
   box-shadow:
-    0 3px 12px rgba(60, 36, 44, 0.22),
-    inset 0 -2px 0 rgba(210, 120, 150, 0.32);
+    0 3px 10px rgba(60, 36, 44, 0.18),
+    inset 0 -1px 0 rgba(210, 120, 150, 0.26);
 }
 
 html.dark .beda-joystick-ring,
 html:not(.light) .beda-joystick-ring {
-  border-color: rgba(255, 220, 230, 0.22);
-  background: radial-gradient(circle at 35% 28%, rgba(80, 60, 72, 0.55), rgba(48, 36, 44, 0.38) 60%, rgba(32, 24, 30, 0.28));
+  border-color: rgba(255, 228, 238, 0.16);
+  background: radial-gradient(circle at 38% 28%, rgba(88, 68, 82, 0.42), rgba(48, 36, 48, 0.28) 60%, rgba(24, 18, 26, 0.18));
   box-shadow:
-    0 4px 18px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 4px 16px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 248, 252, 0.08);
+}
+
+html.dark .beda-joystick[data-active="1"] .beda-joystick-ring,
+html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-ring {
+  border-color: rgba(255, 236, 246, 0.32);
+  background: radial-gradient(circle at 38% 28%, rgba(104, 76, 94, 0.55), rgba(56, 42, 54, 0.38) 62%, rgba(28, 22, 30, 0.22));
 }
 
 html.dark .beda-joystick-thumb,
 html:not(.light) .beda-joystick-thumb {
-  border: 1px solid rgba(255, 232, 244, 0.38);
-  background: radial-gradient(circle at 32% 26%, #f2e8f0, #d8b8cc 52%, #b894a8 100%);
+  border: 1px solid rgba(255, 232, 244, 0.22);
+  background: radial-gradient(circle at 34% 26%, rgba(244, 232, 240, 0.92), rgba(200, 160, 184, 0.78) 55%, rgba(152, 118, 138, 0.68));
   box-shadow:
-    0 2px 10px rgba(8, 4, 10, 0.35),
-    inset 0 1px 0 rgba(255, 248, 252, 0.55),
-    inset 0 -2px 0 rgba(120, 72, 96, 0.22);
+    0 2px 8px rgba(8, 4, 10, 0.28),
+    inset 0 1px 0 rgba(255, 248, 252, 0.35);
 }
 
 html.dark .beda-joystick[data-active="1"] .beda-joystick-thumb,
 html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
-  border-color: rgba(255, 238, 248, 0.52);
+  border-color: rgba(255, 240, 248, 0.38);
   box-shadow:
-    0 3px 14px rgba(8, 4, 10, 0.42),
-    inset 0 1px 0 rgba(255, 252, 254, 0.65);
+    0 3px 12px rgba(8, 4, 10, 0.36),
+    inset 0 1px 0 rgba(255, 252, 254, 0.48);
 }
 
 @keyframes beda-spawn-pop {

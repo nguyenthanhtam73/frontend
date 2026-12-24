@@ -134,10 +134,12 @@ export function BeDaSpaRoom({
   onOpenSeedBag,
   revealGuestId = null,
   holdReveal = false,
+  hideYouFigure = false,
 }: {
   locale: string;
   player: BeDaView;
   look: GameLook;
+  hideYouFigure?: boolean;
   soundOn: boolean;
   selectedId: string;
   youPose: GamePose | null;
@@ -495,7 +497,11 @@ export function BeDaSpaRoom({
               <span className="beda-spawn-burst" aria-hidden />
               <span className="beda-spawn-figure">
                 <Cheeks />
-                <BeDaFigure view={player} locale={locale} dress={gameDress(look, youPose)} crowd marks className="w-full" />
+                {hideYouFigure ? (
+                  <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
+                ) : (
+                  <BeDaFigure view={player} locale={locale} dress={gameDress(look, youPose)} crowd marks className="w-full" />
+                )}
               </span>
             </span>
             {youPose === "cheer" || youPose === "poke" ? (
@@ -576,7 +582,7 @@ export function BeDaSpaRoom({
         </button>
       </div>
 
-      <BedaVirtualJoystick driveRef={stickDrive} />
+      <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
 
       {quitAsk ? (
         <div className="beda-room-quit-shade" role="alertdialog" aria-modal="true" data-testid="beda-room-quit-dialog">

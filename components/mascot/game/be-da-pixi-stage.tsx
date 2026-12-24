@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
 
+import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import type { ShellApi, ShellSnapshot } from "@/lib/game/core/types";
 import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { GAME_GATE_RETRY_MS } from "@/components/mascot/game/be-da-game-gate";
@@ -140,16 +140,14 @@ export function BeDaPixiStage({
 
 /** Opening line over the room while the first frame is still missing. */
 export function BeDaDrawWait({ retry, onRetry }: { retry: boolean; onRetry: () => void }) {
-  const t = useTranslations("mascot");
   return (
-    <div className="beda-draw-wait" data-testid="beda-draw-wait" data-retry={retry ? "1" : "0"}>
-      <p>{t("game.opening")}</p>
-      {retry ? (
-        <button type="button" className="beda-gate-retry" data-testid="beda-draw-retry" onClick={onRetry}>
-          {t("game.tryAgain")}
-        </button>
-      ) : null}
-    </div>
+    <BeDaGameOpening
+      testId="beda-draw-wait"
+      className="beda-draw-wait"
+      retry={retry}
+      onRetry={onRetry}
+      retryTestId="beda-draw-retry"
+    />
   );
 }
 

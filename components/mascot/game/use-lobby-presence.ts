@@ -68,10 +68,12 @@ export function useLobbyPresence(options: {
   active: boolean;
   look: GameLook;
   gender?: "female" | "male";
+  /** When false, delay the live socket until mascot gender is known. */
+  genderReady?: boolean;
   user?: AuthUser | null;
   onRemoteEmote?: (toast: { name: string; kind: LobbyEmoteKind }) => void;
 }) {
-  const { active, look, gender, user, onRemoteEmote } = options;
+  const { active, look, gender, genderReady = true, user, onRemoteEmote } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
@@ -141,11 +143,11 @@ export function useLobbyPresence(options: {
   }, []);
 
   useEffect(() => {
-    if (!active) {
+    if (!active || !genderReady) {
       connRef.current?.stop();
       connRef.current = null;
       setLive(false);
-      setHallUi(initialHallSwitchUi());
+      if (!active) setHallUi(initialHallSwitchUi());
       return;
     }
     const plan = readCookiePlan();
@@ -232,7 +234,7 @@ export function useLobbyPresence(options: {
       document.cookie = clearLobbyAccessCookie(plan);
       setLive(false);
     };
-  }, [active]);
+  }, [active, genderReady]);
 
   useEffect(() => {
     if (hallUi.cooldownUntil <= clock) return;
