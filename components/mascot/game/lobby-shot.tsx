@@ -7,6 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
 import type { LobbyCount } from "@/lib/mascot/game/lobby-live";
+import { LOBBY_PLAYER_SPOT } from "@/lib/mascot/game/lobby";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import vi from "../../../messages/vi.json";
 import "@/components/mascot/game/be-da-game.css";
@@ -60,6 +61,21 @@ export function LobbyShot() {
     if (width != null) shell.style.width = `${width}px`;
     if (height != null) shell.style.height = `${height}px`;
   }, [width, height]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const mark = () => {
+      if (cancelled || !document.querySelector(".beda-game")) return;
+      document.body.setAttribute("data-lobby-shot-ready", tab);
+    };
+    mark();
+    const id = window.setInterval(mark, 50);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      document.body.removeAttribute("data-lobby-shot-ready");
+    };
+  }, [tab]);
   const player = resolveBeDaView({
     snapshot: { ...defaultSnapshot(), isDefault: false, mood: "happy" },
     missedDays: 0,
@@ -107,6 +123,13 @@ export function LobbyShot() {
           hallCounts={MOCK_HALLS}
           hallPickerOpen={picker}
           lobbyLive
+          you={{
+            x: LOBBY_PLAYER_SPOT.x,
+            y: LOBBY_PLAYER_SPOT.y,
+            facing: "right",
+            pose: null,
+            nickname: "Mày",
+          }}
         />
         {open ? <LobbyOpen /> : null}
       </NextIntlClientProvider>

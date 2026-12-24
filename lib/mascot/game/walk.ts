@@ -276,6 +276,68 @@ export function stepWalker(
   };
 }
 
+/**
+ * Analog thumbstick drive. `dir` is normalized with magnitude 0…1 (after deadzone).
+ * Y negative walks up on the screen (smaller world y).
+ */
+export function stepWalkerAnalog(
+  walker: Walker,
+  dt: number,
+  dir: Point & { magnitude?: number },
+  obstacle: Obstacle | null,
+  bounds: Bounds,
+  reduced: boolean,
+  speed = MAX_SPEED,
+): Walker {
+  const safeDt = Math.min(0.05, Math.max(0, dt));
+  const mag = dir.magnitude ?? Math.hypot(dir.x, dir.y);
+  if (reduced || mag < 1e-4) {
+    return {
+      ...walker,
+      vx: 0,
+      vy: 0,
+      goal: null,
+      squash: approach(walker.squash, 1, safeDt, 10),
+      phase: walker.phase + safeDt * 1.4,
+    };
+  }
+  const len = Math.hypot(dir.x, dir.y) || 1;
+  const ux = dir.x / len;
+  const uy = dir.y / len;
+  const pace = speed * Math.min(1, mag);
+  let vx = ux * pace;
+  let vy = uy * pace;
+  let nx = walker.x + vx * safeDt;
+  let ny = walker.y + vy * safeDt;
+  if (obstacle && ellipseContains({ x: nx, y: ny }, obstacle)) {
+    const ox = (nx - obstacle.x) / obstacle.rx;
+    const oy = (ny - obstacle.y) / obstacle.ry;
+    const rim = Math.hypot(ox, oy) || 1;
+    nx = obstacle.x + (ox / rim) * obstacle.rx * 1.04;
+    ny = obstacle.y + (oy / rim) * obstacle.ry * 1.04;
+    vx *= 0.35;
+    vy *= 0.35;
+  }
+  const placed = clampPoint({ x: nx, y: ny }, bounds);
+  if (placed.x !== nx) vx = 0;
+  if (placed.y !== ny) vy = 0;
+  const moving = Math.hypot(vx, vy) > 0.02;
+  const phase = walker.phase + (moving ? safeDt * Math.PI * 2 : 0);
+  const squash = approach(walker.squash, moving ? 1 + Math.sin(phase) * 0.04 : 1, safeDt, moving ? 16 : 10);
+  const wantFace = vx < -0.012 ? -1 : vx > 0.012 ? 1 : walker.face || 1;
+  const face = approach(walker.face || wantFace, wantFace, safeDt, 9);
+  return {
+    x: placed.x,
+    y: placed.y,
+    vx,
+    vy,
+    goal: null,
+    phase,
+    squash,
+    face: face === 0 ? wantFace : face,
+  };
+}
+
 export type Glide = {
   fromX: number;
   fromY: number;
