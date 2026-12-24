@@ -46,7 +46,7 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
     const haloH = u * 0.38;
     const haloW = u * 0.14;
     gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.35);
-    gfx.fill({ color: 0xe0fff8, alpha: frame.halo * 0.32 });
+    gfx.fill({ color: 0xe0fff8, alpha: frame.halo * 0.95 });
     return;
   }
 
@@ -81,15 +81,15 @@ export function paintPixiSpawnBurst(gfx: Graphics, frame: SpawnFrame, footScale:
 
   const haloH = u * (0.42 + frame.halo * 1.05);
   const haloW = u * (0.2 + frame.halo * 0.14);
-  const haloA = frame.halo * 0.42;
+  const haloA = frame.halo;
   gfx.roundRect(-haloW / 2, -haloH, haloW, haloH, haloW * 0.42);
-  gfx.fill({ color: 0xcffafe, alpha: haloA * 0.55 });
+  gfx.fill({ color: 0xcffafe, alpha: haloA * 0.95 });
   gfx.roundRect(-haloW * 0.42, -haloH * 0.95, haloW * 0.84, haloH * 0.9, haloW * 0.3);
-  gfx.fill({ color: 0xfff8e1, alpha: haloA * 0.48 });
+  gfx.fill({ color: 0xfff8e1, alpha: haloA * 0.98 });
 
   if (frame.sparkle > 0.03) {
     const spark = frame.sparkle;
-    const peak = spark * 0.95;
+    const peak = spark * 0.98;
     const motes: [number, number, number, number][] = [
       [-0.38, -0.52, 0x34d399, 5.5],
       [0.36, -0.58, 0xfbbf24, 5],
