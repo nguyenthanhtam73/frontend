@@ -151,8 +151,7 @@ export async function startPixiShell(options: {
   viewport.addChild(moveDest.root);
   const spawnBurst = new Graphics();
   spawnBurst.eventMode = "none";
-  spawnBurst.blendMode = "screen";
-  feet.addChild(spawnBurst);
+  viewport.addChild(spawnBurst);
 
   const figures = new Map<string, Figure>();
   const book = emptyRemoteBook();
@@ -859,6 +858,8 @@ export async function startPixiShell(options: {
           figure.root.alpha = opacity;
           figure.root.scale.y = frame.scale;
           if (sprite.local && lobby && !spawnDone) {
+            spawnBurst.position.set(pixelSnap(worldX), pixelSnap(worldY));
+            spawnBurst.zIndex = Math.max(1, depthRank(at.y) - 1);
             paintPixiSpawnBurst(spawnBurst, frame, height, reduced);
             if (typeof document !== "undefined") {
               document.body.dataset.bedaSpawnBurstMs = String(Math.round(spawnElapsed));
