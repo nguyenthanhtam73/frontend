@@ -79,6 +79,7 @@ export function BeDaLobby({
   actors,
   you,
   live,
+  spawnSettled = true,
   hall,
   hallFull,
   nextHall,
@@ -106,6 +107,7 @@ export function BeDaLobby({
   actors: readonly LobbyActor[];
   you: LobbyYou;
   live: boolean;
+  spawnSettled?: boolean;
   hall: number;
   hallFull: boolean;
   nextHall: number | null;
@@ -166,6 +168,7 @@ export function BeDaLobby({
     onWalk,
     stickRef: stickDrive,
     enabled: !pixi,
+    spawnSettled,
     onEmptyTap: () => {
       setShowHint(false);
       onSelect("");
@@ -180,6 +183,7 @@ export function BeDaLobby({
     scene: "lobby",
     sky,
     lobbyHall: hall,
+    lobbySpawnSettled: spawnSettled,
     sprites: [
       ...actors.map((actor) => ({
         id: actor.id,

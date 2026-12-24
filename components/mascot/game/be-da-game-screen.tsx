@@ -757,6 +757,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       hallFull={presence.full}
       nextHall={presence.nextHall}
       lobbyLive={presence.live}
+      lobbySpawnSettled={presence.spawnSettled}
       nicknameError={presence.nicknameError}
       onWalk={presence.walkTo}
       onNickname={presence.setNickname}

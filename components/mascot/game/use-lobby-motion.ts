@@ -230,17 +230,21 @@ export function useLobbyMotion(input: {
   stickRef?: React.RefObject<JoystickDrive>;
   /** The Pixi shell owns the lobby loop when this is false. */
   enabled?: boolean;
+  /** Live lobby: wait for hello before booting the camera on the provisional spawn. */
+  spawnSettled?: boolean;
 }) {
   const youProp = useRef(input.you);
   const actorsProp = useRef(input.actors);
   const onWalk = useRef(input.onWalk);
   const onEmptyTap = useRef(input.onEmptyTap);
   const stickProp = useRef(input.stickRef);
+  const spawnProp = useRef(input.spawnSettled !== false);
   youProp.current = input.you;
   actorsProp.current = input.actors;
   onWalk.current = input.onWalk;
   onEmptyTap.current = input.onEmptyTap;
   stickProp.current = input.stickRef;
+  spawnProp.current = input.spawnSettled !== false;
 
   const api = useRef({
     panBy(dx: number, dy: number, user?: boolean) {
@@ -288,6 +292,7 @@ export function useLobbyMotion(input: {
     let frameId = 0;
     let lastSolve = -LOBBY_SOLVE_INTERVAL_MS;
     let lastSolveKey = "";
+    let bootedCamera = false;
 
     const pointers = new Map<number, { x: number; y: number }>();
     let downPoint = { x: 0, y: 0 };
@@ -405,22 +410,6 @@ export function useLobbyMotion(input: {
       pull = true;
     };
 
-    const { w, h, worldW, worldH } = viewSize();
-    const bootPad = lobbyChromePad(w);
-    cam = clampCamera(
-      {
-        x: bootPad.left + (w - bootPad.left - bootPad.right) * 0.5 - youProp.current.x * worldW,
-        y: bootPad.top + (h - bootPad.top - bootPad.bottom) * 0.46 - youProp.current.y * worldH,
-        scale: 1,
-      },
-      w,
-      h,
-      worldW,
-      worldH,
-      bootPad,
-    );
-    applyCamera();
-
     const tick = (now: number) => {
       if (document.hidden) {
         frameId = 0;
@@ -440,6 +429,30 @@ export function useLobbyMotion(input: {
         return;
       }
       const size = viewSize();
+      if (spawnProp.current && !bootedCamera) {
+        const bootPad = chromePad();
+        cam = clampCamera(
+          {
+            x:
+              bootPad.left +
+              (size.w - bootPad.left - bootPad.right) * 0.5 -
+              youProp.current.x * size.worldW,
+            y:
+              bootPad.top +
+              (size.h - bootPad.top - bootPad.bottom) * 0.46 -
+              youProp.current.y * size.worldH,
+            scale: 1,
+          },
+          size.w,
+          size.h,
+          size.worldW,
+          size.worldH,
+          bootPad,
+        );
+        applyCamera();
+        follow = true;
+        bootedCamera = true;
+      }
       const speed = lobbyWorldSpeed(size.worldW || 1, cam.scale);
       const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
       const stickMove = stick.active && stick.magnitude > 0;
@@ -535,13 +548,16 @@ export function useLobbyMotion(input: {
       wasMoving = youMoving;
       const bounceT = bounceUntil > now ? (bounceUntil - now) / 320 : 0;
       const bounce = bounceT > 0 ? Math.sin((1 - bounceT) * Math.PI) * -7 : 0;
-      if (youEl) {
+      if (youEl && spawnProp.current) {
+        youEl.style.opacity = "";
         placeLobby(youEl, walker.x, walker.y, size.worldW, size.worldH, 1.2, 1);
         setFacing(youEl, walker.face, walker.phase, youMoving, lite, bounce, {
           world,
           x: walker.x,
           y: walker.y,
         });
+      } else if (youEl) {
+        youEl.style.opacity = "0";
       }
 
       const samples: { el: HTMLElement; seat: LobbySeatInput }[] = [];
@@ -778,7 +794,7 @@ export function useLobbyMotion(input: {
       frame.removeEventListener("pointercancel", up);
       media.removeEventListener("change", onReduce);
     };
-  }, [input.enabled, input.frameRef, input.worldRef]);
+  }, [input.enabled, input.frameRef, input.worldRef, input.spawnSettled]);
 
   return api;
 }

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 
 import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
-import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
+import { DEFAULT_GAME_LOOK, type GamePose } from "@/lib/mascot/game/look";
 import type { LobbyCount } from "@/lib/mascot/game/lobby-live";
 import { LOBBY_PLAYER_SPOT } from "@/lib/mascot/game/lobby";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
@@ -29,6 +29,19 @@ export function LobbyShot() {
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [friendId, setFriendId] = useState("");
+  const [you, setYou] = useState<{
+    x: number;
+    y: number;
+    facing: "right";
+    pose: GamePose | null;
+    nickname: string;
+  }>({
+    x: LOBBY_PLAYER_SPOT.x,
+    y: LOBBY_PLAYER_SPOT.y,
+    facing: "right",
+    pose: null,
+    nickname: "Mày",
+  });
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setOpen(params.get("open") === "1");
@@ -49,6 +62,11 @@ export function LobbyShot() {
     const h = params.get("h");
     if (w) setWidth(Number(w));
     if (h) setHeight(Number(h));
+    const youX = Number(params.get("youX"));
+    const youY = Number(params.get("youY"));
+    if (Number.isFinite(youX) && Number.isFinite(youY)) {
+      setYou((prev) => ({ ...prev, x: youX, y: youY }));
+    }
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -123,13 +141,8 @@ export function LobbyShot() {
           hallCounts={MOCK_HALLS}
           hallPickerOpen={picker}
           lobbyLive
-          you={{
-            x: LOBBY_PLAYER_SPOT.x,
-            y: LOBBY_PLAYER_SPOT.y,
-            facing: "right",
-            pose: null,
-            nickname: "Mày",
-          }}
+          lobbySpawnSettled
+          you={you}
         />
         {open ? <LobbyOpen /> : null}
       </NextIntlClientProvider>

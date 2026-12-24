@@ -35,6 +35,10 @@ import {
 import { spawnDurationMs, spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
 import { paintPixiSpawnBurst, pixiLocalFigureReady } from "@/lib/mascot/game/beda-spawn-pixi";
 import { pixiResumeFollowOnJoystick, pixiResumeFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
+import {
+  lobbyPixiCameraPad,
+  lobbySnapCameraOnPlayer,
+} from "@/lib/mascot/game/lobby-spawn-settle";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
 import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
@@ -163,6 +167,7 @@ export async function startPixiShell(options: {
   let releaseTimer = 0;
   let localSpawnAt = -1;
   let localSpawnPending = lobby;
+  let spawnSettledSeen = false;
   const remoteSpawnAt = new Map<string, number>();
   let reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let centered = false;
@@ -591,15 +596,22 @@ export async function startPixiShell(options: {
       if (!lobby) return;
       const snap = options.getSnapshot();
       const size = worldSize(snap.scene, viewW, viewH);
-      const x = (walker?.x ?? 0.5) * size.worldW;
-      const y = (walker?.y ?? 0.55) * size.worldH;
+      const normX = walker?.x ?? 0.5;
+      const normY = walker?.y ?? 0.55;
+      const pad = lobbyPixiCameraPad(options.labels.current, viewW);
+      const focus = lobbySnapCameraOnPlayer(
+        { x: viewport.x, y: viewport.y, scale: viewport.scale.x },
+        normX,
+        normY,
+        viewW,
+        viewH,
+        size.worldW,
+        size.worldH,
+        pad,
+      );
       viewport.plugins.pause("follow");
-      viewport.animate({
-        time: reduced ? 1 : 420,
-        position: { x, y },
-        ease: "easeOutCubic",
-        removeOnInterrupt: true,
-      });
+      viewport.x = focus.x;
+      viewport.y = focus.y;
       scheduleRecenterResume(
         life,
         reduced ? 30 : 460,
@@ -619,20 +631,35 @@ export async function startPixiShell(options: {
     const dt = secondsFromDeltaTime(ticker.deltaTime);
     const now = performance.now();
     const snap = options.getSnapshot();
+    const spawnSettled = snap.scene !== "lobby" || snap.lobbySpawnSettled !== false;
     if (lobby && snap.scene === "lobby") {
       if (snap.lobbyHall != null && snap.lobbyHall !== lastLobbyHall) {
         lastLobbyHall = snap.lobbyHall;
         localSpawnPending = true;
         localSpawnAt = -1;
         centered = false;
+        spawnSettledSeen = false;
       }
       if (lastSnapScene !== "lobby") {
         localSpawnPending = true;
         localSpawnAt = -1;
+        spawnSettledSeen = false;
+      }
+      if (spawnSettled && !spawnSettledSeen) {
+        localSpawnPending = true;
+        localSpawnAt = -1;
+        centered = false;
+        spawnSettledSeen = true;
+      }
+      if (!spawnSettled) {
+        localSpawnAt = -1;
+        centered = false;
+        spawnSettledSeen = false;
       }
     } else if (snap.scene !== "lobby") {
       localSpawnPending = false;
       localSpawnAt = -1;
+      spawnSettledSeen = false;
     }
     lastSnapScene = snap.scene;
     const { worldW, worldH } = worldSize(snap.scene, viewW, viewH);
@@ -757,8 +784,20 @@ export async function startPixiShell(options: {
         viewport.plugins.resume("follow");
       }
       feet.position.set(walker.x * worldW, walker.y * worldH);
-      if (lobby && !centered) {
-        viewport.moveCenter(feet.x, feet.y);
+      if (lobby && spawnSettled && !centered) {
+        const pad = lobbyPixiCameraPad(options.labels.current, viewW);
+        const focus = lobbySnapCameraOnPlayer(
+          { x: viewport.x, y: viewport.y, scale: viewport.scale.x },
+          walker.x,
+          walker.y,
+          viewW,
+          viewH,
+          worldW,
+          worldH,
+          pad,
+        );
+        viewport.x = focus.x;
+        viewport.y = focus.y;
         viewport.plugins.resume("follow");
         centered = true;
       }
@@ -827,11 +866,13 @@ export async function startPixiShell(options: {
       figure.root.zIndex = depthRank(at.y);
       const face = sprite.local && walker ? (walker.face < 0 ? -1 : 1) : sprite.facing === "left" ? -1 : 1;
       const height = heightFor(at.y);
+      const hideLocalSpawn = sprite.local && lobby && snap.scene === "lobby" && !spawnSettled;
       if (
         sprite.local &&
         lobby &&
         snap.scene === "lobby" &&
         parkGround &&
+        spawnSettled &&
         localSpawnPending &&
         pixiLocalFigureReady(figure)
       ) {
@@ -866,6 +907,9 @@ export async function startPixiShell(options: {
             }
           }
         }
+      } else if (hideLocalSpawn) {
+        figure.root.alpha = 0;
+        figure.root.scale.y = 1;
       } else {
         figure.root.alpha = 1;
         figure.root.scale.y = 1;
