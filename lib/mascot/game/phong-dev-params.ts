@@ -23,6 +23,8 @@ export type PhongDevParams = {
   spaOpen: boolean;
   /** Selected guest on the friend card when `spaOpen` is true. */
   spaFriendId: string;
+  /** Admin reset pill on the home room (screenshot QA). */
+  admin: boolean;
 };
 
 export const PHONG_DEV_DEFAULTS: PhongDevParams = {
@@ -41,6 +43,7 @@ export const PHONG_DEV_DEFAULTS: PhongDevParams = {
   speechBubble: false,
   spaOpen: false,
   spaFriendId: "",
+  admin: false,
 };
 
 /** Parse `/dev/phong` query from Next `searchParams`. */
@@ -93,5 +96,6 @@ export function phongDevParamsFromSearch(
     spaOpen: get("spa") === "1",
     spaFriendId:
       get("friend") === "1" ? "tra-sua" : typeof get("friend") === "string" && get("friend") !== "0" ? get("friend")! : "",
+    admin: get("admin") === "1",
   };
 }

@@ -176,6 +176,7 @@ export function BeDaGameView({
   ownedClipIds = [],
   introResetAdmin = false,
   onIntroReset,
+  playerFigureHidden = false,
   wornLook = null,
   wavedToday = false,
   actors,
@@ -303,6 +304,8 @@ export function BeDaGameView({
   ownedClipIds?: readonly string[];
   /** Same is_admin flag. Shows «Cho chọn lại Bé Da» on the room, including the Android WebView. */
   introResetAdmin?: boolean;
+  /** Hide the home/lobby/spa Bé Da figure until mascot gender is known. */
+  playerFigureHidden?: boolean;
   /** After a successful reset, open the Nữ/Nam picker. */
   onIntroReset?: () => void;
   /** The look last saved with Mặc. Null until that save succeeds. */
@@ -525,6 +528,7 @@ export function BeDaGameView({
         <BeDaSpaRoom
           locale={locale}
           player={player}
+          hideYouFigure={playerFigureHidden}
           look={equipped}
           soundOn={soundOn}
           selectedId={selectedFriendId}
@@ -553,6 +557,7 @@ export function BeDaGameView({
         <BeDaLobby
           sky={sky}
           player={player}
+          hideYouFigure={playerFigureHidden}
           locale={locale}
           look={equipped}
           dragLabel={t("game.drag")}
@@ -580,6 +585,7 @@ export function BeDaGameView({
         <Room
           sky={sky}
           player={player}
+          hidePlayerFigure={playerFigureHidden}
           locale={locale}
           look={shownLook}
           tryFlash={tryFlash}
@@ -596,6 +602,10 @@ export function BeDaGameView({
           showHero={!chestOpen}
           plainRoom={plainRoom}
           holdFrame={holdFrame}
+          introResetAdmin={
+            introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen
+          }
+          onIntroReset={onIntroReset}
           onOpenLobby={() => onTab("lobby")}
           onOpenWardrobe={() => onTab("wardrobe")}
           loiText={loiText}
@@ -687,10 +697,6 @@ export function BeDaGameView({
             onOpenSeedBag={() => setSeedBag(true)}
           />
         </>
-      ) : null}
-
-      {introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen ? (
-        <BeDaIntroReset onDone={onIntroReset} />
       ) : null}
 
       {toast ? <Toast toast={toast} /> : null}
@@ -1030,6 +1036,9 @@ function Room({
   loiText = null,
   plainRoom = false,
   holdFrame = false,
+  hidePlayerFigure = false,
+  introResetAdmin = false,
+  onIntroReset,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -1057,6 +1066,9 @@ function Room({
   loiText?: string | null;
   plainRoom?: boolean;
   holdFrame?: boolean;
+  hidePlayerFigure?: boolean;
+  introResetAdmin?: boolean;
+  onIntroReset?: () => void;
 }) {
   const t = useTranslations("mascot");
   const pct = progress == null ? 0 : Math.round(progress * 100);
@@ -1304,12 +1316,15 @@ function Room({
               })
             )}
           </section>
-          <button type="button" className="beda-card beda-door" onClick={onOpenLobby}>
-            <GameIcon name="door" />
-            <span>
-              <strong>{doorCountLabel}</strong>
-            </span>
-          </button>
+          <div className="beda-private-bar-trail">
+            <button type="button" className="beda-card beda-door" data-testid="beda-playing-pill" onClick={onOpenLobby}>
+              <GameIcon name="door" />
+              <span>
+                <strong>{doorCountLabel}</strong>
+              </span>
+            </button>
+            {introResetAdmin ? <BeDaIntroReset onDone={onIntroReset} /> : null}
+          </div>
         </div>
       ) : null}
 
@@ -1333,7 +1348,9 @@ function Room({
       >
         <span className="beda-room-shadow" data-testid="beda-room-shadow" aria-hidden />
         <Bubble kind={bubbleKind} bubbleId={player.loadout.bubble} loiText={loiText} />
-        {hideCards || roomSleepy ? (
+        {hidePlayerFigure ? (
+          <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
+        ) : hideCards || roomSleepy ? (
           <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={!roomSleepy} marks className="w-full" />
         ) : (
           <RoomStride view={player} locale={locale} dress={gameDress(look)} />

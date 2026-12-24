@@ -95,11 +95,12 @@ export function useSpaRoom(options: {
   code: string | null;
   look: GameLook;
   gender?: "female" | "male";
+  genderReady?: boolean;
   user?: AuthUser | null;
   onRemoteEmote?: (toast: SpaRemote) => void;
   onTreeEvent?: (event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void;
 }) {
-  const { active, code, look, gender, user, onRemoteEmote, onTreeEvent } = options;
+  const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onTreeEvent } = options;
   const landscape = useLandscapeRoom();
   const [live, setLive] = useState(false);
   const [notice, setNotice] = useState<SpaNotice>(null);
@@ -181,7 +182,7 @@ export function useSpaRoom(options: {
   }, []);
 
   useEffect(() => {
-    if (!active || !code) {
+    if (!active || !code || !genderReady) {
       connRef.current?.stop();
       connRef.current = null;
       setLive(false);
@@ -461,7 +462,7 @@ export function useSpaRoom(options: {
       if (plan?.ok) document.cookie = clearLobbyAccessCookie(plan);
       setLive(false);
     };
-  }, [active, code, attempt]);
+  }, [active, code, attempt, genderReady]);
 
   function showPose(id: string, pose: GamePose) {
     setPoses((prev) => ({ ...prev, [id]: pose }));

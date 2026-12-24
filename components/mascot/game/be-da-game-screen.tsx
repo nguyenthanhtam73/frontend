@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { BedaRoutineManualEditBody } from "@/components/mascot/game/be-da-routine-sheet";
+import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import { BeDaGameView, type GameTab, type GameToast } from "@/components/mascot/game/be-da-game-view";
 import { XuShopScreen } from "@/components/mascot/game/be-da-xu-shop";
 import { useRouter } from "@/i18n/navigation";
@@ -130,7 +131,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   const user = useAuthStore((s) => s.user);
   const closetAdmin = user?.is_admin === true;
   const hasAuth = !!user || !!getAccessToken();
-  const { view: homeView } = useBeDaView();
+  const { view: homeView, figureDeferred, genderKnown } = useBeDaView();
   const view = useMemo(() => gameRoomView(homeView), [homeView]);
   const streak = useStreak();
   const mascotQuery = useQuery({
@@ -476,7 +477,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   const presence = useLobbyPresence({
     active: tab === "lobby" && !inSpa,
     look: presented,
-    gender: view.gender,
+    gender: genderKnown ? view.gender : undefined,
+    genderReady: genderKnown,
     user,
     onRemoteEmote: (event) => {
       setToast(event);
@@ -489,7 +491,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     active: code != null,
     code,
     look: presented,
-    gender: view.gender,
+    gender: genderKnown ? view.gender : undefined,
+    genderReady: genderKnown,
     user,
     onTreeEvent: (event) => treeListen.current(event),
     onRemoteEmote: (event) => {
@@ -708,6 +711,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   return (
     <>
     <BeDaGameView
+      playerFigureHidden={figureDeferred}
       locale={locale}
       tab={tab}
       sky={skyPeriod(new Date())}
@@ -890,6 +894,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         return true;
       }}
     />
+    {figureDeferred ? (
+      <div className="beda-game-bridge" data-testid="beda-mascot-bridge">
+        <BeDaGameOpening testId="beda-mascot-bridge-card" className="beda-gate-wait beda-game-bridge-inner" />
+      </div>
+    ) : null}
     </>
   );
 }

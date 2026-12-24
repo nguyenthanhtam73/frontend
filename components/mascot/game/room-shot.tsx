@@ -260,8 +260,8 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           progressDevPreview={progressPreview}
           onSaveRoutineEdit={async () => true}
           bubbleKind={speechBubble ? "wash" : "washed"}
-          progress={null}
-          showPrettyLine={false}
+          progress={dev.admin ? 0.4 : null}
+          showPrettyLine={dev.admin}
           chestOpen={false}
           friendCount={4}
           selectedFriendId={spaFriendId}
@@ -295,6 +295,7 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           onClaim={() => undefined}
           onLook={() => true}
           plainRoom
+          introResetAdmin={dev.admin}
         />
       </NextIntlClientProvider>
     </QueryClientProvider>

@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import { useMascotFeature } from "@/lib/hooks/use-mascot-feature";
 import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
 import { getAccessToken } from "@/lib/auth-token";
@@ -53,7 +53,6 @@ export function BeDaGameGate({ roomCode = null, embed = false }: { roomCode?: st
 }
 
 export function BeDaGameWait({ initialRetry = false }: { initialRetry?: boolean }) {
-  const t = useTranslations("mascot");
   const [retry, setRetry] = useState(initialRetry);
   const [attempt, setAttempt] = useState(0);
 
@@ -72,14 +71,5 @@ export function BeDaGameWait({ initialRetry = false }: { initialRetry?: boolean 
     if (!user && (loading || !!getAccessToken())) window.location.reload();
   }
 
-  return (
-    <div className="beda-gate-wait" data-testid="beda-gate-wait" data-retry={retry ? "1" : "0"}>
-      <p>{t("game.opening")}</p>
-      {retry ? (
-        <button type="button" className="beda-gate-retry" data-testid="beda-gate-retry" onClick={() => void onRetry()}>
-          {t("game.tryAgain")}
-        </button>
-      ) : null}
-    </div>
-  );
+  return <BeDaGameOpening testId="beda-gate-wait" retry={retry} onRetry={() => void onRetry()} />;
 }

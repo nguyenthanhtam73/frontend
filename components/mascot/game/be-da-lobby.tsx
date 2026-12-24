@@ -94,11 +94,13 @@ export function BeDaLobby({
   creatingRoom = false,
   createProblem = null,
   activeRoom = null,
+  hideYouFigure = false,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
   locale: string;
   look: GameLook;
+  hideYouFigure?: boolean;
   dragLabel: string;
   selectedId: string;
   actors: readonly LobbyActor[];
@@ -436,7 +438,11 @@ export function BeDaLobby({
                 <span className="beda-spawn-burst" aria-hidden />
                 <span className="beda-ring" />
                 <span className="beda-feet beda-spawn-figure">
-                  <BeDaFigure view={player} locale={locale} dress={gameDress(look, you.pose)} crowd marks className="w-full" />
+                  {hideYouFigure ? (
+                    <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
+                  ) : (
+                    <BeDaFigure view={player} locale={locale} dress={gameDress(look, you.pose)} crowd marks className="w-full" />
+                  )}
                 </span>
               </span>
             )}
@@ -602,7 +608,7 @@ export function BeDaLobby({
           </button>
         </div>
         {showHint && !editing ? <div className="beda-drag-hint">{dragLabel}</div> : null}
-        <BedaVirtualJoystick driveRef={stickDrive} />
+        <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
       </div>
     </div>
   );

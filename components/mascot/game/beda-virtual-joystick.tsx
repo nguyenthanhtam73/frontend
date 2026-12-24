@@ -17,13 +17,15 @@ type Props = {
   /** Called when the stick is released so motion can flush a final move. */
   onRelease?: () => void;
   className?: string;
+  /** Fade out and cancel drag when a friend card covers the corner. */
+  hidden?: boolean;
 };
 
 /**
  * Fixed bottom-right thumbstick. Writes the live vector into `driveRef` every
  * pointer move; motion hooks read it from the animation loop.
  */
-export function BedaVirtualJoystick({ driveRef, onRelease, className }: Props) {
+export function BedaVirtualJoystick({ driveRef, onRelease, className, hidden = false }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [thumb, setThumb] = useState({ x: 0, y: 0 });
@@ -106,11 +108,25 @@ export function BedaVirtualJoystick({ driveRef, onRelease, className }: Props) {
     reset();
   }, [reset]);
 
+  useLayoutEffect(() => {
+    if (!hidden) return;
+    reset();
+  }, [hidden, reset]);
+
   return (
     <div
       ref={rootRef}
-      className={className ? `beda-joystick ${className}` : "beda-joystick"}
+      className={
+        hidden
+          ? className
+            ? `beda-joystick is-hidden ${className}`
+            : "beda-joystick is-hidden"
+          : className
+            ? `beda-joystick ${className}`
+            : "beda-joystick"
+      }
       data-testid="beda-joystick"
+      data-hidden={hidden ? "1" : "0"}
       data-active={active ? "1" : "0"}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
