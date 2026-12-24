@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { BEDA_SPAWN_MS, spawnFrame, applySpawnDataset } from "@/lib/mascot/game/beda-spawn-effect";
+import {
+  BEDA_SPAWN_MS,
+  BEDA_SPAWN_REDUCED_MS,
+  spawnFrame,
+  applySpawnDataset,
+} from "@/lib/mascot/game/beda-spawn-effect";
 
 /** Track first appearance of actor ids and pulse spawn styling on their pose nodes. */
 export function useBedaSpawnPulse(actorIds: readonly string[], reduced = false) {
@@ -19,7 +24,7 @@ export function useBedaSpawnPulse(actorIds: readonly string[], reduced = false) 
     }
     if (added.length === 0) return;
     setActive((prev) => new Set([...prev, ...added]));
-    const dur = reduced ? 140 : BEDA_SPAWN_MS + 40;
+    const dur = reduced ? BEDA_SPAWN_REDUCED_MS + 40 : BEDA_SPAWN_MS + 40;
     for (const id of added) {
       const timer = window.setTimeout(() => {
         setActive((prev) => {

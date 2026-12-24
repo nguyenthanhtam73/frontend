@@ -2,8 +2,8 @@
  * Brief entrance pop when Bé Da (or a guest) appears in the lobby or spa floor.
  */
 
-export const BEDA_SPAWN_MS = 780;
-export const BEDA_SPAWN_REDUCED_MS = 140;
+export const BEDA_SPAWN_MS = 1200;
+export const BEDA_SPAWN_REDUCED_MS = 360;
 
 export type SpawnFrame = {
   /** 0 at start, 1 when finished. */

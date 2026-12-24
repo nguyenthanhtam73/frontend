@@ -5,7 +5,7 @@ import { BEDA_SPAWN_MS, spawnDurationMs, spawnFrame } from "./beda-spawn-effect"
 
 describe("beda spawn effect", () => {
   it("finishes near BEDA_SPAWN_MS with clean settled values", () => {
-    assert.ok(BEDA_SPAWN_MS >= 650 && BEDA_SPAWN_MS <= 900);
+    assert.ok(BEDA_SPAWN_MS >= 1150 && BEDA_SPAWN_MS <= 1250);
     const mid = spawnFrame(BEDA_SPAWN_MS * 0.45, false);
     assert.equal(mid.done, false);
     assert.ok(mid.scale > 0.88);
