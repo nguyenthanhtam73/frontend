@@ -936,176 +936,522 @@ body[data-game-embed="1"] {
   touch-action: none;
 }
 
-.beda-gate-wait {
-  box-sizing: border-box;
-  min-height: 100dvh;
+/* Bé Da loading screen. Lives here because the gate draws before the game CSS loads. */
+.beda-loading {
+  --beda-loading-figure: clamp(150px, min(48vw, 27vh), 300px);
+  --beda-loading-ink: #5b2c42;
+  --beda-loading-accent: #c2416f;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 24px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: var(--beda-loading-ink);
+  font-family: var(--font-ui-sans), "Nunito Sans", system-ui, sans-serif;
   text-align: center;
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgba(255, 220, 232, 0.65), transparent 55%),
-  linear-gradient(165deg, #fff7f0 0%, #ffe8ef 48%, #ffd9c8 100%);
-  color: #3f2c26;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: opacity 320ms ease;
 }
 
-html.dark .beda-gate-wait {
-  color: #f8efe9;
-  background:
-    radial-gradient(90% 60% at 50% 0%, rgba(120, 72, 104, 0.45), transparent 58%),
-    linear-gradient(165deg, #2a2230 0%, #1f1a28 42%, #14121a 100%);
+.beda-loading.is-topmost {
+  z-index: 2001;
 }
 
-.beda-gate-card {
+.beda-loading.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.beda-loading-backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 45% at 50% 40%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(172deg, #fff8ec 0%, #ffe6ee 40%, #ffdfd2 68%, #d9f1e3 100%);
+}
+
+.beda-loading-hill {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.beda-loading-hill.is-back {
+  left: -28%;
+  width: 104%;
+  height: 17%;
+  background: rgba(255, 196, 184, 0.42);
+}
+
+.beda-loading-hill.is-front {
+  right: -30%;
+  width: 116%;
+  height: 12%;
+  background: rgba(168, 222, 196, 0.55);
+}
+
+.beda-loading-moon {
+  display: none;
+  position: absolute;
+  top: calc(7% + env(safe-area-inset-top));
+  right: 11%;
+  width: clamp(36px, 9vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset -13px 7px 0 0 #ffe9b8;
+  filter: drop-shadow(0 0 16px rgba(255, 226, 160, 0.55));
+}
+
+.beda-loading-spark {
+  position: absolute;
+  border-radius: 50%;
+  animation: beda-loading-twinkle 3.6s ease-in-out infinite;
+}
+
+.beda-loading-spark.is-bokeh {
+  background: radial-gradient(circle, rgba(255, 176, 196, 0.5), rgba(255, 196, 160, 0.22) 55%, transparent 72%);
+  animation-name: beda-loading-drift;
+  animation-duration: 7s;
+}
+
+.beda-loading-spark.is-dot {
+  background: #ffb9a3;
+}
+
+.beda-loading-spark.is-star {
+  border-radius: 0;
+  background: #f7a8c4;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.beda-loading-body {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: min(100%, 320px);
-  padding: 22px 20px 20px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 248, 242, 0.72);
-  background: rgba(255, 252, 249, 0.58);
-  box-shadow:
-    0 16px 40px rgba(88, 48, 64, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
+  width: min(100%, 460px);
+  margin: auto;
+  padding: calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
 }
 
-html.dark .beda-gate-card {
-  border-color: rgba(255, 220, 235, 0.14);
-  background: rgba(38, 30, 42, 0.62);
-  box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 248, 252, 0.1);
-}
-
-.beda-gate-emblem {
-  width: 72px;
-  height: 72px;
-  animation: beda-gate-float 3.2s ease-in-out infinite;
-}
-
-.beda-gate-emblem-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 6px 14px rgba(196, 92, 132, 0.22));
-}
-
-.beda-gate-label {
+.beda-loading-body > p {
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
 }
 
-.beda-gate-progress {
-  position: relative;
-  width: min(100%, 200px);
-  height: 5px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.55);
-}
-
-html.dark .beda-gate-progress {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.beda-gate-progress-fill {
-  display: block;
-  height: 100%;
-  width: 36%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f5a8c4, #e878a8, #f5c4dc);
-  animation: beda-gate-progress 1.55s ease-in-out infinite;
-}
-
-html.dark .beda-gate-progress-fill {
-  background: linear-gradient(90deg, #b888a8, #e0a8c8, #c898b8);
-}
-
-.beda-gate-dots {
+.beda-loading-brand {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 10px;
+  gap: 8px;
+  padding: 6px 16px 6px 8px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 18px rgba(180, 90, 120, 0.14);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
 }
 
-.beda-gate-dots i {
-  width: 7px;
-  height: 7px;
+.beda-loading-brand svg {
+  width: 24px;
+  height: 24px;
+}
+
+.beda-loading-stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: calc(var(--beda-loading-figure) * 1.34);
+  margin-bottom: 14px;
+}
+
+.beda-loading-halo {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  width: calc(var(--beda-loading-figure) * 1.5);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: rgba(224, 120, 156, 0.55);
-  animation: beda-gate-dot 1.2s ease-in-out infinite;
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    rgba(255, 232, 240, 0.95) 38%,
+    rgba(255, 190, 212, 0.45) 56%,
+    transparent 71%
+  );
+  translate: -50% -50%;
+  animation: beda-loading-halo 3.2s ease-in-out infinite;
 }
 
-.beda-gate-dots i:nth-child(2) {
-  animation-delay: 0.18s;
+.beda-loading-cast {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: calc(var(--beda-loading-figure) * 1.12);
 }
 
-.beda-gate-dots i:nth-child(3) {
-  animation-delay: 0.36s;
+.beda-loading-friend {
+  position: relative;
+  display: block;
+  height: 100%;
+  aspect-ratio: 140 / 176;
+  animation: beda-loading-pop 360ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
-html.dark .beda-gate-dots i {
-  background: rgba(232, 188, 210, 0.7);
+.beda-loading-friend + .beda-loading-friend {
+  margin-left: calc(var(--beda-loading-figure) * -0.12);
 }
 
-.beda-gate-retry {
+.beda-loading-figure {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 96%;
+  animation: beda-loading-bounce 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--beda-loading-elapsed, 0ms) * -1);
+}
+
+.beda-loading-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 22%;
+  width: 56%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(150, 70, 100, 0.2);
+  animation: beda-loading-shadow 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--beda-loading-elapsed, 0ms) * -1);
+}
+
+.beda-loading-wave {
+  animation: beda-loading-wave 0.8s ease-in-out infinite alternate;
+}
+
+.beda-loading-lids {
+  opacity: 0;
+  animation: beda-loading-blink 3.4s linear infinite;
+}
+
+.beda-loading-body > .beda-loading-label {
+  font-size: clamp(20px, 5.4vw, 26px);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.beda-loading-bar {
+  box-sizing: border-box;
+  width: min(100%, 320px);
+  height: 20px;
+  margin-top: 16px;
+  padding: 3px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: rgba(214, 106, 146, 0.16);
+  box-shadow: 0 6px 18px rgba(180, 90, 120, 0.16);
+}
+
+.beda-loading-fill {
+  position: relative;
+  display: block;
+  width: 92%;
+  min-width: 10px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff8fb4, #ffae91);
+  animation: beda-loading-fill 9s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--beda-loading-elapsed, 0ms) * -1);
+}
+
+.beda-loading-fill::before,
+.beda-loading-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Candy stripes. One tile of travel loops without a seam. */
+.beda-loading-fill::before {
+  right: -28px;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.34) 0 7px,
+    transparent 7px 14px
+  );
+  background-size: 15.45px 100%;
+  animation: beda-loading-stripes 0.55s linear infinite;
+}
+
+.beda-loading-fill::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  translate: -100% 0;
+  animation: beda-loading-shimmer 1.4s ease-in-out infinite;
+}
+
+.beda-loading.is-leaving .beda-loading-fill {
+  width: 100%;
+  animation: none;
+}
+
+.beda-loading-body > .beda-loading-tip {
+  max-width: 360px;
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.64);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.beda-loading-tip strong {
+  color: var(--beda-loading-accent);
+  font-weight: 900;
+}
+
+.beda-loading-retry {
   min-height: 48px;
-  min-width: 140px;
+  min-width: 150px;
+  margin-top: 18px;
   border: 0;
   border-radius: 999px;
   background: #c44774;
   color: #fff;
   font: inherit;
-  font-weight: 800;
+  font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(196, 71, 116, 0.28);
+  box-shadow: 0 6px 18px rgba(196, 71, 116, 0.32);
 }
 
-@keyframes beda-gate-float {
+html.dark .beda-loading {
+  --beda-loading-ink: #fdeef5;
+  --beda-loading-accent: #ffc6da;
+}
+
+html.dark .beda-loading-backdrop {
+  background:
+    radial-gradient(75% 45% at 50% 40%, rgba(255, 190, 170, 0.2), transparent 70%),
+    linear-gradient(175deg, #1c1a3a 0%, #2d2250 40%, #48294f 72%, #5a3450 100%);
+}
+
+html.dark .beda-loading-moon {
+  display: block;
+}
+
+html.dark .beda-loading-hill.is-back {
+  background: rgba(122, 74, 122, 0.45);
+}
+
+html.dark .beda-loading-hill.is-front {
+  background: rgba(44, 30, 62, 0.72);
+}
+
+html.dark .beda-loading-spark.is-star,
+html.dark .beda-loading-spark.is-dot {
+  background: #fff1c9;
+}
+
+html.dark .beda-loading-spark.is-bokeh {
+  background: radial-gradient(circle, rgba(255, 186, 150, 0.24), rgba(208, 140, 210, 0.12) 55%, transparent 72%);
+}
+
+html.dark .beda-loading-halo {
+  background: radial-gradient(
+    circle,
+    rgba(255, 243, 214, 0.92) 0%,
+    rgba(255, 214, 190, 0.6) 34%,
+    rgba(206, 150, 224, 0.28) 54%,
+    transparent 71%
+  );
+}
+
+html.dark .beda-loading-brand {
+  border-color: rgba(255, 226, 238, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+html.dark .beda-loading-shadow {
+  background: rgba(30, 10, 40, 0.32);
+}
+
+html.dark .beda-loading-bar {
+  border-color: rgba(255, 226, 238, 0.3);
+  background: rgba(16, 10, 30, 0.45);
+  box-shadow: none;
+}
+
+html.dark .beda-loading-body > .beda-loading-tip {
+  border-color: rgba(255, 226, 238, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Phones held sideways. */
+@media (max-height: 560px) {
+  .beda-loading {
+    --beda-loading-figure: 32vh;
+  }
+
+  .beda-loading-brand,
+  .beda-loading-moon {
+    display: none;
+  }
+
+  .beda-loading-stage {
+    margin-bottom: 6px;
+  }
+
+  .beda-loading-bar {
+    margin-top: 10px;
+  }
+
+  .beda-loading-body > .beda-loading-tip {
+    margin-top: 10px;
+  }
+}
+
+@keyframes beda-loading-bounce {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1.025, 0.975);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-6%) scale(0.99, 1.01);
   }
 }
 
-@keyframes beda-gate-progress {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(320%);
-  }
-}
-
-@keyframes beda-gate-dot {
+@keyframes beda-loading-shadow {
   0%,
   100% {
-    opacity: 0.35;
-    transform: scale(0.82);
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.76);
+    opacity: 0.6;
+  }
+}
+
+@keyframes beda-loading-pop {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes beda-loading-wave {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes beda-loading-blink {
+  0%,
+  92%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  93%,
+  96% {
+    opacity: 1;
+  }
+}
+
+@keyframes beda-loading-halo {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes beda-loading-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    scale: 0.72;
   }
   50% {
     opacity: 1;
-    transform: scale(1);
+    scale: 1.1;
+  }
+}
+
+@keyframes beda-loading-drift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -18px;
+  }
+}
+
+@keyframes beda-loading-fill {
+  0% {
+    width: 6%;
+  }
+  18% {
+    width: 52%;
+  }
+  48% {
+    width: 76%;
+  }
+  100% {
+    width: 92%;
+  }
+}
+
+@keyframes beda-loading-stripes {
+  to {
+    translate: -15.45px 0;
+  }
+}
+
+@keyframes beda-loading-shimmer {
+  to {
+    translate: 100% 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beda-gate-emblem,
-  .beda-gate-progress-fill,
-  .beda-gate-dots i {
+  .beda-loading-halo,
+  .beda-loading-spark,
+  .beda-loading-friend,
+  .beda-loading-figure,
+  .beda-loading-shadow,
+  .beda-loading-wave,
+  .beda-loading-lids,
+  .beda-loading-fill,
+  .beda-loading-fill::before,
+  .beda-loading-fill::after {
     animation: none;
+  }
+
+  .beda-loading-fill {
+    width: 64%;
+  }
+
+  .beda-loading-fill::after {
+    display: none;
   }
 }

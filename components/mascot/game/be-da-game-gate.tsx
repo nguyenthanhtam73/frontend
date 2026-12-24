@@ -16,7 +16,7 @@ export const GAME_GATE_RETRY_MS = 8000;
 
 const BeDaGameScreen = dynamic(
   () => import("@/components/mascot/game/be-da-game-screen").then((mod) => mod.BeDaGameScreen),
-  { ssr: false },
+  { ssr: false, loading: () => <BeDaGameOpening testId="beda-gate-wait" /> },
 );
 
 /**

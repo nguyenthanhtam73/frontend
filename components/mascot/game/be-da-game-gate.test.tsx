@@ -25,8 +25,8 @@ describe("Bé Da game gate", () => {
       }, GAME_GATE_RETRY_MS);
       const loading = renderWait(false);
       assert.match(loading, /Đang mở Bé Da…/);
-      assert.match(loading, /data-testid="beda-gate-card"/);
-      assert.match(loading, /data-testid="beda-gate-emblem"/);
+      assert.match(loading, /class="beda-loading"/);
+      assert.match(loading, /data-testid="beda-loading-mascot"/);
       assert.equal(loading.includes('data-testid="beda-gate-retry"'), false);
       mock.timers.tick(GAME_GATE_RETRY_MS - 1);
       assert.equal(retry, false);

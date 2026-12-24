@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
+import { BeDaGameOpening, type BeDaLoadingMessage } from "@/components/mascot/game/be-da-game-opening";
 import type { ShellApi, ShellSnapshot } from "@/lib/game/core/types";
+import type { BeDaGender } from "@/lib/mascot/model";
 import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { GAME_GATE_RETRY_MS } from "@/components/mascot/game/be-da-game-gate";
 import { PIXI_READY_MS, createFrameWatch, notePixiInitFailed } from "@/lib/mascot/game/shell/pixi-guard";
@@ -138,24 +139,28 @@ export function BeDaPixiStage({
   );
 }
 
-/** Opening line over the room while the first frame is still missing. */
+/** Loading screen held over a scene while its first frame is still missing. */
 export function BeDaDrawWait({
   retry,
   onRetry,
+  open = true,
+  gender,
   messageKey = "game.opening",
   testId = "beda-draw-wait",
-  className = "beda-draw-wait",
 }: {
   retry: boolean;
   onRetry: () => void;
-  messageKey?: "game.opening" | "game.lobbyEntering" | "game.spaEnteringWarm" | "game.spaEntering";
+  open?: boolean;
+  gender?: BeDaGender | null;
+  messageKey?: BeDaLoadingMessage;
   testId?: string;
-  className?: string;
 }) {
   return (
     <BeDaGameOpening
       testId={testId}
-      className={className}
+      open={open}
+      gender={gender}
+      portal
       messageKey={messageKey}
       retry={retry}
       onRetry={onRetry}

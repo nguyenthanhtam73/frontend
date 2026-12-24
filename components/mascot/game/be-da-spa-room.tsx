@@ -368,30 +368,39 @@ export function BeDaSpaRoom({
   const lockDate = lock?.endsAt ? formatRoomEndDate(new Date(lock.endsAt), locale) : "";
 
   const selectedGuest = room.guests.find((guest) => guest.id === selectedId) ?? null;
+  // First child of both returns, so it stays mounted and can fade over the room.
+  const loading = (
+    <BeDaGameOpening
+      testId="beda-room-loading"
+      open={entryPhase === "loading"}
+      gender={hideYouFigure ? null : player.gender}
+      portal
+      messageKey="game.spaEnteringWarm"
+    />
+  );
   if (entryPhase === "loading" || entryPhase === "error") {
     return (
-      <div className="beda-spa" data-testid="beda-spa">
-        <div className="beda-room-entry">
-          {entryPhase === "loading" ? (
-            <BeDaGameOpening
-              testId="beda-room-loading"
-              className="beda-gate-wait"
-              messageKey="game.spaEnteringWarm"
-            />
-          ) : (
-            <>
-              <p data-testid="beda-room-error">{room.notice === "rate" ? t("game.spaRate") : t("game.spaEnterFailed")}</p>
-              <button type="button" className="beda-room-retry" data-testid="beda-room-retry" onClick={onRetry}>
-                {t("game.spaRetry")}
-              </button>
-            </>
-          )}
+      <>
+        {loading}
+        <div className="beda-spa" data-testid="beda-spa">
+          <div className="beda-room-entry">
+            {entryPhase === "error" ? (
+              <>
+                <p data-testid="beda-room-error">{room.notice === "rate" ? t("game.spaRate") : t("game.spaEnterFailed")}</p>
+                <button type="button" className="beda-room-retry" data-testid="beda-room-retry" onClick={onRetry}>
+                  {t("game.spaRetry")}
+                </button>
+              </>
+            ) : null}
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
+    <>
+    {loading}
     <RoomTreeProvider panel={tree ?? null} locale={locale} startOpen={treeDetailOpen} roomCode={room.code} daysLeft={room.daysLeft ?? null} onOpenBag={onOpenSeedBag}>
     <div ref={frameRef} className="beda-spa" data-testid="beda-spa" onClick={onBackground}>
       {selectedGuest ? (
@@ -715,6 +724,7 @@ export function BeDaSpaRoom({
       ) : null}
     </div>
     </RoomTreeProvider>
+    </>
   );
 }
 

@@ -741,7 +741,7 @@ describe("Bé Da game screen", () => {
       },
     });
     const text = visibleText(html);
-    assert.match(text, /Đang mở phòng ấm áp…/);
+    assert.match(text, /Đang vào Phòng bạn bè…/);
     assert.match(html, /data-testid="beda-room-loading"/);
     assert.equal(text.includes("Trà Sữa"), false);
     assert.equal(text.includes("Mây Hồng"), false);
