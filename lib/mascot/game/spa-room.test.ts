@@ -407,6 +407,21 @@ describe("spa join spots", () => {
     assert.equal(shouldCopyInviteLink(false, "failed"), true);
   });
 
+  it("restores a reparented tree status pill before the watering sheet opens", () => {
+    const motionSrc = readFileSync(
+      fileURLToPath(new URL("../../../components/mascot/game/use-lobby-motion.ts", import.meta.url)),
+      "utf8",
+    );
+    const treeSrc = readFileSync(
+      fileURLToPath(new URL("../../../components/mascot/game/be-da-room-tree.tsx", import.meta.url)),
+      "utf8",
+    );
+    assert.match(motionSrc, /treeSheetOpen[\s\S]*restoreTreeStatusPill/);
+    assert.match(treeSrc, /restoreTreeStatusBeforeOpen/);
+    assert.match(treeSrc, /data-hidden/);
+    assert.match(treeSrc, /BedaRoomPopupErrorBoundary/);
+  });
+
   it("picks landscape from the free stage aspect, not a fixed window hint", () => {
     assert.equal(spaStageLandscape(820, 900), false);
     assert.equal(spaStageLandscape(900, 600), true);

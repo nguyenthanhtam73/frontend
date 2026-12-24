@@ -18,10 +18,10 @@ type Shot = {
 type ShotKind = "sanh" | "phong";
 
 const shots: (Shot & { kind: ShotKind })[] = [
-  { kind: "sanh", file: "sanh-teleport-compact-390-light.png", w: 390, h: 844, theme: "light" },
-  { kind: "sanh", file: "sanh-teleport-compact-820-dark.png", w: 820, h: 1180, theme: "dark" },
-  { kind: "phong", file: "phong-chung-tea-table-820-dark.png", w: 820, h: 1180, theme: "dark" },
-  { kind: "phong", file: "phong-chung-buttons-390-light.png", w: 390, h: 844, theme: "light" },
+  { kind: "sanh", file: "sanh-teleport-tight-390-light.png", w: 390, h: 844, theme: "light" },
+  { kind: "sanh", file: "sanh-teleport-tight-820-dark.png", w: 820, h: 1180, theme: "dark" },
+  { kind: "phong", file: "phong-chung-bottom-clear-820-dark.png", w: 820, h: 1180, theme: "dark" },
+  { kind: "phong", file: "phong-chung-bottom-clear-390-light.png", w: 390, h: 844, theme: "light" },
 ];
 
 const port = Number(process.env.CAPTURE_PORT ?? 3216);
@@ -115,7 +115,6 @@ async function main() {
         if (!mid) console.warn(`warn: mid-spawn window missed for ${shot.file}, capturing anyway`);
       } else {
         qs.set("scene", "s3");
-        if (shot.file.includes("tea-table")) qs.set("open", "1");
         await page.goto(`http://127.0.0.1:${port}/vi/dev/cay-chung?${qs.toString()}`, {
           waitUntil: "domcontentloaded",
           timeout: 120_000,
@@ -126,12 +125,12 @@ async function main() {
             document.documentElement.style.colorScheme = "dark";
           });
         }
-        await page.waitForSelector('[data-testid="beda-tree-open"]', { timeout: 120_000 });
-        if (shot.file.includes("tea-table")) {
-          await page.waitForSelector('[data-testid="beda-tree-sheet"]', { timeout: 60_000 });
-        } else {
-          await page.waitForSelector('[data-testid="beda-room-bar"]', { timeout: 60_000 });
-        }
+        await page.waitForSelector('[data-testid="beda-spa"]', { timeout: 120_000 });
+        await page.waitForSelector('[data-testid="beda-room-bar"]', { timeout: 60_000 });
+        await page
+          .waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 })
+          .catch(() => undefined);
+        await page.waitForTimeout(900);
         if (errors.length) console.warn(shot.file, "page errors:", errors.join("\n"));
       }
       const out = join(outDir, shot.file);

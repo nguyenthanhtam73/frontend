@@ -51,6 +51,34 @@ const SAMPLE = {
 };
 
 describe("shared room tree", () => {
+  it("reads a sparse member-room tree with null Go slices", () => {
+    const tree = readRoomTree({
+      stage: 1,
+      stage_name: "Hạt giống",
+      tree_type: "leaf",
+      waters: 0,
+      required: 1,
+      watered: null,
+      progress: 0,
+      can_water: false,
+      reason: "",
+      bloomed: false,
+      balance: 0,
+      rewards: null,
+      my_rewards: null,
+      unseen_rewards: null,
+      just_granted: null,
+      draws: null,
+    });
+    assert.ok(tree);
+    assert.equal(tree.required, 1);
+    assert.deepEqual(tree.watered, []);
+    assert.deepEqual(tree.rewards, []);
+    assert.deepEqual(tree.draws, []);
+    assert.equal(tree.reason, null);
+    assert.equal(tree.canWater, false);
+  });
+
   it("reads the tree payload and the next gift", () => {
     const tree = readRoomTree(SAMPLE);
     assert.ok(tree);

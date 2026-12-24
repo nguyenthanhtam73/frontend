@@ -7869,6 +7869,11 @@ html.dark .beda-spa-art::after {
   white-space: nowrap;
 }
 
+.beda-tree-status[data-hidden="1"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .beda-spa > .beda-tree-status[data-spa-phone="1"] {
   margin-left: 0;
   translate: none;
@@ -9601,7 +9606,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -52%) scale(1.55);
+    transform: translate(-50%, -52%) scale(0.96);
   }
 }
 
@@ -9612,7 +9617,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -52%) scale(1.42);
+    transform: translate(-50%, -52%) scale(0.88);
   }
 }
 
@@ -9623,11 +9628,11 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   }
   55% {
     opacity: 0.5;
-    transform: translate(-50%, -48%) scale(1);
+    transform: translate(-50%, -48%) scale(0.62);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(1.08);
+    transform: translate(-50%, -48%) scale(0.67);
   }
 }
 
@@ -9642,7 +9647,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -22%) scaleY(1.05);
+    transform: translate(-50%, -22%) scaleY(0.65);
   }
 }
 
@@ -9653,7 +9658,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -58%) rotate(32deg) scale(1.15);
+    transform: translate(-50%, -58%) rotate(32deg) scale(0.71);
   }
 }
 
@@ -9662,9 +9667,9 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   left: 50%;
   bottom: 16.8%;
   z-index: 1;
-  width: 81%;
-  height: 81%;
-  margin-left: -40.5%;
+  width: 50%;
+  height: 50%;
+  margin-left: -25%;
   pointer-events: none;
   opacity: 0;
 }
@@ -9679,13 +9684,13 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46%;
-  height: 46%;
+  width: 29%;
+  height: 29%;
   border-radius: 50%;
   border: 2.5px solid rgba(255, 220, 168, 0.62);
   box-shadow:
-    0 0 11px rgba(255, 210, 160, 0.4),
-    inset 0 0 12px rgba(230, 255, 240, 0.28);
+    0 0 7px rgba(255, 210, 160, 0.4),
+    inset 0 0 7px rgba(230, 255, 240, 0.28);
   animation: beda-spawn-ring 1200ms cubic-bezier(0.22, 1, 0.32, 1) forwards;
 }
 
@@ -9713,8 +9718,8 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
 
 .beda-spawn-active .beda-spawn-burst {
   background:
-    radial-gradient(ellipse 42% 19% at 50% 58%, rgba(214, 245, 228, 0.72), rgba(255, 244, 214, 0.08) 72%, transparent 78%),
-    radial-gradient(ellipse 32% 15% at 50% 56%, rgba(255, 236, 208, 0.55), transparent 70%);
+    radial-gradient(ellipse 26% 12% at 50% 58%, rgba(214, 245, 228, 0.72), rgba(255, 244, 214, 0.08) 72%, transparent 78%),
+    radial-gradient(ellipse 20% 9% at 50% 56%, rgba(255, 236, 208, 0.55), transparent 70%);
   border-radius: 50%;
   animation: beda-spawn-portal 1150ms ease-out forwards;
 }
@@ -9722,8 +9727,8 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
 .beda-spawn-active .beda-ring {
   opacity: 1;
   box-shadow:
-    0 0 15px rgba(255, 232, 196, 0.35),
-    0 0 24px rgba(200, 248, 220, 0.22);
+    0 0 9px rgba(255, 232, 196, 0.35),
+    0 0 15px rgba(200, 248, 220, 0.22);
 }
 
 .beda-spawn-active .beda-spawn-burst::before {
@@ -9733,8 +9738,8 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
     radial-gradient(circle, rgba(255, 220, 238, 0.9) 0 2px, transparent 3px) 48% 28% / 100% 100%,
     radial-gradient(circle, rgba(255, 250, 232, 0.85) 0 1.5px, transparent 2.5px) 52% 54% / 100% 100%;
   border: 0;
-  width: 52%;
-  height: 52%;
+  width: 32%;
+  height: 32%;
   top: 46%;
   animation: beda-spawn-sparkle 1050ms ease-out forwards;
 }
@@ -9744,9 +9749,9 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   position: absolute;
   left: 50%;
   bottom: 12%;
-  width: 23%;
-  height: 48%;
-  margin-left: -11.5%;
+  width: 14%;
+  height: 30%;
+  margin-left: -7%;
   pointer-events: none;
   border-radius: 40% 40% 12% 12%;
   background: linear-gradient(180deg, rgba(255, 252, 244, 0.52), rgba(220, 248, 232, 0.08) 62%, transparent);
@@ -9763,7 +9768,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   .beda-spawn-active .beda-spawn-burst {
     animation: none;
     opacity: 0.85;
-    background: radial-gradient(ellipse 39% 17% at 50% 58%, rgba(214, 245, 228, 0.5), transparent 72%);
+    background: radial-gradient(ellipse 24% 11% at 50% 58%, rgba(214, 245, 228, 0.5), transparent 72%);
   }
 
   .beda-spawn-active .beda-spawn-burst::before,
@@ -9775,6 +9780,6 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
   .beda-spawn-active .beda-friend-art::after {
     animation: none;
     opacity: 0.32;
-    height: 32%;
+    height: 30%;
   }
 }

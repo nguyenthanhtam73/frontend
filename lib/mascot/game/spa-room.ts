@@ -392,16 +392,15 @@ export function spaCharacterLabel(nickname: string, fallback = ""): string {
   return fallback.trim();
 }
 
-/** Bottom-align a plate taller than the inset so the floor stays visible. */
+/** Bottom-align a plate taller than the inset so the floor stays visible above chrome. */
 export function spaBottomAlignedY(
   pad: { top: number; bottom: number },
   innerH: number,
   worldH: number,
   scale: number,
 ): number {
-  void pad.bottom;
   const scaledH = worldH * scale;
-  return pad.top + innerH - scaledH;
+  return pad.top + innerH - pad.bottom - scaledH;
 }
 
 /** Screen rect of the painted pixels when an `<img>` uses object-fit: contain. */
@@ -548,6 +547,22 @@ export function spaTreePotPaintRect(
   const width = Math.max(0, right - left);
   const height = Math.max(0, bottom - top);
   return { left, top, right, bottom, width, height };
+}
+
+/** Motion code may reparent the pill onto `.beda-spa`; put it back before React closes the tree. */
+export function restoreTreeStatusPill(spot: HTMLElement, water: HTMLElement): void {
+  if (water.parentElement !== spot) spot.appendChild(water);
+  water.style.removeProperty("position");
+  water.style.removeProperty("top");
+  water.style.removeProperty("left");
+  water.style.removeProperty("right");
+  water.style.removeProperty("translate");
+  water.style.removeProperty("max-width");
+  water.style.removeProperty("margin-left");
+  water.style.removeProperty("margin-right");
+  water.style.removeProperty("z-index");
+  delete water.dataset.spaPhone;
+  delete water.dataset.side;
 }
 
 /** Map viewport coords to a positioned element’s pre-transform local px. */
