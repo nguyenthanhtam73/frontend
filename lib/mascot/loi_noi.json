@@ -5,6 +5,7 @@
   "quy_tac": [
     "Vui nhẹ, khịa / xoáy một chút cho có động lực, có cảm xúc như người thật: dỗi, hờn, trách, mừng, ghen tị.",
     "Không xàm, không làm khó chịu. Câu ngắn, chữ dễ hiểu, ít icon.",
+    "Xưng «mình», gọi người dùng là «bạn». Không dùng «tao», «mày».",
     "Chỉ khịa thói quen: thức khuya, lười rửa mặt, quên kem chống nắng, bỏ chụp ảnh da, quên tưới cây.",
     "Không chọc ngoại hình, không chọc tình trạng da nặng như mụn nặng, nám, sẹo. User có thể còn trẻ.",
     "Dỗi xong phải cho cách làm lành dễ, ví dụ «chụp 1 tấm ảnh da là hết dỗi».",
@@ -52,14 +53,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_app_sang",
-      "text": "Sáng rồi đó! Mày rửa mặt nhẹ nhẹ chưa, rồi tao tính tiếp nha."
+      "text": "Sáng rồi đó! Bạn rửa mặt nhẹ nhẹ chưa, rồi mình tính tiếp nha."
     },
     {
       "id": "be_da.mo_app_sang.2",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_app_sang",
-      "text": "Chào buổi sáng. Tao chờ mày từ nãy rồi đó."
+      "text": "Chào buổi sáng. Mình chờ bạn từ nãy rồi đó."
     },
     {
       "id": "be_da.mo_app_sang.3",
@@ -80,7 +81,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_app_sang",
-      "text": "Ôi, mày dậy sớm thế! Tao mừng. Mày thoa kem chống nắng chưa?"
+      "text": "Ôi, bạn dậy sớm thế! Mình mừng. Bạn thoa kem chống nắng chưa?"
     },
     {
       "id": "be_da.mo_app_sang.6",
@@ -136,7 +137,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "chup_da_xong",
-      "text": "Chụp xong rồi nè! Tao ghi vào nhật ký, mày giỏi lắm."
+      "text": "Chụp xong rồi nè! Mình ghi vào nhật ký, bạn giỏi lắm."
     },
     {
       "id": "be_da.chup_da_xong.2",
@@ -150,7 +151,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "chup_da_xong",
-      "text": "Tao thích nhất lúc này: mày chụp xong, tao được ngồi cạnh."
+      "text": "Mình thích nhất lúc này: bạn chụp xong, mình được ngồi cạnh."
     },
     {
       "id": "be_da.chup_da_xong.4",
@@ -171,7 +172,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "chup_da_xong",
-      "text": "Nhật ký da lại thêm một ngày. Mày làm được đó, tao thấy hết."
+      "text": "Nhật ký da lại thêm một ngày. Bạn làm được đó, mình thấy hết."
     },
     {
       "id": "be_da.chup_da_tien_bo.1",
@@ -199,7 +200,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "chup_da_tien_bo",
-      "text": "Mày chăm đều nên mới thế này. Tao muốn khoe với cả vườn."
+      "text": "Bạn chăm đều nên mới thế này. Mình muốn khoe với cả vườn."
     },
     {
       "id": "be_da.chup_da_tien_bo.5",
@@ -255,7 +256,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "bo_1_ngay",
-      "text": "Nhật ký hôm qua trống một ô. Tao để sẵn chỗ, mày chụp một tấm được không?"
+      "text": "Nhật ký hôm qua trống một ô. Mình để sẵn chỗ, bạn chụp một tấm được không?"
     },
     {
       "id": "be_da.bo_3_ngay_tro_len.1",
@@ -269,21 +270,21 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "bo_3_ngay_tro_len",
-      "text": "Ba ngày không gặp, tao nhớ mày. Mày chụp một tấm ảnh da cho tao xem nha?"
+      "text": "Ba ngày không gặp, mình nhớ bạn. Bạn chụp một tấm ảnh da cho mình xem nha?"
     },
     {
       "id": "be_da.bo_3_ngay_tro_len.3",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "bo_3_ngay_tro_len",
-      "text": "Tao nhớ mày mấy ngày nay. Mày chụp 1 tấm ảnh da được không?"
+      "text": "Mình nhớ bạn mấy ngày nay. Bạn chụp 1 tấm ảnh da được không?"
     },
     {
       "id": "be_da.bo_3_ngay_tro_len.4",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "bo_3_ngay_tro_len",
-      "text": "Ngồi chờ 3 ngày, tao nhớ mày. Hôm nay da mày sao, chụp tao xem được không?"
+      "text": "Ngồi chờ 3 ngày, mình nhớ bạn. Hôm nay da bạn sao, chụp mình xem được không?"
     },
     {
       "id": "be_da.bo_3_ngay_tro_len.5",
@@ -297,14 +298,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "bo_3_ngay_tro_len",
-      "text": "Nhật ký trống 3 ngày, tao nhớ mày. Mày chụp một tấm ảnh da được không?"
+      "text": "Nhật ký trống 3 ngày, mình nhớ bạn. Bạn chụp một tấm ảnh da được không?"
     },
     {
       "id": "be_da.quay_lai_sau_nghi.1",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "quay_lai_sau_nghi",
-      "text": "Mày về rồi hả! Tao nhớ muốn xỉu luôn á 🥹"
+      "text": "Bạn về rồi hả! Mình nhớ muốn xỉu luôn á 🥹"
     },
     {
       "id": "be_da.quay_lai_sau_nghi.2",
@@ -325,21 +326,21 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "quay_lai_sau_nghi",
-      "text": "Tao giữ chỗ này suốt. Giờ mày về, tao bắt đầu lại từ hôm nay nha."
+      "text": "Mình giữ chỗ này suốt. Giờ bạn về, mình bắt đầu lại từ hôm nay nha."
     },
     {
       "id": "be_da.quay_lai_sau_nghi.5",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "quay_lai_sau_nghi",
-      "text": "Tao nhớ mày lắm. Không cần xin lỗi, chụp ảnh da là đủ."
+      "text": "Mình nhớ bạn lắm. Không cần xin lỗi, chụp ảnh da là đủ."
     },
     {
       "id": "be_da.quay_lai_sau_nghi.6",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "quay_lai_sau_nghi",
-      "text": "Hôm nay có mày là tao vui rồi."
+      "text": "Hôm nay có bạn là mình vui rồi."
     },
     {
       "id": "be_da.tuoi_cay.1",
@@ -360,7 +361,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "tuoi_cay",
-      "text": "Hôm nay không quên tưới, tao ghi công cho mày đây."
+      "text": "Hôm nay không quên tưới, mình ghi công cho bạn đây."
     },
     {
       "id": "be_da.tuoi_cay.4",
@@ -374,14 +375,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "tuoi_cay",
-      "text": "Tao thích nhìn mày tưới cây. Chăm cây với chăm da, cùng một nhịp."
+      "text": "Mình thích nhìn bạn tưới cây. Chăm cây với chăm da, cùng một nhịp."
     },
     {
       "id": "be_da.tuoi_cay.6",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "tuoi_cay",
-      "text": "Tưới rồi nha! Mai mày tưới tiếp được không? Tao chờ đó."
+      "text": "Tưới rồi nha! Mai bạn tưới tiếp được không? Mình chờ đó."
     },
     {
       "id": "be_da.mo_hop_thuong.1",
@@ -444,7 +445,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_hop_hiem",
-      "text": "Món này không phải lúc nào cũng ra. Mày may đó, tao vui theo."
+      "text": "Món này không phải lúc nào cũng ra. Bạn may đó, mình vui theo."
     },
     {
       "id": "be_da.mo_hop_hiem.4",
@@ -458,7 +459,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_hop_hiem",
-      "text": "Tao nhảy lên nhìn: đúng hàng Hiếm. Mày may quá trời."
+      "text": "Mình nhảy lên nhìn: đúng hàng Hiếm. Bạn may quá trời."
     },
     {
       "id": "be_da.mo_hop_hiem.6",
@@ -479,7 +480,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_hop_sieu_hiem",
-      "text": "Trời ơi món này hiếm muốn xỉu. Tao vui giúp mày."
+      "text": "Trời ơi món này hiếm muốn xỉu. Mình vui giúp bạn."
     },
     {
       "id": "be_da.mo_hop_sieu_hiem.3",
@@ -493,14 +494,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_hop_sieu_hiem",
-      "text": "Cả vườn phải biết chuyện này. Mày vừa mở được món Siêu hiếm đó!"
+      "text": "Cả vườn phải biết chuyện này. Bạn vừa mở được món Siêu hiếm đó!"
     },
     {
       "id": "be_da.mo_hop_sieu_hiem.5",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mo_hop_sieu_hiem",
-      "text": "Tao thấy món này là muốn ôm mày. Thôi, ôm cái hộp cũng được."
+      "text": "Mình thấy món này là muốn ôm bạn. Thôi, ôm cái hộp cũng được."
     },
     {
       "id": "be_da.mo_hop_sieu_hiem.6",
@@ -542,7 +543,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "mac_do_moi",
-      "text": "Khen một câu không đã. Đồ này hợp mày, tao không nói lấy lệ."
+      "text": "Khen một câu không đã. Đồ này hợp bạn, mình không nói lấy lệ."
     },
     {
       "id": "be_da.mac_do_moi.6",
@@ -556,7 +557,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Kem chống nắng nằm trong tủ cũng buồn lắm. Mày cho nó đi theo ra nắng được không?"
+      "text": "Kem chống nắng nằm trong tủ cũng buồn lắm. Bạn cho nó đi theo ra nắng được không?"
     },
     {
       "id": "be_da.ngau_nhien.2",
@@ -570,7 +571,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Mày uống ngụm nước chưa? Tao nhìn mày làm việc cũng thấy khát."
+      "text": "Bạn uống ngụm nước chưa? Mình nhìn bạn làm việc cũng thấy khát."
     },
     {
       "id": "be_da.ngau_nhien.4",
@@ -584,7 +585,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Mày làm tốt rồi đó. Tao ở đây cổ vũ, không phải để chê."
+      "text": "Bạn làm tốt rồi đó. Mình ở đây cổ vũ, không phải để chê."
     },
     {
       "id": "be_da.ngau_nhien.6",
@@ -605,14 +606,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Tao khen mày siêng. Hôm qua nghỉ một chút cũng không sao."
+      "text": "Mình khen bạn siêng. Hôm qua nghỉ một chút cũng không sao."
     },
     {
       "id": "be_da.ngau_nhien.9",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Hôm nay mày ngủ sớm được không? Mai dậy, tao cười với mày trước."
+      "text": "Hôm nay bạn ngủ sớm được không? Mai dậy, mình cười với bạn trước."
     },
     {
       "id": "be_da.ngau_nhien.10",
@@ -633,7 +634,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "ngau_nhien",
-      "text": "Mày không cần hoàn hảo. Chăm một chút mỗi ngày, tao đủ vui rồi."
+      "text": "Bạn không cần hoàn hảo. Chăm một chút mỗi ngày, mình đủ vui rồi."
     },
     {
       "id": "be_da.thuc_khuya.1",
@@ -654,14 +655,14 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "thuc_khuya",
-      "text": "Tao buồn ngủ rồi, mày còn tỉnh. Thương tao thì nằm nghỉ được không?"
+      "text": "Mình buồn ngủ rồi, bạn còn tỉnh. Thương mình thì nằm nghỉ được không?"
     },
     {
       "id": "be_da.thuc_khuya.4",
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "thuc_khuya",
-      "text": "Thức khuya thì tao lo. Mai mày dậy rửa mặt được không?"
+      "text": "Thức khuya thì mình lo. Mai bạn dậy rửa mặt được không?"
     },
     {
       "id": "be_da.thuc_khuya.5",
@@ -706,7 +707,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "streak_moc",
-      "text": "30 ngày! Tao hết chỗ khen. Mày làm được chuyện ít người làm nổi.",
+      "text": "30 ngày! Mình hết chỗ khen. Bạn làm được chuyện ít người làm nổi.",
       "moc": 30
     },
     {
@@ -722,7 +723,7 @@
       "speaker": "be_da",
       "personality": "be_da",
       "trigger": "streak_moc",
-      "text": "Mốc 30 ngày rồi đó. Ôm cái đã, rồi tao với mày đi tưới cây ăn mừng.",
+      "text": "Mốc 30 ngày rồi đó. Ôm cái đã, rồi mình với bạn đi tưới cây ăn mừng.",
       "moc": 30
     },
     {

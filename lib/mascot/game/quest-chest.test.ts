@@ -10,7 +10,6 @@ import {
   dailyQuestCoins,
   emptyQuestGrant,
   normalizeQuestGrant,
-  questChestCopyOk,
   questChestOpenMs,
   QUEST_CHEST_FADE_MS,
   QUEST_CHEST_OPEN_MS,
@@ -30,13 +29,9 @@ describe("quest chest claim", () => {
     assert.ok(QUEST_CHEST_OPEN_MS >= 1400 && QUEST_CHEST_OPEN_MS <= 1700);
   });
 
-  it("uses one warm line with two mày and no bạn or mình", () => {
-    const line = vi.mascot.game.chestLine;
+  it("uses one warm line that calls the player bạn", () => {
     const fail = vi.mascot.game.chestFail;
-    assert.equal(line, "Mày chăm quá, quà của mày nè!");
-    assert.equal(questChestCopyOk(line), true);
-    assert.equal(line.match(/mày/gi)?.length, 2);
-    assert.equal(questChestCopyOk(fail), true);
+    assert.equal(vi.mascot.game.chestLine, "Bạn chăm quá, quà của bạn nè!");
     assert.equal(/error|stack|404|undefined|exception/i.test(fail), false);
     assert.equal(vi.mascot.game.chestTake, "Nhận");
   });

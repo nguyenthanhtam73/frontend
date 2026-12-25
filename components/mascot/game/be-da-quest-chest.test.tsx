@@ -27,12 +27,10 @@ describe("quest chest modal", () => {
     assert.match(html, /data-phase="reward"/);
     assert.match(html, /data-testid="beda-chest-plus"/);
     assert.match(html, /\+18 xu/);
-    assert.match(html, /Mày chăm quá, quà của mày nè!/);
+    assert.match(html, /Bạn chăm quá, quà của bạn nè!/);
     assert.match(html, /data-testid="beda-chest-take"/);
     assert.match(html, />Nhận</);
-    assert.equal((html.match(/mày/gi) ?? []).length, 2);
-    assert.equal(html.includes("bạn"), false);
-    assert.equal(html.includes("mình"), false);
+    assert.equal(/mày/i.test(html), false);
   });
 
   it("shows the hearts when the grant is empty", () => {

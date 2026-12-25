@@ -58,7 +58,7 @@ export type SpaRoomState = {
   /** My last server position, when the room has sent one. */
   you?: { x: number; y: number } | null;
   youStreak?: number;
-  /** My room nickname, used to mark the «Mày» row. Empty in the sample room. */
+  /** My room nickname, used to mark my streak board row. Empty in the sample room. */
   youNickname?: string;
   /** Friendly name. The header uses «Phòng bạn bè» when this is empty or just the code. */
   name?: string;
@@ -193,7 +193,8 @@ export function BeDaSpaRoom({
   holdReveal?: boolean;
 }) {
   const t = useTranslations("mascot");
-  const userId = useAuthStore((s) => s.user?.id);
+  const user = useAuthStore((s) => s.user);
+  const userId = user?.id;
   const entryPhase = spaRoomUiEntryPhase(room.entry);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteToastTimer = useRef(0);
@@ -826,6 +827,7 @@ export function BeDaSpaRoom({
           guests={room.guests}
           youNickname={room.youNickname || ""}
           youLabel={t("game.you")}
+          youProfile={user}
           watered={tree?.visible && tree.tree ? tree.tree.watered : []}
           player={player}
           look={look}

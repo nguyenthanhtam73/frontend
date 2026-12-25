@@ -41,7 +41,7 @@ function shotYouFromUrl(): {
     y: Number.isFinite(youY) ? youY : LOBBY_PLAYER_SPOT.y,
     facing: "right",
     pose: null,
-    nickname: "Mày",
+    nickname: "Bạn",
   };
 }
 

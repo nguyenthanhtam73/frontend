@@ -51,14 +51,6 @@ export function claimClick(state: { pending: boolean; done: boolean }): "run" | 
   return "run";
 }
 
-const ADDRESS = /\b(bạn|mình)\b/i;
-
-/** At most two «mày», and never bạn/mình as you or I. */
-export function questChestCopyOk(text: string): boolean {
-  const may = text.match(/mày/gi)?.length ?? 0;
-  return may <= 2 && !ADDRESS.test(text);
-}
-
 export function normalizeQuestGrant(value: QuestChestGrant | void | null): QuestChestGrant {
   if (!value) return emptyQuestGrant();
   const coins = Number.isFinite(value.coins) ? Math.max(0, Math.trunc(value.coins)) : 0;

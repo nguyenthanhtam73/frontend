@@ -130,8 +130,8 @@ describe("Bé Da game screen", () => {
     assert.equal(html.includes("hue-rotate"), false);
     assert.match(html, /Có quà/);
     assert.equal(html.includes("mascot.game.gift"), false);
-    assert.match(html, /Tao rửa mặt xong rồi nè!/);
-    assert.match(html, /Mày thoa kem chống nắng chưa\?/);
+    assert.match(html, /Mình rửa mặt xong rồi nè!/);
+    assert.match(html, /Bạn thoa kem chống nắng chưa\?/);
     const bubble = html.match(/<p\b[^>]*data-testid="beda-bubble"[^>]*>/)?.[0] ?? "";
     assert.match(bubble, /beda-bubble/);
     assert.equal(bubble.includes("text-foreground"), false);
@@ -768,8 +768,7 @@ describe("Bé Da game screen", () => {
       toast: { kind: "nudge", message: "Lan đang chờ bạn chăm da hôm nay đó 💕" },
     });
     assert.match(html, /data-testid="beda-toast"/);
-    assert.match(html, /Lan đang chờ mày chăm da hôm nay đó 💕/);
-    assert.equal(html.includes("đang chờ bạn chăm da"), false);
+    assert.match(html, /Lan đang chờ bạn chăm da hôm nay đó 💕/);
   });
 
   it("draws all four dock icons as inline vectors", () => {

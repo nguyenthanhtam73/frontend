@@ -37,14 +37,16 @@ function render(
   guests: SpaGuest[] = [],
   watered: string[] = [],
   loading = false,
+  me: { nickname?: string; profile?: { display_name?: string; username?: string } | null } = {},
 ) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
       <StreakBoard
         rows={rows}
         guests={guests}
-        youNickname="Lan"
-        youLabel="Bạn"
+        youNickname={me.nickname ?? "Lan"}
+        youLabel={vi.mascot.game.you}
+        youProfile={me.profile}
         watered={watered}
         player={player}
         look={DEFAULT_GAME_LOOK}
@@ -78,8 +80,7 @@ describe("streak board", () => {
     );
     assert.match(html, /Hôm nay 2\/6 bạn đã tưới · xếp theo ngày chăm da/);
     assert.match(html, /data-testid="beda-board-me"/);
-    assert.equal(html.includes("Lan"), false);
-    assert.match(html, />Bạn</);
+    assert.match(html, /beda-board-name">Lan</);
     assert.match(html, /Đã tưới/);
     assert.match(html, /Chưa tưới/);
     assert.match(html, /0 ngày/);
@@ -87,6 +88,47 @@ describe("streak board", () => {
     assert.equal((html.match(/beda-board-medal/g) ?? []).length, 4);
     assert.match(html, /beda-board-rank">4</);
     assert.match(html, /beda-board-rank">–</);
+  });
+
+  const myRow = (nickname: string, profile?: { display_name?: string; username?: string } | null) => {
+    const html = render([{ nickname, careStreak: 3 }], [], [nickname], false, { nickname, profile });
+    assert.match(html, /data-testid="beda-board-me"/);
+    assert.match(html, /data-testid="beda-board-watered"/);
+    return html.match(/beda-board-name">([^<]*)</)?.[1];
+  };
+
+  it("labels your row with the profile display name", () => {
+    assert.equal(myRow("Lan", { display_name: "  Nguyễn Ngọc Lan ", username: "ngoclan" }), "Nguyễn Ngọc Lan");
+    assert.equal(myRow("Bé Da 4821", { display_name: "Lan_Anh", username: "lananh" }), "Lan_Anh");
+  });
+
+  it("uses a chosen room nickname before the email-derived username", () => {
+    assert.equal(myRow("Mochi", { display_name: " ", username: "lan_1a2b3c4d" }), "Mochi");
+    assert.equal(myRow("Mochi", null), "Mochi");
+    assert.equal(myRow("Bé Da 4821", { username: "lan_1a2b3c4d" }), "lan_1a2b3c4d");
+  });
+
+  it("falls back to «Bạn» when there is no name yet", () => {
+    assert.equal(myRow("Bé Da 4821", null), "Bạn");
+    assert.equal(myRow("Bé Da 4821", { display_name: "", username: "" }), "Bạn");
+  });
+
+  it("keeps friends on their own nicknames, even one called «Bạn»", () => {
+    const html = render(
+      [
+        { nickname: "Lan", careStreak: 5 },
+        { nickname: "Bạn", careStreak: 2 },
+      ],
+      [guest("Bạn")],
+      [],
+      false,
+      { profile: { display_name: "Ngọc Lan" } },
+    );
+    assert.equal((html.match(/data-testid="beda-board-me"/g) ?? []).length, 1);
+    assert.deepEqual(
+      [...html.matchAll(/beda-board-name">([^<]*)</g)].map((match) => match[1]),
+      ["Ngọc Lan", "Bạn"],
+    );
   });
 
   it("keeps the empty line and leaves sample friends off the board", () => {

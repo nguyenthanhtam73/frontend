@@ -1,10 +1,10 @@
 /**
- * Web voice for a room nudge. The server still sends its bạn/mình sentence
+ * Web voice for a room nudge. The server sends its own bạn/mình sentence
  * (POST /api/v1/mascot/rooms/:code/nudge and the room socket `nudge` event).
  * That payload has no variant field today, so the web reads `variant`, then
  * `type`, then `nudge_type` when one is present, and otherwise matches the
  * four backend templates in order. An unknown or missing type uses line 1.
- * Android keeps the server sentence.
+ * The web copy lives in `mascot.game.nudge`; Android shows the server sentence.
  */
 
 export type NudgeVoiceInput = {
