@@ -163,6 +163,21 @@ export function giftDraws(
   if (top) slotSrc.sleeve = giftSleeveSrc(top, pose);
   if (bracelet) slotSrc.bracelet = giftBraceletSrc(bracelet, pose, top, hints);
 
+  // A lone top or bottom replaces the whole outfit, so the other pajama half fills in.
+  const baseSlot: Record<string, string> = {};
+  if (top && !bottom) {
+    slotSrc.bottom = "/mascot/outfits/base_bottom__pajamas.svg";
+    baseSlot.bottom = "base-bottom";
+  }
+  if (bottom && !top) {
+    slotSrc.top = "/mascot/outfits/base_top__pajamas.svg";
+    baseSlot.top = "base-top";
+    if (pose) {
+      slotSrc.sleeve = `/mascot/outfits/${giftPoseName(pose)}__pajamas.svg`;
+      baseSlot.sleeve = "arms";
+    }
+  }
+
   const atFor = (key: string): GiftDraw["at"] => {
     const index = wear.order.indexOf(key);
     const body = wear.order.indexOf("body");
@@ -195,7 +210,7 @@ export function giftDraws(
   for (const key of wear.order) {
     const src = slotSrc[key];
     if (!src) continue;
-    out.push({ slot: slotName[key] ?? `gift-${key}`, src, at: atFor(key) });
+    out.push({ slot: baseSlot[key] ?? slotName[key] ?? `gift-${key}`, src, at: atFor(key) });
   }
   return out;
 }
