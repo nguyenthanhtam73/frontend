@@ -571,6 +571,7 @@ export function treeFrame(ms: number, motion: TreeMotion, level: boolean, light:
     frame.plant = bounce(time, 550, 1350);
     frame.plus = floatPlus(time, 900, 1800);
     if (level) Object.assign(frame, growPart(time + 1700, light, frame));
+    if (level && light) lightSwap(time, 700, frame);
     return frame;
   }
   if (!light && motion === "water") {
@@ -593,7 +594,44 @@ export function treeFrame(ms: number, motion: TreeMotion, level: boolean, light:
   if (motion === "grow" || (level && motion === "water")) {
     growPart(motion === "grow" ? time + 3200 : time, light, frame);
   }
+  if (level && light && motion === "water") lightSwap(time, 600, frame);
   return frame;
+}
+
+/** The light self and friend timelines end before `growPart` swaps the plant, so they fade on their own beat. */
+function lightSwap(ms: number, start: number, frame: TreeFrame): void {
+  const t = span(ms, start, start + 400);
+  if (t <= 0) return;
+  frame.plant = { scaleX: 1, scaleY: 1, opacity: 1 - t };
+  frame.nextPlant = { scale: 1, opacity: t };
+}
+
+export type TreePlantLayer = {
+  stage: number;
+  incoming: boolean;
+  opacity: number;
+  scaleX: number;
+  scaleY: number;
+};
+
+/**
+ * Plant drawings for one frame. `from` is the stage the motion started on, `to` the tree's stage now.
+ * The art follows the cross-fade only, never the card's stage beat, so the pot is never empty.
+ * The incoming drawing mounts at opacity 0 so it has loaded before the old one fades.
+ */
+export function treePlantLayers(frame: TreeFrame | null, from: number, to: number): TreePlantLayer[] {
+  const settled: TreePlantLayer = { stage: to, incoming: false, opacity: 1, scaleX: 1, scaleY: 1 };
+  if (!frame) return [settled];
+  const { plant, nextPlant } = frame;
+  if (from === to) {
+    // Nothing to swap to, so a fade-out would only empty the pot.
+    return [plant.opacity < 1 ? settled : { ...settled, scaleX: plant.scaleX, scaleY: plant.scaleY }];
+  }
+  if (plant.opacity <= 0 && nextPlant.opacity >= 1 && nextPlant.scale >= 1) return [settled];
+  return [
+    { stage: from, incoming: false, opacity: plant.opacity, scaleX: plant.scaleX, scaleY: plant.scaleY },
+    { stage: to, incoming: true, opacity: nextPlant.opacity, scaleX: nextPlant.scale, scaleY: nextPlant.scale },
+  ];
 }
 
 function bounce(ms: number, start: number, end: number): { scaleX: number; scaleY: number; opacity: number } {

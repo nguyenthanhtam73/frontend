@@ -60,6 +60,7 @@ function createNode(doc: unknown, nodeType: number, nodeName: string): MiniNode 
       return child;
     },
     contains: () => false,
+    closest: () => null,
     querySelector: () => null,
     addEventListener() {},
     removeEventListener() {},

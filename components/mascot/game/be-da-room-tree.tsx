@@ -18,6 +18,7 @@ import {
   treeClosetArt,
   treeFrame,
   treeMotionMs,
+  treePlantLayers,
   treePlantSrc,
   treePotSrc,
   treeBloomMissesRoom,
@@ -28,6 +29,7 @@ import {
   type RoomTree,
   type TreeFrame,
   type TreeMotion,
+  type TreePlantLayer,
   type TreeReward,
 } from "@/lib/mascot/game/room-tree";
 import { useQuery } from "@tanstack/react-query";
@@ -132,6 +134,7 @@ function useTreeChrome(
     bloomed: stageReady ? tree.bloomed : beforeSafe!.bloomed,
   };
   const frame = motion ? treeFrame(ms, motion, panel.level, light) : null;
+  const artFrom = motion && panel.level && beforeSafe ? beforeSafe.stage : shown.stage;
   const popupOn = panel.popup != null && panel.popup.length > 0 && (!motion || reveal.popup);
   const toast = panel.toastName && motion === "other" ? t("game.tree.other", { name: panel.toastName }) : "";
   const bloomedNow = shown.bloomed || shown.reason === "bloomed";
@@ -142,7 +145,7 @@ function useTreeChrome(
       <TreeArt
         footY={SPA_TREE_FOOT_Y}
         stage={shown.stage}
-        nextStage={tree.stage}
+        plants={treePlantLayers(frame, artFrom, tree.stage)}
         frame={frame}
         motion={motion}
         toast={toast}
@@ -340,7 +343,7 @@ function TreeWaterLine({ count, rest, late, hidden = false }: { count: string; r
 function TreeArt({
   footY,
   stage,
-  nextStage,
+  plants,
   frame,
   motion,
   toast,
@@ -356,7 +359,7 @@ function TreeArt({
 }: {
   footY: number;
   stage: number;
-  nextStage: number;
+  plants: readonly TreePlantLayer[];
   frame: TreeFrame | null;
   motion: TreeMotion | null;
   toast: string;
@@ -370,8 +373,6 @@ function TreeArt({
   status: ReactNode;
   gift?: ReactNode;
 }) {
-  const plant = frame?.plant ?? { scaleX: 1, scaleY: 1, opacity: 1 };
-  const showNext = frame != null && frame.nextPlant.opacity > 0.02 && nextStage !== stage;
   return (
     <div
       className="beda-tree-spot"
@@ -396,26 +397,18 @@ function TreeArt({
       >
       <div className={sparkle ? "beda-tree-art is-bloom" : "beda-tree-art"} aria-hidden>
         <span className="beda-tree-backglow" style={{ opacity: softGlow ? 0.55 : (frame?.glow ?? 0) }} />
-        <img
-          className="beda-tree-plant"
-          alt=""
-          src={mascotAssetUrl(treePlantSrc(stage))}
-          style={{
-            opacity: plant.opacity,
-            transform: `scale(${plant.scaleX}, ${plant.scaleY})`,
-          }}
-        />
-        {showNext ? (
+        {plants.map((layer) => (
           <img
-            className="beda-tree-plant is-next"
+            key={layer.stage}
+            className={layer.incoming ? "beda-tree-plant is-next" : "beda-tree-plant"}
             alt=""
-            src={mascotAssetUrl(treePlantSrc(nextStage))}
+            src={mascotAssetUrl(treePlantSrc(layer.stage))}
             style={{
-              opacity: frame.nextPlant.opacity,
-              transform: `scale(${frame.nextPlant.scale})`,
+              opacity: layer.opacity,
+              transform: `scale(${layer.scaleX}, ${layer.scaleY})`,
             }}
           />
-        ) : null}
+        ))}
         <img className="beda-tree-pot" alt="" src={mascotAssetUrl(treePotSrc())} />
         {frame && frame.flash > 0.02 ? <span className="beda-tree-flash" style={{ opacity: frame.flash }} /> : null}
         {(frame?.ripples ?? []).map((ripple, index) => (
