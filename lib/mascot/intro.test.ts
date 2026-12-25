@@ -12,9 +12,11 @@ import { defaultSnapshot, parseMascot, resolveBeDaView } from "@/lib/mascot/mode
 import { mascotStack } from "@/lib/mascot/layers";
 import {
   INTRO_LINE_VI,
+  INTRO_PAGES,
   introDoneMessage,
   introFaceMarks,
   introChooseNow,
+  introPageIndex,
   introReplay,
   introResetHref,
   introShowsPicker,
@@ -25,7 +27,7 @@ import {
 
 describe("Bé Da intro", () => {
   it("defaults the pick to Nữ and keeps the warm line", () => {
-    assert.equal(INTRO_LINE_VI, "Bé Da này sẽ đi cùng mày nè, nhớ chăm bé thật tốt nha");
+    assert.equal(INTRO_LINE_VI, "Bé Da này sẽ đi cùng bạn nè, nhớ chăm bé thật tốt nha");
     const view = resolveBeDaView({
       snapshot: defaultSnapshot(),
       missedDays: 0,
@@ -33,6 +35,12 @@ describe("Bé Da intro", () => {
       locale: "vi",
     });
     assert.equal(view.gender, "female");
+  });
+
+  it("is three pages, and an old page id falls back to the first", () => {
+    assert.deepEqual(INTRO_PAGES, ["hello", "care", "home"]);
+    assert.equal(introPageIndex("home"), 2);
+    assert.equal(introPageIndex("lobby"), 0);
   });
 
   it("posts intro_done with the saved gender", () => {
