@@ -9,6 +9,7 @@
 import { ApiError, apiGet, apiPost } from "@/lib/api-client";
 import { bubbleColour } from "@/lib/mascot/game/bubble-colour";
 import { newTreeIdempotencyKey } from "@/lib/mascot/game/room-tree";
+export { shopWearId } from "@/lib/mascot/game/shop-wear";
 import artMap from "@/lib/mascot/game/xu-shop-art.json";
 
 const SHOP = "/api/v1/mascot/shop";
@@ -18,13 +19,6 @@ export const XU_SHOP_QUERY_KEY = ["mascot", "xu-shop"] as const;
 
 /** A set, or any charge at this size, asks before the wallet moves. */
 export const SHOP_CONFIRM_XU = 5000;
-
-const BOY_ART: Record<string, string> = {
-  spa_02: "spa_02_boy",
-  lohoi_01: "lohoi_01_boy",
-  nang_01: "nang_01_boy",
-  ngoctrai_02: "ngoctrai_02_boy",
-};
 
 const DAILY_ART: Record<string, string> = {
   shop_sticker_hoa: "daily_hoa",
@@ -210,11 +204,6 @@ export function xuShortfall(balance: number, charge: number): number {
 
 export function shopAccFilter(id: string): ShopAccFilter {
   return ACC_FILTER[id] ?? "all";
-}
-
-export function shopWearId(itemId: string, gender: "female" | "male" | null | undefined): string {
-  if (gender !== "male") return itemId;
-  return BOY_ART[itemId] ?? itemId;
 }
 
 export function shopArtId(id: string, artId?: string): string {

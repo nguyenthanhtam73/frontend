@@ -31,16 +31,20 @@ const WAVE_WAG = [-6, -2, 5, 1, -4, 3] as const;
 
 export type ArmClip = "idle" | "walk" | "wave";
 
-function sleeveId(outfitSrc: string): string {
-  return mascotAssetPath(outfitSrc).match(/outfit_([a-z0-9_]+)\.svg/)?.[1] ?? "pajamas";
+/** Shop outfits keep their sleeves next to the outfit file, not in /mascot/outfits. */
+function armSrc(arm: "arm_wave_right" | "arm_chin", outfitSrc: string): string {
+  const path = mascotAssetPath(outfitSrc);
+  const id = path.match(/outfit_([a-z0-9_]+)\.svg/)?.[1] ?? "pajamas";
+  const dir = path.includes("/shop/layers/outfits/") ? "/mascot/shop/layers/outfits" : "/mascot/outfits";
+  return mascotAssetUrl(`${dir}/${arm}__${id}.svg`);
 }
 
 export function sleeveArmSrc(outfitSrc: string): string {
-  return mascotAssetUrl(`/mascot/outfits/arm_wave_right__${sleeveId(outfitSrc)}.svg`);
+  return armSrc("arm_wave_right", outfitSrc);
 }
 
 export function chinArmSrc(outfitSrc: string): string {
-  return mascotAssetUrl(`/mascot/outfits/arm_chin__${sleeveId(outfitSrc)}.svg`);
+  return armSrc("arm_chin", outfitSrc);
 }
 
 /** Idle hangs both arms. Walk swings both arms opposite the legs. Wave lifts the right arm. */
