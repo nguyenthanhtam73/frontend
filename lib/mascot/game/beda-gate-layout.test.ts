@@ -17,14 +17,14 @@ describe("Bé Da gate & joystick layout", () => {
     assert.match(css, /\.beda-joystick\[data-active="1"\]/);
   });
 
-  it("stacks the admin intro reset pill below the playing-count door card", () => {
+  it("keeps the playing count and the admin reset in the top HUD, stacked on phones", () => {
     const css = readFileSync(path.join(root, "components/mascot/game/be-da-game.css"), "utf8");
-    const trail = css.match(/(?:^|\n)\.beda-private-bar-trail\s*\{[^}]*\}/)?.[0] ?? "";
-    assert.match(trail, /flex-direction:\s*column/);
-    assert.match(trail, /align-items:\s*flex-end/);
+    const slot = css.match(/(?:^|\n)\.beda-hud-room\s*\{[^}]*\}/)?.[0] ?? "";
+    assert.match(slot, /margin-left:\s*auto/);
+    assert.match(css, /@media \(max-width: 599px\)\s*\{\s*\.beda-hud-room\s*\{[^}]*flex-direction:\s*column/);
     const pill = css.match(/(?:^|\n)\.beda-intro-reset\s*\{[^}]*\}/)?.[0] ?? "";
     assert.match(pill, /position:\s*relative/);
-    assert.equal(/top:\s*calc\(var\(--beda-hud-clearance/.test(pill), false);
+    assert.equal(/\b(bottom|top):/.test(pill), false);
   });
 
   it("lifts the Phòng bạn bè pill row above the nav quest badge", () => {

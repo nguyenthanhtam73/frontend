@@ -60,9 +60,14 @@ export function BeDaIntroReset({ onDone }: { onDone?: () => void }) {
         type="button"
         className="beda-intro-reset"
         data-testid="beda-intro-reset"
+        title={copy.button}
         onClick={() => setOpen(true)}
       >
-        {copy.button}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M4 12a8 8 0 1 0 2.5-5.8" />
+          <path d="M4 4v4h4" />
+        </svg>
+        <span>{copy.button}</span>
       </button>
       {open ? (
         <div

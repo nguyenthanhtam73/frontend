@@ -24,6 +24,7 @@ import { ensureDomMoveDest, paintDomMoveDest } from "@/lib/mascot/game/dom-move-
 import { isWalkingTo, travelEndpoint } from "@/lib/mascot/game/move-destination";
 import {
   blendFeet,
+  BOB_PX,
   createTravel,
   directionFromKeys,
   footPose,
@@ -47,12 +48,15 @@ function cloneGrid(grid: WalkGrid): WalkGrid {
 /**
  * Tap the personal-room floor. The mask is read once. She eases along the
  * route, and arrow keys (no on-screen pad) do the same walk while held.
+ * While `asleep` she stays put instead of wandering off with her eyes shut.
  */
-export function useRoomWalk(enabled: boolean, hold: boolean) {
+export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
   const frameRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const holdRef = useRef(hold);
   holdRef.current = hold;
+  const asleepRef = useRef(asleep);
+  asleepRef.current = asleep;
 
   useEffect(() => {
     if (!enabled) return;
@@ -64,6 +68,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
     let travel: Travel = createTravel(ROOM_SPAWN);
     const held: KeyDirs = { up: false, down: false, left: false, right: false };
     let idleFor = 0;
+    let wandering = false;
     let last = performance.now();
     let raf = 0;
     let timer = 0;
@@ -78,7 +83,8 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       b: { left: number; right: number; top: number; bottom: number },
     ) => a.left < b.right - 4 && a.right > b.left + 4 && a.top < b.bottom - 4 && a.bottom > b.top + 4;
 
-    const placeBubble = (el: HTMLElement) => {
+    let kept: { side: "above" | "below"; dx: number; dy: number } | null = null;
+    const placeBubble = (el: HTMLElement, moving: boolean) => {
       const bubble = el.querySelector<HTMLElement>(".beda-bubble");
       if (!bubble) return;
       const pad = 8;
@@ -100,6 +106,9 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         ...frame.querySelectorAll<HTMLElement>(
           ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-progress-frame, .beda-mirror-sink, .beda-shelf, .beda-sink",
         ),
+        ...(frame.closest(".beda-game") ?? frame).querySelectorAll<HTMLElement>(
+          ".beda-quest, .beda-hud > *, .beda-door, .beda-intro-reset",
+        ),
       ].map((item) => item.getBoundingClientRect());
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
       const label = el.querySelector(".beda-pretty")?.getBoundingClientRect() ?? null;
@@ -120,6 +129,15 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         (label != null && overlaps(rect, label));
       const hitsJournal = (rect: { left: number; right: number; top: number; bottom: number }) =>
         journalBox != null && overlaps(rect, journalBox);
+      // While she walks, stay where the bubble already is if that is still clear.
+      if (moving && kept && kept.side === bubbleSide) {
+        const rect = shifted(kept.dx, kept.dy);
+        if (onScreen(rect) && !hitsFurniture(rect) && !hitsJournal(rect)) {
+          place(bubbleSide, kept.dx);
+          el.style.setProperty("--bubble-y", `${kept.dy}px`);
+          return;
+        }
+      }
       const wide = frameBox.width >= 700;
       const dySteps = wide ? [0, -48, -96, -140, 72, 120, -168, 200] : [0, -36, -72, 64, 108, -108, 148];
       const dxSteps = wide
@@ -164,6 +182,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         el.style.setProperty("--bubble-y", `${dy - 24}px`);
         return;
       }
+      kept = { side: bubbleSide, dx, dy };
       place(bubbleSide, dx);
       el.style.setProperty("--bubble-y", `${dy}px`);
     };
@@ -172,7 +191,13 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
     const placeCaption = (el: HTMLElement, moving: boolean, rawDt: number) => {
       if (moving) stillFor = 0;
       else stillFor += rawDt;
-      el.dataset.caption = !moving && stillFor > 1 ? "in" : "out";
+      // The one-time floor hint sits where the caption lands on short screens.
+      const hint = (frame.closest(".beda-game") ?? frame)
+        .querySelector(".beda-floor-hint")
+        ?.getBoundingClientRect();
+      const label = el.querySelector(".beda-pretty")?.getBoundingClientRect();
+      const covered = hint != null && label != null && overlaps(label, hint);
+      el.dataset.caption = !moving && stillFor > 1 && !covered ? "in" : "out";
     };
 
     const placeDepth = (el: HTMLElement) => {
@@ -205,7 +230,8 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
     let shownPose: FootPose = footPose(0, false, false, null, 1);
     let settle = 1;
     const syncMoveDest = (nextTravel: Travel, replay?: boolean) => {
-      const target = isWalkingTo(nextTravel) ? travelEndpoint(nextTravel) : null;
+      // The floor marker answers a tap. An idle stroll has no target ring.
+      const target = !wandering && isWalkingTo(nextTravel) ? travelEndpoint(nextTravel) : null;
       if (replay) rippleKey += 1;
       paintDomMoveDest(moveDest, target, {
         reduced,
@@ -242,13 +268,20 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       el.style.setProperty("--ra", `${right.degrees.toFixed(2)}deg`);
       el.style.setProperty("--ry-foot", `${right.y.toFixed(2)}px`);
       el.style.setProperty("--arm", `${pose.arm.toFixed(2)}deg`);
+      // Footfall squashes the body a little and spreads the shadow; mid-step stretches.
+      const gait = reduced ? 0 : moving ? 1 : 1 - settle;
+      const lift = Math.min(1, Math.abs(pose.bob) / BOB_PX);
+      const stretch = (lift - 0.5) * gait;
+      el.style.setProperty("--sx", (1 - stretch * 0.024).toFixed(4));
+      el.style.setProperty("--sy", (1 + stretch * 0.036).toFixed(4));
+      el.style.setProperty("--shadow", (1 - stretch * 0.3).toFixed(3));
       el.style.setProperty("--face-x", travel.face.toFixed(3));
       el.style.zIndex = String(roomSortIndex(travel.y));
       el.dataset.nx = travel.x.toFixed(4);
       el.dataset.ny = travel.y.toFixed(4);
       el.dataset.stepping = moving || settle < 1 ? "1" : "0";
       el.dataset.face = travel.faceTo < 0 ? "left" : "right";
-      placeBubble(el);
+      placeBubble(el, moving);
       placeCaption(el, moving, rawDt);
       placeDepth(el);
       syncMoveDest(travel);
@@ -258,6 +291,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       if (!grid || holdRef.current) return;
       applySeal();
       travel = queueTap(travel, grid, { x, y });
+      wandering = false;
       syncMoveDest(travel, true);
       idleFor = 0;
       kick();
@@ -281,10 +315,13 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
         const going = Boolean(dir) || Boolean(travel.goal) || travel.speed > 0;
         if (!going) {
           idleFor += dt;
-          if (!reduced && idleFor > WANDER_AFTER_S) {
+          if (!reduced && !asleepRef.current && idleFor > WANDER_AFTER_S) {
             idleFor = 0;
             const goal = roomWanderGoal(grid, travel);
-            if (goal) travel = queueTap(travel, grid, goal);
+            if (goal) {
+              travel = queueTap(travel, grid, goal);
+              wandering = true;
+            }
           }
         } else {
           idleFor = 0;
@@ -345,6 +382,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean) {
       const dir = keyDir(event.key);
       if (!dir) return;
       held[dir] = true;
+      wandering = false;
       event.preventDefault();
       idleFor = 0;
       kick();
