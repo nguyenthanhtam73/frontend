@@ -6075,10 +6075,10 @@ html.dark .beda-spa-room-bg {
   justify-content: center;
   gap: 16px;
   padding: 24px;
-  background: #f6d5e6 url("/mascot/rooms/spa-room-landscape.webp?v=6&h=cd2b64e658") center / cover no-repeat;
+  background: #f6d5e6 url("/mascot/rooms/spa-room-landscape.webp?v=7&h=cd2b64e658") center / cover no-repeat;
   background-image: image-set(
-    url("/mascot/rooms/spa-room-landscape.webp?v=6&h=cd2b64e658") 1x,
-    url("/mascot/rooms/spa-room-landscape@2x.webp?v=6&h=8295fddc4c") 2x
+    url("/mascot/rooms/spa-room-landscape.webp?v=7&h=cd2b64e658") 1x,
+    url("/mascot/rooms/spa-room-landscape@2x.webp?v=7&h=8295fddc4c") 2x
   );
   text-align: center;
 }
@@ -6192,10 +6192,10 @@ html.dark .beda-room-entry {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background-image: url("/mascot/rooms/spa-room-landscape.webp?v=6&h=cd2b64e658");
+  background-image: url("/mascot/rooms/spa-room-landscape.webp?v=7&h=cd2b64e658");
   background-image: image-set(
-    url("/mascot/rooms/spa-room-landscape.webp?v=6&h=cd2b64e658") 1x,
-    url("/mascot/rooms/spa-room-landscape@2x.webp?v=6&h=8295fddc4c") 2x
+    url("/mascot/rooms/spa-room-landscape.webp?v=7&h=cd2b64e658") 1x,
+    url("/mascot/rooms/spa-room-landscape@2x.webp?v=7&h=8295fddc4c") 2x
   );
   background-repeat: no-repeat;
   /* The view is always 1600×1000, so this never stretches the art. */
@@ -6610,7 +6610,7 @@ html.dark .beda-spa-shadow {
   z-index: 3;
   inset: 0;
   pointer-events: none;
-  background: url("/mascot/props/cucumber_cheeks.svg?v=6&h=cac8ba93e0") center / 100% 100% no-repeat;
+  background: url("/mascot/props/cucumber_cheeks.svg?v=7&h=cac8ba93e0") center / 100% 100% no-repeat;
 }
 
 .beda-spa .beda-tag {

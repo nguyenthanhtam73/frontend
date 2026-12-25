@@ -285,16 +285,42 @@ function maleArmSrc(src: string): string {
   );
 }
 
+const BACK_BODY = "/mascot/body/body_back.svg";
+/** Complete back view: short hair, blue pajamas, shorts, and slippers in one file. */
+const MALE_BACK_BODY = "/mascot/body/body_back_boy.svg";
+
+/**
+ * Layers drawn for the front. From behind, the Nam body already has the hair
+ * and top, and these would put a collar, sleeves, or glasses on his back.
+ */
+const FRONT_ONLY = new Set([
+  "outfit",
+  "hair",
+  "arms",
+  "gift-top",
+  "gift-sleeve",
+  "gift-bracelet",
+  "gift-glasses",
+  "gift-cheek",
+]);
+
 /**
  * Nam uses the drawn boy hair, the blue pajamas, and the boy versions of
  * váy hoa, áo len, and áo dài (clothes and sleeve layers). Hoodie, yếm, and
  * áo thử stay shared. Headbands and clips stay off. Faces are chosen in
- * `facePartSrc`. Dirty level 1 uses the Nam plate.
+ * `facePartSrc`. Dirty level 1 uses the Nam plate. The back view swaps in
+ * his own body and drops `FRONT_ONLY`.
  */
 export function applyMaleArt(layers: StackLayer[]): StackLayer[] {
+  const back = layers.some((layer) => layer.src === BACK_BODY);
   const out: StackLayer[] = [];
   for (const layer of layers) {
     if (layer.slot.startsWith("accessory") || layer.src.includes("/accessory/")) continue;
+    if (back && FRONT_ONLY.has(layer.slot)) continue;
+    if (layer.src === BACK_BODY) {
+      out.push({ ...layer, src: MALE_BACK_BODY });
+      continue;
+    }
     if (layer.slot === "hair") {
       out.push({ ...layer, src: MALE_HAIR });
       continue;
