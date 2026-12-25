@@ -217,6 +217,56 @@ export function blendFeet(from: FootPose, t: number): FootPose {
   };
 }
 
+/** What one frame of the stride draws. Lengths are CSS pixels, angles are degrees. */
+export type GaitFrame = {
+  bob: number;
+  la: number;
+  ly: number;
+  ra: number;
+  ry: number;
+  arm: number;
+  sx: number;
+  sy: number;
+  shadow: number;
+};
+
+/**
+ * `amount` is 1 while walking and eases to 0 as she settles. `bobPeak` is the
+ * bob of a full footfall in the same pixels as `pose`.
+ */
+export function gaitFrame(pose: FootPose, amount: number, figureWidth: number, bobPeak = BOB_PX): GaitFrame {
+  const legPx = legLengthPx(figureWidth);
+  const left = legSwing(pose.lx, pose.ly, legPx);
+  const right = legSwing(pose.rx, pose.ry, legPx);
+  // Footfall squashes the body a little and spreads the shadow; mid-step stretches.
+  const lift = Math.min(1, Math.abs(pose.bob) / bobPeak);
+  const stretch = (lift - 0.5) * amount;
+  return {
+    bob: pose.bob,
+    la: left.degrees,
+    ly: left.y,
+    ra: right.degrees,
+    ry: right.y,
+    arm: pose.arm,
+    sx: 1 - stretch * 0.024,
+    sy: 1 + stretch * 0.036,
+    shadow: 1 - stretch * 0.3,
+  };
+}
+
+/** The CSS variables the `.beda-stride` layers read. */
+export function setGaitVars(style: Pick<CSSStyleDeclaration, "setProperty">, frame: GaitFrame): void {
+  style.setProperty("--bob", `${frame.bob.toFixed(2)}px`);
+  style.setProperty("--la", `${frame.la.toFixed(2)}deg`);
+  style.setProperty("--ly", `${frame.ly.toFixed(2)}px`);
+  style.setProperty("--ra", `${frame.ra.toFixed(2)}deg`);
+  style.setProperty("--ry-foot", `${frame.ry.toFixed(2)}px`);
+  style.setProperty("--arm", `${frame.arm.toFixed(2)}deg`);
+  style.setProperty("--sx", frame.sx.toFixed(4));
+  style.setProperty("--sy", frame.sy.toFixed(4));
+  style.setProperty("--shadow", frame.shadow.toFixed(3));
+}
+
 function approach(current: number, target: number, dt: number, rate: number): number {
   const k = 1 - Math.exp(-rate * dt);
   return current + (target - current) * k;

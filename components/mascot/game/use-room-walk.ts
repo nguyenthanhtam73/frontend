@@ -24,15 +24,14 @@ import { ensureDomMoveDest, paintDomMoveDest } from "@/lib/mascot/game/dom-move-
 import { isWalkingTo, travelEndpoint } from "@/lib/mascot/game/move-destination";
 import {
   blendFeet,
-  BOB_PX,
   createTravel,
   directionFromKeys,
   footPose,
+  gaitFrame,
   GAIT_SETTLE_S,
-  legLengthPx,
-  legSwing,
   queueTap,
   roomCruise,
+  setGaitVars,
   stepTravel,
   type FootPose,
   type KeyDirs,
@@ -257,24 +256,10 @@ export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
         pose = blendFeet(shownPose, k);
       }
       const stride = el.querySelector<HTMLElement>(".beda-stride");
-      const legPx = legLengthPx(stride?.clientWidth || el.clientWidth || 180);
-      const left = legSwing(pose.lx, pose.ly, legPx);
-      const right = legSwing(pose.rx, pose.ry, legPx);
       el.style.setProperty("--rx", travel.x.toFixed(4));
       el.style.setProperty("--ry", travel.y.toFixed(4));
-      el.style.setProperty("--bob", `${pose.bob.toFixed(2)}px`);
-      el.style.setProperty("--la", `${left.degrees.toFixed(2)}deg`);
-      el.style.setProperty("--ly", `${left.y.toFixed(2)}px`);
-      el.style.setProperty("--ra", `${right.degrees.toFixed(2)}deg`);
-      el.style.setProperty("--ry-foot", `${right.y.toFixed(2)}px`);
-      el.style.setProperty("--arm", `${pose.arm.toFixed(2)}deg`);
-      // Footfall squashes the body a little and spreads the shadow; mid-step stretches.
       const gait = reduced ? 0 : moving ? 1 : 1 - settle;
-      const lift = Math.min(1, Math.abs(pose.bob) / BOB_PX);
-      const stretch = (lift - 0.5) * gait;
-      el.style.setProperty("--sx", (1 - stretch * 0.024).toFixed(4));
-      el.style.setProperty("--sy", (1 + stretch * 0.036).toFixed(4));
-      el.style.setProperty("--shadow", (1 - stretch * 0.3).toFixed(3));
+      setGaitVars(el.style, gaitFrame(pose, gait, stride?.clientWidth || el.clientWidth || 180));
       el.style.setProperty("--face-x", travel.face.toFixed(3));
       el.style.zIndex = String(roomSortIndex(travel.y));
       el.dataset.nx = travel.x.toFixed(4);
