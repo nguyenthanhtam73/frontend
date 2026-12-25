@@ -5,7 +5,7 @@ import {
   type MascotItemLayer,
 } from "@/lib/mascot/catalog";
 import type { GameDress, GamePose } from "@/lib/mascot/game/look";
-import { giftDraws, type GiftWearHints } from "@/lib/mascot/game/gift-wear";
+import { giftDraws, giftFileId, type GiftWearHints } from "@/lib/mascot/game/gift-wear";
 import { isGameClip, isGameHair, isGameOutfit } from "@/lib/mascot/game/look";
 import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
 import { accessoryUnlocked } from "@/lib/mascot/glow";
@@ -232,8 +232,25 @@ export function mascotStack(
 
   const dressed = options.dress ? applyGameDress(layers, options.dress) : layers;
   const gifted = applyGiftWear(dressed, view.loadout, options.dress?.pose ?? null);
-  const gendered = view.gender === "male" ? applyMaleArt(gifted) : gifted;
+  const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
+  const gendered = view.gender === "male" ? applyMaleArt(posed) : posed;
   return gendered.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
+}
+
+/**
+ * Folded sleeves over the chest, in the colour of the top being worn. They
+ * replace every other arm layer, including the gift chin rest and bracelet.
+ */
+function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): StackLayer[] {
+  const next = layers.filter(
+    (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",
+  );
+  const src = giftTop
+    ? `/mascot/gift/top/arms_crossed__${giftFileId(giftTop)}.svg`
+    : "/mascot/outfits/arms_crossed__pajamas.svg";
+  const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
+  next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
+  return next;
 }
 
 const MALE_HAIR = "/mascot/hair/hair_boy_short.svg";
