@@ -1,5 +1,7 @@
 import type { WardrobeProductInsight } from "@/lib/cabinet/product-insight";
 
+export type WardrobeUsageTime = "morning" | "evening" | "both";
+
 /** GET /api/v1/wardrobe — `data` envelope. */
 export type WardrobeProductDTO = {
   id: string;
@@ -9,6 +11,12 @@ export type WardrobeProductDTO = {
   category?: string;
   notes?: string;
   opened_at?: string;
+  /** Period after opening, 1..60 months. */
+  pao_months?: number;
+  /** YYYY-MM-DD printed on the package. */
+  expires_at?: string;
+  usage_time?: WardrobeUsageTime;
+  usage_tip?: string;
   created_at: string;
   updated_at: string;
   /** Omitted until insight has been generated. Cleared when name, brand, category, or notes change. */
@@ -27,6 +35,10 @@ export type CreateWardrobeProductInput = {
   category?: string;
   notes?: string;
   opened_at?: string;
+  pao_months?: number;
+  expires_at?: string;
+  usage_time?: WardrobeUsageTime;
+  usage_tip?: string;
 };
 
 export type UpdateWardrobeProductInput = {
@@ -36,6 +48,14 @@ export type UpdateWardrobeProductInput = {
   notes?: string;
   /** YYYY-MM-DD; empty string clears the opened date. */
   opened_at?: string;
+  /** 0 clears. */
+  pao_months?: number;
+  /** YYYY-MM-DD; empty string clears. */
+  expires_at?: string;
+  /** Empty string clears. */
+  usage_time?: WardrobeUsageTime | "";
+  /** Empty string clears. */
+  usage_tip?: string;
 };
 
 /** Free shelf create cap — must match backend usage.FreeWardrobeProductLimit. */
