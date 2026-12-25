@@ -79,6 +79,7 @@ export function BeDaSheet() {
             <section key={row.id} className="border-b border-border px-3 py-3" data-sheet-mood={row.id}>
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 {row.id}
+                {row.missedDays > 0 ? ` · day ${row.missedDays}` : ""}
               </p>
               <BeDaStage view={row.view} line={line} locale={locale} />
             </section>

@@ -783,7 +783,7 @@ function homeForMissed(missed: number) {
 
 describe("game room view", () => {
   it("shows a neglected Bé Da as sleepy with zzz, and leaves the home stack alone", () => {
-    for (const missed of [4, 10, 15, 18, 21, 40]) {
+    for (const missed of [3, 4, 6, 8, 10, 12, 13, 14, 40]) {
       const home = homeForMissed(missed);
       const srcs = mascotStack(gameRoomView(home), { locale: "vi" })
         .map((layer) => layer.src)
@@ -793,7 +793,7 @@ describe("game room view", () => {
       assert.match(srcs, /\/mascot\/props\/zzz\.svg/, String(missed));
       assert.match(srcs, /\/mascot\/body\/body_chibi\.svg/, String(missed));
     }
-    const homeDoor = mascotStack(homeForMissed(21), { locale: "vi" })
+    const homeDoor = mascotStack(homeForMissed(14), { locale: "vi" })
       .map((layer) => layer.src)
       .join(" ");
     assert.match(homeDoor, /\/mascot\/props\/door\.svg/);
