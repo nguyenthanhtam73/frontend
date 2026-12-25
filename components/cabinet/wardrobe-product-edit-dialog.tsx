@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { CabinetShelfFields } from "@/components/cabinet/cabinet-shelf-fields";
 import {
   WardrobeCategorySelect,
   WardrobeField,
@@ -20,7 +21,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { clampOpenedDate, vietnamDateKey } from "@/lib/cabinet/local-date";
+import { vietnamDateKey } from "@/lib/cabinet/local-date";
+import {
+  buildUpdateProductBody,
+  draftFromProduct,
+  emptyProductDraft,
+  validateProductDraft,
+  type ProductDraft,
+} from "@/lib/cabinet/product-form";
 import type { WardrobeProductDTO } from "@/lib/types/wardrobe";
 
 export function WardrobeProductEditDialog({
@@ -35,21 +43,14 @@ export function WardrobeProductEditDialog({
   const t = useTranslations("cabinet");
   const { updateProduct, isUpdating } = useWardrobe();
   const toast = useToast();
-  const [name, setName] = useState("");
-  const [brand, setBrand] = useState("");
-  const [category, setCategory] = useState("");
-  const [openedAt, setOpenedAt] = useState("");
-  const [notes, setNotes] = useState("");
+  const [draft, setDraft] = useState<ProductDraft>(emptyProductDraft);
+  const patchDraft = (patch: Partial<ProductDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const [formError, setFormError] = useState<string | null>(null);
   const openedDateMax = vietnamDateKey();
 
   useEffect(() => {
     if (!product || !open) return;
-    setName(product.name ?? "");
-    setBrand(product.brand ?? "");
-    setCategory(product.category ?? "");
-    setOpenedAt(product.opened_at ?? "");
-    setNotes(product.notes ?? "");
+    setDraft(draftFromProduct(product));
     setFormError(null);
   }, [product, open]);
 
@@ -57,19 +58,13 @@ export function WardrobeProductEditDialog({
     e.preventDefault();
     if (!product) return;
     setFormError(null);
-    if (!name.trim()) {
-      setFormError(t("nameRequired"));
+    const invalid = validateProductDraft(draft);
+    if (invalid) {
+      setFormError(invalid === "nameRequired" ? t("nameRequired") : t(`shelf.errors.${invalid}`));
       return;
     }
     try {
-      await updateProduct(product.id, {
-        name: name.trim(),
-        brand: brand.trim() || undefined,
-        category: category || undefined,
-        // Always send opened_at so clearing the date reaches the API.
-        opened_at: openedAt.trim(),
-        notes: notes.trim() || undefined,
-      });
+      await updateProduct(product.id, buildUpdateProductBody(draft));
       toast.success(t("editSuccess"));
       onOpenChange(false);
     } catch (err) {
@@ -87,7 +82,7 @@ export function WardrobeProductEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="cab-theme max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-3xl">
         <DialogHeader>
           <DialogTitle>{t("editTitle")}</DialogTitle>
           <DialogDescription>{t("editSub")}</DialogDescription>
@@ -99,8 +94,8 @@ export function WardrobeProductEditDialog({
             <input
               id="wardrobe-edit-name"
               className={wardrobeInputClass}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={draft.name}
+              onChange={(e) => patchDraft({ name: e.target.value })}
               placeholder={t("placeholderName")}
               autoComplete="off"
             />
@@ -110,8 +105,8 @@ export function WardrobeProductEditDialog({
             <input
               id="wardrobe-edit-brand"
               className={wardrobeInputClass}
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
+              value={draft.brand}
+              onChange={(e) => patchDraft({ brand: e.target.value })}
               placeholder={t("placeholderBrandOptional")}
               autoComplete="off"
             />
@@ -120,29 +115,25 @@ export function WardrobeProductEditDialog({
           <WardrobeField label={t("fieldCategory")} htmlFor="wardrobe-edit-category">
             <WardrobeCategorySelect
               id="wardrobe-edit-category"
-              value={category}
-              onChange={setCategory}
+              value={draft.category}
+              onChange={(category) => patchDraft({ category })}
             />
           </WardrobeField>
 
-          <WardrobeField label={t("fieldOpenedAt")} htmlFor="wardrobe-edit-opened">
-            <input
-              id="wardrobe-edit-opened"
-              type="date"
-              className={wardrobeInputClass}
-              max={openedDateMax}
-              value={openedAt}
-              onChange={(e) => setOpenedAt(clampOpenedDate(e.target.value, openedDateMax))}
-            />
-          </WardrobeField>
+          <CabinetShelfFields
+            idPrefix="wardrobe-edit"
+            draft={draft}
+            onChange={patchDraft}
+            today={openedDateMax}
+          />
 
           <WardrobeField label={t("fieldNotes")} htmlFor="wardrobe-edit-notes">
             <textarea
               id="wardrobe-edit-notes"
               className={`${wardrobeInputClass} min-h-[5rem] resize-y`}
               rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              value={draft.notes}
+              onChange={(e) => patchDraft({ notes: e.target.value })}
               placeholder={t("placeholderNotes")}
             />
           </WardrobeField>

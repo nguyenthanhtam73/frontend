@@ -1,25 +1,32 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { categoryLabelFor } from "@/components/cabinet/wardrobe-product-fields";
+import { CabinetProductCard } from "@/components/cabinet/cabinet-product-card";
+import { CabinetShelfFields } from "@/components/cabinet/cabinet-shelf-fields";
+import { CabinetShelfToolbar } from "@/components/cabinet/cabinet-shelf-toolbar";
+import { CosmeticIcon } from "@/components/cabinet/cosmetic-icon";
+import { SavedProductInsight } from "@/components/cabinet/product-insight-card";
+import { WardrobeCategorySelect, WardrobeField } from "@/components/cabinet/wardrobe-product-fields";
 import { BedaCabinetListSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
-import { GameIcon } from "@/components/mascot/game/icons";
-import { bedaSheetAwaitingFirstPayload } from "@/lib/mascot/game/beda-sheet-cache";
-import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
-import { useWardrobeQuery } from "@/lib/hooks/use-wardrobe";
-import {
-  buildCreateWardrobeBody,
-  emptyBedaCabinetAddDraft,
-  shouldShowCabinetListAfterLoad,
-  validateBedaCabinetAddDraft,
-  type BedaCabinetAddDraft,
-} from "@/lib/mascot/game/beda-cabinet";
-import type { WardrobeProductDTO } from "@/lib/types/wardrobe";
 import { Link } from "@/i18n/navigation";
-
-import { WardrobeCategorySelect, WardrobeField, wardrobeInputClass } from "@/components/cabinet/wardrobe-product-fields";
+import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
+import { vietnamDateKey } from "@/lib/cabinet/local-date";
+import {
+  buildCreateProductBody,
+  buildUpdateProductBody,
+  draftFromProduct,
+  emptyProductDraft,
+  validateProductDraft,
+  type ProductDraft,
+} from "@/lib/cabinet/product-form";
+import { filterShelf, summarizeShelf, type ShelfFilter } from "@/lib/cabinet/usage-guide";
+import { useWardrobeQuery } from "@/lib/hooks/use-wardrobe";
+import { shouldShowCabinetListAfterLoad } from "@/lib/mascot/game/beda-cabinet";
+import { bedaSheetAwaitingFirstPayload } from "@/lib/mascot/game/beda-sheet-cache";
+import type { WardrobeProductDTO } from "@/lib/types/wardrobe";
 
 export type BedaCabinetDevPreview =
   | { mode: "list"; products: WardrobeProductDTO[] }
@@ -39,15 +46,17 @@ export function BeDaCabinetSheet({
   const t = useTranslations("mascot");
   const tc = useTranslations("cabinet");
   const wardrobe = useWardrobeQuery();
-  const [view, setView] = useState<"list" | "add">(() =>
+  const [view, setView] = useState<"list" | "add" | "edit">(() =>
     devPreview?.mode === "add" ? "add" : "list",
   );
-  const [addDraft, setAddDraft] = useState<BedaCabinetAddDraft>(() => emptyBedaCabinetAddDraft());
-  const [addError, setAddError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ProductDraft>(emptyProductDraft);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<ShelfFilter>("all");
+  const [formError, setFormError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
-  const [addBusy, setAddBusy] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
 
   const useLive = !devPreview;
   const hasAuth = useLive ? wardrobe.hasAuth : true;
@@ -67,9 +76,11 @@ export function BeDaCabinetSheet({
   useEffect(() => {
     if (!open) return;
     setView(devPreview?.mode === "add" ? "add" : "list");
+    setFilter("all");
     if (!devPreview) {
-      setAddDraft(emptyBedaCabinetAddDraft());
-      setAddError(null);
+      setDraft(emptyProductDraft());
+      setEditId(null);
+      setFormError(null);
       setDeleteError(null);
       setPendingDeleteId(null);
     }
@@ -84,32 +95,54 @@ export function BeDaCabinetSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const validation = validateBedaCabinetAddDraft(addDraft);
+  const today = vietnamDateKey();
+  const canSubmit = !!draft.name.trim();
+  const visible = filterShelf(products, filter, today);
 
-  async function submitAdd() {
-    if (!validation.ok) {
-      setAddError(tc("nameRequired"));
+  function openForm(product: WardrobeProductDTO | null) {
+    setDraft(product ? draftFromProduct(product) : emptyProductDraft());
+    setEditId(product?.id ?? null);
+    setFormError(null);
+    setPendingDeleteId(null);
+    setView(product ? "edit" : "add");
+  }
+
+  function closeForm() {
+    setFormError(null);
+    setEditId(null);
+    setDraft(emptyProductDraft());
+    setView("list");
+  }
+
+  async function submitForm() {
+    const invalid = validateProductDraft(draft);
+    if (invalid) {
+      setFormError(invalid === "nameRequired" ? tc("nameRequired") : tc(`shelf.errors.${invalid}`));
       return;
     }
     if (devPreview) return;
-    setAddBusy(true);
-    setAddError(null);
+    setSaveBusy(true);
+    setFormError(null);
     try {
-      await wardrobe.createProduct(buildCreateWardrobeBody(addDraft));
-      setAddDraft(emptyBedaCabinetAddDraft());
-      setView("list");
+      if (editId) {
+        await wardrobe.updateProduct(editId, buildUpdateProductBody(draft));
+      } else {
+        await wardrobe.createProduct(buildCreateProductBody(draft));
+      }
+      setFilter("all");
+      closeForm();
     } catch (err) {
       if (err instanceof Error && err.message === "auth") {
-        setAddError(tc("needAuth"));
+        setFormError(tc("needAuth"));
         return;
       }
       if (err instanceof Error && (err.message === "premium_required" || err.message === "quota_exceeded")) {
-        setAddError(tc("addError"));
+        setFormError(tc("premiumWardrobeBody"));
         return;
       }
-      setAddError(tc("addError"));
+      setFormError(tc(editId ? "editError" : "addError"));
     } finally {
-      setAddBusy(false);
+      setSaveBusy(false);
     }
   }
 
@@ -133,10 +166,11 @@ export function BeDaCabinetSheet({
 
   if (!open) return null;
 
+  const formView = view !== "list";
   const sheetView = loadError
     ? "error"
-    : view === "add"
-      ? "add"
+    : formView
+      ? view
       : awaitingPayload
         ? "loading"
         : products.length === 0 && showList
@@ -146,7 +180,7 @@ export function BeDaCabinetSheet({
   return (
     <div className="beda-cabinet-overlay" data-testid="beda-cabinet-overlay" onClick={onClose}>
       <div
-        className="beda-card beda-sheet beda-cabinet-sheet"
+        className="beda-card beda-sheet beda-cabinet-sheet cab-theme"
         role="dialog"
         aria-modal="true"
         aria-label={t("game.cabinetTitle")}
@@ -158,8 +192,8 @@ export function BeDaCabinetSheet({
         <div className="beda-cabinet-sheet-top">
           <div className="beda-sheet-head">
             <h2>
-              <GameIcon name="wardrobe" className="beda-ico-sm" />
-              {t("game.cabinetTitle")}
+              <CosmeticIcon kind="serum" className="beda-cabinet-title-ico" />
+              {view === "edit" ? tc("editTitle") : t("game.cabinetTitle")}
             </h2>
             <button
               type="button"
@@ -175,10 +209,10 @@ export function BeDaCabinetSheet({
           </div>
         </div>
 
-        <div className="beda-cabinet-sheet-body">
+        <div className="beda-cabinet-sheet-body" key={sheetView}>
           {!hasAuth ? (
             <div className="beda-cabinet-guest" data-testid="beda-cabinet-guest">
-              <p className="beda-cabinet-lead">{tc("guestTitle")}</p>
+              <p className="beda-cabinet-lead">{tc("shelf.guestTitle")}</p>
               <p className="beda-cabinet-muted">{tc("guestBody")}</p>
               <Link
                 href={buildAuthHrefWithNext("/login", "/goc-binh-yen/game")}
@@ -194,38 +228,103 @@ export function BeDaCabinetSheet({
             <div className="beda-cabinet-error" data-testid="beda-cabinet-load-error">
               <p>{t("game.cabinetLoadError")}</p>
             </div>
-          ) : view === "add" ? (
-            <CabinetAddForm
-              draft={addDraft}
-              addError={addError}
+          ) : formView ? (
+            <CabinetSheetForm
+              mode={view === "edit" ? "edit" : "add"}
+              draft={draft}
+              error={formError}
+              today={today}
               tc={tc}
-              onChange={setAddDraft}
+              onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
             />
           ) : products.length === 0 ? (
-            <div className="beda-cabinet-empty" data-testid="beda-cabinet-empty">
-              <p className="beda-cabinet-lead">{tc("emptyTitle")}</p>
-              <p className="beda-cabinet-muted">{tc("emptyBodyMobile")}</p>
+            <div className="cab-empty" data-testid="beda-cabinet-empty">
+              <div className="cab-empty-art">
+                <CosmeticIcon kind="cleanser" />
+                <CosmeticIcon kind="serum" />
+                <CosmeticIcon kind="moisturizer" />
+              </div>
+              <p className="beda-cabinet-lead">{tc("shelf.emptyTitle")}</p>
+              <p className="beda-cabinet-muted">{tc("shelf.emptyBody")}</p>
             </div>
           ) : (
-            <ul className="beda-cabinet-list" data-testid="beda-cabinet-list">
+            <div className="beda-cabinet-shelf">
+              <CabinetShelfToolbar summary={summarizeShelf(products, today)} filter={filter} onChange={setFilter} />
               {deleteError ? (
-                <li className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-delete-error">
+                <p className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-delete-error">
                   {deleteError}
-                </li>
+                </p>
               ) : null}
-              {products.map((product) => (
-                <CabinetProductRow
-                  key={product.id}
-                  product={product}
-                  tc={tc}
-                  pendingDelete={pendingDeleteId === product.id}
-                  deleteBusy={deleteBusyId === product.id}
-                  onAskDelete={() => setPendingDeleteId(product.id)}
-                  onCancelDelete={() => setPendingDeleteId(null)}
-                  onConfirmDelete={() => void confirmDelete(product)}
-                />
-              ))}
-            </ul>
+              {visible.length === 0 && filter !== "all" ? (
+                <p className="cab-empty beda-cabinet-muted" data-testid="beda-cabinet-filter-empty">
+                  {tc(`shelf.filterEmpty.${filter}`)}
+                </p>
+              ) : (
+                <ul className="cab-list" data-testid="beda-cabinet-list">
+                  {visible.map((product) => (
+                    <CabinetProductCard
+                      key={product.id}
+                      testId="beda-cabinet-row"
+                      product={product}
+                      today={today}
+                      onSetShelfLife={devPreview ? undefined : () => openForm(product)}
+                      insight={<SavedProductInsight product={product} />}
+                      actions={
+                        pendingDeleteId === product.id ? (
+                          <div className="beda-cabinet-delete-confirm" data-testid="beda-cabinet-delete-confirm">
+                            <p>{tc("shelf.deleteConfirm")}</p>
+                            <div className="beda-cabinet-delete-actions">
+                              <button
+                                type="button"
+                                className="beda-cabinet-secondary"
+                                disabled={deleteBusyId === product.id}
+                                onClick={() => setPendingDeleteId(null)}
+                              >
+                                {tc("cancel")}
+                              </button>
+                              <button
+                                type="button"
+                                className="beda-cabinet-danger"
+                                data-testid="beda-cabinet-delete-confirm-btn"
+                                disabled={deleteBusyId === product.id}
+                                onClick={() => void confirmDelete(product)}
+                              >
+                                {deleteBusyId === product.id ? tc("deleting") : tc("deleteConfirmCta")}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="cab-action"
+                              data-testid="beda-cabinet-edit"
+                              aria-label={tc("editAria", { name: product.name })}
+                              onClick={() => openForm(product)}
+                            >
+                              <Pencil aria-hidden />
+                              {tc("editCta")}
+                            </button>
+                            <button
+                              type="button"
+                              className="cab-action"
+                              data-tone="danger"
+                              data-testid="beda-cabinet-delete"
+                              disabled={deleteBusyId === product.id}
+                              aria-label={tc("deleteAria", { name: product.name })}
+                              onClick={() => setPendingDeleteId(product.id)}
+                            >
+                              <Trash2 aria-hidden />
+                              {tc("deleteCta")}
+                            </button>
+                          </>
+                        )
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
 
@@ -239,16 +338,13 @@ export function BeDaCabinetSheet({
             >
               {t("game.tryAgain")}
             </button>
-          ) : view === "add" ? (
+          ) : formView ? (
             <div className="beda-cabinet-foot-row">
               <button
                 type="button"
                 className="beda-cabinet-secondary"
                 data-testid="beda-cabinet-add-cancel"
-                onClick={() => {
-                  setAddError(null);
-                  setView("list");
-                }}
+                onClick={closeForm}
               >
                 {tc("cancel")}
               </button>
@@ -256,10 +352,10 @@ export function BeDaCabinetSheet({
                 type="button"
                 className="beda-cabinet-primary"
                 data-testid="beda-cabinet-add-submit"
-                disabled={!validation.ok || addBusy || !!devPreview}
-                onClick={() => void submitAdd()}
+                disabled={!canSubmit || saveBusy || !!devPreview}
+                onClick={() => void submitForm()}
               >
-                {addBusy ? tc("adding") : tc("addCta")}
+                {saveBusy ? tc("adding") : tc(view === "edit" ? "saveCta" : "addCta")}
               </button>
             </div>
           ) : (
@@ -268,10 +364,7 @@ export function BeDaCabinetSheet({
               className="beda-cabinet-primary"
               data-testid="beda-cabinet-add-open"
               disabled={!!devPreview}
-              onClick={() => {
-                setAddError(null);
-                setView("add");
-              }}
+              onClick={() => openForm(null)}
             >
               {tc("addTitle")}
             </button>
@@ -282,31 +375,35 @@ export function BeDaCabinetSheet({
   );
 }
 
-function CabinetAddForm({
+function CabinetSheetForm({
+  mode,
   draft,
-  addError,
+  error,
+  today,
   tc,
   onChange,
 }: {
-  draft: BedaCabinetAddDraft;
-  addError: string | null;
+  mode: "add" | "edit";
+  draft: ProductDraft;
+  error: string | null;
+  today: string;
   tc: ReturnType<typeof useTranslations<"cabinet">>;
-  onChange: (next: BedaCabinetAddDraft) => void;
+  onChange: (patch: Partial<ProductDraft>) => void;
 }) {
   return (
-    <div className="beda-cabinet-form" data-testid="beda-cabinet-add-form">
-      <p className="beda-cabinet-lead">{tc("addSub")}</p>
-      {addError ? (
+    <div className="beda-cabinet-form" data-testid="beda-cabinet-add-form" data-mode={mode}>
+      <p className="beda-cabinet-muted">{tc(mode === "edit" ? "editSub" : "addSub")}</p>
+      {error ? (
         <p className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-add-error">
-          {addError}
+          {error}
         </p>
       ) : null}
       <WardrobeField label={tc("fieldName")} htmlFor="beda-cabinet-name" required>
         <input
           id="beda-cabinet-name"
-          className="beda-cabinet-input"
+          className="cab-input"
           value={draft.name}
-          onChange={(e) => onChange({ ...draft, name: e.target.value })}
+          onChange={(e) => onChange({ name: e.target.value })}
           placeholder={tc("placeholderName")}
           autoComplete="off"
           data-testid="beda-cabinet-name"
@@ -315,9 +412,9 @@ function CabinetAddForm({
       <WardrobeField label={tc("fieldBrand")} htmlFor="beda-cabinet-brand">
         <input
           id="beda-cabinet-brand"
-          className="beda-cabinet-input"
+          className="cab-input"
           value={draft.brand}
-          onChange={(e) => onChange({ ...draft, brand: e.target.value })}
+          onChange={(e) => onChange({ brand: e.target.value })}
           placeholder={tc("placeholderBrandOptional")}
           autoComplete="off"
           data-testid="beda-cabinet-brand"
@@ -327,92 +424,21 @@ function CabinetAddForm({
         <WardrobeCategorySelect
           id="beda-cabinet-category"
           value={draft.category}
-          onChange={(category) => onChange({ ...draft, category })}
+          onChange={(category) => onChange({ category })}
         />
       </WardrobeField>
+      <CabinetShelfFields idPrefix="beda-cabinet" draft={draft} onChange={onChange} today={today} />
       <WardrobeField label={tc("fieldNotes")} htmlFor="beda-cabinet-notes">
         <textarea
           id="beda-cabinet-notes"
-          className="beda-cabinet-input beda-cabinet-textarea"
+          className="cab-input cab-textarea"
           rows={2}
           value={draft.notes}
-          onChange={(e) => onChange({ ...draft, notes: e.target.value })}
+          onChange={(e) => onChange({ notes: e.target.value })}
           placeholder={tc("placeholderNotes")}
           data-testid="beda-cabinet-notes"
         />
       </WardrobeField>
     </div>
-  );
-}
-
-function CabinetProductRow({
-  product,
-  tc,
-  pendingDelete,
-  deleteBusy,
-  onAskDelete,
-  onCancelDelete,
-  onConfirmDelete,
-}: {
-  product: WardrobeProductDTO;
-  tc: ReturnType<typeof useTranslations<"cabinet">>;
-  pendingDelete: boolean;
-  deleteBusy: boolean;
-  onAskDelete: () => void;
-  onCancelDelete: () => void;
-  onConfirmDelete: () => void;
-}) {
-  const categoryLabel = product.category ? categoryLabelFor(tc, product.category) : null;
-
-  return (
-    <li className="beda-cabinet-row" data-testid="beda-cabinet-row" data-product-id={product.id}>
-      <div className="beda-cabinet-row-main">
-        <p className="beda-cabinet-row-name">{product.name}</p>
-        <p className="beda-cabinet-row-meta">
-          {product.brand?.trim() || tc("brandUnknown")}
-          {categoryLabel ? ` · ${categoryLabel}` : null}
-        </p>
-        {product.notes?.trim() ? (
-          <p className="beda-cabinet-row-notes">{product.notes}</p>
-        ) : null}
-      </div>
-      <div className="beda-cabinet-row-actions">
-        {pendingDelete ? (
-          <div className="beda-cabinet-delete-confirm" data-testid="beda-cabinet-delete-confirm">
-            <p>{tc("deleteTitle")}</p>
-            <div className="beda-cabinet-delete-actions">
-              <button
-                type="button"
-                className="beda-cabinet-secondary"
-                disabled={deleteBusy}
-                onClick={onCancelDelete}
-              >
-                {tc("cancel")}
-              </button>
-              <button
-                type="button"
-                className="beda-cabinet-danger"
-                data-testid="beda-cabinet-delete-confirm-btn"
-                disabled={deleteBusy}
-                onClick={onConfirmDelete}
-              >
-                {deleteBusy ? tc("deleting") : tc("deleteConfirmCta")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="beda-cabinet-danger-ghost"
-            data-testid="beda-cabinet-delete"
-            disabled={deleteBusy}
-            aria-label={tc("deleteAria", { name: product.name })}
-            onClick={onAskDelete}
-          >
-            {tc("deleteCta")}
-          </button>
-        )}
-      </div>
-    </li>
   );
 }

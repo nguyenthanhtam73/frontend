@@ -1,33 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  buildCreateWardrobeBody,
-  emptyBedaCabinetAddDraft,
-  shouldShowCabinetListAfterLoad,
-  validateBedaCabinetAddDraft,
-} from "@/lib/mascot/game/beda-cabinet";
+import { vietnamDateKey } from "@/lib/cabinet/local-date";
+import { computeShelfLife } from "@/lib/cabinet/shelf-life";
+import { MOCK_CABINET_PRODUCTS, shouldShowCabinetListAfterLoad } from "@/lib/mascot/game/beda-cabinet";
 
 describe("beda-cabinet", () => {
-  it("validates add drafts — name required, brand optional", () => {
-    assert.deepEqual(validateBedaCabinetAddDraft(emptyBedaCabinetAddDraft()), {
-      ok: false,
-      reason: "name",
-    });
-    const nameOnly = { ...emptyBedaCabinetAddDraft(), name: "Kem dưỡng" };
-    assert.deepEqual(validateBedaCabinetAddDraft(nameOnly), { ok: true });
-    const withBrand = { ...nameOnly, brand: "Hãng" };
-    assert.deepEqual(validateBedaCabinetAddDraft(withBrand), { ok: true });
-  });
-
-  it("builds create body for wardrobe POST without invented fields", () => {
-    const draft = { ...emptyBedaCabinetAddDraft(), name: " SPF ", brand: "", category: "spf", notes: "ghi chú" };
-    assert.deepEqual(buildCreateWardrobeBody(draft), {
-      name: "SPF",
-      brand: undefined,
-      category: "spf",
-      notes: "ghi chú",
-    });
+  it("keeps the dev-preview shelf showing green, amber and red", () => {
+    const today = vietnamDateKey();
+    assert.deepEqual(
+      MOCK_CABINET_PRODUCTS.map((product) => computeShelfLife(product, today).status),
+      ["fresh", "soon", "expired"],
+    );
   });
 
   it("keeps load error from showing an empty cabinet", () => {

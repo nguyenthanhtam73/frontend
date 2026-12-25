@@ -3293,11 +3293,11 @@ html.dark .beda-journal-submit {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-radius: 22px;
-  color: #2b1e16;
+  border-radius: 26px;
+  color: #3c2a30;
   background: #fffaf5;
-  border: 2px solid #efe0d6;
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+  border: 2px solid #f3ddd2;
+  box-shadow: 0 12px 34px rgba(110, 60, 60, 0.2);
 }
 
 .beda-cabinet-sheet-top {
@@ -3309,7 +3309,9 @@ html.dark .beda-journal-submit {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #2b1e16;
+  color: #3c2a30;
+  font-size: 20px;
+  font-weight: 900;
 }
 
 .beda-cabinet-sheet-body {
@@ -3324,9 +3326,9 @@ html.dark .beda-journal-submit {
 .beda-cabinet-sheet-foot {
   flex: none;
   padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(43, 30, 22, 0.08);
+  border-top: 1px solid #f5e6de;
   background: #fffaf5;
-  box-shadow: 0 -6px 16px rgba(43, 30, 22, 0.06);
+  box-shadow: 0 -6px 16px rgba(110, 60, 60, 0.06);
 }
 
 .beda-cabinet-lead {
@@ -3343,84 +3345,28 @@ html.dark .beda-journal-submit {
   color: #6b5a50;
 }
 
-.beda-cabinet-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.beda-cabinet-row {
-  border-radius: 14px;
-  border: 1px solid rgba(43, 30, 22, 0.1);
-  background: #fff;
-  padding: 10px 12px;
-}
-
-.beda-cabinet-row-name {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  word-break: break-word;
-}
-
-.beda-cabinet-row-meta {
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.35;
-  color: #594a41;
-  word-break: break-word;
-}
-
-.beda-cabinet-row-notes {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.4;
-  color: #594a41;
-  word-break: break-word;
-}
-
-.beda-cabinet-row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
 .beda-cabinet-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.beda-cabinet-input,
+.beda-cabinet-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .beda-cabinet-form select {
   width: 100%;
   min-height: 44px;
   max-width: 100%;
-  border-radius: 12px;
-  border: 1px solid rgba(43, 30, 22, 0.14);
-  background: #fff;
+  border: 1.5px solid var(--cab-line);
+  border-radius: 14px;
+  background: var(--cab-surface);
   padding: 8px 10px;
-  font-size: 14px;
-  color: #2b1e16;
-  box-shadow: none;
-  outline: none;
-}
-
-.beda-cabinet-textarea {
-  min-height: 4.5rem;
-  resize: vertical;
-}
-
-.beda-cabinet-input::placeholder,
-.beda-cabinet-textarea::placeholder {
-  color: #594a41;
-  opacity: 1;
+  color: var(--cab-ink);
+  font-size: 16px;
 }
 
 .beda-cabinet-inline-error {
@@ -3433,7 +3379,6 @@ html.dark .beda-journal-submit {
 .beda-cabinet-primary,
 .beda-cabinet-secondary,
 .beda-cabinet-danger,
-.beda-cabinet-danger-ghost,
 .beda-cabinet-link-cta {
   min-height: 48px;
   border-radius: 14px;
@@ -3445,9 +3390,11 @@ html.dark .beda-journal-submit {
 }
 
 .beda-cabinet-primary {
-  background: linear-gradient(#0f6b63, #0b534d);
-  color: #fff;
-  box-shadow: 0 4px 0 #053330;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #f6b8c8;
+  color: #5c2f3e;
+  box-shadow: 0 4px 0 #e7a0b4;
 }
 
 .beda-cabinet-primary:disabled {
@@ -3464,16 +3411,6 @@ html.dark .beda-journal-submit {
 .beda-cabinet-danger {
   background: #c93d4a;
   color: #fff;
-}
-
-.beda-cabinet-danger-ghost {
-  min-height: 44px;
-  width: auto;
-  padding: 0 12px;
-  background: transparent;
-  color: #9f1239;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .beda-cabinet-foot-row {
@@ -3511,8 +3448,11 @@ html.dark .beda-journal-submit {
   justify-content: center;
   margin-top: 10px;
   text-decoration: none;
-  background: linear-gradient(#0f6b63, #0b534d);
-  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #f6b8c8;
+  color: #5c2f3e;
+  box-shadow: 0 4px 0 #e7a0b4;
 }
 
 html.dark .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet,
@@ -3526,19 +3466,8 @@ html.dark .beda-cabinet-sheet-top .beda-sheet-head h2 {
   color: #f4ebe2;
 }
 
-html.dark .beda-cabinet-muted,
-html.dark .beda-cabinet-row-meta,
-html.dark .beda-cabinet-row-notes {
+html.dark .beda-cabinet-muted {
   color: #d4c8be;
-}
-
-html.dark .beda-cabinet-row {
-  background: #252e34;
-  border-color: #4a565e;
-}
-
-html.dark .beda-cabinet-row-name {
-  color: #f4ebe2;
 }
 
 html.dark .beda-cabinet-overlay .beda-sheet-x {
@@ -3546,34 +3475,33 @@ html.dark .beda-cabinet-overlay .beda-sheet-x {
   color: #f0d4dc;
 }
 
-html.dark .beda-cabinet-input,
-html.dark .beda-cabinet-form select,
 html.dark .beda-cabinet-secondary {
   background: #252e34;
   border-color: #4a565e;
   color: #f4ebe2;
 }
 
-html.dark .beda-cabinet-input::placeholder,
-html.dark .beda-cabinet-textarea::placeholder {
-  color: #d4c8be;
-  opacity: 1;
-}
-
-html.dark .beda-cabinet-danger-ghost {
-  color: #fca5a5;
-}
-
 html.dark .beda-cabinet-primary,
 html.dark .beda-cabinet-link-cta {
-  background: linear-gradient(#0f6b63, #0b534d);
-  color: #fff;
+  border-color: #3a454c;
+  box-shadow: 0 4px 0 #8d5566;
+}
+
+/* The shelf cards and the form need more height than the other room sheets. */
+.beda-cabinet-overlay {
+  --beda-room-sheet-frame: min(760px, calc(100dvh - var(--beda-hud-clearance) - var(--beda-nav-reserve) - 20px));
+}
+
+.beda-cabinet-title-ico {
+  flex: none;
+  width: 30px;
+  height: 30px;
 }
 
 @media (min-width: 768px) {
   .beda-cabinet-overlay .beda-cabinet-sheet.beda-sheet {
-    width: min(420px, calc(100% - 24px));
-    border-radius: 22px;
+    width: min(480px, calc(100% - 24px));
+    border-radius: 26px;
   }
 }
 

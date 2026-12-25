@@ -30,6 +30,32 @@ function useClass(use: OwnedInsightUse): string {
   return "text-muted-foreground";
 }
 
+/** A saved insight folded under one line that already carries the verdict. */
+export function SavedProductInsight({ product }: { product: WardrobeProductDTO }) {
+  const insight = parseWardrobeProductInsight(product.insight);
+  return insight ? <InsightDisclosure insight={insight} /> : null;
+}
+
+function InsightDisclosure({ insight }: { insight: WardrobeProductInsight }) {
+  const t = useTranslations("cabinet");
+  const fit =
+    insight.fit.verdict === "yes"
+      ? t("insight.verdictYes")
+      : insight.fit.verdict === "no"
+        ? t("insight.verdictNo")
+        : t("insight.verdictMaybe");
+
+  return (
+    <details className="cab-insight" data-testid="cabinet-product-insight-toggle">
+      <summary>
+        <span>✨ {t("shelf.aiTitle")}</span>
+        <span className={fitClass(insight.fit.verdict)}>{fit}</span>
+      </summary>
+      <InsightBody insight={insight} />
+    </details>
+  );
+}
+
 function InsightBody({ insight }: { insight: WardrobeProductInsight }) {
   const t = useTranslations("cabinet");
   const fitLabel =
@@ -49,7 +75,7 @@ function InsightBody({ insight }: { insight: WardrobeProductInsight }) {
 
   return (
     <section
-      className="mt-3 space-y-2.5 rounded-lg border border-border/70 bg-muted/40 p-3"
+      className="space-y-2.5 rounded-lg border border-border/70 bg-muted/40 p-3"
       data-testid="cabinet-product-insight"
       data-insight-fit={insight.fit.verdict}
       data-insight-use={useKind}
@@ -129,13 +155,13 @@ export function ProductInsightCard({ product }: { product: WardrobeProductDTO })
     };
   }, [attempt, needsInsight, product.id, requestInsight]);
 
-  if (insight) return <InsightBody insight={insight} />;
+  if (insight) return <InsightDisclosure insight={insight} />;
 
   if (phase === "error") {
     return (
       <div
         role="alert"
-        className="mt-3 space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3"
+        className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3"
         data-testid="cabinet-product-insight-error"
       >
         <p className="flex items-start gap-2 text-sm text-destructive">
@@ -159,7 +185,7 @@ export function ProductInsightCard({ product }: { product: WardrobeProductDTO })
   return (
     <p
       role="status"
-      className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"
+      className="flex items-center gap-2 text-sm text-muted-foreground"
       data-testid="cabinet-product-insight-loading"
     >
       <Loader2 className="size-4 animate-spin" aria-hidden />

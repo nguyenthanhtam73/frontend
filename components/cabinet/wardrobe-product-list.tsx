@@ -1,19 +1,17 @@
 "use client";
 
-import { AlertCircle, Camera, Droplets, Loader2, Package, Pencil, Plus, Trash2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { AlertCircle, Camera, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
+import { CabinetProductCard } from "@/components/cabinet/cabinet-product-card";
+import { CabinetShelfToolbar } from "@/components/cabinet/cabinet-shelf-toolbar";
+import { CosmeticIcon } from "@/components/cabinet/cosmetic-icon";
 import { ProductInsightCard } from "@/components/cabinet/product-insight-card";
 import { WardrobeProductDeleteDialog } from "@/components/cabinet/wardrobe-product-delete-dialog";
 import { WardrobeProductEditDialog } from "@/components/cabinet/wardrobe-product-edit-dialog";
 import { categoryLabelFor } from "@/components/cabinet/wardrobe-product-fields";
-import {
-  WardrobeCategoryFilter,
-  type WardrobeCategoryFilterValue,
-} from "@/components/cabinet/wardrobe-category-filter";
 import { useCabinetEmptyIntent } from "@/components/cabinet/use-cabinet-empty-intent";
-import { usePaoHintLabel } from "@/components/cabinet/use-pao-hint-label";
 import { useWardrobe } from "@/components/cabinet/wardrobe-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -21,35 +19,28 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
+import { WARDROBE_CATEGORY_IDS } from "@/lib/cabinet/categories";
+import { vietnamDateKey } from "@/lib/cabinet/local-date";
+import { filterShelf, summarizeShelf, type ShelfFilter } from "@/lib/cabinet/usage-guide";
 import { usePlanTier } from "@/lib/premium/plan-tier-context";
 import type { WardrobeProductDTO } from "@/lib/types/wardrobe";
-import { cn } from "@/lib/utils";
 
 export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void }) {
   const t = useTranslations("cabinet");
-  const formatter = useFormatter();
   const { hasAuth, products, isLoading, isError, error, refetch, isFetching } = useWardrobe();
   const emptyIntent = useCabinetEmptyIntent();
   const { canWardrobeManage } = usePlanTier();
   const [editProduct, setEditProduct] = useState<WardrobeProductDTO | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<WardrobeProductDTO | null>(null);
-  const [categoryFilter, setCategoryFilter] = useState<WardrobeCategoryFilterValue>("all");
+  const [shelfFilter, setShelfFilter] = useState<ShelfFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
-  const filterCounts = useMemo(() => {
-    const counts: Partial<Record<WardrobeCategoryFilterValue, number>> = {
-      all: products.length,
-    };
-    for (const p of products) {
-      const key = (p.category || "other") as WardrobeCategoryFilterValue;
-      counts[key] = (counts[key] ?? 0) + 1;
-    }
-    return counts;
-  }, [products]);
-
-  const filteredProducts = useMemo(() => {
-    if (categoryFilter === "all") return products;
-    return products.filter((p) => (p.category || "other") === categoryFilter);
-  }, [products, categoryFilter]);
+  const today = vietnamDateKey();
+  const categories = WARDROBE_CATEGORY_IDS.filter((id) => products.some((p) => (p.category || "other") === id));
+  // A category can vanish after an edit or delete; fall back instead of showing a stale empty view.
+  const category = categories.some((id) => id === categoryFilter) ? categoryFilter : "all";
+  const inCategory = category === "all" ? products : products.filter((p) => (p.category || "other") === category);
+  const visible = filterShelf(inCategory, shelfFilter, today);
 
   if (!hasAuth) {
     return (
@@ -109,37 +100,58 @@ export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void })
 
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4 p-5 sm:p-6">
+      <Card className="cab-panel">
+        <CardContent className="space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Package className="size-4 text-primary" aria-hidden />
+            <div className="flex items-center gap-2 text-base font-extrabold">
+              <CosmeticIcon kind="other" className="size-8" />
               {t("listTitle")}
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 {t("listCount", { n: products.length })}
               </span>
+              {isFetching && !isLoading ? (
+                <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
+              ) : null}
             </div>
-            {isFetching && !isLoading ? (
-              <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />
-            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.length > 1 ? (
+                <select
+                  className="cab-category-select"
+                  aria-label={t("filterAria")}
+                  data-testid="cabinet-category-filter"
+                  value={category}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                >
+                  <option value="all">{t("shelf.categoryAll")}</option>
+                  {categories.map((id) => (
+                    <option key={id} value={id}>
+                      {categoryLabelFor(t, id)}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              {products.length > 0 && onAddClick ? (
+                <Button type="button" size="sm" className="min-h-11 rounded-full px-4" onClick={onAddClick}>
+                  <Plus className="size-4" aria-hidden />
+                  {t("shelf.addShort")}
+                </Button>
+              ) : null}
+            </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">{t("listHint")}</p>
-
           {products.length > 0 ? (
-            <WardrobeCategoryFilter
-              value={categoryFilter}
-              onChange={setCategoryFilter}
-              counts={filterCounts}
+            <CabinetShelfToolbar
+              summary={summarizeShelf(products, today)}
+              filter={shelfFilter}
+              onChange={setShelfFilter}
             />
-          ) : null}
+          ) : (
+            <p className="text-xs leading-relaxed text-muted-foreground">{t("listHint")}</p>
+          )}
 
           {products.length === 0 ? (
             emptyIntent === "checkInFirst" ? (
-              <div
-                className="rounded-xl border border-dashed border-primary/25 bg-gradient-to-b from-primary/8 to-transparent px-4 py-10 text-center"
-                data-testid="cabinet-empty-check-in"
-              >
+              <div className="cab-empty" data-testid="cabinet-empty-check-in">
                 <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   <Camera className="size-6" aria-hidden />
                 </div>
@@ -158,12 +170,11 @@ export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void })
                 </ButtonLink>
               </div>
             ) : (
-              <div
-                className="rounded-xl border border-dashed border-border bg-gradient-to-b from-muted/30 to-transparent px-4 py-10 text-center"
-                data-testid="cabinet-empty-add"
-              >
-                <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <Droplets className="size-6" aria-hidden />
+              <div className="cab-empty" data-testid="cabinet-empty-add">
+                <div className="cab-empty-art">
+                  <CosmeticIcon kind="cleanser" />
+                  <CosmeticIcon kind="serum" />
+                  <CosmeticIcon kind="moisturizer" />
                 </div>
                 <p className="text-base font-semibold tracking-tight">{t("emptyTitle")}</p>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -183,37 +194,56 @@ export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void })
                 ) : null}
               </div>
             )
-          ) : filteredProducts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
-              <p className="text-sm font-medium">{t("filterEmptyTitle")}</p>
-              <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                {t("filterEmptyBody", {
-                  category:
-                    categoryFilter === "all"
-                      ? t("filterAll")
-                      : t(`categories.${categoryFilter}`),
-                })}
-              </p>
+          ) : visible.length === 0 ? (
+            <div className="cab-empty" data-testid="cabinet-filter-empty">
+              <p className="text-sm font-medium">{t(`shelf.filterEmpty.${shelfFilter}`)}</p>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 className="mt-4 min-h-11"
-                onClick={() => setCategoryFilter("all")}
+                onClick={() => {
+                  setShelfFilter("all");
+                  setCategoryFilter("all");
+                }}
               >
                 {t("filterClear")}
               </Button>
             </div>
           ) : (
-            <ul className="space-y-2">
-              {filteredProducts.map((p) => (
-                <ProductRow
+            <ul className="cab-list">
+              {visible.map((p) => (
+                <CabinetProductCard
                   key={p.id}
                   product={p}
-                  formatter={formatter}
-                  canManage={canWardrobeManage}
-                  onEdit={() => setEditProduct(p)}
-                  onDelete={() => setDeleteProduct(p)}
+                  today={today}
+                  onSetShelfLife={canWardrobeManage ? () => setEditProduct(p) : undefined}
+                  insight={<ProductInsightCard product={p} />}
+                  actions={
+                    canWardrobeManage ? (
+                      <>
+                        <button
+                          type="button"
+                          className="cab-action"
+                          onClick={() => setEditProduct(p)}
+                          aria-label={t("editAria", { name: p.name })}
+                        >
+                          <Pencil aria-hidden />
+                          {t("editCta")}
+                        </button>
+                        <button
+                          type="button"
+                          className="cab-action"
+                          data-tone="danger"
+                          onClick={() => setDeleteProduct(p)}
+                          aria-label={t("deleteAria", { name: p.name })}
+                        >
+                          <Trash2 aria-hidden />
+                          {t("deleteCta")}
+                        </button>
+                      </>
+                    ) : null
+                  }
                 />
               ))}
             </ul>
@@ -236,104 +266,5 @@ export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void })
         }}
       />
     </>
-  );
-}
-
-function ProductRow({
-  product,
-  formatter,
-  canManage,
-  onEdit,
-  onDelete,
-}: {
-  product: WardrobeProductDTO;
-  formatter: ReturnType<typeof useFormatter>;
-  canManage: boolean;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  const t = useTranslations("cabinet");
-  const categoryLabel = product.category ? categoryLabelFor(t, product.category) : null;
-  const paoLabel = usePaoHintLabel(product.opened_at, product.category);
-
-  let openedLabel: string | null = null;
-  if (product.opened_at) {
-    const d = new Date(`${product.opened_at}T00:00:00Z`);
-    if (!Number.isNaN(d.getTime())) {
-      openedLabel = formatter.dateTime(d, { dateStyle: "medium" });
-    }
-  }
-
-  return (
-    <li
-      className={cn(
-        "rounded-xl border border-border/70 bg-card px-3 py-3 sm:px-4",
-        "transition-colors hover:bg-muted/30",
-      )}
-    >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="font-medium leading-snug">{product.name}</p>
-          {product.brand?.trim() ? (
-            <p className="text-xs text-muted-foreground">{product.brand}</p>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t("brandUnknown")}</p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-          <div className="flex flex-wrap gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-            {categoryLabel ? (
-              <span className="rounded-full border border-border px-2 py-0.5">{categoryLabel}</span>
-            ) : null}
-            {openedLabel ? (
-              <span className="rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 text-primary">
-                {t("openedBadge", { date: openedLabel })}
-              </span>
-            ) : null}
-          </div>
-          {canManage ? (
-            <div className="flex w-full justify-end gap-1 sm:w-auto">
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="min-h-11 min-w-11 px-2"
-                onClick={onEdit}
-                aria-label={t("editAria", { name: product.name })}
-              >
-                <Pencil className="size-3.5" aria-hidden />
-                <span className="sr-only sm:not-sr-only sm:ml-1">{t("editCta")}</span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="min-h-11 min-w-11 px-2 text-destructive hover:text-destructive"
-                onClick={onDelete}
-                aria-label={t("deleteAria", { name: product.name })}
-              >
-                <Trash2 className="size-3.5" aria-hidden />
-                <span className="sr-only sm:not-sr-only sm:ml-1">{t("deleteCta")}</span>
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      </div>
-      {paoLabel ? (
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{paoLabel}</p>
-      ) : canManage && !product.opened_at ? (
-        <button
-          type="button"
-          className="mt-2 inline-flex min-h-11 items-center text-xs font-medium text-primary underline underline-offset-2"
-          onClick={onEdit}
-        >
-          {t("paoAddOpenedCta")}
-        </button>
-      ) : null}
-      {product.notes ? (
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{product.notes}</p>
-      ) : null}
-      <ProductInsightCard product={product} />
-    </li>
   );
 }

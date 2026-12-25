@@ -4,6 +4,7 @@ import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { CosmeticIcon } from "@/components/cabinet/cosmetic-icon";
 import { useCabinetEmptyIntent } from "@/components/cabinet/use-cabinet-empty-intent";
 import { useWardrobe } from "@/components/cabinet/wardrobe-provider";
 import { UpsellBanner } from "@/components/premium/upsell-banner";
@@ -13,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Link } from "@/i18n/navigation";
 import { shouldShowCabinetSetupStarter } from "@/lib/cabinet/empty-intent";
 import { isSameShelfName } from "@/lib/cabinet/normalize-product-name";
+import { resolveCosmeticKind } from "@/lib/cabinet/usage-guide";
 import { buildStarterShelfCandidates } from "@/lib/cabinet/starter-shelf";
 import { Feature } from "@/lib/premium/features";
 import { useFeatureGate } from "@/lib/premium/use-feature-gate";
@@ -149,11 +151,14 @@ export function CabinetStarterPack() {
                 key={c.id}
                 className="flex flex-col gap-2 rounded-xl border border-border/60 bg-card px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium leading-snug">{c.name}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t(`categories.${c.category}`)} · {c.brand.trim() ? c.brand : t("brandUnknown")}
-                  </p>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <CosmeticIcon kind={resolveCosmeticKind(c.category, c.name)} className="size-10 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium leading-snug">{c.name}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t(`categories.${c.category}`)} · {c.brand.trim() ? c.brand : t("brandUnknown")}
+                    </p>
+                  </div>
                 </div>
                 {!hasAuth ? (
                   <Link

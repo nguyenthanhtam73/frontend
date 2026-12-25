@@ -4,12 +4,12 @@ import { Camera, ImagePlus, Loader2, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { CabinetShelfFields } from "@/components/cabinet/cabinet-shelf-fields";
 import {
   WardrobeCategorySelect,
   WardrobeField,
   wardrobeInputClass,
 } from "@/components/cabinet/wardrobe-product-fields";
-import { usePaoHintLabel } from "@/components/cabinet/use-pao-hint-label";
 import { useWardrobe } from "@/components/cabinet/wardrobe-provider";
 import { UpsellBanner } from "@/components/premium/upsell-banner";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,12 @@ import { useToast } from "@/hooks/use-toast";
 import { scanWardrobeProductLabel } from "@/lib/api/wardrobe";
 import { isWardrobeCategoryId } from "@/lib/cabinet/categories";
 import { clampOpenedDate, vietnamDateKey } from "@/lib/cabinet/local-date";
+import {
+  buildCreateProductBody,
+  emptyProductDraft,
+  validateProductDraft,
+  type ProductDraft,
+} from "@/lib/cabinet/product-form";
 import { compressOnboardingPhoto, isLikelyImageFile } from "@/lib/onboarding/compress-photo";
 import { Feature } from "@/lib/premium/features";
 import { useFeatureGate } from "@/lib/premium/use-feature-gate";
@@ -54,11 +60,8 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
   const libraryRef = useRef<HTMLInputElement>(null);
   const { hasAuth, createProduct, isCreating } = useWardrobe();
   const wardrobeGate = useFeatureGate(Feature.WardrobeFull);
-  const [name, setName] = useState("");
-  const [brand, setBrand] = useState("");
-  const [category, setCategory] = useState<string>("");
-  const [openedAt, setOpenedAt] = useState("");
-  const [notes, setNotes] = useState("");
+  const [draft, setDraft] = useState<ProductDraft>(emptyProductDraft);
+  const patchDraft = (patch: Partial<ProductDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const [formError, setFormError] = useState<string | null>(null);
   const [aiFilled, setAiFilled] = useState<AiFilled>({});
   const [isScanning, setIsScanning] = useState(false);
@@ -67,9 +70,8 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
   // fills today before paint so a use-by hint derived from this date is
   // visible immediately. Edit dialogs keep the saved value instead.
   useLayoutEffect(() => {
-    setOpenedAt((current) => (current.trim() ? current : vietnamDateKey()));
+    setDraft((current) => (current.openedAt.trim() ? current : { ...current, openedAt: vietnamDateKey() }));
   }, []);
-  const paoLabel = usePaoHintLabel(openedAt, category);
 
   const freeSlotsRemaining =
     !wardrobeGate.isPremium && !wardrobeGate.unlimited && wardrobeGate.hasMeter
@@ -86,11 +88,7 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
   }
 
   function resetFormFields() {
-    setName("");
-    setBrand("");
-    setCategory("");
-    setOpenedAt(vietnamDateKey());
-    setNotes("");
+    setDraft({ ...emptyProductDraft(), openedAt: vietnamDateKey() });
     setAiFilled({});
   }
 
@@ -123,13 +121,15 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
         return;
       }
 
-      setName(nextName);
-      setBrand(nextBrand);
-      setCategory(nextCategory);
-      if (nextNotes) setNotes(nextNotes);
       // Keep today's prefilled opened date unless the scan itself has one.
       const scannedOpened = suggestion.opened_at?.trim() ?? "";
-      if (scannedOpened) setOpenedAt(clampOpenedDate(scannedOpened));
+      patchDraft({
+        name: nextName,
+        brand: nextBrand,
+        category: nextCategory,
+        ...(nextNotes ? { notes: nextNotes } : {}),
+        ...(scannedOpened ? { openedAt: clampOpenedDate(scannedOpened) } : {}),
+      });
       setAiFilled({
         name: !!nextName,
         brand: !!nextBrand,
@@ -162,18 +162,13 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
       setFormError(t("premiumWardrobeBody"));
       return;
     }
-    if (!name.trim()) {
-      setFormError(t("nameRequired"));
+    const invalid = validateProductDraft(draft);
+    if (invalid) {
+      setFormError(invalid === "nameRequired" ? t("nameRequired") : t(`shelf.errors.${invalid}`));
       return;
     }
     try {
-      await createProduct({
-        name: name.trim(),
-        brand: brand.trim() || undefined,
-        category: category || undefined,
-        opened_at: openedAt.trim() || undefined,
-        notes: notes.trim() || undefined,
-      });
+      await createProduct(buildCreateProductBody(draft));
       resetFormFields();
       toast.success(t("addSuccess"));
     } catch (err) {
@@ -217,8 +212,8 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
   }
 
   return (
-    <Card id={formId} className="scroll-mt-24">
-      <CardContent className="space-y-4 p-5 sm:p-6">
+    <Card id={formId} className="cab-panel scroll-mt-24">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold tracking-tight">{t("addTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("addSub")}</p>
@@ -242,7 +237,7 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
           <UpsellBanner id="upsell-wardrobe-full" feature={Feature.WardrobeFull} />
         ) : null}
 
-        <div className="space-y-2 rounded-xl border border-border/70 bg-muted p-3">
+        <div className="space-y-2 rounded-2xl border border-border bg-muted p-3">
           <p className="text-xs text-muted-foreground">{t("scanHint")}</p>
           {wardrobeGate.locked ? (
             <p className="text-xs text-muted-foreground">{t("scanCapHint")}</p>
@@ -303,10 +298,10 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
             <input
               id="wardrobe-name"
               className={aiInputClass("name")}
-              value={name}
+              value={draft.name}
               onChange={(e) => {
                 clearAiHighlight("name");
-                setName(e.target.value);
+                patchDraft({ name: e.target.value });
               }}
               placeholder={t("placeholderName")}
               autoComplete="off"
@@ -318,10 +313,10 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
             <input
               id="wardrobe-brand"
               className={aiInputClass("brand")}
-              value={brand}
+              value={draft.brand}
               onChange={(e) => {
                 clearAiHighlight("brand");
-                setBrand(e.target.value);
+                patchDraft({ brand: e.target.value });
               }}
               placeholder={t("placeholderBrandOptional")}
               autoComplete="off"
@@ -333,42 +328,33 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
             <div className={cn(aiFilled.category && "rounded-xl ring-1 ring-primary/20")}>
               <WardrobeCategorySelect
                 id="wardrobe-category"
-                value={category}
+                value={draft.category}
                 onChange={(v) => {
                   clearAiHighlight("category");
-                  setCategory(v);
+                  patchDraft({ category: v });
                 }}
                 disabled={isScanning}
               />
             </div>
           </WardrobeField>
 
-          <WardrobeField label={t("fieldOpenedAt")} htmlFor="wardrobe-opened">
-            <input
-              id="wardrobe-opened"
-              type="date"
-              className={wardrobeInputClass}
-              max={vietnamDateKey()}
-              value={openedAt}
-              onChange={(e) => setOpenedAt(clampOpenedDate(e.target.value))}
-              disabled={isScanning}
-            />
-            {paoLabel ? (
-              <p className="text-xs leading-relaxed text-muted-foreground" data-testid="wardrobe-opened-pao">
-                {paoLabel}
-              </p>
-            ) : null}
-          </WardrobeField>
+          <CabinetShelfFields
+            idPrefix="wardrobe"
+            draft={draft}
+            onChange={patchDraft}
+            today={vietnamDateKey()}
+            disabled={isScanning}
+          />
 
           <WardrobeField label={t("fieldNotes")} htmlFor="wardrobe-notes">
             <textarea
               id="wardrobe-notes"
               className={cn(aiInputClass("notes"), "min-h-[5rem] resize-y")}
               rows={3}
-              value={notes}
+              value={draft.notes}
               onChange={(e) => {
                 clearAiHighlight("notes");
-                setNotes(e.target.value);
+                patchDraft({ notes: e.target.value });
               }}
               placeholder={t("placeholderNotes")}
               disabled={isScanning}
@@ -392,7 +378,7 @@ export function WardrobeProductForm({ formId = "wardrobe-add-form" }: { formId?:
           ) : (
             <Button
               type="submit"
-              className="w-full min-h-11 sm:w-auto"
+              className="w-full min-h-11 rounded-full sm:w-auto sm:px-6"
               disabled={isCreating || isScanning}
             >
               {isCreating ? (
