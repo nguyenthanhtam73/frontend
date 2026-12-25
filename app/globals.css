@@ -1146,6 +1146,8 @@ body[data-game-embed="1"] {
   height: 100%;
   aspect-ratio: 140 / 176;
   animation: beda-loading-pop 360ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  /* A screen taking over mid-wait must not pop her in a second time. */
+  animation-delay: calc(var(--beda-loading-elapsed, 0ms) * -1);
 }
 
 .beda-loading-friend + .beda-loading-friend {
@@ -1240,9 +1242,12 @@ body[data-game-embed="1"] {
   animation: beda-loading-shimmer 1.4s ease-in-out infinite;
 }
 
-.beda-loading.is-leaving .beda-loading-fill {
-  width: 100%;
-  animation: none;
+/* Glides `min-width` on top of the running fill, which keeps its place: nothing restarts. */
+.beda-loading[data-full] .beda-loading-fill {
+  animation:
+    beda-loading-fill 9s cubic-bezier(0.15, 0.7, 0.3, 1) both,
+    beda-loading-full 200ms ease-out forwards;
+  animation-delay: calc(var(--beda-loading-elapsed, 0ms) * -1), 0s;
 }
 
 .beda-loading-body > .beda-loading-tip {
@@ -1466,6 +1471,15 @@ html.dark .beda-loading-body > .beda-loading-tip {
   }
 }
 
+@keyframes beda-loading-full {
+  from {
+    min-width: var(--beda-loading-from, 10px);
+  }
+  to {
+    min-width: 100%;
+  }
+}
+
 @keyframes beda-loading-stripes {
   to {
     translate: -15.45px 0;
@@ -1494,6 +1508,11 @@ html.dark .beda-loading-body > .beda-loading-tip {
 
   .beda-loading-fill {
     width: 64%;
+  }
+
+  .beda-loading[data-full] .beda-loading-fill {
+    min-width: 100%;
+    animation: none;
   }
 
   .beda-loading-fill::after {
