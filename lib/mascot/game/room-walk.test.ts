@@ -25,7 +25,7 @@ import {
   roomWalkGrid,
   roomWanderGoal,
 } from "@/lib/mascot/game/room-walk";
-import { createWalker, stepWalker, walkPose } from "@/lib/mascot/game/walk";
+import { createWalker, stepWalker } from "@/lib/mascot/game/walk";
 
 const maskPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../public/mascot/room/walk-mask.png");
 
@@ -232,15 +232,5 @@ describe("personal room floor", () => {
     assert.ok(goal);
     assert.equal(isWalkable(grid, goal.x, goal.y), true);
     assert.equal(roomBlocked(goal.x, goal.y), false);
-  });
-
-  it("lifts her feet between steps and rests them when she is still", () => {
-    const planted = walkPose(0, true);
-    const lifted = walkPose(Math.PI / 2, true);
-    const breath = walkPose(Math.PI, false);
-    assert.equal(planted.bob, 0);
-    assert.ok(lifted.bob < 0);
-    assert.ok(breath.bob < 0);
-    assert.equal(walkPose(0, false).bob, 0);
   });
 });

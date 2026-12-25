@@ -36,7 +36,6 @@ for (const theme of ["light", "dark"] as const) {
           w: String(w),
           h: String(h),
           theme,
-          actors: "1",
           ...(mode === "tree" ? { open: "1" } : {}),
         },
         walk: mode === "walk",
@@ -49,7 +48,7 @@ for (const theme of ["light", "dark"] as const) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function waitForDevRoute(port: number): Promise<void> {
-  const url = `http://127.0.0.1:${port}/vi/dev/cay-chung?solo=1&actors=1`;
+  const url = `http://127.0.0.1:${port}/vi/dev/cay-chung?solo=1`;
   const deadline = Date.now() + 300_000;
   while (Date.now() < deadline) {
     try {
@@ -105,7 +104,7 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
     { timeout: 60_000 },
   );
 
-    await page.waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 }).catch(() => undefined);
+    await page.waitForSelector('[data-spa-you] .beda-stride', { timeout: 60_000 }).catch(() => undefined);
     await page
       .waitForFunction(() => {
         const pot = document.querySelector<HTMLImageElement>(".beda-tree-pot");
@@ -175,13 +174,6 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
         (besideLeft || besideRight) &&
         Math.abs(pr.top + pr.height / 2 - (box.top + box.height * 0.55)) < 56;
     }
-    const tag = label?.querySelector(".beda-tag") ?? label;
-    const tagBox = tag?.getBoundingClientRect();
-    const hairTop = you ? Number((you as HTMLElement).dataset.spaHairTop) : NaN;
-    const tagGap =
-      tagBox && Number.isFinite(hairTop)
-        ? hairTop - tagBox.bottom
-        : null;
     return {
       spaVisible,
       you: you != null,
@@ -191,7 +183,6 @@ async function assertRoomRendered(page: playwright.Page, shot: Shot): Promise<vo
       hasTreeSheet: document.querySelector('[data-testid="beda-tree-sheet"]') != null,
       feetAboveBar,
       pillBesidePot,
-      tagGap,
     };
   });
 

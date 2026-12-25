@@ -29,7 +29,6 @@ import {
   spaNameRoom,
   waterPillShift,
   SPA_DEFAULT_SPAWN,
-  SPA_TREE_FOOT_Y,
   type SpaFrame,
   soloNameHug,
   SPA_TAG_MAX_PX,
@@ -56,7 +55,7 @@ import {
   stepSpaWalker,
   stepWalker,
   stepWalkerAnalog,
-  walkPose,
+  isCoasting,
   zoomAt,
   type Camera,
   type Glide,
@@ -69,6 +68,8 @@ import {
 } from "@/lib/mascot/game/joystick-presence";
 import { ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
 import { lobbyFollowOnJoystick, lobbyFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
+import { GAIT_FIGURE_PX, createGait, stepGait, type Gait } from "@/lib/mascot/game/gait";
+import { setGaitVars } from "@/lib/mascot/game/stride";
 
 const HOLD_MS = 280;
 const PAN_PX = 10;
@@ -135,84 +136,50 @@ function lobbySheetOpen(frame: HTMLElement): boolean {
   );
 }
 
-function placeLobby(
-  el: HTMLElement,
-  x: number,
-  y: number,
-  worldW: number,
-  worldH: number,
-  size: number,
-  squash: number,
-) {
+function placeLobby(el: HTMLElement, x: number, y: number, worldW: number, worldH: number, size: number) {
   el.dataset.homeMx = String(x * worldW);
   el.dataset.homeMy = String(y * worldH);
   el.style.setProperty("--mx", `${x * worldW}px`);
   el.style.setProperty("--my", `${y * worldH}px`);
   el.style.setProperty("--ms", String(size));
-  el.style.setProperty("--sy", String(squash));
   el.style.zIndex = String(lobbyStackZ(y));
 }
 
-function setFacing(
+const gaits = new WeakMap<HTMLElement, Gait>();
+
+/** Writes one stride frame for the Bé Da whose feet are now at `x`/`y` layout pixels. */
+function drawStride(
   root: HTMLElement,
-  face: number,
-  phase = 0,
-  moving = false,
-  lite = false,
-  bounce = 0,
-  ground?: { world: HTMLElement; x: number; y: number },
-) {
-  const art = root.querySelector<HTMLElement>(".beda-friend-art, .beda-spa-art");
-  if (!art) return;
-  const pose = walkPose(phase, moving, lite);
-  const sign = face < 0 ? -1 : 1;
+  input: { x: number; y: number; dt: number; face: number; reduced: boolean },
+): { moving: boolean; planted: "l" | "r" } | null {
+  const stride = root.querySelector<HTMLElement>(".beda-stride");
+  if (!stride) return null;
+  let gait = gaits.get(root);
+  if (!gait) {
+    gait = createGait();
+    gaits.set(root, gait);
+  }
+  const face = input.face < 0 ? -1 : 1;
+  const frame = stepGait(gait, { ...input, face, figureWidth: stride.clientWidth || GAIT_FIGURE_PX });
+  // On the figure, not the person: the person's own transform also reads `--sy`.
+  setGaitVars(stride.style, frame);
+  stride.style.setProperty("--face-x", String(face));
+  root.style.setProperty("--shadow", frame.shadow.toFixed(3));
+  root.dataset.face = face < 0 ? "left" : "right";
+  root.dataset.stepping = frame.stepping ? "1" : "0";
+  const moving = frame.stepping && gait.settle === 0;
   root.dataset.moving = moving ? "1" : "0";
-  root.dataset.face = sign < 0 ? "left" : "right";
-  const planted = pose.plant >= 0 ? "r" : "l";
-  const figure = art.querySelector<HTMLElement>(".bd-figure");
-  const lobby = Boolean(root.closest(".beda-lobby"));
-  const spa = Boolean(root.closest(".beda-spa"));
-  const target = figure && (lobby || spa) ? figure : art;
-  const pixiOwns = !lobby && root.closest("[data-actors='pixi']") && !root.dataset.actorFallback;
-  if (pixiOwns) {
-    if (art.style.transform) art.style.transform = "";
-    const figure = art.querySelector<HTMLElement>(".bd-figure");
-    if (figure) {
-      if (figure.style.transform) figure.style.transform = "";
-      delete figure.dataset.pose;
-    }
-    return;
-  }
-  // Soles end at y=208 of the 250-tall viewBox. The shift is on the figure,
-  // not .bd-breathe, because the breath animation owns that element's transform.
-  const soleDrop = lobby || spa ? "16.8%" : "0px";
-  const squash = spa ? 1 : pose.squash;
-  const next = `scaleX(${sign}) translate(${pose.sway * sign}px, calc(${soleDrop} + ${pose.bob + bounce}px)) rotate(${pose.tilt}deg) scaleY(${squash})`;
-  if (target.dataset.pose !== next) {
-    target.dataset.pose = next;
-    target.dataset.plant = planted;
-    target.style.transform = next;
-    target.style.transformOrigin = lobby || spa ? "50% 83.2%" : "50% 100%";
-  }
-  if (lobby && figure && art.style.transform) art.style.transform = "";
-  const shadow = root.querySelector<HTMLElement>(".beda-ground-shadow");
-  if (shadow) {
-    const squash = `scale(${pose.shadowX}, ${pose.shadowY})`;
-    if (shadow.dataset.squash !== squash) {
-      shadow.dataset.squash = squash;
-      shadow.style.transform = squash;
-    }
-  }
-  if (!moving || lite || pose.plant === 0 || !ground) return;
-  const prev = art.dataset.step ?? "";
-  if (prev === planted) return;
-  art.dataset.step = planted;
+  return { moving, planted: frame.planted };
+}
+
+function stampFootprint(world: HTMLElement, root: HTMLElement, x: number, y: number, planted: "l" | "r") {
+  if (root.dataset.plant === planted) return;
+  root.dataset.plant = planted;
   const foot = document.createElement("i");
   foot.className = "beda-foot";
-  const side = planted === "r" ? 7 : -7;
-  foot.style.left = `calc(${ground.x * 100}% + ${side}px)`;
-  foot.style.top = `${ground.y * 100}%`;
-  ground.world.appendChild(foot);
+  foot.style.left = `calc(${x * 100}% + ${planted === "r" ? 7 : -7}px)`;
+  foot.style.top = `${y * 100}%`;
+  world.appendChild(foot);
   foot.addEventListener("animationend", () => foot.remove(), { once: true });
 }
 
@@ -273,9 +240,6 @@ export function useLobbyMotion(input: {
     const glides = new Map<string, Glide>();
     const glideTargets = new Map<string, { x: number; y: number }>();
     const sampleGlides = new Map<string, Glide>();
-    const seen = new Map<string, { x: number; y: number; t: number }>();
-    let wasMoving = false;
-    let bounceUntil = 0;
     const moveDest = ensureDomMoveDest(world);
     let destAnchor: { x: number; y: number } | null = null;
     let rippleKey = 0;
@@ -474,6 +438,8 @@ export function useLobbyMotion(input: {
             speed,
           ),
         );
+      } else if (isCoasting(walker)) {
+        Object.assign(walker, stepWalkerAnalog(walker, dt, { x: 0, y: 0, magnitude: 0 }, LOBBY_FOUNTAIN, LOBBY_BOUNDS, reduced, speed));
       } else {
         const stepped = stepWalker(walker, dt, LOBBY_FOUNTAIN, LOBBY_BOUNDS, false, speed, true);
         Object.assign(walker, stepped);
@@ -543,19 +509,17 @@ export function useLobbyMotion(input: {
       applyCamera();
 
       const youEl = world.querySelector<HTMLElement>("[data-lobby-you].beda-pose");
-      const youMoving = Math.hypot(walker.vx, walker.vy) > 0.02;
-      if (wasMoving && !youMoving && !lite) bounceUntil = now + 320;
-      wasMoving = youMoving;
-      const bounceT = bounceUntil > now ? (bounceUntil - now) / 320 : 0;
-      const bounce = bounceT > 0 ? Math.sin((1 - bounceT) * Math.PI) * -7 : 0;
       if (youEl && spawnProp.current) {
         youEl.style.opacity = "";
-        placeLobby(youEl, walker.x, walker.y, size.worldW, size.worldH, 1.2, 1);
-        setFacing(youEl, walker.face, walker.phase, youMoving, lite, bounce, {
-          world,
-          x: walker.x,
-          y: walker.y,
+        placeLobby(youEl, walker.x, walker.y, size.worldW, size.worldH, 1.2);
+        const drawn = drawStride(youEl, {
+          x: walker.x * size.worldW,
+          y: walker.y * size.worldH,
+          dt,
+          face: walker.face,
+          reduced,
         });
+        if (drawn?.moving && !lite) stampFootprint(world, youEl, walker.x, walker.y, drawn.planted);
       } else if (youEl) {
         youEl.style.opacity = "0";
       }
@@ -593,13 +557,9 @@ export function useLobbyMotion(input: {
         y = drawn.y;
         const moving = !!glide && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + glide.dur;
         face = moving ? glide!.face : face;
-        placeLobby(pose, x, y, size.worldW, size.worldH, 0.78 + y * 0.4, 1);
+        placeLobby(pose, x, y, size.worldW, size.worldH, 0.78 + y * 0.4);
         lives.push({ x, y, nickname: actor.nickname ?? actor.id });
-        const prev = seen.get(actor.id);
-        seen.set(actor.id, { x, y, t: now });
-        const elapsed = prev ? (now - prev.t) / 1000 : 0;
-        const actorMoving = !!prev && elapsed > 0 && Math.hypot(x - prev.x, y - prev.y) / elapsed > 0.02;
-        setFacing(pose, face, actorMoving ? now / 159 : 0, actorMoving, lite, 0, { world, x, y });
+        drawStride(pose, { x: x * size.worldW, y: y * size.worldH, dt, face, reduced });
       }
       const solveKey = `${Math.round(cam.x / 8)}|${Math.round(cam.y / 8)}|${cam.scale.toFixed(2)}|${size.w}|${size.h}|${samples.map((sample) => sample.seat.id).join(",")}`;
       if (solveKey !== lastSolveKey && now - lastSolve >= LOBBY_SOLVE_INTERVAL_MS) {
@@ -678,11 +638,11 @@ export function useLobbyMotion(input: {
         if (sample.el.style.display === "none") continue;
         const glide = sampleGlides.get(sample.seat.id);
         const drawn = glide && !reduced ? sampleGlide(glide, now) : glide ? { x: glide.toX, y: glide.toY } : { x: sample.seat.homeX, y: sample.seat.homeY };
-        placeLobby(sample.el, drawn.x, drawn.y, size.worldW, size.worldH, 0.78 + Math.max(0, drawn.y) * 0.4, 1);
+        placeLobby(sample.el, drawn.x, drawn.y, size.worldW, size.worldH, 0.78 + Math.max(0, drawn.y) * 0.4);
         const actor = actorsProp.current.find((item) => item.id === sample.seat.id);
         const moving = !!glide && !reduced && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + glide.dur;
         const face = moving ? glide!.face : actor?.facing === "left" ? -1 : 1;
-        setFacing(sample.el, face, moving ? now / 159 : now / 700, moving, lite, 0, { world, x: drawn.x, y: drawn.y });
+        drawStride(sample.el, { x: drawn.x * size.worldW, y: drawn.y * size.worldH, dt, face, reduced });
       }
       const bodies = [
         screenFigure(walker.x, walker.y, youProp.current.nickname || "Bé Da", 1.2, cam, size.worldW, size.worldH),
@@ -1060,6 +1020,8 @@ export function useSpaMotion(input: {
             speed,
           ),
         );
+      } else if (isCoasting(walker)) {
+        Object.assign(walker, stepWalkerAnalog(walker, dt, { x: 0, y: 0, magnitude: 0 }, mat, floorBounds, reduced, speed));
       } else {
         Object.assign(walker, stepSpaWalker(walker, dt, mat, floorBounds, reduced, speed));
         if (!walker.goal) destAnchor = null;
@@ -1139,13 +1101,17 @@ export function useSpaMotion(input: {
       }
       apply();
       const pose = stage.querySelector<HTMLElement>("[data-spa-you].beda-pose");
-      const youMoving = Math.hypot(walker.vx, walker.vy) > 0.02;
       if (pose) {
         pose.style.setProperty("--mx", `${walker.x * stage.offsetWidth}px`);
         pose.style.setProperty("--my", `${walker.y * stage.offsetHeight}px`);
-        pose.style.setProperty("--sy", "1");
         pose.style.zIndex = String(spaStackZ(walker.y));
-        setFacing(pose, walker.face, walker.phase, youMoving, true);
+        drawStride(pose, {
+          x: walker.x * stage.offsetWidth,
+          y: walker.y * stage.offsetHeight,
+          dt,
+          face: walker.face,
+          reduced,
+        });
       }
       const stageW = stage.offsetWidth || 1;
       const stageH = stage.offsetHeight || 1;
@@ -1163,13 +1129,9 @@ export function useSpaMotion(input: {
         const drawnY = Math.min(drawn.y, floorBounds.maxY);
         guestPose.style.setProperty("--mx", `${drawn.x * stageW}px`);
         guestPose.style.setProperty("--my", `${drawnY * stageH}px`);
-        guestPose.style.setProperty("--sy", "1");
         guestPose.style.zIndex = String(spaStackZ(drawnY));
-        setFacing(guestPose, moving ? glide!.face : guest.facing === "left" ? -1 : 1, moving ? now / 159 : 0, moving, true);
-      }
-      const actorHost = frame.querySelector<HTMLElement>(".beda-actor-host");
-      if (actorHost) {
-        actorHost.style.zIndex = walker.y >= SPA_TREE_FOOT_Y - 0.02 ? "5" : "3";
+        const face = moving ? glide!.face : guest.facing === "left" ? -1 : 1;
+        drawStride(guestPose, { x: drawn.x * stageW, y: drawnY * stageH, dt, face, reduced });
       }
       const frameBox = frame.getBoundingClientRect();
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
@@ -1233,7 +1195,7 @@ export function useSpaMotion(input: {
           continue;
         }
         // The ground line, not the bobbing sprite, so a walking name does not bounce.
-        const feetY = spaFeetLine(artBox, view.dataset.actors === "pixi" && person.dataset.actorReady === "1");
+        const feetY = spaFeetLine(artBox);
         const top = feetY - frameBox.top + SPA_NAME_FEET_GAP_PX;
         label.style.left = `${center}px`;
         label.style.top = `${top}px`;

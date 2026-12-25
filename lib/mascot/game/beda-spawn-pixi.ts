@@ -6,19 +6,6 @@ const ISOMETRIC_RY = 0.34;
 /** Second tighten pass after PR #224 (~35–40% smaller rings at peak). */
 const SPAWN_RING_TIGHT = 0.62;
 
-export function pixiLocalFigureReady(figure: {
-  nodes: unknown | null;
-  sheet: unknown | null;
-  root: { children: readonly { height?: number; visible?: boolean }[] };
-}): boolean {
-  if (figure.nodes && figure.sheet) return true;
-  for (const child of figure.root.children) {
-    if (child.visible === false) continue;
-    if ((child.height ?? 0) > 12) return true;
-  }
-  return false;
-}
-
 function groundEllipse(
   gfx: Graphics,
   rx: number,

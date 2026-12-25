@@ -299,7 +299,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
   const [theme, setTheme] = useState<"light" | "dark">(initialTheme);
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
-  const [showActors, setShowActors] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -308,7 +307,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
     const h = params.get("h");
     setWidth(w ? Number(w) : null);
     setHeight(h ? Number(h) : null);
-    setShowActors(params.get("actors") !== "0");
     const labelMode = params.get("labels");
     setSpread(
       labelMode === "1" || labelMode === "tight"
@@ -442,7 +440,6 @@ export function TreeShot({ initialTheme = "light" }: { initialTheme?: "light" | 
         treeDetailOpen={detailOpen}
         boardInitiallyOpen={boardRows != null}
         previewBoard={boardRows}
-        showActors={showActors}
         together={barTogether}
       />
       <nav className="beda-nav" aria-label="Bé Da">

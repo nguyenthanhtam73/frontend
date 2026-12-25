@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 
-import { BeDaFigure } from "@/components/mascot/be-da-figure";
+import { RoomStride } from "@/components/mascot/game/room-stride";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
 import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
@@ -536,7 +536,7 @@ export function BeDaLobby({
                   {hideYouFigure ? (
                     <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
                   ) : (
-                    <BeDaFigure view={player} locale={locale} dress={gameDress(look, you.pose)} crowd marks className="w-full" />
+                    <RoomStride view={player} locale={locale} dress={gameDress(look, you.pose)} />
                   )}
                 </span>
               </span>
@@ -756,7 +756,7 @@ function FriendButton({
             <span className="beda-spawn-burst" aria-hidden />
             <span className="beda-ring" />
             <span className="beda-feet beda-spawn-figure">
-              <BeDaFigure view={view} locale={locale} dress={dress} imageLoading="lazy" crowd className="w-full" />
+              <RoomStride view={view} locale={locale} dress={dress} marks={false} imageLoading="lazy" />
             </span>
           </span>
         )}

@@ -248,11 +248,11 @@ export function soloNameHug(people: number): number {
 
 /**
  * Screen y under the drawn shoes and their ground shadow, from a `.beda-spa-art` box.
- * The Pixi sprite draws its soles below that box. The HTML figure stands on its bottom edge.
- * The shoes themselves reach about as far under that line as the shadow does.
+ * The figure stands a little below that box (see `.beda-spa .beda-stride`), and
+ * the shoes reach about as far under that line as the shadow does.
  */
-export function spaFeetLine(art: { bottom: number; height: number }, pixi: boolean): number {
-  return art.bottom + art.height * ((pixi ? SPA_SOLE_ON_SHADOW_DROP_Y : 0) + GROUND_SHADOW_RY);
+export function spaFeetLine(art: { bottom: number; height: number }): number {
+  return art.bottom + art.height * (SPA_SOLE_ON_SHADOW_DROP_Y + GROUND_SHADOW_RY);
 }
 
 export type ScreenRect = { left: number; top: number; right: number; bottom: number };
@@ -300,7 +300,7 @@ export function spaBunCrownScreen(feetY: number, artWidth: number): number {
   return feetY - SHEET_ANCHOR_Y * drawn + (48 / SHEET_CSS.h) * drawn;
 }
 
-/** @deprecated Use {@link spaSheetHairTopScreen} or `data-spa-hair-top` from Pixi. */
+/** @deprecated Use {@link spaSheetHairTopScreen}. */
 export function spaSpriteHeadTopFromFeet(
   feetY: number,
   art: Pick<DOMRect, "width" | "height">,
@@ -333,7 +333,7 @@ export const SPA_NAME_ROOM_PX = 30;
 /** A short screen may enlarge the plate this far past its height to lift the floor over the HUD. */
 const SPA_MAX_OVERSCAN = 1.35;
 /** How far your shoes and their shadow reach under the art box, per px of plate width. */
-const SPA_SHOE_DROP_PER_PX = spaFeetLine({ bottom: 0, height: 0.1 * SPA_YOU.scale * (SHEET_CSS.h / SHEET_CSS.w) }, true);
+const SPA_SHOE_DROP_PER_PX = spaFeetLine({ bottom: 0, height: 0.1 * SPA_YOU.scale * (SHEET_CSS.h / SHEET_CSS.w) });
 /** Name room besides the shoes. `.beda-name-slot` already holds the foot point 12px under the art box. */
 const spaNameRoomPad = (labelH: number) => SPA_NAME_FEET_GAP_PX + labelH + 2 - 12;
 

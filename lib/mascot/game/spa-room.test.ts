@@ -310,8 +310,7 @@ describe("spa join spots", () => {
 
   it("hangs a name under the shoes and their shadow, clear of the pill row", () => {
     const art = { bottom: 800, height: 200 };
-    assert.ok(Math.abs(spaFeetLine(art, false) - 800 - 200 * 0.036) < 1e-9);
-    assert.ok(Math.abs(spaFeetLine(art, true) - 800 - 200 * (0.175 + 0.036)) < 1e-9);
+    assert.ok(Math.abs(spaFeetLine(art) - 800 - 200 * (0.175 + 0.036)) < 1e-9);
     assert.equal(spaNameRoom(0, 22), SPA_NAME_ROOM_PX);
     for (const [viewW, viewH, floorBottom] of [
       [390, 844, 656],
@@ -324,7 +323,7 @@ describe("spa join spots", () => {
       const foot = camera.y + spaFloorMaxY(frame) * frame.worldH;
       // `.beda-name-slot` puts the art box 12px above the foot point.
       const artHeight = size.width * 0.11 * (250 / 220);
-      const tagTop = spaFeetLine({ bottom: foot - 12, height: artHeight }, true) + SPA_NAME_FEET_GAP_PX;
+      const tagTop = spaFeetLine({ bottom: foot - 12, height: artHeight }) + SPA_NAME_FEET_GAP_PX;
       assert.ok(tagTop + 22 <= floorBottom, `${viewW}: ${tagTop}`);
     }
   });
