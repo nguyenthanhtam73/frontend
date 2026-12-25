@@ -42,7 +42,6 @@ export default async function CheckInPage({ params }: Props) {
   return (
     <div data-diary-page className="relative mx-auto w-full max-w-6xl px-4 pt-3 pb-28 sm:px-6 sm:py-10 sm:pb-10 lg:pb-14">
       <BeDaIntroNudge />
-      <BeDaHomeSlot />
       <CheckInPageView />
       <CheckInPageHero part="title" />
 
@@ -50,6 +49,10 @@ export default async function CheckInPage({ params }: Props) {
         {/* Context stays on the page, under the photo / skip actions, so
             banners and step tiles cannot push those two controls below the fold. */}
         <div className="space-y-4 sm:space-y-6">
+          {/* On phones Bé Da takes this row instead of floating, so she cannot cover text or buttons. */}
+          <div className="be-da-diary-dock">
+            <BeDaHomeSlot />
+          </div>
           <CheckInPageHero part="details" />
           <ActivationStreakCard hideCheckInCta />
           <ActivationPushCta surface="check_in_page" onlyIfNeverCheckedIn />

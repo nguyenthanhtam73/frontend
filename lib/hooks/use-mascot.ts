@@ -28,6 +28,8 @@ export function useBeDaView(): {
   stepPose: ReturnType<typeof useBeDaPoseStore.getState>["stepPose"];
   /** True while loading, on error, and when GET /me/mascot is 404. */
   hidden: boolean;
+  /** The server says the intro is still due. A missing field (older API) is false. */
+  introDue: boolean;
   /**
    * Authenticated visit with no cached gender yet: keep the Bé Da figure hidden
    * until GET /me/mascot resolves so we never flash the default female sprite.
@@ -93,6 +95,7 @@ export function useBeDaView(): {
     view,
     stepPose: sessionHappy ? null : stepPose,
     hidden,
+    introDue: query.data?.introSeen === false,
     figureDeferred,
     genderKnown: !figureDeferred,
     glowCelebrate,

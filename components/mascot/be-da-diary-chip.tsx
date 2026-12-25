@@ -40,16 +40,18 @@ function sheetOpen(): boolean {
 /**
  * Floating Bé Da for the skin diary. She is fixed to the corner, so the
  * header lays out as if she were not there, and she steps aside for a modal.
+ * She waits until the intro is seen: the invite card introduces her first.
  */
 export function BeDaDiaryChip() {
   const t = useTranslations("mascot");
   const locale = useLocale();
   const router = useRouter();
-  const { view, hidden } = useBeDaView();
+  const { view, hidden, introDue } = useBeDaView();
+  const off = hidden || introDue;
   const streak = useStreak();
   const loiText = useLoiText();
   useOpenLoiLine({
-    ready: !streak.isLoading && !hidden,
+    ready: !streak.isLoading && !off,
     missedDays: view.missedDays,
     streak: streak.data?.current_streak ?? null,
   });
@@ -81,7 +83,7 @@ export function BeDaDiaryChip() {
   }, [closetAdmin]);
 
   useEffect(() => {
-    if (hidden) return;
+    if (off) return;
     const sync = () => setQuiet(fieldFocused() || sheetOpen());
     sync();
     document.addEventListener("focusin", sync);
@@ -93,10 +95,10 @@ export function BeDaDiaryChip() {
       document.removeEventListener("focusout", sync);
       observer.disconnect();
     };
-  }, [hidden]);
+  }, [off]);
 
   useEffect(() => {
-    if (hidden) return;
+    if (off) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
     const scrollingNow = { current: false };
@@ -117,9 +119,9 @@ export function BeDaDiaryChip() {
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(timer);
     };
-  }, [hidden]);
+  }, [off]);
 
-  if (hidden) return null;
+  if (off) return null;
 
   return (
     <button
