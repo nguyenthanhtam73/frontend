@@ -7,6 +7,8 @@
  */
 
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
+import { genderOutfitSrc } from "@/lib/mascot/layers";
+import type { BeDaGender } from "@/lib/mascot/model";
 import {
   DEFAULT_GAME_LOOK,
   isGameClip,
@@ -53,10 +55,10 @@ export function grantedWardrobeItems(slot?: WardrobeSlot, access?: ClosetAccess)
   });
 }
 
-export function wardrobeThumbSrc(item: WardrobeItem): string {
+export function wardrobeThumbSrc(item: WardrobeItem, gender?: BeDaGender | null): string {
   if (item.slot === "hair") return mascotAssetUrl(`/mascot/hair/${item.id}.svg`);
   if (item.slot === "clip") return mascotAssetUrl(`/mascot/accessory/${item.id}.svg`);
-  return mascotAssetUrl(`/mascot/outfits/${item.id}.svg`);
+  return mascotAssetUrl(genderOutfitSrc(`/mascot/outfits/${item.id}.svg`, gender));
 }
 
 /**

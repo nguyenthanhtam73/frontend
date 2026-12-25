@@ -14,6 +14,7 @@ import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { bubbleColour, bubbleFrameStyle } from "@/lib/mascot/game/bubble-colour";
 import { pushLoiEvent } from "@/lib/mascot/loi-noi";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
+import { applyGear, type GearPatch } from "@/lib/mascot/game/closet";
 import { wearShopPiece } from "@/lib/mascot/game/mascot-wear";
 import type { BeDaGender, BeDaView } from "@/lib/mascot/model";
 import {
@@ -23,7 +24,6 @@ import {
   readShopError,
   reusePurchaseAttempt,
   shopArtId,
-  shopIconSrc,
   shopLayerSrc,
   shopThumb,
   SHOP_SEED_ART,
@@ -35,7 +35,6 @@ import {
   XU_SHOP_QUERY_KEY,
   type PurchaseAttempt,
   type ShopCatalog,
-  type ShopClosetItem,
   type ShopPiece,
 } from "@/lib/mascot/game/xu-shop";
 
@@ -197,6 +196,25 @@ const WORN_LAYERS = new Set([
   "bag",
   "held",
 ]);
+
+const TRY_SLOTS: Record<string, GearPatch> = {
+  outfit: { outfit: "", top: "", bottom: "" },
+  hat: { hat: "" },
+  shoes: { shoes: "" },
+  glasses: { glasses: "" },
+  hair_acc: { hairAcc: "" },
+  earring: { earring: "" },
+  necklace: { necklace: "" },
+  scarf: { scarf: "" },
+  gloves: { gloves: "" },
+  bracelet: { bracelet: "" },
+  bag: { bag: "" },
+  held: { held: "" },
+};
+
+function clearSlot(layer: string): GearPatch {
+  return TRY_SLOTS[layer] ?? {};
+}
 
 function wearsOnBody(card: ShelfCard | null): boolean {
   return card != null && card.kind === "piece" && WORN_LAYERS.has(card.layer);
@@ -390,7 +408,10 @@ export function BeDaXuShop({
   const stageColour = stageSticker ? bubbleColour(selected?.artId) ?? bubbleColour(selected?.id) : null;
   // Worn clothes stay on her body. Stickers sit beside her head. Seeds keep the side icon.
   const thumb = !layer && trying && selected?.src && !stageSticker ? selected.src : "";
-  const shown = player ? { ...player, gender: who } : null;
+  // The piece being tried replaces whatever she already wears in that slot.
+  const shown = player
+    ? { ...player, gender: who, loadout: layer && selected ? applyGear(player.loadout, clearSlot(selected.layer)) : player.loadout }
+    : null;
   const wearing = selected ? wornPiece(player, selected, who) : false;
   const missing = selected ? cardShort(catalog.balance, selected) : 0;
   const cost = selected ? cardCost(selected) : 0;
@@ -650,44 +671,6 @@ function ShelfButton({
         </span>
       ) : null}
     </button>
-  );
-}
-
-export function ShopClosetTabs({
-  items,
-  wearingId,
-  onWear,
-}: {
-  items: readonly ShopClosetItem[];
-  wearingId: string | null;
-  onWear?: (item: ShopClosetItem) => void;
-}) {
-  const t = useTranslations("mascot");
-  const [tab, setTab] = useState<"sets" | "accessories" | "mine">("mine");
-  const shown = items.filter((item) => (tab === "mine" ? true : tab === "sets" ? item.kind === "set" : item.kind === "accessory"));
-  return (
-    <section className="beda-shop-closet" data-testid="beda-shop-closet-tabs">
-      <div className="beda-shop-tabs" role="tablist" aria-label={t("game.wardrobe")}>
-        {(["sets", "accessories", "mine"] as const).map((id) => (
-          <button key={id} type="button" role="tab" className={tab === id ? "beda-shop-tab is-on" : "beda-shop-tab"} aria-selected={tab === id} onClick={() => setTab(id)}>
-            {t(`game.shop.tabs.${id}`)}
-          </button>
-        ))}
-      </div>
-      {shown.length === 0 ? (
-        <p className="beda-shop-note">{t("game.shop.closetEmpty")}</p>
-      ) : (
-        <div className="beda-shop-grid">
-          {shown.map((item) => (
-            <button key={item.id} type="button" className="beda-shop-own" data-testid={`beda-xu-owned-${item.id}`} onClick={() => onWear?.(item)}>
-              <img src={mascotAssetUrl(shopIconSrc(item.artId))} alt="" />
-              <span>{item.name}</span>
-              <span className="beda-shop-owned">{wearingId === item.id ? t("game.shop.wearing") : t("game.shop.owned")}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
   );
 }
 

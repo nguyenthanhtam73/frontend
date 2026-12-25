@@ -32,9 +32,6 @@ import {
   type TreePlantLayer,
   type TreeReward,
 } from "@/lib/mascot/game/room-tree";
-import { useQuery } from "@tanstack/react-query";
-import { fetchMascot, mascotQueryKey } from "@/lib/api/mascot";
-import { isTreeWearClip, TREE_CLOSET } from "@/lib/mascot/game/room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 
 type TreeChrome = {
@@ -715,57 +712,6 @@ function TreeGiftPopup({
         <button type="button" className="beda-tree-take" data-testid="beda-tree-take" onClick={onTake}>
           {bloom && canDraw ? t("game.seeds.pick") : t("game.tree.take")}
         </button>
-      </div>
-    </div>
-  );
-}
-
-export function TreeClosetSection({
-  selectedId = null,
-  onSelect,
-}: {
-  selectedId?: string | null;
-  onSelect?: (clipId: string | null) => void;
-}) {
-  const t = useTranslations("mascot");
-  const query = useQuery({ queryKey: mascotQueryKey, queryFn: fetchMascot, staleTime: 30_000 });
-  const gifts = (query.data?.ownedItems ?? [])
-    .filter((item) => item.id.startsWith("tree_"))
-    .map((item) => ({
-      ...item,
-      name: TREE_CLOSET.find((row) => row.id === item.id)?.name ?? item.name,
-    }));
-  if (gifts.length === 0) return null;
-  return (
-    <div className="beda-tree-closet" data-testid="beda-tree-closet">
-      <p>{t("game.tree.gifts")}</p>
-      <div className="beda-picks">
-        {gifts.map((gift) => {
-          const art = <img src={mascotAssetUrl(treeClosetArt(gift.id))} alt="" />;
-          if (gift.previewOnly || !isTreeWearClip(gift.id)) {
-            return (
-              <div key={gift.id} className="beda-pick is-preview" data-testid={`beda-tree-gift-${gift.id}`} data-preview="only">
-                <span className="beda-pick-art is-clip">{art}</span>
-                {gift.name}
-                <small>{t("game.tree.preview")}</small>
-              </div>
-            );
-          }
-          const on = selectedId === gift.id;
-          return (
-            <button
-              key={gift.id}
-              type="button"
-              className={on ? "beda-pick is-on" : "beda-pick"}
-              data-testid={`beda-tree-gift-${gift.id}`}
-              aria-pressed={on}
-              onClick={() => onSelect?.(on ? null : gift.id)}
-            >
-              <span className="beda-pick-art is-clip">{art}</span>
-              {gift.name}
-            </button>
-          );
-        })}
       </div>
     </div>
   );

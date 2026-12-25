@@ -3703,11 +3703,15 @@
       "chestOpening": "Đang mở…",
       "claim": "Nhận quà",
       "wearing": "Đang mặc",
-      "pickOutfit": "Đồ",
-      "pickHair": "Tóc",
-      "pickClip": "Kẹp tóc",
-      "wear": "Mặc",
-      "tryNote": "Chạm để thử. «Mặc» mới lưu trên máy này, không mua.",
+      "wear": "Mặc bộ này",
+      "tryNote": "Chạm để thử, bấm «Mặc bộ này» để lưu nha. Thử thôi, không mua gì đâu.",
+      "closet": {
+        "tabs": "Ngăn tủ đồ",
+        "emptyAccessories": "Chưa có phụ kiện nào nè. Tưới cây hoặc đổi xu để mở thêm nha.",
+        "emptySets": "Chưa có bộ sưu tầm nào. Bạn ghé «Đổi bằng xu» để sắm nha.",
+        "maleClip": "Chưa hợp tóc bạn nam",
+        "decor": "Đồ trang trí"
+      },
       "look": {
         "outfit_pajamas": "Đồ ngủ",
         "outfit_ao_thu": "Áo thử",
@@ -3802,7 +3806,6 @@
         "take": "Nhận quà",
         "other": "{name} vừa tưới",
         "plusTurn": "+1 lượt",
-        "gifts": "Quà cây",
         "preview": "Chỉ xem"
       },
       "seeds": {
@@ -3863,7 +3866,6 @@
         "wear": "Mặc luôn",
         "plus": "+{count} xu",
         "close": "Đóng",
-        "closet": "Đồ từ hộp quà",
         "failed": "Chưa mở được, thử lại nha"
       },
       "nudge": {
@@ -3875,6 +3877,7 @@
       "toast": {
         "worn": "Bé Da đã mặc {name} ✨",
         "wearFailed": "Chưa mặc được, thử lại nha",
+        "wornNew": "Bé Da đã thay đồ mới ✨",
         "wave": "{name} vẫy tay với bạn",
         "heart": "Đã thả tim cho {name}",
         "outfit": "Đồ của {name} xinh quá",
@@ -3921,7 +3924,6 @@
         "trySay": "Mình thấy hợp Bé Da. Thử lên người, không trừ xu.",
         "seasonalTitle": "Đồ mùa chỉ có trong hộp quà",
         "seasonalBody": "Không mua bằng xu.",
-        "closetEmpty": "Chưa có món nào đổi bằng xu.",
         "confirmTitle": "Đổi món này?",
         "confirmBody": "Sẽ trừ {charge} xu. Đang có {balance} xu.",
         "confirmYes": "Đổi {charge} xu",

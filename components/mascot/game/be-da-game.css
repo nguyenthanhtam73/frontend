@@ -5125,10 +5125,19 @@ html.dark .beda-hide-cancel {
   padding: 8px 14px;
 }
 
+/* Just above the button, so it never lands on Bé Da. */
 .beda-game[data-tab="wardrobe"] .beda-toast.is-wear,
 .beda-game[data-tab="wardrobe"] .beda-toast.is-error {
   top: auto;
-  bottom: calc(50vh + 12px);
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .beda-game[data-tab="wardrobe"] .beda-toast.is-wear,
+  .beda-game[data-tab="wardrobe"] .beda-toast.is-error {
+    bottom: calc(var(--beda-nav-reserve) + 24px);
+    left: calc(20px + min(320px, 36vw) / 2);
+  }
 }
 
 .beda-toast.is-error {
@@ -5389,7 +5398,8 @@ html.dark .beda-chest-plus,
   inset: 0;
   border: 0;
   padding: 0;
-  background: rgba(0, 0, 0, 0.28);
+  /* Clear, so Bé Da's clothes show their real colours while the closet is open. */
+  background: transparent;
 }
 
 .beda-sheet-grab {
@@ -5446,23 +5456,6 @@ html.dark .beda-chest-plus,
   font-size: 14px;
 }
 
-.beda-worn {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.beda-worn li {
-  border-radius: 999px;
-  background: #fff1e6;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .beda-picks {
   display: flex;
   gap: 8px;
@@ -5505,11 +5498,12 @@ html.dark .beda-chest-plus,
 
 .beda-pick-art {
   position: relative;
-  width: 64px;
-  height: 52px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 10px;
-  background: #ffe9f1;
+  border-radius: 13px;
+  background: radial-gradient(circle at 50% 38%, #fffaf7, #fdebef);
 }
 
 .beda-pick-skel {
@@ -5541,32 +5535,26 @@ html.dark .beda-chest-plus,
   }
 }
 
-.beda-pick-art img {
-  width: 148px;
+/* A crop is a square window on the 220x250 layer. */
+.beda-pick-art.is-crop img {
+  position: absolute;
   max-width: none;
   height: auto;
 }
 
-.beda-pick-art.is-outfit img {
-  margin-top: -78px;
-  margin-left: -42px;
+.beda-pick-art.is-icon img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
 }
 
-.beda-pick-art.is-hair img {
-  margin-top: -6px;
-  margin-left: -42px;
-}
-
-.beda-pick-art.is-clip img {
-  width: 180px;
-  margin-top: -28px;
-  margin-left: -36px;
-}
-
-.beda-pick-art.is-empty {
-  background:
-    linear-gradient(#e7cfc6, #e7cfc6) center / 18px 2px no-repeat,
-    #ffe9f1;
+.beda-pick-art.is-bubble > span {
+  position: absolute;
+  inset: 26% 12%;
+  border: 2px solid;
+  border-radius: 16px;
 }
 
 .beda-game[data-tab="wardrobe"] .beda-bubble {
@@ -5585,7 +5573,7 @@ html.dark .beda-chest-plus,
 .beda-game[data-tab="wardrobe"] .beda-hero-wrap {
   top: var(--beda-hud-clearance);
   bottom: auto;
-  height: min(30dvh, 240px);
+  height: var(--beda-closet-hero);
   width: min(300px, 82vw);
   z-index: 56;
   justify-content: center;
@@ -5593,8 +5581,13 @@ html.dark .beda-chest-plus,
   pointer-events: none;
 }
 
+/* Sized from the preview height, so her feet are never cut off. */
 .beda-game[data-tab="wardrobe"] .beda-hero-wrap .bd-figure {
-  width: min(260px, 72vw);
+  width: calc(var(--beda-closet-hero) * 0.84);
+}
+
+.beda-game[data-tab="wardrobe"] .beda-hero-wrap .beda-pretty {
+  display: none;
 }
 
 .beda-try-glow {
@@ -5630,81 +5623,232 @@ html.dark .beda-chest-plus,
   display: none;
 }
 
-.beda-game[data-tab="wardrobe"] .beda-sheet {
-  top: auto;
-  right: 12px;
-  bottom: calc(var(--beda-nav-reserve) + 12px);
-  left: 12px;
-  width: auto;
-  max-height: var(--beda-room-sheet-max);
-  transform: none;
-  overflow: auto;
-  touch-action: pan-y;
-  overscroll-behavior: contain;
+.beda-game[data-tab="wardrobe"] {
+  --beda-closet-hero: clamp(170px, 27dvh, 232px);
 }
 
-/* Phone bottom sheet: the list scrolls inside the sheet. The Mặc bar stays pinned
-   over the bottom, and the list pad matches that bar so the last tile can clear it. */
-@media (max-width: 767px) {
-  .beda-game[data-tab="wardrobe"] .beda-sheet {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .beda-wardrobe-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-.beda-wear-bar {
-  margin-top: 8px;
-}
-
-.beda-game[data-tab="wardrobe"] .beda-sheet > .beda-wear-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin-top: 4px;
-  background: #fffaf5;
-  padding-top: 8px;
-}
-
-.beda-wardrobe-scroll-pad {
-  height: 0;
+.beda-wardrobe-sheet.beda-sheet {
+  display: flex;
+  flex-direction: column;
+  height: var(--beda-room-sheet-frame);
   overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
+  padding: 0;
+  border: 2px solid #f3ddd2;
+  border-radius: 26px;
+  box-shadow: 0 12px 34px rgba(110, 60, 60, 0.2);
 }
 
-.beda-wardrobe-scroll-pad .beda-wear-bar {
+/* Phone: Bé Da on top, the closet fills the rest and covers the nav. */
+.beda-game[data-tab="wardrobe"] .beda-wardrobe-sheet.beda-sheet {
+  top: calc(var(--beda-hud-clearance) + var(--beda-closet-hero));
+  right: max(8px, calc(50% - 270px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  left: max(8px, calc(50% - 270px));
+  width: auto;
+  height: auto;
+  max-height: none;
+  transform: none;
+}
+
+.beda-wardrobe-sheet .beda-sheet-grab {
   position: static;
-  margin-top: 4px;
-  padding-top: 8px;
+  flex: none;
+  margin: 0;
+  padding: 8px 12px 10px;
   background: transparent;
 }
 
-@media (max-width: 767px) {
-  .beda-game[data-tab="wardrobe"] .beda-sheet > .beda-wear-bar {
-    position: absolute;
-    z-index: 2;
-    right: 14px;
-    bottom: 14px;
-    left: 14px;
-    margin-top: 0;
-  }
+.beda-wardrobe-sheet .beda-sheet-handle {
+  margin-bottom: 6px;
+}
 
-  .beda-wardrobe-scroll-pad {
-    height: auto;
-    overflow: hidden;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
+.beda-wardrobe-sheet .beda-sheet-head {
+  gap: 8px;
+  margin: 0;
+}
+
+.beda-wardrobe-sheet .beda-sheet-head h2 {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  font-size: 20px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.beda-closet-shop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #fff1cc;
+  padding: 0 13px;
+  color: #7a4d0e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #efd596;
+}
+
+.beda-wardrobe-sheet .beda-sheet-x {
+  width: 40px;
+  height: 40px;
+}
+
+.beda-closet-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: 0 10px;
+  border-radius: 999px;
+  background: #fbe9ec;
+  padding: 4px;
+}
+
+.beda-closet-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0 4px;
+  color: #85505f;
+  font: inherit;
+  font-size: clamp(11px, 3.2vw, 13.5px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.beda-closet-tab.is-active {
+  background: #bf416a;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(191, 65, 106, 0.35);
+}
+
+.beda-wardrobe-sheet .beda-wardrobe-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 12px 10px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.beda-wardrobe-sheet .beda-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+  margin: 0;
+  padding: 2px;
+  overflow: visible;
+}
+
+.beda-wardrobe-sheet .beda-pick {
+  width: auto;
+  min-width: 0;
+  gap: 5px;
+  justify-content: flex-start;
+  border: 2px solid #f5e2d9;
+  border-radius: 19px;
+  background: #fff;
+  padding: 6px 6px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(140, 90, 80, 0.08);
+}
+
+/* Pink ring: being tried on. The teal badge marks what is saved on her. */
+.beda-wardrobe-sheet .beda-pick.is-on {
+  border-color: #e06088;
+  background: #fff4f7;
+  outline: 2px solid #e06088;
+  outline-offset: 0;
+}
+
+.beda-wardrobe-sheet .beda-pick.is-preview {
+  border-style: dashed;
+  background: #fbf7f4;
+  cursor: default;
+}
+
+.beda-pick-name {
+  line-height: 1.25;
+}
+
+.beda-pick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.beda-pick-tags:empty {
+  display: none;
+}
+
+.beda-pick-tags small {
+  color: #8a6b73;
+  font-size: 10px;
+}
+
+.beda-wearing-badge,
+.beda-rarity-badge {
+  white-space: nowrap;
+}
+
+.beda-rarity-badge {
+  border-radius: 999px;
+  background: #f1ebe7;
+  padding: 2px 6px;
+  color: #6b5650;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.beda-rarity-badge[data-rarity="thuong"] {
+  background: #e7f4dd;
+  color: #3d6828;
+}
+
+.beda-rarity-badge[data-rarity="hiem"] {
+  background: #e3ecff;
+  color: #2c4c96;
+}
+
+.beda-rarity-badge[data-rarity="sieu"] {
+  background: #f2e5ff;
+  color: #69309a;
+}
+
+.beda-wardrobe-sheet .beda-closet-empty {
+  margin: 0;
+  border: 2px dashed #f0d5cc;
+  border-radius: 18px;
+  padding: 26px 16px;
+  color: #7a5b64;
+  text-align: center;
+}
+
+.beda-wardrobe-sheet .beda-note {
+  margin: 10px 4px 0;
+  color: #7a5b64;
+  font-size: 12px;
+  text-align: center;
+}
+
+.beda-wear-bar {
+  flex: none;
+  border-top: 1px solid #f5e6de;
+  padding: 10px 12px 14px;
 }
 
 .beda-wear {
@@ -5731,20 +5875,98 @@ html.dark .beda-chest-plus,
   cursor: default;
 }
 
-.beda-game[data-tab="wardrobe"] .beda-picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  overflow: visible;
+.beda-wardrobe-sheet .beda-seed-embed-balance {
+  margin: 0;
+  font-weight: 900;
+  text-align: right;
 }
 
-.beda-game[data-tab="wardrobe"] .beda-pick {
-  width: auto;
+.beda-seed-embed-balance span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.beda-note {
-  margin-top: 8px !important;
-  color: #7a5b64;
-  font-size: 12px !important;
+.beda-seed-embed-balance .beda-ico {
+  width: 20px;
+  height: 20px;
+}
+
+.beda-wardrobe-sheet .beda-seed-actions button {
+  border: 2px solid #f5e2d9;
+  box-shadow: 0 3px 0 #f0d2c4;
+}
+
+.beda-wardrobe-sheet .beda-seed-slot:not(.is-soon) {
+  border: 2px solid #f5e2d9;
+}
+
+.beda-wardrobe-sheet .beda-seed-dialog {
+  bottom: 12px;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+}
+
+@media (min-width: 768px) {
+  /* Tablet: Bé Da on the left, the closet beside her. */
+  .beda-game[data-tab="wardrobe"] .beda-hero-wrap {
+    top: var(--beda-hud-clearance);
+    bottom: calc(var(--beda-nav-reserve) + 16px);
+    left: 20px;
+    height: auto;
+    width: min(320px, 36vw);
+    transform: none;
+  }
+
+  .beda-game[data-tab="wardrobe"] .beda-hero-wrap .bd-figure {
+    width: min(300px, 34vw);
+  }
+
+  .beda-game[data-tab="wardrobe"] .beda-wardrobe-sheet.beda-sheet {
+    top: var(--beda-hud-clearance);
+    right: 20px;
+    bottom: calc(var(--beda-nav-reserve) + 12px);
+    left: calc(min(320px, 36vw) + 32px);
+    height: min(720px, calc(100dvh - var(--beda-hud-clearance) - var(--beda-nav-reserve) - 12px));
+    margin: auto 0;
+  }
+
+  .beda-wardrobe-sheet .beda-picks {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+}
+
+/* A phone on its side has no room above the sheet. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .beda-game[data-tab="wardrobe"] .beda-hero-wrap {
+    top: 8px;
+    bottom: 8px;
+    left: 8px;
+    height: auto;
+    width: 32vw;
+    transform: none;
+  }
+
+  .beda-game[data-tab="wardrobe"] .beda-hero-wrap .bd-figure {
+    width: min(30vw, 70dvh);
+  }
+
+  .beda-game[data-tab="wardrobe"] .beda-wardrobe-sheet.beda-sheet {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    left: calc(32vw + 16px);
+    height: auto;
+    margin: 0;
+  }
+
+  .beda-wardrobe-sheet .beda-sheet-handle {
+    display: none;
+  }
+
+  .beda-wardrobe-sheet .beda-wear-bar {
+    padding-block: 6px 10px;
+  }
 }
 
 .beda-burst {
@@ -5940,29 +6162,6 @@ html.dark .beda-chest-plus,
     .beda-window-bar {
       top: 214px;
     }
-  }
-
-  .beda-game[data-tab="wardrobe"] .beda-hero-wrap {
-    top: calc(72px + env(safe-area-inset-top));
-    bottom: calc(var(--beda-nav-reserve) + 16px);
-    left: 28px;
-    height: auto;
-    width: min(320px, 36vw);
-    z-index: 56;
-    transform: none;
-    justify-content: center;
-    pointer-events: none;
-  }
-
-  .beda-game[data-tab="wardrobe"] .beda-sheet {
-    top: calc(72px + env(safe-area-inset-top));
-    right: 24px;
-    bottom: calc(var(--beda-nav-reserve) + 12px);
-    left: calc(min(320px, 36vw) + 52px);
-  }
-
-  .beda-game[data-tab="wardrobe"] .beda-hero-wrap .bd-figure {
-    width: min(260px, 30vw);
   }
 
   .beda-chest-card .beda-chest-art {
@@ -9195,16 +9394,7 @@ html.dark .beda-tree-water.is-lock {
   pointer-events: none;
 }
 
-.beda-tree-closet {
-  margin-top: 8px;
-}
-
-.beda-pick.is-preview {
-  cursor: default;
-}
-
-.beda-seed-bag-open,
-.beda-seed-open {
+.beda-seed-bag-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9678,22 +9868,6 @@ html.dark .beda-sheet-skeleton-tile {
   html.dark .beda-sheet-skeleton-tile {
     background: rgba(255, 255, 255, 0.1);
   }
-}
-
-.beda-wardrobe-sheet.beda-sheet {
-  display: flex;
-  flex-direction: column;
-  height: var(--beda-room-sheet-frame);
-  min-height: var(--beda-room-sheet-frame);
-  max-height: var(--beda-room-sheet-frame);
-  overflow: hidden;
-  border: 2px solid #efe0d6;
-}
-
-.beda-wardrobe-sheet .beda-wardrobe-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .beda-seed-sheet-stable {

@@ -64,7 +64,8 @@ import {
 } from "@/lib/mascot/game/look";
 import { mascotFeatureEnabled } from "@/lib/mascot/feature";
 import { equippedGameLook } from "@/lib/mascot/game/wardrobe";
-import { wearMascotClip, wearShopPiece } from "@/lib/mascot/game/mascot-wear";
+import { gearChanged } from "@/lib/mascot/game/closet";
+import { saveClosetGear } from "@/lib/mascot/game/mascot-wear";
 import { pushLoiEvent } from "@/lib/mascot/loi-noi";
 import { useLoiText, useOpenLoiLine } from "@/lib/mascot/use-loi-noi";
 import {
@@ -866,12 +867,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           />
         ) : null
       }
-      onWearShop={(item) => {
-        void wearShopPiece(queryClient, item.id, item.layer, mascotQuery.data?.gender).catch(() => {
-          setToast({ kind: "wear-failed", name: "" });
-        });
-      }}
-      onLook={(next) => {
+      onLook={(next, patch = {}) => {
         const saved = equippedGameLook(next, {
           admin: closetAdmin,
           ownedIds: new Set(ownedClipIds),
@@ -881,16 +877,20 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
           return false;
         }
         const clip = saved.clip && isTreeWearClip(saved.clip) ? saved.clip : null;
-        const hadTree = mascotQuery.data?.loadout.accessories.some((item) => isTreeWearClip(item.id)) ?? false;
-        if (clip || hadTree) {
-          void wearMascotClip(queryClient, clip).catch(() => {
+        const loadout = mascotQuery.data?.loadout;
+        const hadTree = loadout?.accessories.some((item) => isTreeWearClip(item.id)) ?? false;
+        // Nam's look never carries a clip, so his save leaves the server's clip alone.
+        const gear = view.gender !== "male" && (clip || hadTree) ? { ...patch, treeClip: clip ?? "" } : patch;
+        const dressed = loadout != null && gearChanged(loadout, patch);
+        if (Object.keys(gear).length > 0) {
+          void saveClosetGear(queryClient, gear).catch(() => {
             setToast({ kind: "wear-failed", name: "" });
           });
         }
         feedback();
         setLook(saved);
         setWornLook(saved);
-        setToast({ kind: "worn", name: saved.outfit });
+        setToast({ kind: "worn", name: dressed ? "" : saved.outfit });
         pushLoiEvent("mac_do_moi");
         return true;
       }}

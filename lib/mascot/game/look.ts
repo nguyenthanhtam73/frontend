@@ -130,8 +130,10 @@ export function tabAfterWardrobeClose(
   draft: GameLook,
   equipped: GameLook,
   save: (look: GameLook) => boolean,
+  /** Server slots changed too, so save even when the closet look did not. */
+  gearDirty = false,
 ): "care" | "wardrobe" {
-  if (sameGameLook(draft, equipped)) return "care";
+  if (!gearDirty && sameGameLook(draft, equipped)) return "care";
   return save(draft) ? "care" : "wardrobe";
 }
 

@@ -8,6 +8,7 @@ import type { GameDress, GamePose } from "@/lib/mascot/game/look";
 import { giftDraws, giftFileId, type GiftWearHints } from "@/lib/mascot/game/gift-wear";
 import { isGameClip, isGameHair, isGameOutfit } from "@/lib/mascot/game/look";
 import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
+import { applyShopWear, withoutShopGear } from "@/lib/mascot/game/shop-wear";
 import { accessoryUnlocked } from "@/lib/mascot/glow";
 import {
   itemLook,
@@ -208,10 +209,12 @@ export function mascotStack(
   for (const accessory of view.loadout.accessories) {
     if (accessory.id === DEFAULT_MASCOT_IDS.headband) continue;
     if (crowd && accessory.id === "accessory_star_clip") continue;
+    // The closet dress already draws this clip.
+    if (options.dress?.treeClipId === accessory.id) continue;
     if (!showAccessory(accessory)) continue;
     const look = itemLook(accessory.expiresAt, now);
     if (look === "hidden") continue;
-    const known = isKnownMascotItem(accessory.id, "accessory");
+    const known = isKnownMascotItem(accessory.id, "accessory") || isTreeWearClip(accessory.id);
     push(
       "accessory",
       `/mascot/accessory/${known ? accessory.id : DEFAULT_MASCOT_IDS.accessory}.svg`,
@@ -236,10 +239,11 @@ export function mascotStack(
   if (view.flies) push("fx-flies", "/mascot/fx/flies/flies.svg", 1);
 
   const dressed = options.dress ? applyGameDress(layers, options.dress) : layers;
-  const gifted = applyGiftWear(dressed, view.loadout, options.dress?.pose ?? null);
+  const gifted = applyGiftWear(dressed, withoutShopGear(view.loadout), options.dress?.pose ?? null);
   const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
   const gendered = view.gender === "male" ? applyMaleArt(posed) : posed;
-  return gendered.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
+  const worn = applyShopWear(gendered, view.loadout, options.dress?.pose ?? null);
+  return worn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
 }
 
 /**
@@ -281,6 +285,11 @@ function maleOutfitSrc(src: string): string {
   // Home still wears the cozy pajamas file. Nam keeps the blue pajamas.
   if (src.includes("/outfit/")) return MALE_OUTFIT;
   return src;
+}
+
+/** The outfit drawing Bé Da actually wears. Closet thumbnails use it too. */
+export function genderOutfitSrc(src: string, gender: BeDaGender | null | undefined): string {
+  return gender === "male" ? maleOutfitSrc(src) : src;
 }
 
 function maleArmSrc(src: string): string {
