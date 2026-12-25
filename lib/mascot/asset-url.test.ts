@@ -34,25 +34,25 @@ function assertVersioned(url: string): void {
 }
 
 describe("mascot asset urls", () => {
-  it("appends ?v=7, keeps a file hash as h, and skips API paths", () => {
-    assert.equal(MASCOT_ASSET_VERSION, "7");
-    assert.equal(mascotAssetUrl("/mascot/body/body_chibi.svg"), "/mascot/body/body_chibi.svg?v=7");
+  it("appends ?v=8, keeps a file hash as h, and skips API paths", () => {
+    assert.equal(MASCOT_ASSET_VERSION, "8");
+    assert.equal(mascotAssetUrl("/mascot/body/body_chibi.svg"), "/mascot/body/body_chibi.svg?v=8");
     const once = mascotAssetUrl("/mascot/body/body_chibi.svg");
     assert.equal(mascotAssetUrl(once), once);
     assert.equal(
       mascotAssetUrl("/mascot/room/walk-mask.png?v=d9934e9706"),
-      "/mascot/room/walk-mask.png?v=7&h=d9934e9706",
+      "/mascot/room/walk-mask.png?v=8&h=d9934e9706",
     );
     assert.equal(
       mascotAssetUrl('url("/mascot/rooms/spa-room.webp")'),
-      'url("/mascot/rooms/spa-room.webp?v=7")',
+      'url("/mascot/rooms/spa-room.webp?v=8")',
     );
     assert.equal(
       mascotAssetUrl('<image href="/mascot/fx/eyelids.svg"/>'),
-      '<image href="/mascot/fx/eyelids.svg?v=7"/>',
+      '<image href="/mascot/fx/eyelids.svg?v=8"/>',
     );
     assert.equal(mascotAssetUrl("/api/v1/mascot/rooms/DA7K2M/quest"), "/api/v1/mascot/rooms/DA7K2M/quest");
-    assert.equal(mascotAssetPath("/mascot/hair/hair_sleep_buns.svg?v=7"), "/mascot/hair/hair_sleep_buns.svg");
+    assert.equal(mascotAssetPath("/mascot/hair/hair_sleep_buns.svg?v=8"), "/mascot/hair/hair_sleep_buns.svg");
     assert.equal(MASCOT_CACHE_CONTROL.includes("immutable"), false);
     assert.match(MASCOT_CACHE_CONTROL, /max-age=0/);
     assert.match(MASCOT_CACHE_CONTROL, /must-revalidate/);
@@ -79,7 +79,7 @@ describe("mascot asset urls", () => {
       ...Object.values(GAME_ICONS),
       ...WARDROBE_CATALOG.map((item) => wardrobeThumbSrc(item)),
       sleeveArmSrc("/mascot/outfits/outfit_pajamas.svg"),
-      chinArmSrc("/mascot/outfits/outfit_hoodie.svg?v=7"),
+      chinArmSrc("/mascot/outfits/outfit_hoodie.svg?v=8"),
       sheetJsonUrlFromArt(art),
       mascotSheetImageUrl("outfit_pajamas__hair_sleep_buns__211451dc.png"),
       ROOM_WALK_MASK,

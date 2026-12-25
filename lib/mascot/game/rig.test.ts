@@ -31,7 +31,7 @@ describe("split figure", () => {
   });
 
   it("hangs a short sleeve unless the outfit already draws its arms", () => {
-    const plain = ["/mascot/body/body_chibi.svg", "/mascot/outfits/outfit_hoodie.svg?v=7"];
+    const plain = ["/mascot/body/body_chibi.svg", "/mascot/outfits/outfit_hoodie.svg?v=8"];
     assert.match(rigArt(plain).sleeve ?? "", /arm_wave_right__hoodie\.svg/);
     assert.equal(rigArt([...plain, "/mascot/outfits/arms_up__hoodie.svg"]).sleeve, null);
     assert.equal(rigArt(["/mascot/body/body_chibi.svg", "/mascot/outfit/outfit_tank.svg"]).sleeve, null);

@@ -311,6 +311,8 @@ const FRONT_ONLY = new Set([
   "outfit",
   "hair",
   "arms",
+  "base-top",
+  "base-bottom",
   "gift-top",
   "gift-sleeve",
   "gift-bracelet",
@@ -343,7 +345,7 @@ export function applyMaleArt(layers: StackLayer[]): StackLayer[] {
       out.push({ ...layer, src: maleOutfitSrc(layer.src) });
       continue;
     }
-    if (layer.slot === "arms") {
+    if (layer.slot === "arms" || layer.slot === "base-top" || layer.slot === "base-bottom") {
       out.push({ ...layer, src: maleArmSrc(layer.src) });
       continue;
     }
@@ -400,7 +402,8 @@ export function applyGameDress(layers: StackLayer[], dress: GameDress): StackLay
 
 /**
  * Tree-box clothes. Paths and order come from gift-wear.json.
- * A top or bottom replaces the one-piece outfit.
+ * A top or bottom replaces the one-piece outfit. A lone one keeps the other
+ * pajama half (`base-top` / `base-bottom`) so she is never half bare.
  * Legs are drawn above the bottom only when that item sets legs_above.
  */
 export function applyGiftWear(
@@ -423,7 +426,7 @@ export function applyGiftWear(
   };
   const anchors: Record<string, string[]> = {
     "before-body": ["glow-back"],
-    "after-body": ["gift-shoes", "gift-legs", "gift-bottom", "body"],
+    "after-body": ["gift-shoes", "gift-legs", "gift-bottom", "base-bottom", "body"],
     "after-hair": ["hair"],
     "after-face": ["gift-hair", "gift-glasses", "gift-hat", "gift-cheek", "face-mouth", "glow-front"],
   };
