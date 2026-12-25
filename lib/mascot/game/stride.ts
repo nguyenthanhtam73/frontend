@@ -1,6 +1,6 @@
 /**
- * Private-room gait. She walks in a straight line, a little slower at the
- * start and the stop. One footfall is a fixed screen distance, so the planted
+ * Private-room gait. She walks in a straight line, speeds up from standing,
+ * and brakes into the destination. One footfall is a fixed screen distance, so the planted
  * foot stays on the ground. The body stays upright. Facing flips in one frame.
  */
 
@@ -20,13 +20,14 @@ export type Travel = {
   goal: WalkPoint | null;
   route: WalkPoint[];
   heading: { x: number; y: number } | null;
-  gone: number;
 };
 
 /** One footfall per this many screen pixels. Same on a phone, an iPad, and a close-up. */
-export const STEP_PX = 20;
-/** World units over which speed eases in and out. */
-export const PACE_RAMP = 0.045;
+export const STEP_PX = 22;
+/** Screen pixels before the destination where she starts to brake. */
+export const BRAKE_PX = 56;
+/** How quickly a tap walk reaches its target speed (per second). */
+const TAP_ACCEL = 8;
 export const STEP_LIFT_PX = 8;
 /** Peak vertical bob. Kept under 2px so she does not rock. */
 export const BOB_PX = 1.5;
@@ -34,9 +35,9 @@ export const BOB_PX = 1.5;
  * Degrees the short sleeves leave the hang. Positive swings the right arm
  * back (the mirrored left arm then swings forward). The drawing stays short.
  */
-export const ARM_DEG = 10;
-/** Screen pixels per second in the private room. Slow enough that a step reads. */
-export const ROOM_SCREEN_PX_PER_SEC = 60;
+export const ARM_DEG = 12;
+/** Screen pixels per second in the private room. About the lobby's pace. */
+export const ROOM_SCREEN_PX_PER_SEC = 92;
 /** How long the feet and sleeves ease back to standing after she stops. */
 export const GAIT_SETTLE_S = 0.28;
 
@@ -53,11 +54,9 @@ export function directionFromKeys(held: KeyDirs): { x: number; y: number } | nul
   return { x: x / len, y: y / len };
 }
 
-/** 0.38 at the first and last step of a trip, 1 along the middle. */
-export function paceFactor(gone: number, left: number): number {
-  const start = gone <= 0 ? 0 : Math.min(1, gone / PACE_RAMP);
-  const stop = left <= 0 ? 0 : Math.min(1, left / PACE_RAMP);
-  return 0.38 + 0.62 * Math.min(start, stop);
+/** Constant-deceleration ease-out: 1 away from the destination, slowing near it. */
+export function brakeFactor(leftPx: number): number {
+  return Math.min(1, Math.max(0.28, Math.sqrt(Math.max(0, leftPx) / BRAKE_PX)));
 }
 
 /** Screen pixels the body just moved. X uses the room width, Y the room height. */
@@ -82,16 +81,16 @@ export function createTravel(at: WalkPoint): Travel {
     goal: null,
     route: [],
     heading: null,
-    gone: 0,
   };
 }
 
-export function pathLeft(travel: Pick<Travel, "x" | "y" | "goal" | "route">): number {
+/** Screen pixels still to walk along the route. */
+export function pathLeft(travel: Pick<Travel, "x" | "y" | "goal" | "route">, width: number, height: number): number {
   if (!travel.goal) return 0;
-  let left = Math.hypot(travel.goal.x - travel.x, travel.goal.y - travel.y);
+  let left = screenTravel(travel.goal.x - travel.x, travel.goal.y - travel.y, width, height);
   let prev = travel.goal;
   for (const point of travel.route) {
-    left += Math.hypot(point.x - prev.x, point.y - prev.y);
+    left += screenTravel(point.x - prev.x, point.y - prev.y, width, height);
     prev = point;
   }
   return left;
@@ -104,7 +103,6 @@ export function queueTap(travel: Travel, grid: WalkGrid, tap: WalkPoint): Travel
     ...travel,
     goal: route[0] ?? null,
     route: route.slice(1),
-    gone: 0,
     heading: null,
     speed: travel.speed,
   };
@@ -251,12 +249,11 @@ export function stepTravel(
   if (input.dir) {
     next.goal = null;
     next.route = [];
-    next.gone = 0;
     next.heading = input.dir;
     next.speed = approach(next.speed, cruise, safe, 6);
   } else if (next.goal) {
-    const left = pathLeft(next);
-    next.speed = cruise * paceFactor(next.gone, left);
+    const left = pathLeft(next, input.width, input.height);
+    next.speed = approach(next.speed, cruise * brakeFactor(left), safe, TAP_ACCEL);
     const dx = next.goal.x - next.x;
     const dy = next.goal.y - next.y;
     const dist = Math.hypot(dx, dy) || 1;
@@ -276,7 +273,12 @@ export function stepTravel(
     return next;
   }
 
-  const step = next.speed * safe;
+  // `speed` is world units per second across the room. A tap walk keeps that
+  // screen pace in every direction, so feet do not race on a tall phone.
+  const across = input.dir
+    ? 1
+    : Math.max(1, input.width) / Math.max(1, screenTravel(next.heading.x, next.heading.y, input.width, input.height));
+  const step = next.speed * safe * across;
   const want = { x: next.x + next.heading.x * step, y: next.y + next.heading.y * step };
   if (next.goal) {
     const dist = Math.hypot(next.goal.x - next.x, next.goal.y - next.y);
@@ -290,7 +292,6 @@ export function stepTravel(
   const moved = Math.hypot(placed.x - from.x, placed.y - from.y);
   next.x = placed.x;
   next.y = placed.y;
-  next.gone += moved;
   const pixels = screenTravel(placed.x - from.x, placed.y - from.y, input.width, input.height);
   if (pixels > 0) next.phase += phaseForPixels(pixels);
 
