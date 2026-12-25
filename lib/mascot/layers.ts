@@ -78,6 +78,11 @@ export type StackLayer = {
   slot: string;
 };
 
+/** Stage props and flies sit around her. They are not part of her body. */
+export function isSceneryLayer(slot: string): boolean {
+  return slot === "props-front" || slot === "fx-flies";
+}
+
 const SIT = new Set(["sad_pillow", "note_on_mirror", "waiting_door_sign"]);
 const NO_FACE = new Set(["back_turned"]);
 

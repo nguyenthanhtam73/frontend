@@ -8,7 +8,6 @@ import { describe, it } from "node:test";
 import { BeDaGameView, type GameTab } from "@/components/mascot/game/be-da-game-view";
 import { sampleSpaGuests } from "@/lib/mascot/game/spa-room";
 import { DEFAULT_GAME_LOOK, type GameLook } from "@/lib/mascot/game/look";
-import { gameRoomView } from "@/lib/mascot/game/room-view";
 import { defaultSnapshot, resolveBeDaView, type BeDaView } from "@/lib/mascot/model";
 import en from "../../../messages/en.json";
 import vi from "../../../messages/vi.json";
@@ -517,41 +516,32 @@ describe("Bé Da game screen", () => {
     assertNoScores(html);
   });
 
-  it("shows a neglected Bé Da as sleepy with zzz, centred, and no abandoned note", () => {
+  it("shows a long-neglected Bé Da by the abandoned door, with the room chores still there", () => {
     const html = renderGame({
-      player: gameRoomView(
-        resolveBeDaView({
-          snapshot: {
-            ...defaultSnapshot(),
-            isDefault: false,
-            mood: "waiting_door_sign",
-            missedDays: 21,
-            glowLevel: 2,
-            glowProgress: 0.2,
-            nearLevelUp: false,
-          },
+      player: resolveBeDaView({
+        snapshot: {
+          ...defaultSnapshot(),
+          isDefault: false,
+          mood: "waiting_door_sign",
           missedDays: 21,
-          sessionHappy: false,
-          locale: "vi",
-        }),
-      ),
+          glowLevel: 2,
+          glowProgress: 0.2,
+          nearLevelUp: false,
+        },
+        missedDays: 21,
+        sessionHappy: false,
+        locale: "vi",
+      }),
       showPrettyLine: false,
       progress: 0.2,
     });
-    assert.match(html, /\/mascot\/faces\/sleepy\/mouth\.svg/);
-    assert.match(html, /\/mascot\/props\/zzz\.svg/);
-    assert.match(html, /\/mascot\/messy\/1\.svg/);
-    assert.match(html, /\/mascot\/body\/body_chibi\.svg/);
-    assert.equal(html.includes("waiting_door"), false);
-    assert.equal(html.includes("flies"), false);
-    assert.equal(html.includes("body_sit"), false);
-    assert.equal(html.includes("/mascot/props/door.svg"), false);
-    assert.equal(html.includes("sign_"), false);
-    assert.equal(html.includes("/mascot/props/pillow.svg"), false);
-    assert.equal(html.includes("/mascot/props/suitcase.svg"), false);
-    assert.equal(html.includes("/mascot/props/pot.svg"), false);
+    assert.match(html, /data-stage="waiting_door_abandoned"/);
+    assert.match(html, /\/mascot\/props\/door\.svg/);
+    assert.match(html, /\/mascot\/props\/sign_abandoned\.svg/);
+    assert.match(html, /\/mascot\/fx\/flies\/flies\.svg/);
+    assert.match(html, /\/mascot\/messy\/4\.svg/);
+    assert.match(html, /Tôi đã bị bỏ rơi ở đây/);
     assert.equal(html.includes("/mascot/props/room_"), false);
-    assert.equal(html.includes("Tôi đã bị bỏ rơi ở đây"), false);
     assert.match(html, /người đang chơi/);
     assert.equal(html.includes("0/0"), false);
     assert.match(html, /data-testid="beda-routine-create"/);

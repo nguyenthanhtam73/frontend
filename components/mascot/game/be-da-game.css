@@ -1029,30 +1029,39 @@
   animation: beda-breath-y 3.4s ease-in-out infinite;
 }
 
-.beda-stride.is-standby {
+/* Stage art sits beside her. It never turns with her, so signs stay readable. */
+.beda-stage-scenery {
   position: absolute;
-  inset: 0 0 auto;
-  margin: 0;
-  visibility: hidden;
+  inset: 0;
+  z-index: 3;
   pointer-events: none;
 }
 
-/* Asleep: a slower, deeper breath until the first tap. */
-.beda-hero-wrap.is-floor .beda-sleeper {
-  transform-origin: 50% 83.2%;
-  animation: beda-breath-y 4.8s ease-in-out infinite;
+/* Worn or held pieces ride the walk bob with her. */
+.beda-stage-scenery img[src*="/props/pot.svg"],
+.beda-stage-scenery img[src*="/props/pillow.svg"] {
+  transform: translateY(var(--bob, 0px));
 }
 
-/* One friendly hop as she wakes. `translate`/`scale` compose with the facing flip. */
-.beda-stride.is-waking .beda-turn {
-  animation: beda-wake 620ms cubic-bezier(0.34, 1.3, 0.64, 1);
+.beda-stride[data-stage="sleepy"] {
+  animation-duration: 4.8s;
 }
 
-@keyframes beda-wake {
-  0% { translate: 0 0; scale: 1.05 0.93; }
-  35% { translate: 0 -12px; scale: 0.96 1.05; }
-  70% { translate: 0 0; scale: 1.04 0.95; }
-  100% { translate: 0 0; scale: 1; }
+/* Seated art rests on its cushion (y 228), not on standing soles. */
+.beda-stride.is-seated {
+  margin-bottom: -10%;
+  transform-origin: 50% 91.2%;
+}
+
+.beda-stride.is-seated .beda-turn {
+  transform-origin: 50% 91.2%;
+}
+
+.beda-stride-whole {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateY(var(--bob, 0px));
 }
 
 .beda-hero-wrap.is-floor[data-stepping="1"] .beda-stride,
@@ -5825,9 +5834,7 @@ html.dark .beda-chest-plus,
 
 @media (prefers-reduced-motion: reduce) {
   .beda-hero-wrap.is-floor .bd-breathe,
-  .beda-hero-wrap.is-floor .beda-sleeper,
-  .beda-stride,
-  .beda-stride.is-waking .beda-turn {
+  .beda-stride {
     animation: none;
   }
 }

@@ -784,7 +784,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       wavedToday={waved}
       streakKept={(streak.data?.current_streak ?? 0) > 0 || checkedIn}
       giftTaken={!pendingChest && (claimedMorning || claimedEvening)}
-      player={view}
+      player={homeView}
       burst={burst}
       homeHref={localePath(locale, "/check-in")}
       onTab={(next) => {

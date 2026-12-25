@@ -73,6 +73,25 @@ export function sealRoomNav(grid: WalkGrid, navTop: number): void {
   blockRoomRect(grid, { x0: 0, y0: navTop, x1: 1, y1: 1 });
 }
 
+/**
+ * Keep her centre far enough from each wall for art that reaches `reach`
+ * units of her 220-wide figure. The extra covers half a path cell.
+ */
+export function sealRoomSides(
+  grid: WalkGrid,
+  roomWidth: number,
+  figureWidth: number,
+  reach: { left: number; right: number },
+): void {
+  const unit = figureWidth / 220;
+  const slack = 4 + roomWidth * 0.01;
+  const minX = (reach.left * unit + slack) / roomWidth;
+  const maxX = 1 - (reach.right * unit + slack) / roomWidth;
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX) || minX >= maxX) return;
+  blockRoomRect(grid, { x0: 0, y0: 0, x1: minX, y1: 1 });
+  blockRoomRect(grid, { x0: maxX, y0: 0, x1: 1.01, y1: 1 });
+}
+
 /** Mark cells whose centers sit inside a normalized rectangle. */
 export function blockRoomRect(
   grid: WalkGrid,
