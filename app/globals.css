@@ -579,6 +579,51 @@ img.be-da-flies-exit {
   }
 }
 
+/* /check-in: from `sm` up the wrapper has no box and Bé Da floats as usual. */
+@media (width >= 40rem) {
+  .be-da-diary-dock {
+    display: contents;
+  }
+}
+
+/* On phones there is no free corner, so she sits in the page: bubble, then figure. */
+@media (width < 40rem) {
+  .be-da-diary-dock:empty {
+    display: none;
+  }
+
+  .be-da-diary-dock .be-da-diary-chip {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .be-da-diary-dock .be-da-diary-chip .be-da-chip-wave {
+    width: 4.5rem;
+    flex-shrink: 0;
+    /* A rotated sleeve's transparent box would otherwise widen the page. */
+    overflow: clip;
+  }
+
+  .be-da-diary-dock .be-da-diary-bubble {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    transform: none;
+    border-radius: 1rem;
+    text-align: left;
+    white-space: normal;
+    animation: none;
+  }
+}
+
 .be-da-chip-bob {
   animation: be-da-chip-bob 3.4s ease-in-out infinite;
 }
