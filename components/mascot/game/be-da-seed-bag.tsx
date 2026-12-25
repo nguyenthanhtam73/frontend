@@ -45,6 +45,7 @@ export function SeedBagSheet({
   busy,
   error,
   planting,
+  embedded = false,
   onClose,
   onTrade,
   onBuy,
@@ -55,6 +56,8 @@ export function SeedBagSheet({
   busy: boolean;
   error: string | null;
   planting: string | null;
+  /** Inside the «Hạt giống» tab of Tủ đồ, without its own shade or header. */
+  embedded?: boolean;
   onClose: () => void;
   onTrade: (offer: string, want: string) => void;
   onBuy: (typeKey: string) => void;
@@ -70,41 +73,39 @@ export function SeedBagSheet({
   const offerItem = commons.find((item) => item.typeKey === trade?.offer) ?? null;
   const wantItem = commons.find((item) => item.typeKey === trade?.want) ?? null;
   const buyItem = commons.find((item) => item.typeKey === buy) ?? null;
-  return (
-    <div className="beda-seed-shade" role="dialog" aria-modal="true" data-testid="beda-seed-bag" aria-label={t("game.seeds.bag")}>
-      <section className="beda-seed-sheet">
-        <header className="beda-seed-head">
-          <button type="button" onClick={onClose} aria-label={t("game.back")}>
-            ←
-          </button>
-          <h2>{t("game.seeds.bag")}</h2>
-          <span data-testid="beda-seed-balance">
-            <GameIcon name="coin" />
-            {formatRoomCoins(bag.balance, locale)}
-          </span>
-        </header>
-        <MysteryBanner bag={bag} planting={planting} onPlant={bag.mysterySeeds > 0 ? onPlant : null} />
-        <div className="beda-seed-actions">
-          <button type="button" data-testid="beda-seed-trade" disabled={!canTrade || busy} onClick={() => setTrade({ offer: "", want: "" })}>
-            {t("game.seeds.trade")}
-          </button>
-          <button type="button" data-testid="beda-seed-buy" disabled={price == null || busy} onClick={() => setBuy("")}>
-            {t("game.seeds.buy")}
-          </button>
-        </div>
-        {error ? <p className="beda-seed-error" role="alert">{error}</p> : null}
-        <div className="beda-seed-grid">
-          {bag.catalog.map((item) => (
-            <SeedSlot key={item.typeKey} item={item} bag={bag} planting={planting} onPlant={onPlant} />
-          ))}
-          {Array.from({ length: blanks }, (_, index) => (
-            <div key={`soon-${index}`} className="beda-seed-slot is-soon" data-testid="beda-seed-soon">
-              <b aria-hidden>🔒</b>
-              <span>{t("game.seeds.soon")}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+  const balance = (
+    <span data-testid="beda-seed-balance">
+      <GameIcon name="coin" />
+      {formatRoomCoins(bag.balance, locale)}
+    </span>
+  );
+  const shelf = (
+    <>
+      <MysteryBanner bag={bag} planting={planting} onPlant={bag.mysterySeeds > 0 ? onPlant : null} />
+      <div className="beda-seed-actions">
+        <button type="button" data-testid="beda-seed-trade" disabled={!canTrade || busy} onClick={() => setTrade({ offer: "", want: "" })}>
+          {t("game.seeds.trade")}
+        </button>
+        <button type="button" data-testid="beda-seed-buy" disabled={price == null || busy} onClick={() => setBuy("")}>
+          {t("game.seeds.buy")}
+        </button>
+      </div>
+      {error ? <p className="beda-seed-error" role="alert">{error}</p> : null}
+      <div className="beda-seed-grid">
+        {bag.catalog.map((item) => (
+          <SeedSlot key={item.typeKey} item={item} bag={bag} planting={planting} onPlant={onPlant} />
+        ))}
+        {Array.from({ length: blanks }, (_, index) => (
+          <div key={`soon-${index}`} className="beda-seed-slot is-soon" data-testid="beda-seed-soon">
+            <b aria-hidden>🔒</b>
+            <span>{t("game.seeds.soon")}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+  const dialogs = (
+    <>
       {trade ? (
         <TradeDialog
           bag={bag}
@@ -139,16 +140,42 @@ export function SeedBagSheet({
           }}
         />
       ) : null}
+    </>
+  );
+  if (embedded) {
+    return (
+      <div className="beda-seed-embed" data-testid="beda-seed-bag">
+        <p className="beda-seed-embed-balance">{balance}</p>
+        {shelf}
+        {dialogs}
+      </div>
+    );
+  }
+  return (
+    <div className="beda-seed-shade" role="dialog" aria-modal="true" data-testid="beda-seed-bag" aria-label={t("game.seeds.bag")}>
+      <section className="beda-seed-sheet">
+        <header className="beda-seed-head">
+          <button type="button" onClick={onClose} aria-label={t("game.back")}>
+            ←
+          </button>
+          <h2>{t("game.seeds.bag")}</h2>
+          {balance}
+        </header>
+        {shelf}
+      </section>
+      {dialogs}
     </div>
   );
 }
 
 export function SeedBagLoader({
   locale,
+  embedded = false,
   onClose,
   onPlant,
 }: {
   locale: string;
+  embedded?: boolean;
   onClose: () => void;
   onPlant: (typeKey: string) => Promise<void>;
 }) {
@@ -173,17 +200,26 @@ export function SeedBagLoader({
     };
   }, []);
   if (!bag) {
+    const waiting = error ? (
+      <>
+        <p className="beda-seed-error" role="alert">{error}</p>
+        <button type="button" onClick={onClose}>{t("game.back")}</button>
+      </>
+    ) : (
+      <SeedBagSkeleton />
+    );
+    const view = error ? "error" : "loading";
+    if (embedded) {
+      return (
+        <div className="beda-seed-embed" data-testid="beda-seed-bag" data-seed-view={view}>
+          {waiting}
+        </div>
+      );
+    }
     return (
       <div className="beda-seed-shade" role="dialog" aria-modal="true" data-testid="beda-seed-bag">
-        <section className="beda-seed-sheet beda-seed-sheet-stable" data-seed-view={error ? "error" : "loading"}>
-          {error ? (
-            <>
-              <p className="beda-seed-error" role="alert">{error}</p>
-              <button type="button" onClick={onClose}>{t("game.back")}</button>
-            </>
-          ) : (
-            <SeedBagSkeleton />
-          )}
+        <section className="beda-seed-sheet beda-seed-sheet-stable" data-seed-view={view}>
+          {waiting}
         </section>
       </div>
     );
@@ -192,6 +228,7 @@ export function SeedBagLoader({
     <SeedBagSheet
       bag={bag}
       locale={locale}
+      embedded={embedded}
       busy={busy}
       error={error}
       planting={planting}

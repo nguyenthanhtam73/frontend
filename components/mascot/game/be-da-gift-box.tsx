@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
-import { fetchMascot, mascotQueryKey } from "@/lib/api/mascot";
+import { mascotQueryKey } from "@/lib/api/mascot";
 import {
   bpsLabel,
   getGiftRates,
@@ -251,53 +251,6 @@ function CoinBurst() {
       {Array.from({ length: 5 }, (_, index) => (
         <i key={index} className="beda-gift-coin" style={{ ["--i" as string]: String(index) }} />
       ))}
-    </div>
-  );
-}
-
-const GIFT_LAYERS = new Set(["top", "bottom", "hair_acc", "hat", "earring", "glasses", "cheek", "bracelet", "bag"]);
-
-export function GiftClosetSection() {
-  const t = useTranslations("mascot");
-  const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: mascotQueryKey, queryFn: fetchMascot, staleTime: 30_000 });
-  const loadout = query.data?.loadout;
-  const worn = new Set(
-    [loadout?.top, loadout?.bottom, loadout?.hairAcc, loadout?.hat, loadout?.earring, loadout?.glasses, loadout?.cheek, loadout?.bracelet, loadout?.bag].filter(
-      (id): id is string => Boolean(id),
-    ),
-  );
-  const items = (query.data?.ownedItems ?? []).filter(
-    (item) => GIFT_LAYERS.has(item.layer) || item.id === "tree_clip_la_xanh",
-  );
-  if (items.length === 0) return null;
-  return (
-    <div className="beda-gift-closet" data-testid="beda-gift-closet">
-      <p>{t("game.gift.closet")}</p>
-      <div className="beda-picks">
-        {items.map((item) => {
-          const slot = GIFT_LAYERS.has(item.layer) ? item.layer : "hair_acc";
-          const artId = item.id === "tree_clip_la_xanh" ? "acc_kep_toc_la_xanh" : item.id;
-          const on = worn.has(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={on ? "beda-pick is-on" : "beda-pick"}
-              data-testid={`beda-gift-wear-${item.id}`}
-              aria-pressed={on}
-              onClick={() => {
-                void wearGiftPieces(queryClient, [{ id: on ? "" : item.id, slot }]);
-              }}
-            >
-              <span className="beda-gift-thumb">
-                <img src={mascotAssetUrl(giftIconSrc(artId))} alt="" />
-              </span>
-              {item.name}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

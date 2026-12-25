@@ -195,10 +195,9 @@ describe("Bé Da game screen", () => {
     assert.equal(html.includes("hue-rotate"), false);
     assert.match(html, /aria-label="Đồ ngủ"[^>]*aria-pressed="true"/);
     assert.equal((html.match(/class="beda-pick is-on"|class="beda-pick"/g) ?? []).length, 1);
-    assert.match(html, /data-testid="beda-wear"/);
-    assert.match(html, />Mặc</);
-    assert.equal(html.includes('data-testid="beda-wearing-badge"'), false);
-    assert.equal(html.includes("disabled"), false);
+    // What she already has on is marked, so there is nothing to save yet.
+    assert.match(html, /data-testid="beda-wearing-badge"/);
+    assert.match(html, /data-testid="beda-wear" disabled="">Đang mặc</);
     assert.match(html, /beda-pick-skel/);
     assert.match(html, /is-loading/);
     assert.equal(html.includes('loading="lazy"'), false);
@@ -214,7 +213,7 @@ describe("Bé Da game screen", () => {
     assert.equal(plain.includes("Áo thử"), false);
   });
 
-  it("shows the worn badge, disabled button, and success toast after Mặc", () => {
+  it("shows the worn badge, disabled button, and success toast after Mặc bộ này", () => {
     const html = renderGame({
       tab: "wardrobe" satisfies GameTab,
       look: DEFAULT_GAME_LOOK,
@@ -232,7 +231,6 @@ describe("Bé Da game screen", () => {
       toast: { kind: "wear-failed", name: "" },
     });
     assert.match(failed, /Chưa mặc được, thử lại nha/);
-    assert.match(failed, /data-testid="beda-wear"(?![^>]*disabled)/);
   });
 
   it("draws the wide lobby with sample nicknames only", () => {

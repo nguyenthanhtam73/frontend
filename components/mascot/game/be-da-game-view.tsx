@@ -9,8 +9,6 @@ import { BeDaLobby } from "@/components/mascot/game/be-da-lobby";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { BeDaSpaRoom, type SpaRoomState } from "@/components/mascot/game/be-da-spa-room";
-import { TreeClosetSection } from "@/components/mascot/game/be-da-room-tree";
-import { GiftClosetSection } from "@/components/mascot/game/be-da-gift-box";
 import { SeedBagLoader } from "@/components/mascot/game/be-da-seed-bag";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
@@ -21,7 +19,7 @@ import { GameIcon, IconBack } from "@/components/mascot/game/icons";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
-import { BedaMissionSkeleton, BedaWardrobeSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
+import { BedaMissionSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import {
   BeDaCabinetSheet,
   type BedaCabinetDevPreview,
@@ -49,17 +47,12 @@ import {
   type LobbyCount,
 } from "@/lib/mascot/game/lobby-live";
 import type { HallNotice } from "@/lib/mascot/game/lobby-hall-ui";
-import { gameDress, isGameClip, isGameHair, isGameOutfit, sameGameLook, tabAfterWardrobeClose, type GameLook, type GamePose } from "@/lib/mascot/game/look";
-import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
-import {
-  equippedGameLook,
-  grantedWardrobeItems,
-  wardrobeThumbSrc,
-  type WardrobeItem,
-} from "@/lib/mascot/game/wardrobe";
+import { gameDress, tabAfterWardrobeClose, type GameLook, type GamePose } from "@/lib/mascot/game/look";
+import { equippedGameLook, grantedWardrobeItems, wardrobeThumbSrc } from "@/lib/mascot/game/wardrobe";
+import { applyGear, gearChanged, type GearPatch } from "@/lib/mascot/game/closet";
 import { bubbleColour, bubbleFrameStyle } from "@/lib/mascot/game/bubble-colour";
 import { pickNudgeVoice } from "@/lib/mascot/game/nudge-voice";
-import { ShopClosetTabs } from "@/components/mascot/game/be-da-xu-shop";
+import { BeDaWardrobe } from "@/components/mascot/game/be-da-wardrobe";
 import type { ShopClosetItem } from "@/lib/mascot/game/xu-shop";
 import { routineSummary } from "@/lib/mascot/game/missions";
 import type { GameBubbleKind, GameQuest } from "@/lib/mascot/game/quests";
@@ -106,11 +99,6 @@ const NAV: { id: GameTab; icon: DockIconName; label: "care" | "wardrobe" | "ques
   { id: "quests", icon: "quests", label: "quests" },
   { id: "lobby", icon: "lobby", label: "lobby" },
 ];
-
-const WORN_EXTRAS = ["accessory_pink_headband", "accessory_star_clip"] as const;
-
-/** Closet thumbnails. Preloaded when the wardrobe opens so the tile is not waiting on a tap. */
-const WARDROBE_ITEM_SRCS = grantedWardrobeItems().map(wardrobeThumbSrc);
 
 const BURST = [
   { dx: "-28px", dy: "-36px", color: "#ffe08a" },
@@ -232,7 +220,6 @@ export function BeDaGameView({
   shopCloset = [],
   wardrobeClosetLoading = false,
   onOpenShop,
-  onWearShop,
   shopSlot = null,
   loiText = null,
   plainRoom = false,
@@ -306,7 +293,8 @@ export function BeDaGameView({
   onClaim: () => void | Promise<QuestChestGrant | void>;
   onChestClose?: () => void;
   onReopenChest?: () => void;
-  onLook: (look: GameLook) => boolean;
+  /** `gear` holds the server slots tried on in the closet. */
+  onLook: (look: GameLook, gear?: GearPatch) => boolean;
   /** is_admin from GET /me. Reveals closet rows whose grant is "admin". */
   closetAdmin?: boolean;
   /** Item keys from GET /me/mascot owned_items. Tree clips wear only when listed. */
@@ -317,7 +305,7 @@ export function BeDaGameView({
   playerFigureHidden?: boolean;
   /** After a successful reset, open the Nữ/Nam picker. */
   onIntroReset?: () => void;
-  /** The look last saved with Mặc. Null until that save succeeds. */
+  /** The look last saved from the closet. Null until that save succeeds. */
   wornLook?: GameLook | null;
   /** Lobby wave. Shown on the mission sheet only, and not part of the routine. */
   wavedToday?: boolean;
@@ -371,11 +359,10 @@ export function BeDaGameView({
   onSpaRetry?: () => void;
   onSpaQuit?: () => void;
   onPlantSeed?: (treeType: string) => Promise<void>;
-  /** Pieces bought with xu. Shown on the closet tabs when the shop can open. */
+  /** Pieces bought with xu. Shown in the closet. */
   shopCloset?: readonly ShopClosetItem[];
   wardrobeClosetLoading?: boolean;
   onOpenShop?: () => void;
-  onWearShop?: (item: ShopClosetItem) => void;
   /** Xu shop popup. A sibling of the scene, above the nav. */
   shopSlot?: ReactNode;
   /** A short reviewed line. Empty keeps the usual care sentence. */
@@ -420,6 +407,7 @@ export function BeDaGameView({
   // The friends room and the lobby keep the cosy figure; only the private room is staged.
   const cosy = gameRoomView(player);
   const [draft, setDraft] = useState(equipped);
+  const [gear, setGear] = useState<GearPatch>({});
   const [tryFlash, setTryFlash] = useState(0);
   const [seedBag, setSeedBag] = useState(false);
   const shownLook = wardrobeOpen ? draft : equipped;
@@ -428,7 +416,8 @@ export function BeDaGameView({
   wardrobeOpenRef.current = wardrobeOpen;
   const dismissWardrobe = () => {
     if (closingWardrobe.current) return true;
-    if (tabAfterWardrobeClose(draft, equipped, onLook) === "wardrobe") return false;
+    const dirty = gearChanged(player.loadout, gear);
+    if (tabAfterWardrobeClose(draft, equipped, (look) => onLook(look, gear), dirty) === "wardrobe") return false;
     closingWardrobe.current = true;
     setRoutineSheetOpen(false);
     setJournalSheetOpen(false);
@@ -446,6 +435,10 @@ export function BeDaGameView({
   useEffect(() => {
     setDraft(equippedGameLook(look, { admin: closetAdmin, ownedIds: new Set(ownedClipIds) }));
   }, [look, wardrobeOpen, closetAdmin, ownedClipIds]);
+
+  useEffect(() => {
+    setGear({});
+  }, [wardrobeOpen]);
 
   useEffect(() => {
     if (!wardrobeOpen) return;
@@ -471,12 +464,13 @@ export function BeDaGameView({
 
   useEffect(() => {
     if (!wardrobeOpen) return;
-    for (const src of WARDROBE_ITEM_SRCS) {
+    // Preloaded so a tile is not waiting on a tap.
+    for (const item of grantedWardrobeItems()) {
       const img = new Image();
       img.decoding = "async";
-      img.src = mascotAssetUrl(src);
+      img.src = mascotAssetUrl(wardrobeThumbSrc(item, player.gender));
     }
-  }, [wardrobeOpen]);
+  }, [wardrobeOpen, player.gender]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -613,7 +607,7 @@ export function BeDaGameView({
       ) : (
         <Room
           sky={sky}
-          player={privateRoomView(player)}
+          player={privateRoomView(wardrobeOpen ? { ...player, loadout: applyGear(player.loadout, gear) } : player)}
           hidePlayerFigure={playerFigureHidden}
           locale={locale}
           look={shownLook}
@@ -700,25 +694,30 @@ export function BeDaGameView({
             aria-label={t("game.careClose")}
             onClick={dismissWardrobe}
           />
-          <Wardrobe
+          <BeDaWardrobe
+            locale={locale}
+            gender={player.gender}
+            loadout={player.loadout}
             wornIds={wornIds}
             closetAdmin={closetAdmin}
             wornLook={wornLook}
+            equipped={equipped}
             shopCloset={shopCloset}
             closetLoading={wardrobeClosetLoading}
             onOpenShop={onOpenShop}
-            onWearShop={onWearShop}
             preview={draft}
-            onTry={(next) => {
+            patch={gear}
+            onTry={(next, nextGear) => {
               setDraft(next);
+              setGear(nextGear);
               setTryFlash((n) => n + 1);
             }}
             onWear={() => {
-              if (onLook(draft)) return;
-              setDraft(equipped);
+              if (!onLook(draft, gear)) setDraft(equipped);
+              setGear({});
             }}
             onClose={dismissWardrobe}
-            onOpenSeedBag={() => setSeedBag(true)}
+            onPlantSeed={onPlantSeed}
           />
         </>
       ) : null}
@@ -1469,296 +1468,12 @@ function Bubble({
   );
 }
 
-function Wardrobe({
-  wornIds,
-  closetAdmin,
-  wornLook,
-  preview,
-  onTry,
-  onWear,
-  onClose,
-  onOpenSeedBag,
-  shopCloset = [],
-  closetLoading = false,
-  onOpenShop,
-  onWearShop,
-}: {
-  wornIds: string[];
-  closetAdmin: boolean;
-  wornLook: GameLook | null;
-  preview: GameLook;
-  onTry: (look: GameLook) => void;
-  onWear: () => void;
-  onClose: () => void;
-  onOpenSeedBag?: () => void;
-  shopCloset?: readonly ShopClosetItem[];
-  closetLoading?: boolean;
-  onOpenShop?: () => void;
-  onWearShop?: (item: ShopClosetItem) => void;
-}) {
-  const t = useTranslations("mascot");
-  const extras = WORN_EXTRAS.filter((id) => wornIds.includes(id));
-  const access = { admin: closetAdmin };
-  const outfits = grantedWardrobeItems("outfit", access);
-  const hairs = grantedWardrobeItems("hair", access);
-  const clips = grantedWardrobeItems("clip", access);
-  const wearingSaved = wornLook != null && sameGameLook(wornLook, preview);
-  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
-  const [pull, setPull] = useState(0);
-  function endDrag(target: HTMLElement, pointerId: number) {
-    drag.current = null;
-    setPull(0);
-    try {
-      if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
-    } catch {
-      /* The pointer is already gone after a cancel. */
-    }
-  }
-  return (
-    <section
-      className="beda-card beda-sheet beda-wardrobe-sheet"
-      data-testid="beda-wardrobe"
-      data-wardrobe-view={closetLoading ? "loading" : "ready"}
-      data-pull={pull}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("game.wardrobe")}
-      style={pull > 0 ? { transform: `translateY(${pull}px)` } : undefined}
-    >
-      <div
-        className="beda-sheet-grab"
-        data-testid="beda-wardrobe-grab"
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          if ((event.target as Element).closest("[data-testid='beda-wardrobe-close']")) return;
-          const grab = event.currentTarget;
-          drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-          setPull(0);
-          try {
-            grab.setPointerCapture(event.pointerId);
-            grab.dataset.captured = grab.hasPointerCapture(event.pointerId) ? "yes" : "no";
-          } catch {
-            grab.dataset.captured = "no";
-          }
-        }}
-        onPointerMove={(event) => {
-          const start = drag.current;
-          if (!start || start.id !== event.pointerId) return;
-          const dy = event.clientY - start.y;
-          const dx = event.clientX - start.x;
-          setPull(dy > 0 && dy >= Math.abs(dx) ? Math.min(dy, 180) : 0);
-        }}
-        onPointerUp={(event) => {
-          const start = drag.current;
-          const dy = start && start.id === event.pointerId ? event.clientY - start.y : 0;
-          const dx = start && start.id === event.pointerId ? event.clientX - start.x : 0;
-          endDrag(event.currentTarget, event.pointerId);
-          if (dy > 72 && Math.abs(dx) < 56) onClose();
-        }}
-        onPointerCancel={(event) => {
-          endDrag(event.currentTarget, event.pointerId);
-        }}
-      >
-      <span className="beda-sheet-handle" aria-hidden />
-      <div className="beda-sheet-head">
-        <h2>{t("game.wardrobe")}</h2>
-        <button
-          type="button"
-          className="beda-sheet-x"
-          data-testid="beda-wardrobe-close"
-          aria-label={t("game.careClose")}
-          onClick={onClose}
-        >
-          <svg viewBox="0 0 32 32" className="beda-ico-sm" aria-hidden>
-            <path d="M9 9l14 14M23 9 9 23" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-      </div>
-      <div className="beda-wardrobe-scroll">
-      {closetLoading ? (
-        <BedaWardrobeSkeleton />
-      ) : (
-      <>
-      <p>{t("game.wearing")}</p>
-      <ul className="beda-worn">
-        {outfits.some((item) => item.id === preview.outfit) ? <li>{t(`game.look.${preview.outfit}`)}</li> : null}
-        {hairs.some((item) => item.id === preview.hair) ? <li>{t(`game.look.${preview.hair}`)}</li> : null}
-        {preview.clip && clips.some((item) => item.id === preview.clip) ? (
-          <li>{t(`game.look.${preview.clip}`)}</li>
-        ) : null}
-        {extras.map((id) => (
-          <li key={id}>{t(`game.look.${id}`)}</li>
-        ))}
-      </ul>
-      <WardrobeSlotPicks
-        label={t("game.pickOutfit")}
-        items={outfits}
-        selected={preview.outfit}
-        wearingId={wornLook?.outfit ?? null}
-        crop="is-outfit"
-        onPick={(id) => {
-          if (isGameOutfit(id)) onTry({ ...preview, outfit: id });
-        }}
-      />
-      <WardrobeSlotPicks
-        label={t("game.pickHair")}
-        items={hairs}
-        selected={preview.hair}
-        wearingId={wornLook?.hair ?? null}
-        crop="is-hair"
-        onPick={(id) => {
-          if (isGameHair(id)) onTry({ ...preview, hair: id });
-        }}
-      />
-      {clips.length > 0 ? (
-        <>
-          <p>{t("game.pickClip")}</p>
-          <div className="beda-picks">
-            <button
-              type="button"
-              className={preview.clip == null ? "beda-pick is-on" : "beda-pick"}
-              aria-label={t("game.look.clip_none")}
-              aria-pressed={preview.clip == null}
-              onClick={() => onTry({ ...preview, clip: null })}
-            >
-              <span className="beda-pick-art is-clip is-empty" />
-              {t("game.look.clip_none")}
-            </button>
-            {clips.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={preview.clip === item.id ? "beda-pick is-on" : "beda-pick"}
-                aria-label={t(`game.look.${item.id}`)}
-                aria-pressed={preview.clip === item.id}
-                onClick={() => {
-                  if (isGameClip(item.id)) onTry({ ...preview, clip: item.id });
-                }}
-              >
-                <WardrobeThumb src={wardrobeThumbSrc(item)} crop="is-clip" />
-                {t(`game.look.${item.id}`)}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : null}
-      <button type="button" className="beda-seed-open" data-testid="beda-seed-open" onClick={onOpenSeedBag}>
-        {t("game.seeds.bag")}
-      </button>
-      {onOpenShop ? (
-        <div data-testid="beda-shop-entry">
-          <button type="button" className="beda-seed-open" data-testid="beda-shop-open" onClick={onOpenShop}>
-            {t("game.shop.open")}
-          </button>
-          <ShopClosetTabs items={shopCloset} wearingId={null} onWear={onWearShop} />
-        </div>
-      ) : null}
-      <TreeClosetSection
-        selectedId={preview.clip}
-        onSelect={(clipId) => onTry({ ...preview, clip: clipId && isTreeWearClip(clipId) ? clipId : null })}
-      />
-      <GiftClosetSection />
-      <p className="beda-note">{t("game.tryNote")}</p>
-      <div className="beda-wardrobe-scroll-pad" aria-hidden="true">
-        <div className="beda-wear-bar">
-          <span className="beda-wear">{wearingSaved ? t("game.wearing") : t("game.wear")}</span>
-        </div>
-      </div>
-      </>
-      )}
-      </div>
-      <div className="beda-wear-bar">
-        <button
-          type="button"
-          className="beda-wear"
-          data-testid="beda-wear"
-          disabled={wearingSaved}
-          onClick={onWear}
-        >
-          {wearingSaved ? t("game.wearing") : t("game.wear")}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function WardrobeSlotPicks({
-  label,
-  items,
-  selected,
-  wearingId,
-  crop,
-  onPick,
-}: {
-  label: string;
-  items: readonly WardrobeItem[];
-  selected: string;
-  wearingId: string | null;
-  crop: "is-outfit" | "is-hair";
-  onPick: (id: WardrobeItem["id"]) => void;
-}) {
-  const t = useTranslations("mascot");
-  if (items.length === 0) return null;
-  return (
-    <>
-      <p>{label}</p>
-      <div className="beda-picks">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={selected === item.id ? "beda-pick is-on" : "beda-pick"}
-            aria-label={t(`game.look.${item.id}`)}
-            aria-pressed={selected === item.id}
-            data-wearing={wearingId === item.id ? "true" : "false"}
-            onClick={() => onPick(item.id)}
-          >
-            <WardrobeThumb src={wardrobeThumbSrc(item)} crop={crop} />
-            {wearingId === item.id ? (
-              <span className="beda-wearing-badge" data-testid="beda-wearing-badge">
-                {t("game.wearing")}
-              </span>
-            ) : null}
-            {t(`game.look.${item.id}`)}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function WardrobeThumb({ src, crop }: { src: string; crop: "is-outfit" | "is-hair" | "is-clip" }) {
-  const ref = useRef<HTMLImageElement>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const img = ref.current;
-    if (img?.complete && img.naturalWidth > 0) setReady(true);
-  }, [src]);
-
-  return (
-    <span className={ready ? `beda-pick-art ${crop}` : `beda-pick-art ${crop} is-loading`}>
-      <span className="beda-pick-skel" aria-hidden />
-      <img
-        ref={ref}
-        src={src}
-        alt=""
-        loading="eager"
-        decoding="async"
-        onLoad={() => setReady(true)}
-        onError={() => setReady(true)}
-      />
-    </span>
-  );
-}
-
 function Toast({ toast }: { toast: Exclude<GameToast, null> }) {
   const t = useTranslations("mascot");
   if (toast.kind === "worn") {
     return (
       <div className="beda-toast is-wear" role="status" data-testid="beda-toast">
-        {t("game.toast.worn", { name: t(`game.look.${toast.name}`) })}
+        {toast.name ? t("game.toast.worn", { name: t(`game.look.${toast.name}`) }) : t("game.toast.wornNew")}
       </div>
     );
   }

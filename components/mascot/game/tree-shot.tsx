@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { BeDaSpaRoom } from "@/components/mascot/game/be-da-spa-room";
 import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
-import { TreeClosetSection } from "@/components/mascot/game/be-da-room-tree";
+import { BeDaWardrobe } from "@/components/mascot/game/be-da-wardrobe";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { mascotQueryKey } from "@/lib/api/mascot";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
@@ -208,10 +208,21 @@ function ClosetShot() {
   if (!ready) return null;
   return (
     <div className="beda-game" data-testid="beda-tree-shot">
-      <section className="beda-card beda-sheet" data-testid="beda-wardrobe">
-        <h2>Tủ đồ</h2>
-        <TreeClosetSection selectedId="tree_clip_la_xanh" onSelect={() => undefined} />
-      </section>
+      <BeDaWardrobe
+        locale="vi"
+        gender="female"
+        loadout={defaultSnapshot().loadout}
+        wornIds={[]}
+        closetAdmin={false}
+        wornLook={null}
+        equipped={DEFAULT_GAME_LOOK}
+        preview={{ ...DEFAULT_GAME_LOOK, clip: "tree_clip_la_xanh" }}
+        patch={{}}
+        initialTab="accessories"
+        onTry={() => undefined}
+        onWear={() => undefined}
+        onClose={() => undefined}
+      />
     </div>
   );
 }

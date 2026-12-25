@@ -3703,11 +3703,15 @@
       "chestOpening": "Opening…",
       "claim": "Take gift",
       "wearing": "Wearing now",
-      "pickOutfit": "Clothes",
-      "pickHair": "Hair",
-      "pickClip": "Hair clips",
-      "wear": "Wear",
-      "tryNote": "Tap to try. Wear saves it on this device. Nothing to buy.",
+      "wear": "Wear this",
+      "tryNote": "Tap to try, then press \"Wear this\" to save. Trying on is free.",
+      "closet": {
+        "tabs": "Closet sections",
+        "emptyAccessories": "No accessories yet. Water the tree or spend xu to unlock more.",
+        "emptySets": "No collections yet. Visit Spend xu to get one.",
+        "maleClip": "Doesn't fit boy hair yet",
+        "decor": "Decoration"
+      },
       "look": {
         "outfit_pajamas": "Pyjamas",
         "outfit_ao_thu": "Test shirt",
@@ -3802,7 +3806,6 @@
         "take": "Take gift",
         "other": "{name} just watered",
         "plusTurn": "+1 watering",
-        "gifts": "Tree gifts",
         "preview": "Preview only"
       },
       "seeds": {
@@ -3863,7 +3866,6 @@
         "wear": "Wear it",
         "plus": "+{count} coins",
         "close": "Close",
-        "closet": "From the gift box",
         "failed": "The box did not open. Please try again"
       },
       "nudge": {
@@ -3875,6 +3877,7 @@
       "toast": {
         "worn": "Bé Da is wearing {name} ✨",
         "wearFailed": "Couldn't wear that, try again",
+        "wornNew": "Bé Da changed clothes ✨",
         "wave": "{name} waved at you",
         "heart": "Heart sent to {name}",
         "outfit": "{name}'s outfit looks lovely",
@@ -3921,7 +3924,6 @@
         "trySay": "This suits Bé Da. Try it on. It does not spend xu.",
         "seasonalTitle": "Seasonal pieces only come in gift boxes",
         "seasonalBody": "Not for sale with xu.",
-        "closetEmpty": "No xu pieces yet.",
         "confirmTitle": "Get this piece?",
         "confirmBody": "This spends {charge} xu. You have {balance} xu.",
         "confirmYes": "Spend {charge} xu",
