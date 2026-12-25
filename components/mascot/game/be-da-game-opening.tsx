@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 
 import { BEDA_LOADING_ART, BEDA_LOADING_VIEWBOX } from "@/lib/mascot/game/loading-art";
+import { createBeDaLoadingSession, fillLoadingBar, joinLoadingBar } from "@/lib/mascot/game/loading-progress";
 import { readLastMascotGender } from "@/lib/mascot/game/mascot-gender-cache";
 import type { BeDaGender } from "@/lib/mascot/model";
 
@@ -121,7 +122,7 @@ function LoadingScreen({
     return () => window.clearInterval(timer);
   }, []);
   const tip = BEDA_LOADING_TIPS[(FIRST_TIP[messageKey] + tipStep) % BEDA_LOADING_TIPS.length]!;
-  useContinuedMotion(rootRef);
+  useLoadingProgress(rootRef, leaving);
 
   const screen = (
     <div
@@ -221,24 +222,21 @@ function BrandGlyph() {
   );
 }
 
-/**
- * One wait can pass through several of these (gate, chunk, first frame). A screen
- * that replaces another within this gap keeps the bar where the last one left it.
- */
-const HANDOFF_MS = 600;
-let motionStartedAt = 0;
-let motionSeenAt = Number.NEGATIVE_INFINITY;
-let motionScreens = 0;
+const loadingSession = createBeDaLoadingSession();
 
-function useContinuedMotion(ref: { readonly current: HTMLElement | null }) {
+/** Keeps the bar moving forward across screens, and fills it when the wait is over. */
+function useLoadingProgress(ref: { readonly current: HTMLDivElement | null }, leaving: boolean) {
   useLayoutEffect(() => {
-    const now = performance.now();
-    if (motionScreens === 0 && now - motionSeenAt > HANDOFF_MS) motionStartedAt = now;
-    motionScreens += 1;
-    ref.current?.style.setProperty("--beda-loading-elapsed", `${Math.round(now - motionStartedAt)}ms`);
-    return () => {
-      motionScreens -= 1;
-      motionSeenAt = performance.now();
-    };
+    if (!ref.current) return;
+    joinLoadingBar(loadingSession, ref.current, performance.now());
+    return () => loadingSession.leave(performance.now());
   }, [ref]);
+  useLayoutEffect(() => (leaving ? undefined : loadingSession.hold()), [leaving]);
+  // Passive, so every screen mounted in the same commit is already counted.
+  useEffect(() => {
+    if (!leaving) return;
+    return loadingSession.whenFinished(() => {
+      if (ref.current) fillLoadingBar(ref.current);
+    });
+  }, [leaving, ref]);
 }
