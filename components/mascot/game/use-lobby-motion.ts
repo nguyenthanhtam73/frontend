@@ -82,6 +82,7 @@ const SPA_FLING_FRICTION = 0.95;
 /** px per second below which a fling stops. */
 const SPA_FLING_MIN = 15;
 const SPA_TREE_STATUS_MAX_PX = 160;
+const SPA_PHONE_TREE_STATUS_MAX_PX = 210;
 
 type ActorSpot = {
   id: string;
@@ -853,7 +854,8 @@ export function useSpaMotion(input: {
       const style = getComputedStyle(frame);
       const nav = Number.parseFloat(style.getPropertyValue("--beda-nav-reserve")) || 0;
       const barStrip = Number.parseFloat(style.getPropertyValue("--beda-spa-bar-strip")) || 58;
-      const bar = frame.querySelector<HTMLElement>(".beda-room-bar");
+      // A phone has no pill row. Its floor line marks the top of the dock instead.
+      const bar = frame.querySelector<HTMLElement>(":scope > .beda-room-bar, :scope > .beda-spa-floorline");
       const floorBottom = bar
         ? bar.getBoundingClientRect().top - frame.getBoundingClientRect().top
         : viewH - nav - barStrip;
@@ -1184,7 +1186,8 @@ export function useSpaMotion(input: {
         water.style.right = "auto";
         water.style.zIndex = "15";
         water.style.margin = "0";
-        water.style.maxWidth = `${SPA_TREE_STATUS_MAX_PX}px`;
+        // A phone sets the pill in smaller type and keeps it on one line.
+        water.style.maxWidth = `${screen.top == null ? SPA_TREE_STATUS_MAX_PX : SPA_PHONE_TREE_STATUS_MAX_PX}px`;
         const half = water.offsetWidth / 2 + 8;
         water.style.left = `${Math.min(Math.max(potCenter, half), frameBox.width - half)}px`;
         water.style.top = `${potPaint.bottom - frameBox.top + 2}px`;
