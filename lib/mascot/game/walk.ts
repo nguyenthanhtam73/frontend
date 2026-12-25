@@ -59,6 +59,12 @@ export const LOBBY_FOUNTAIN: Obstacle = { x: 0.5113, y: 0.5094, rx: 0.078, ry: 0
  */
 export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.665, maxY: 0.8 };
 
+/**
+ * Upright phones walk further toward the front of the rug, where their screen has room.
+ * That far forward the sides stop short of the plate's corner plants.
+ */
+export const SPA_PHONE_BOUNDS: Bounds = { minX: 0.13, maxX: 0.87, minY: SPA_BOUNDS.minY, maxY: 0.96 };
+
 /** Fallback mat in that same room box. The spa hook measures the real mat. */
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };
 

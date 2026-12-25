@@ -2,11 +2,23 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  clampSpaCamera,
+  framePhoneSpaRoom,
+  isSpaPhoneFrame,
+  SPA_SLOTS,
+  spaCameraTarget,
+  spaFloorMaxY,
+  spaWalkBounds,
+  spreadSpaFeet,
+  type SpaFrame,
+} from "@/lib/mascot/game/spa-room";
+import {
   createWalker,
   ellipseContains,
   slideAround,
   SPA_BOUNDS,
   SPA_MAT,
+  SPA_PHONE_BOUNDS,
   SPA_TREE,
   stepSpaStick,
   stepSpaWalker,
@@ -17,8 +29,7 @@ import {
 const DT = 1 / 60;
 /** About 90 screen px a second across a phone plate. */
 const SPEED = 0.1;
-/** Deeper than the desktop floor, like a tall screen. */
-const PHONE_FLOOR = { ...SPA_BOUNDS, maxY: 0.96 };
+const PHONE_FLOOR = SPA_PHONE_BOUNDS;
 /** The shortest floor any screen allows: it barely passes in front of the pot. */
 const SHORT_FLOOR = { ...SPA_BOUNDS, maxY: 0.74 };
 const { x: POT_X, y: POT_Y, rx, ry } = SPA_TREE;
@@ -138,5 +149,72 @@ describe("tap walks round the pot", () => {
       const end = tapWalk({ x: 0.4, y: 0.738 }, { x: 0.458, y: 0.7 }, SHORT_FLOOR, reduced);
       assert.equal(end.goal, null);
     }
+  });
+});
+
+describe("portrait phone framing", () => {
+  const FLOOR_BOTTOM: Record<string, number> = { "360x800": 690, "390x844": 730, "390x664": 550 };
+  const phone = (viewW: number, viewH: number): SpaFrame => {
+    const size = framePhoneSpaRoom(viewW, viewH);
+    return {
+      viewW,
+      viewH,
+      worldW: size.width,
+      worldH: size.height,
+      top: size.top,
+      floorBottom: FLOOR_BOTTOM[`${viewW}x${viewH}`]!,
+      nameRoom: 40,
+    };
+  };
+
+  it("applies to upright phones only", () => {
+    assert.equal(isSpaPhoneFrame(360, 800), true);
+    assert.equal(isSpaPhoneFrame(390, 664), true);
+    assert.equal(isSpaPhoneFrame(844, 390), false);
+    assert.equal(isSpaPhoneFrame(820, 1180), false);
+    assert.equal(isSpaPhoneFrame(0, 0), false);
+  });
+
+  it("shows far more of the room than a cover fit, with the floor getting the priority", () => {
+    for (const [viewW, viewH] of [
+      [360, 800],
+      [390, 844],
+      [390, 664],
+    ] as const) {
+      const frame = phone(viewW, viewH);
+      assert.ok(frame.viewW / frame.worldW > 0.4, "a cover fit shows under 0.3 of the plate");
+      const camera = spaCameraTarget(frame, { x: 0.57, y: 0.74 }, 1);
+      assert.equal(camera.y, frame.top);
+      const wallLine = camera.y + 0.531 * frame.worldH;
+      assert.ok(wallLine < viewH * 0.45, `wall ends at ${wallLine}`);
+      const maxY = spaFloorMaxY(frame);
+      assert.ok(maxY > SPA_BOUNDS.maxY && maxY <= SPA_PHONE_BOUNDS.maxY);
+      assert.deepEqual(spaWalkBounds(frame), { ...SPA_PHONE_BOUNDS, maxY });
+      assert.ok(camera.y + maxY * frame.worldH + frame.nameRoom! <= frame.floorBottom + 0.5);
+      for (const slot of SPA_SLOTS) assert.ok(slot.y / 1000 <= maxY, slot.id);
+    }
+  });
+
+  it("zooms both ways without leaving the room", () => {
+    const frame = phone(390, 844);
+    const zoomedIn = clampSpaCamera({ x: 999, y: 999, scale: 2 }, frame);
+    assert.deepEqual(zoomedIn, { x: 0, y: frame.top! * 2, scale: 2 });
+    const far = clampSpaCamera({ x: -9999, y: -9999, scale: 2 }, frame);
+    assert.equal(far.x, frame.viewW - frame.worldW * 2);
+    assert.equal(far.y, frame.viewH - (frame.viewH - frame.top!) * 2);
+    const out = clampSpaCamera({ x: -100, y: 500, scale: 0.8 }, frame);
+    assert.ok(frame.worldW * 0.8 > frame.viewW);
+    const wallLine = (camera: { y: number; scale: number }) => camera.y + 0.531 * frame.worldH * camera.scale;
+    assert.ok(Math.abs(wallLine(out) - wallLine({ y: frame.top!, scale: 1 })) < 1e-6);
+  });
+
+  it("keeps the desktop floor as it was", () => {
+    const wide = { viewW: 1440, viewH: 900, worldW: 1440, worldH: 900, floorBottom: 760 };
+    assert.deepEqual(spaWalkBounds(wide), { ...SPA_BOUNDS, maxY: spaFloorMaxY(wide) });
+  });
+
+  it("does not pull a friend standing low on a phone floor back to the desktop floor", () => {
+    const spots = spreadSpaFeet([{ id: "friend", x: 0.3, y: 0.9 }]);
+    assert.deepEqual(spots.get("friend"), { x: 0.3, y: 0.9 });
   });
 });

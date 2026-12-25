@@ -19,9 +19,13 @@ import {
   type ScreenBox,
 } from "@/lib/mascot/game/lobby";
 import {
+  clampSpaCamera,
   coverSpaRoom,
+  framePhoneSpaRoom,
+  isSpaPhoneFrame,
+  SPA_PHONE_ZOOM_MIN,
   spaCameraTarget,
-  spaFloorMaxY,
+  spaWalkBounds,
   restoreTreeStatusPill,
   spaTreePotPaintRect,
   SPA_NAME_FEET_GAP_PX,
@@ -40,7 +44,6 @@ import { readSpaPosition, walkableSpaPoint, writeSpaPosition, type SpaMemory } f
 import {
   LOBBY_BOUNDS,
   LOBBY_FOUNTAIN,
-  SPA_BOUNDS,
   adoptServerPoint,
   clampCamera,
   clampPoint,
@@ -855,14 +858,24 @@ export function useSpaMotion(input: {
         ? bar.getBoundingClientRect().top - frame.getBoundingClientRect().top
         : viewH - nav - barStrip;
       const labelH = frame.querySelector<HTMLElement>('.beda-spa-label[data-label-for="you"] .beda-name')?.offsetHeight || 22;
-      const size = coverSpaRoom(viewW, viewH, viewH - floorBottom, labelH);
-      return { viewW, viewH, worldW: size.width, worldH: size.height, floorBottom, nameRoom: spaNameRoom(size.width, labelH) };
+      const size: { width: number; height: number; top?: number } = isSpaPhoneFrame(viewW, viewH)
+        ? framePhoneSpaRoom(viewW, viewH)
+        : coverSpaRoom(viewW, viewH, viewH - floorBottom, labelH);
+      return {
+        viewW,
+        viewH,
+        worldW: size.width,
+        worldH: size.height,
+        floorBottom,
+        nameRoom: spaNameRoom(size.width, labelH),
+        top: size.top,
+      };
     };
 
-    const walkBounds = () => ({ ...SPA_BOUNDS, maxY: spaFloorMaxY(screen) });
+    const walkBounds = () => spaWalkBounds(screen);
 
     const clampCam = () => {
-      cam = clampCamera(cam, screen.viewW, screen.viewH, screen.worldW, screen.worldH);
+      cam = clampSpaCamera(cam, screen);
     };
 
     const layout = () => {
@@ -874,7 +887,8 @@ export function useSpaMotion(input: {
         next.viewW === screen.viewW &&
         next.viewH === screen.viewH &&
         Math.abs(next.floorBottom - screen.floorBottom) < 0.5 &&
-        next.nameRoom === screen.nameRoom
+        next.nameRoom === screen.nameRoom &&
+        next.top === screen.top
       ) {
         return;
       }
@@ -885,6 +899,8 @@ export function useSpaMotion(input: {
           }
         : null;
       screen = next;
+      // Paints the wall and floor past the plate edges.
+      frame.dataset.framing = screen.top == null ? "cover" : "phone";
       if (sized) {
         view.style.width = `${screen.worldW}px`;
         view.style.height = `${screen.worldH}px`;
@@ -965,7 +981,7 @@ export function useSpaMotion(input: {
 
     const zoomRoom = (factor: number, focusX: number, focusY: number) => {
       fling = { x: 0, y: 0 };
-      cam = zoomAt(cam, factor, focusX, focusY, 1);
+      cam = zoomAt(cam, factor, focusX, focusY, screen.top == null ? 1 : SPA_PHONE_ZOOM_MIN);
     };
 
     api.current.zoomBy = (factor) => {
@@ -978,7 +994,7 @@ export function useSpaMotion(input: {
     };
 
     if (remembered) {
-      Object.assign(walker, walkableSpaPoint(remembered, { ...SPA_BOUNDS, maxY: spaFloorMaxY(measure()) }));
+      Object.assign(walker, walkableSpaPoint(remembered, spaWalkBounds(measure())));
       // The hub drops a frame sent right after `join`.
       announceTimer = window.setTimeout(() => {
         restoring = false;

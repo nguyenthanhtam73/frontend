@@ -12,7 +12,7 @@ import {
   type RegistrationNameSource,
   type WirePerson,
 } from "@/lib/mascot/game/lobby-live";
-import { SPA_BOUNDS, clamp, clampPoint } from "@/lib/mascot/game/walk";
+import { SPA_BOUNDS, SPA_PHONE_BOUNDS, clamp, clampCamera, clampPoint, type Bounds, type Camera } from "@/lib/mascot/game/walk";
 
 /**
  * 8-person spa room (phòng nhóm).
@@ -375,7 +375,46 @@ export type SpaFrame = {
   floorBottom: number;
   /** See {@link spaNameRoom}. */
   nameRoom?: number;
+  /**
+   * Plate top in frame px at the default zoom, set by {@link framePhoneSpaRoom}. The plate
+   * then does not cover the frame by itself; painted wall and floor fill the rest.
+   */
+  top?: number;
 };
+
+/** Screens of plate side by side on an upright phone. A cover fit would show only one in 3.5. */
+const SPA_PHONE_PLATE_WIDTHS = 2.3;
+/** Where the wall meets the floor, as a share of the plate height. */
+const SPA_PLATE_BASEBOARD_Y = 0.531;
+/** Where that line sits on a phone screen, so the floor gets more of it than the wall. */
+const SPA_PHONE_BASEBOARD = 0.42;
+export const SPA_PHONE_ZOOM_MIN = 0.8;
+
+export function isSpaPhoneFrame(viewW: number, viewH: number): boolean {
+  return viewW > 0 && viewW < 600 && viewH > viewW * 1.2;
+}
+
+/** The wide, floor-first framing for an upright phone. */
+export function framePhoneSpaRoom(viewW: number, viewH: number): { width: number; height: number; top: number } {
+  const width = viewW * SPA_PHONE_PLATE_WIDTHS;
+  const height = (width * SPA_LANDSCAPE_HEIGHT) / SPA_LANDSCAPE_WIDTH;
+  return { width, height, top: viewH * SPA_PHONE_BASEBOARD - height * SPA_PLATE_BASEBOARD_Y };
+}
+
+/**
+ * Keep a panned or zoomed camera on the room. A phone zoomed in stays inside what the
+ * default zoom showed; zoomed out, the wall line holds still and the room shrinks around it.
+ */
+export function clampSpaCamera(camera: Camera, frame: SpaFrame): Camera {
+  if (frame.top == null) return clampCamera(camera, frame.viewW, frame.viewH, frame.worldW, frame.worldH);
+  const { scale } = camera;
+  const x = clamp(camera.x, Math.min(0, frame.viewW - frame.worldW * scale), 0);
+  const y =
+    scale < 1
+      ? frame.top + frame.worldH * SPA_PLATE_BASEBOARD_Y * (1 - scale)
+      : clamp(camera.y, frame.viewH - (frame.viewH - frame.top) * scale, frame.top * scale);
+  return { x, y, scale };
+}
 
 /**
  * Where the camera wants to be. Sideways it centers Bé Da. Up and down it holds
@@ -390,6 +429,10 @@ export function spaCameraTarget(
   const width = frame.worldW * scale;
   const height = frame.worldH * scale;
   const x = clamp(frame.viewW / 2 - feet.x * width, Math.min(0, frame.viewW - width), 0);
+  if (frame.top != null) {
+    const wantY = scale > 1.05 ? frame.floorBottom * 0.72 - feet.y * height : frame.top * scale;
+    return { x, y: clampSpaCamera({ x, y: wantY, scale }, frame).y };
+  }
   const wantY =
     scale > 1.05
       ? frame.floorBottom * 0.72 - feet.y * height
@@ -399,8 +442,17 @@ export function spaCameraTarget(
 
 /** Lowest foot line that keeps a name tag above the pill row on this screen. */
 export function spaFloorMaxY(frame: SpaFrame): number {
+  if (frame.top != null) {
+    const reach = frame.floorBottom - (frame.nameRoom ?? SPA_NAME_ROOM_PX) - frame.top;
+    return clamp(reach / Math.max(1, frame.worldH), SPA_FRONT_ROW_Y, SPA_PHONE_BOUNDS.maxY);
+  }
   const reach = frame.floorBottom - (frame.nameRoom ?? SPA_NAME_ROOM_PX) + (frame.worldH - frame.viewH);
   return clamp(reach / Math.max(1, frame.worldH), SPA_FRONT_ROW_Y, SPA_BOUNDS.maxY);
+}
+
+/** Where your own feet may go on this screen. */
+export function spaWalkBounds(frame: SpaFrame): Bounds {
+  return { ...(frame.top == null ? SPA_BOUNDS : SPA_PHONE_BOUNDS), maxY: spaFloorMaxY(frame) };
 }
 
 /** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */
@@ -820,7 +872,8 @@ export function spreadSpaFeet(
     const count = group.members.length;
     group.members.forEach((person, index) => {
       const shift = (index - (count - 1) / 2) * SPA_STACK_STEP;
-      out.set(person.id, clampPoint({ x: person.x + shift, y: person.y }, SPA_BOUNDS));
+      // The deepest floor any screen allows, so a friend on a phone is not pulled back here.
+      out.set(person.id, clampPoint({ x: person.x + shift, y: person.y }, { ...SPA_BOUNDS, maxY: SPA_PHONE_BOUNDS.maxY }));
     });
   }
   return out;
