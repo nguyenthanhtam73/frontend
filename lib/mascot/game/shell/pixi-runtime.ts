@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, UPDATE_PRIORITY, type Ticker } from "pixi.js";
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TextureStyle, UPDATE_PRIORITY, type Ticker } from "pixi.js";
 import { Viewport } from "pixi-viewport";
 
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
@@ -15,7 +15,7 @@ import {
   type WalkPoint,
 } from "@/lib/mascot/game/lobby-walk";
 import { LOBBY_DECOR, LOBBY_DECOR_MAP, LOBBY_GROUND, LOBBY_LAYOUT, type ParkPiece } from "@/lib/mascot/game/lobby-park";
-import { rendererResolution } from "@/lib/game/core/dpr";
+import { cappedDpr, rendererResolution } from "@/lib/game/core/dpr";
 import { arrowGoal, TAP_MS, walkTargetChanges } from "@/lib/game/core/input";
 import {
   LOBBY_BOUNDS,
@@ -33,7 +33,7 @@ import {
   joystickReleaseDelay,
 } from "@/lib/mascot/game/joystick-presence";
 import { spawnDurationMs, spawnFrame } from "@/lib/mascot/game/beda-spawn-effect";
-import { paintPixiSpawnBurst, pixiLocalFigureReady } from "@/lib/mascot/game/beda-spawn-pixi";
+import { paintPixiSpawnBurst } from "@/lib/mascot/game/beda-spawn-pixi";
 import { pixiResumeFollowOnJoystick, pixiResumeFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
 import {
   applyLobbyPixiViewportFocus,
@@ -41,8 +41,7 @@ import {
 } from "@/lib/mascot/game/lobby-spawn-settle";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import type { ShellApi, ShellSceneName, ShellSnapshot, ShellSprite } from "@/lib/game/core/types";
-import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, walkPose, type Walker } from "@/lib/mascot/game/walk";
-import { SHEET_ANCHOR_Y, actorClip } from "@/lib/mascot/game/actor-sheet";
+import { ZOOM_MAX, clampPoint, depthRank, pixelSnap, secondsFromDeltaTime, isCoasting, type Walker } from "@/lib/mascot/game/walk";
 import {
   aimPixiMoveDest,
   clearPixiMoveDest,
@@ -56,17 +55,9 @@ import {
   attachIfMounted,
   scheduleRecenterResume,
 } from "@/lib/mascot/game/shell/pixi-guard";
-import {
-  actorLookFromArt,
-  createActor,
-  destroyActor,
-  layoutActor,
-  loadActorSheet,
-  setActorClip,
-  stepActors,
-  applyLinearScaleMode,
-  type ActorNodes,
-} from "@/lib/mascot/game/shell/pixi-actors";
+import { createGait, stepGait, type Gait } from "@/lib/mascot/game/gait";
+import { RIG_SOLE_Y, RIG_VIEW } from "@/lib/mascot/game/rig";
+import { createRig, destroyRig, drawRig, type Rig } from "@/lib/mascot/game/shell/pixi-rig";
 
 const ROOM_BOUNDS = { minX: 0.16, maxX: 0.84, minY: 0.58, maxY: 0.9 };
 const TAP_PX = 10;
@@ -75,10 +66,8 @@ const NAME_GAP_PX = 6;
 
 type Figure = {
   key: string;
-  root: Container;
-  nodes: ActorNodes | null;
-  sheet: Awaited<ReturnType<typeof loadActorSheet>> | null;
-  plates: RenderTexture | null;
+  rig: Rig;
+  gait: Gait;
 };
 
 /**
@@ -100,11 +89,15 @@ export async function startPixiShell(options: {
   const app = new Application();
   let viewW = parent.clientWidth || 1;
   let viewH = parent.clientHeight || 1;
-  applyLinearScaleMode();
+  const lobby = options.getSnapshot().scene === "lobby";
+  // The lobby's Bé Da are drawn at screen size, so an iPad gets the full 2×.
+  const resolutionFor = (width: number, height: number) =>
+    lobby ? cappedDpr(window.devicePixelRatio || 1) : rendererResolution(window.devicePixelRatio || 1, width, height);
+  TextureStyle.defaultOptions.scaleMode = "linear";
   await app.init({
     canvas: options.canvas,
     resizeTo: parent,
-    resolution: rendererResolution(window.devicePixelRatio || 1, viewW, viewH),
+    resolution: resolutionFor(viewW, viewH),
     autoDensity: true,
     antialias: false,
     preference: "webgl",
@@ -116,7 +109,6 @@ export async function startPixiShell(options: {
   app.ticker.maxFPS = 60;
   app.ticker.minFPS = 20;
 
-  const lobby = options.getSnapshot().scene === "lobby";
   const { worldW: initialW, worldH: initialH } = worldSize(options.getSnapshot().scene, viewW, viewH);
   const viewport = new Viewport({
     screenWidth: viewW,
@@ -181,7 +173,6 @@ export async function startPixiShell(options: {
   let backdropW = -1;
   let backdropH = -1;
   let lastSprites: readonly ShellSprite[] | null = null;
-  const spriteSize = new WeakMap<Sprite, number>();
   const labelPos = new WeakMap<HTMLElement, string>();
   const labelSize = new WeakMap<HTMLElement, { w: number; h: number }>();
   const labelNodes = new Map<string, HTMLElement>();
@@ -214,7 +205,7 @@ export async function startPixiShell(options: {
     viewport.resize(viewW, viewH, size.worldW, size.worldH);
     applyMinZoom(viewW, viewH, size.worldW, size.worldH);
     layoutPark(size.worldW, size.worldH);
-    const resolution = rendererResolution(window.devicePixelRatio || 1, viewW, viewH);
+    const resolution = resolutionFor(viewW, viewH);
     if (app.renderer.resolution !== resolution) {
       app.renderer.resolution = resolution;
       app.resize();
@@ -365,76 +356,17 @@ export async function startPixiShell(options: {
     loadMask();
   }
 
-  const packAtlas = async (srcs: readonly string[]) => {
-    const loaded: Texture[] = [];
-    for (const src of srcs) {
-      try {
-        loaded.push(await Assets.load<Texture>(mascotAssetUrl(src)));
-      } catch {
-        /* a missing plate does not block the rest of the figure */
-      }
-    }
-    if (loaded.length === 0) return null;
-    let width = 1;
-    let height = 0;
-    for (const texture of loaded) {
-      width = Math.max(width, Math.ceil(texture.width));
-      height += Math.ceil(texture.height);
-    }
-    height = Math.max(1, height);
-    if (width * height > 512 * 512) {
-      const loose = new Container();
-      for (const texture of loaded) {
-        const plate = new Sprite(texture);
-        plate.anchor.set(0.5, 1);
-        loose.addChild(plate);
-      }
-      return { root: loose, sheet: null };
-    }
-    const sheet = RenderTexture.create({ width, height, resolution: 1 });
-    const pack = new Container();
-    let y = 0;
-    const frames: Rectangle[] = [];
-    for (const texture of loaded) {
-      const plate = new Sprite(texture);
-      plate.y = y;
-      pack.addChild(plate);
-      frames.push(new Rectangle(0, y, Math.max(1, texture.width), Math.max(1, texture.height)));
-      y += Math.ceil(texture.height);
-    }
-    let baked = false;
-    try {
-      if (app.renderer) {
-        app.renderer.render({ container: pack, target: sheet, clear: true });
-        baked = true;
-      }
-    } catch {
-      baked = false;
-    }
-    pack.destroy({ children: true });
-    if (!baked) {
-      sheet.destroy(true);
-      const loose = new Container();
-      for (const texture of loaded) {
-        const plate = new Sprite(texture);
-        plate.anchor.set(0.5, 1);
-        loose.addChild(plate);
-      }
-      return { root: loose, sheet: null };
-    }
-    const root = new Container();
-    for (const frame of frames) {
-      const piece = new Sprite(new Texture({ source: sheet.source, frame }));
-      piece.anchor.set(0.5, 1);
-      root.addChild(piece);
-    }
-    return { root, sheet };
-  };
+  const life = createShellLife();
+
+  function heightFor(y: number): number {
+    return options.getSnapshot().scene === "room" ? Math.min(200, viewH * 0.32) : (96 + y * 36) * 1.15;
+  }
+
+  const destroyFigure = (figure: Figure) => destroyRig(figure.rig);
 
   const syncFigures = async (sprites: readonly ShellSprite[]) => {
     const live = new Set(sprites.map((sprite) => sprite.id));
     for (const [id, figure] of figures) {
-      if (id === "room-you") continue;
       if (!live.has(id)) {
         destroyFigure(figure);
         figures.delete(id);
@@ -443,57 +375,23 @@ export async function startPixiShell(options: {
     }
     for (const sprite of sprites) {
       if (life.destroyed) return;
-      const look = actorLookFromArt(sprite.art);
-      const have = figures.get(sprite.id);
-      if (have?.key === look.key && have.nodes) continue;
-      const actor = await ensureActor(sprite.id, sprite.art);
-      if (life.destroyed) return;
-      if (actor) continue;
       const key = sprite.art.join("|");
-      if (have?.key === key) continue;
-      const packed = await packAtlas(sprite.art);
-      if (life.destroyed) return;
-      if (!packed) continue;
+      if (figures.get(sprite.id)?.key === key) continue;
+      const texels = (heightFor(sprite.y) / RIG_VIEW.h) * viewport.scale.y * app.renderer.resolution;
+      const rig = await createRig(sprite.art, texels);
+      if (!rig) continue;
+      const have = figures.get(sprite.id);
+      const attached = attachIfMounted(life, rig, (ready) => {
+        viewport.addChild(ready.root);
+      });
+      if (!attached) {
+        destroyRig(rig);
+        return;
+      }
       if (have) destroyFigure(have);
       else if (!sprite.local) remoteSpawnAt.set(sprite.id, performance.now());
-      viewport.addChild(packed.root);
-      figures.set(sprite.id, { key, root: packed.root, nodes: null, sheet: null, plates: packed.sheet });
+      figures.set(sprite.id, { key, rig, gait: have?.gait ?? createGait() });
     }
-  };
-
-  const life = createShellLife();
-
-  const destroyFigure = (figure: Figure) => {
-    if (figure.nodes) destroyActor(figure.nodes);
-    else figure.root.destroy({ children: true, texture: false, textureSource: false });
-    figure.plates?.destroy(true);
-  };
-
-  const ensureActor = async (id: string, art: readonly string[]) => {
-    const look = actorLookFromArt(art);
-    const have = figures.get(id);
-    if (have?.key === look.key && have.nodes) return have;
-    let sheet: Awaited<ReturnType<typeof loadActorSheet>> | null = null;
-    try {
-      sheet = await loadActorSheet(art);
-    } catch {
-      sheet = null;
-    }
-    if (life.destroyed || !sheet) return null;
-    if (have) destroyFigure(have);
-    else if (id !== "you") remoteSpawnAt.set(id, performance.now());
-    if (life.destroyed) return null;
-    const nodes = createActor(sheet, look.key);
-    const attached = attachIfMounted(life, nodes, (ready) => {
-      viewport.addChild(ready.root);
-    });
-    if (!attached) {
-      destroyActor(nodes);
-      return null;
-    }
-    const figure: Figure = { key: look.key, root: nodes.root, nodes, sheet, plates: null };
-    figures.set(id, figure);
-    return figure;
   };
 
   let syncing = false;
@@ -723,6 +621,11 @@ export async function startPixiShell(options: {
             reduced,
           ),
         );
+      } else if (isCoasting(walker)) {
+        Object.assign(
+          walker,
+          stepLocalAnalog(walker, dt, { x: 0, y: 0, magnitude: 0 }, bounds, obstacle, span, reduced),
+        );
       } else {
         if (reduced && route.length > 0) {
           const last = snapOutsideFountain(route[route.length - 1]!);
@@ -863,9 +766,9 @@ export async function startPixiShell(options: {
       worldH,
       reduced,
     );
-    const heightFor = (y: number) => (snap.scene === "room" ? Math.min(200, viewH * 0.32) : (96 + y * 36) * 1.15);
     const pendingLabels: { el: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
-    const actorNodes: ActorNodes[] = [];
+    const night =
+      document.documentElement.classList.contains("dark") || document.documentElement.style.colorScheme === "dark";
     for (const sprite of snap.sprites) {
       const figure = figures.get(sprite.id);
       if (!figure) continue;
@@ -880,14 +783,36 @@ export async function startPixiShell(options: {
         glide.dur > 0 &&
         now < glide.t0 + glide.dur &&
         Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.004;
-      const moving = sprite.local && walker ? Math.hypot(walker.vx, walker.vy) > 0.02 : remoteMoving;
-      const pose = walkPose(sprite.local && walker ? walker.phase : moving ? now / 159 : now / 700, moving, true);
       const worldX = at.x * worldW;
-      const worldY = at.y * worldH + (figure.nodes ? 0 : pose.bob);
-      figure.root.position.set(pixelSnap(worldX), pixelSnap(worldY));
-      figure.root.zIndex = depthRank(at.y);
-      const face = sprite.local && walker ? (walker.face < 0 ? -1 : 1) : sprite.facing === "left" ? -1 : 1;
+      const worldY = at.y * worldH;
+      const root = figure.rig.root;
+      root.position.set(worldX, worldY);
+      root.zIndex = depthRank(at.y);
+      const face =
+        sprite.local && walker
+          ? walker.face < 0 ? -1 : 1
+          : remoteMoving
+            ? glide!.face < 0 ? -1 : 1
+            : sprite.facing === "left" ? -1 : 1;
       const height = heightFor(at.y);
+      const stride = stepGait(figure.gait, {
+        x: worldX,
+        y: worldY,
+        dt,
+        figureWidth: (height * RIG_VIEW.w) / RIG_VIEW.h,
+        face,
+        reduced,
+      });
+      drawRig(figure.rig, {
+        height,
+        face,
+        frame: stride,
+        wave: sprite.motion === "wave",
+        now,
+        reduced,
+        pixelScale: viewport.scale.y * app.renderer.resolution,
+        night,
+      });
       const hideLocalSpawn = sprite.local && lobby && snap.scene === "lobby" && !spawnSettled;
       if (
         sprite.local &&
@@ -895,8 +820,7 @@ export async function startPixiShell(options: {
         snap.scene === "lobby" &&
         parkGround &&
         spawnSettled &&
-        localSpawnPending &&
-        pixiLocalFigureReady(figure)
+        localSpawnPending
       ) {
         localSpawnAt = now;
         localSpawnPending = false;
@@ -914,12 +838,12 @@ export async function startPixiShell(options: {
         if (spawnDone) {
           if (sprite.local) localSpawnAt = -1;
           else remoteSpawnAt.delete(sprite.id);
-          figure.root.alpha = 1;
-          figure.root.scale.y = 1;
+          root.alpha = 1;
+          root.scale.set(1);
         } else {
           const opacity = sprite.local ? Math.max(0.62, frame.opacity) : frame.opacity;
-          figure.root.alpha = opacity;
-          figure.root.scale.y = frame.scale;
+          root.alpha = opacity;
+          root.scale.set(frame.scale);
           if (sprite.local && lobby && !spawnDone) {
             spawnBurst.position.set(pixelSnap(worldX), pixelSnap(worldY));
             spawnBurst.zIndex = Math.max(1, depthRank(at.y) - 1);
@@ -930,32 +854,11 @@ export async function startPixiShell(options: {
           }
         }
       } else if (hideLocalSpawn) {
-        figure.root.alpha = 0;
-        figure.root.scale.y = 1;
+        root.alpha = 0;
+        root.scale.set(1);
       } else {
-        figure.root.alpha = 1;
-        figure.root.scale.y = 1;
-      }
-      const bodyScale = figure.root.scale.y;
-      if (figure.nodes && figure.sheet) {
-        setActorClip(figure.nodes, figure.sheet, actorClip(moving, sprite.motion));
-        layoutActor(figure.nodes, height);
-        figure.root.scale.x = face * bodyScale;
-        actorNodes.push(figure.nodes);
-      } else if (Math.abs(figure.root.scale.x) !== Math.abs(face * bodyScale)) {
-        figure.root.scale.x = face * bodyScale;
-      }
-      if (!figure.nodes) {
-        for (const child of figure.root.children) {
-          if (!(child instanceof Sprite)) continue;
-          if (spriteSize.get(child) === height) continue;
-          spriteSize.set(child, height);
-          const texH = child.texture.height || 250;
-          const texW = child.texture.width || 220;
-          child.height = height;
-          child.width = height * (texW / texH);
-          if (child.scale.x < 0) child.scale.x = -child.scale.x;
-        }
+        root.alpha = 1;
+        root.scale.set(1);
       }
       let label = labelNodes.get(sprite.id);
       if (!label || !label.isConnected) {
@@ -980,17 +883,12 @@ export async function startPixiShell(options: {
         pendingLabels.push({
           el: label,
           x: viewport.x + worldX * viewport.scale.x,
-          y: viewport.y + (worldY + (figure.nodes ? height * (1 - SHEET_ANCHOR_Y) : 0)) * viewport.scale.y + NAME_GAP_PX,
+          y: viewport.y + (worldY + height * (1 - RIG_SOLE_Y / RIG_VIEW.h)) * viewport.scale.y + NAME_GAP_PX,
           w: size.w,
           h: size.h,
         });
       }
     }
-    if (snap.scene === "room") {
-      const roomActor = placeRoomHero();
-      if (roomActor) actorNodes.push(roomActor);
-    }
-    stepActors(actorNodes, ticker);
     if (lobby && localSpawnAt < 0 && !localSpawnPending) spawnBurst.clear();
     for (const label of stackNameLabels(pendingLabels)) {
       const pos = `${Math.round(label.x)}:${Math.round(label.y)}:${label.w}`;
@@ -1000,21 +898,6 @@ export async function startPixiShell(options: {
         label.el.style.top = `${Math.round(label.y)}px`;
       }
     }
-  };
-  // The private room walks the DOM figure so the feet can step with the
-  // distance. A spritesheet on top would hide that and only flip left/right.
-  const placeRoomHero = () => {
-    const scene = options.canvas.parentElement?.parentElement;
-    const old = figures.get("room-you");
-    if (old) {
-      destroyFigure(old);
-      figures.delete("room-you");
-    }
-    if (scene instanceof HTMLElement) {
-      delete scene.dataset.actors;
-      delete scene.dataset.depth;
-    }
-    return null;
   };
   app.ticker.add((ticker) => {
     onTick(ticker);
@@ -1083,6 +966,8 @@ export async function startPixiShell(options: {
         host.removeEventListener("touchend", onTouchEnd);
       }
       for (const item of parkSprites) item.texture.destroy(false);
+      for (const figure of figures.values()) destroyFigure(figure);
+      figures.clear();
       viewport.destroy({ children: true });
       app.destroy({ removeView: false }, { children: true, texture: false, textureSource: false });
     },

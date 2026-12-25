@@ -312,7 +312,6 @@ describe("room tree card", () => {
         onLobby={() => undefined}
         onToggleSound={() => undefined}
         tree={panel({ visible: false, tree: null })}
-        showActors={false}
       />,
     );
     assert.equal(html.includes("data-testid=\"beda-tree-card\""), false);

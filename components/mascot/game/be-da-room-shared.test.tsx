@@ -224,7 +224,6 @@ describe("shared room panels", () => {
         onToggleSound={() => undefined}
         together={together()}
         panel="quest"
-        showActors={false}
       />,
     );
     assert.match(html, /data-testid="beda-cheer"/);
@@ -261,7 +260,6 @@ describe("shared room panels", () => {
           chests: chestsFromQuest(null, { expired: true }),
         })}
         panel="quest"
-        showActors={false}
       />,
     );
     assert.match(html, /data-state="expired"/);

@@ -219,7 +219,6 @@ export function BeDaGameView({
   together = null,
   tree = null,
   roomPanel,
-  showActors = true,
   onSpaRetry,
   onSpaQuit,
   onPlantSeed,
@@ -362,7 +361,6 @@ export function BeDaGameView({
   together?: RoomTogether | null;
   tree?: RoomTreePanel | null;
   roomPanel?: "quest" | "today" | null;
-  showActors?: boolean;
   onSpaRetry?: () => void;
   onSpaQuit?: () => void;
   onPlantSeed?: (treeType: string) => Promise<void>;
@@ -566,7 +564,6 @@ export function BeDaGameView({
           together={together}
           tree={tree}
           panel={roomPanel}
-          showActors={showActors}
           onRetry={onSpaRetry}
           onQuit={onSpaQuit}
           onOpenSeedBag={() => setSeedBag(true)}

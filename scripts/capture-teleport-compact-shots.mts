@@ -128,7 +128,7 @@ async function main() {
         await page.waitForSelector('[data-testid="beda-spa"]', { timeout: 120_000 });
         await page.waitForSelector('[data-testid="beda-room-bar"]', { timeout: 60_000 });
         await page
-          .waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 })
+          .waitForSelector('[data-spa-you] .beda-stride', { timeout: 60_000 })
           .catch(() => undefined);
         await page.waitForTimeout(900);
         if (errors.length) console.warn(shot.file, "page errors:", errors.join("\n"));

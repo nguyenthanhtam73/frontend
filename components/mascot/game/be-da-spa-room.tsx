@@ -5,8 +5,7 @@ import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 
 import { bubbleColour, bubbleFrameStyle } from "@/lib/mascot/game/bubble-colour";
-import { BeDaFigure } from "@/components/mascot/be-da-figure";
-import { BeDaActorLayer } from "@/components/mascot/game/be-da-actor-layer";
+import { RoomStride } from "@/components/mascot/game/room-stride";
 import { StreakBoard } from "@/components/mascot/game/be-da-streak-board";
 import { RoomQuestCard, RoomTodayList, RoomTogetherDock } from "@/components/mascot/game/be-da-room-shared";
 import { RoomTreeDock, RoomTreePlant, RoomTreeProvider } from "@/components/mascot/game/be-da-room-tree";
@@ -21,7 +20,6 @@ import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import { gameDress, type GameLook, type GamePose } from "@/lib/mascot/game/look";
-import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
 import {
   SPA_CODE_ALPHABET,
@@ -129,7 +127,6 @@ export function BeDaSpaRoom({
   previewBoard = null,
   panel: panelProp,
   onPanel,
-  showActors = true,
   onRetry,
   onQuit,
   onOpenSeedBag,
@@ -169,8 +166,6 @@ export function BeDaSpaRoom({
   /** Which shared panel is open. Omit to let the room remember the tap. */
   panel?: "quest" | "today" | null;
   onPanel?: (panel: "quest" | "today" | null) => void;
-  /** Pixi sprites. Screenshots of the drawn gesture pass false so the SVG stays. */
-  showActors?: boolean;
   onRetry?: () => void;
   /** Confirmed «Rời phòng». This is the only action that deletes membership. */
   onQuit?: () => void;
@@ -428,7 +423,6 @@ export function BeDaSpaRoom({
       ) : null}
       <div ref={viewRef} className="beda-spa-view">
         <div className="beda-spa-room-bg" aria-hidden />
-        {showActors ? <BeDaActorLayer /> : null}
       <div ref={stageRef} className="beda-spa-floor" data-testid="beda-spa-floor">
         <RoomTreePlant />
         {standing.map((guest) => (
@@ -455,11 +449,9 @@ export function BeDaSpaRoom({
                 : "beda-spa-person is-you beda-pose"
             }
             data-spa-you="you"
-            data-actor=""
             data-outfit={look.outfit}
             data-hair={look.hair}
             data-pose={youPose ?? ""}
-            data-art={playerActorArt(player, look).join(" ")}
             data-testid="beda-spa-you"
             style={{
               zIndex: spaStackZ(room.you?.y ?? 0.7),
@@ -470,12 +462,12 @@ export function BeDaSpaRoom({
           >
             <span className="beda-spa-art">
               <span className="beda-spawn-burst" aria-hidden />
+              {hideYouFigure ? null : <span className="beda-spa-shadow" aria-hidden />}
               <span className="beda-spawn-figure">
-                <Cheeks />
                 {hideYouFigure ? (
                   <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
                 ) : (
-                  <BeDaFigure view={player} locale={locale} dress={gameDress(look, youPose)} crowd marks className="w-full" />
+                  <RoomStride view={player} locale={locale} dress={gameDress(look, youPose)} overlay={<Cheeks />} />
                 )}
               </span>
             </span>
@@ -777,11 +769,9 @@ function SpaPerson({
         .join(" ")}
       data-sample={guest.sample ? "true" : "false"}
       data-friend-id={guest.id}
-      data-actor=""
       data-outfit={guest.outfit}
       data-hair={guest.hair}
       data-pose={guest.pose ?? ""}
-      data-art={lookArt(view, { outfit: guest.outfit, hair: guest.hair, clip: guest.clip }, true).join(" ")}
       data-testid={`beda-spa-guest-${guest.id}`}
       style={{
         zIndex: spaStackZ(y),
@@ -791,9 +781,9 @@ function SpaPerson({
       <button type="button" className="beda-spa-hit" onClick={() => onSelect(guest.id)}>
         <span className="beda-spa-art">
           <span className="beda-spawn-burst" aria-hidden />
+          <span className="beda-spa-shadow" aria-hidden />
           <span className="beda-spawn-figure">
-            <Cheeks />
-            <BeDaFigure view={view} locale={locale} dress={dress} imageLoading="lazy" crowd className="w-full" />
+            <RoomStride view={view} locale={locale} dress={dress} marks={false} imageLoading="lazy" overlay={<Cheeks />} />
           </span>
         </span>
         {guest.pose === "cheer" || guest.pose === "poke" ? (

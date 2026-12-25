@@ -60,11 +60,6 @@
   z-index: 1;
 }
 
-.beda-scene.is-pixi[data-actors="pixi"] .beda-hero-wrap.is-floor .bd-figure,
-.beda-scene.is-pixi[data-actors="pixi"] .beda-hero-wrap.is-floor .beda-room-shadow {
-  visibility: hidden;
-}
-
 .beda-spa-view.beda-room-reveal-ready {
   animation: beda-room-reveal-in 420ms ease;
 }
@@ -95,66 +90,12 @@
   pointer-events: none;
 }
 
-.beda-pixi-host[data-loading="1"]::after,
-.beda-actor-host[data-loading="1"]::after {
+.beda-pixi-host[data-loading="1"]::after {
   content: none;
 }
 
-.beda-pixi-host[data-loading="1"] .beda-actor-loading-pill,
-.beda-actor-host[data-loading="1"] .beda-actor-loading-pill {
+.beda-pixi-host[data-loading="1"] .beda-actor-loading-pill {
   display: flex;
-}
-
-.beda-actor-host {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.beda-spa-view .beda-actor-host {
-  z-index: 3;
-}
-
-.beda-actor-host canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* Hide the HTML body only after that person's spritesheet is on the canvas.
-   A missing sheet, or a sheet still loading, keeps the SVG figure. */
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .bd-figure {
-  visibility: hidden;
-  opacity: 0;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-}
-
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 220 / 250;
-}
-
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-person {
-  justify-content: flex-end;
-  min-height: 0;
-}
-
-/* Sheet already bakes the ground oval at the foot line — hide DOM duplicate. */
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
-  display: none;
-}
-
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art > * {
-  visibility: hidden;
-  opacity: 0;
 }
 
 .beda-scene.is-pixi .beda-cabinet {
@@ -1114,7 +1055,8 @@
   100% { translate: 0 0; scale: 1; }
 }
 
-.beda-hero-wrap.is-floor[data-stepping="1"] .beda-stride {
+.beda-hero-wrap.is-floor[data-stepping="1"] .beda-stride,
+.beda-pose[data-stepping="1"] .beda-stride {
   animation: none;
 }
 
@@ -1192,6 +1134,41 @@
 
 .beda-hero-wrap.is-floor .beda-stride .bd-figure {
   margin-bottom: 0;
+}
+
+/* The spa and the lobby draw their own ground shadow and breathe on the whole figure. */
+.beda-spa .beda-stride .bd-breathe,
+.beda-lobby .beda-stride .bd-breathe {
+  animation: none;
+  transform: none;
+}
+
+/* Cuts the oval baked into the body file (y 221–235), which would double the shadow. */
+.beda-spa .beda-stride-body,
+.beda-lobby .beda-stride-body {
+  clip-path: inset(0 0 12% 0);
+}
+
+/* Soles on the spa foot line: the 208/250 sole plus SPA_SOLE_ON_SHADOW_DROP_Y. */
+.beda-spa .beda-stride {
+  margin-bottom: 0;
+  translate: 0 34.3%;
+}
+
+.beda-spa .beda-spawn-figure {
+  transform-origin: 50% 117.5%;
+}
+
+/* Soles (y 208) on the bottom edge of the box. */
+.beda-lobby .beda-stride {
+  margin-bottom: -19.09%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-spa .beda-stride,
+  .beda-lobby .beda-stride {
+    animation: none;
+  }
 }
 
 @keyframes beda-breath-y {
@@ -4375,17 +4352,16 @@ html.dark .beda-progress-retry {
   transform: translateX(calc(-50% + var(--nudge, 0px) + var(--edge, 0px))) scale(calc(1 / var(--beda-zoom, 1)));
 }
 
-/* Clip only the figure, so the baked-in ellipse under the shoes is cut off
-   while the ground shadow can sit on the sole line. */
 .beda-lobby .beda-feet {
   display: block;
   width: 100%;
-  overflow: hidden;
 }
 
 .beda-lobby .beda-ground-shadow {
-  bottom: -2px;
+  bottom: -6px;
   height: 12px;
+  opacity: var(--shadow, 1);
+  scale: var(--shadow, 1);
   border-radius: 50%;
   background: var(--beda-lobby-shadow, radial-gradient(ellipse 100% 100% at 50% 50%, rgba(52, 86, 68, 0.38) 0%, rgba(52, 86, 68, 0.14) 46%, rgba(52, 86, 68, 0) 72%));
   transform-origin: center center;
@@ -6445,7 +6421,7 @@ html.dark .beda-room-entry {
   pointer-events: auto;
 }
 
-/* Screen-space names (same box Pixi reads from .beda-spa-art). */
+/* Screen-space names, placed from each .beda-spa-art box. */
 .beda-spa > .beda-spa-labels {
   position: absolute;
   z-index: 11;
@@ -6607,31 +6583,24 @@ html.dark .beda-room-entry {
   }
 }
 
-.beda-spa-art::after {
-  content: "";
+.beda-spa-shadow {
   position: absolute;
-  z-index: 2;
-  left: 20%;
-  right: 20%;
-  top: auto;
-  bottom: 16.8%;
-  height: 16px;
-  margin-top: 0;
+  left: 22%;
+  right: 22%;
+  top: 117.5%;
+  height: 7.2%;
   border-radius: 50%;
-  transform: translateY(-48%);
+  transform: translateY(-50%) scale(var(--shadow, 1));
+  opacity: var(--shadow, 1);
   background: var(
     --beda-spa-shadow,
-    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(88, 62, 48, 0.34) 0%, rgba(88, 62, 48, 0.14) 42%, rgba(88, 62, 48, 0) 72%)
+    radial-gradient(ellipse 100% 100% at 50% 50%, rgba(88, 62, 48, 0.4) 0%, rgba(88, 62, 48, 0.18) 46%, rgba(88, 62, 48, 0) 72%)
   );
   pointer-events: none;
 }
 
-html.dark .beda-spa-art::after {
-  --beda-spa-shadow: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(36, 48, 42, 0.28) 0%, rgba(24, 32, 28, 0.12) 45%, rgba(16, 20, 18, 0) 74%);
-}
-
-.beda-spa-view[data-actors="pixi"] [data-actor-ready="1"] .beda-spa-art::after {
-  transform: translateY(-54%);
+html.dark .beda-spa-shadow {
+  --beda-spa-shadow: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(20, 16, 24, 0.42) 0%, rgba(20, 16, 24, 0.18) 46%, rgba(16, 20, 18, 0) 74%);
 }
 
 /* Two thin cucumber slices on the cheekbones. Full 220x250 layer, same anchors as the
@@ -10004,7 +9973,7 @@ html:not(.light) .beda-joystick[data-active="1"] .beda-joystick-thumb {
 }
 
 .beda-lobby .beda-spawn-figure {
-  transform-origin: 50% 83.2%;
+  transform-origin: 50% 100%;
 }
 
 .beda-spawn-active .beda-spawn-figure {

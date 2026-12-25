@@ -84,6 +84,11 @@ export function steerSpaGoal(from: Point, goal: Point, mat: Obstacle, bounds: Bo
 
 const MAX_SPEED = 0.45;
 const ACCEL = 2.4;
+/** Tap walks reach the lobby pace in about a sixth of a second, like the private room. */
+const PACE_ACCEL = 6;
+/** The stick pushes off a little faster than it lets go. */
+const STICK_ACCEL = 10;
+const STICK_BRAKE = 14;
 /** How fast lobby feet move across the screen. */
 export const LOBBY_SCREEN_PX_PER_SEC = 90;
 
@@ -224,7 +229,7 @@ export function stepWalker(
   const easeDist = lobbyPace ? Math.max(0.02, (72 * speed) / LOBBY_SCREEN_PX_PER_SEC) : 0.18;
   const arrive = Math.min(1, dist / easeDist);
   const pace = speed * Math.max(lobbyPace ? 0.1 : 0.22, arrive);
-  const blend = 1 - Math.exp(-(lobbyPace ? 1.15 : ACCEL) * safeDt);
+  const blend = 1 - Math.exp(-(lobbyPace ? PACE_ACCEL : ACCEL) * safeDt);
   let vx = walker.vx + ((dx / dist) * pace - walker.vx) * blend;
   let vy = walker.vy + ((dy / dist) * pace - walker.vy) * blend;
   let nx = walker.x + vx * safeDt;
@@ -291,7 +296,8 @@ export function stepSpaWalker(
 
 /**
  * Analog thumbstick drive. `dir` is normalized with magnitude 0…1 (after deadzone).
- * Y negative walks up on the screen (smaller world y).
+ * Y negative walks up on the screen (smaller world y). A released stick
+ * (magnitude 0) coasts to a stop instead of freezing mid-step.
  */
 export function stepWalkerAnalog(
   walker: Walker,
@@ -304,7 +310,13 @@ export function stepWalkerAnalog(
 ): Walker {
   const safeDt = Math.min(0.05, Math.max(0, dt));
   const mag = dir.magnitude ?? Math.hypot(dir.x, dir.y);
-  if (reduced || mag < 1e-4) {
+  const held = mag >= 1e-4;
+  const len = Math.hypot(dir.x, dir.y) || 1;
+  const pace = held ? speed * Math.min(1, mag) : 0;
+  const rate = held ? STICK_ACCEL : STICK_BRAKE;
+  let vx = approach(walker.vx, (dir.x / len) * pace, safeDt, rate);
+  let vy = approach(walker.vy, (dir.y / len) * pace, safeDt, rate);
+  if (reduced || (!held && Math.hypot(vx, vy) < speed * 0.1)) {
     return {
       ...walker,
       vx: 0,
@@ -314,12 +326,6 @@ export function stepWalkerAnalog(
       phase: walker.phase + safeDt * 1.4,
     };
   }
-  const len = Math.hypot(dir.x, dir.y) || 1;
-  const ux = dir.x / len;
-  const uy = dir.y / len;
-  const pace = speed * Math.min(1, mag);
-  let vx = ux * pace;
-  let vy = uy * pace;
   let nx = walker.x + vx * safeDt;
   let ny = walker.y + vy * safeDt;
   if (obstacle && ellipseContains({ x: nx, y: ny }, obstacle)) {
@@ -351,6 +357,11 @@ export function stepWalkerAnalog(
   };
 }
 
+/** True while a released stick still has speed to brake off. */
+export function isCoasting(walker: Walker): boolean {
+  return !walker.goal && (walker.vx !== 0 || walker.vy !== 0);
+}
+
 export type Glide = {
   fromX: number;
   fromY: number;
@@ -360,38 +371,6 @@ export type Glide = {
   dur: number;
   face: number;
 };
-
-/**
- * Step cycle. Bob is 0 when a foot plants, so the sprite rests on the ground,
- * and only lifts a few pixels between steps. Idle is a small breath, also up
- * from the ground. `lite` is accepted so older callers keep working; the cycle stays visible.
- */
-export function walkPose(phase: number, moving: boolean, lite = false): {
-  bob: number;
-  sway: number;
-  tilt: number;
-  squash: number;
-  shadowX: number;
-  shadowY: number;
-  plant: number;
-} {
-  void lite;
-  if (!moving) {
-    const breath = (1 - Math.cos(phase)) * 0.8;
-    return { bob: breath === 0 ? 0 : -breath, sway: 0, tilt: 0, squash: 1, shadowX: 1, shadowY: 0.9, plant: 0 };
-  }
-  const step = Math.sin(phase);
-  const lift = Math.abs(step);
-  return {
-    bob: lift === 0 ? 0 : -lift * 4,
-    sway: step * 2.5,
-    tilt: step * 5,
-    squash: 1 - (1 - lift) * 0.04,
-    shadowX: 0.86 + lift * 0.2,
-    shadowY: 0.7 + (1 - lift) * 0.2,
-    plant: step >= 0 ? 1 : -1,
-  };
-}
 
 export function smoothstep(t: number): number {
   const x = clamp(t, 0, 1);

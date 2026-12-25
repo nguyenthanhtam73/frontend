@@ -24,7 +24,7 @@ const shots: Shot[] = [
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function waitForDevRoute(port: number): Promise<void> {
-  const url = `http://127.0.0.1:${port}/dev/cay-chung?solo=1&actors=1`;
+  const url = `http://127.0.0.1:${port}/dev/cay-chung?solo=1`;
   const deadline = Date.now() + 300_000;
   while (Date.now() < deadline) {
     try {
@@ -71,7 +71,6 @@ try {
       w: String(shot.w),
       h: String(shot.h),
       theme: shot.theme,
-      actors: "1",
     });
     await page.goto(`http://127.0.0.1:${port}/dev/cay-chung?${qs.toString()}`, {
       waitUntil: "load",
@@ -84,7 +83,7 @@ try {
         [role="status"][aria-live="polite"] { display: none !important; }`,
     });
     await page.waitForTimeout(2_500);
-    await page.waitForSelector('[data-spa-you][data-actor-ready="1"]', { timeout: 60_000 }).catch(() => undefined);
+    await page.waitForSelector('[data-spa-you] .beda-stride', { timeout: 60_000 }).catch(() => undefined);
 
     const layout = await page.evaluate(() => {
       const view = document.querySelector(".beda-spa-view");
