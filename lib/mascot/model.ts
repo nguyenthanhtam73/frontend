@@ -3,15 +3,18 @@
  * this file only decides which layer ids to draw.
  *
  * Missed-day moods (unknown ids fall back to `normal`):
- *   1 normal · 2–3 sleepy · 4–5 sad_pillow · 6–8 pouty_arms_crossed
- *   9–11 back_turned · 12–14 note_on_mirror · 15–17 pot_on_head_corner
- *   18 suitcase_leaving · 19–20 waiting_door_sign
- *   21+ waiting_door_sign (abandoned sign, crying, flies, disheveled L4)
+ *   1 normal · 2 sleepy · 3 sad_pillow · 4–5 pouty_arms_crossed
+ *   6–7 back_turned · 8–9 note_on_mirror · 10–11 pot_on_head_corner
+ *   12 suitcase_leaving · 13 waiting_door_sign
+ *   14+ waiting_door_sign (abandoned sign, crying, flies, disheveled L4)
+ *
+ * The frontend picks the mood and overlay from `missed_days`. The `mood` and
+ * `messy_level` the API sends for a missed day do not change what is drawn.
  *
  * Disheveled overlay is independent of the mood layer (shop hair stays put):
- *   L1 day 6 frizz · L2 day 12 + dark circles · L3 day 15 nest + twig + haggard
- *   L4 day 21 hair up + panda eyes + tears
- *   Day 18 (suitcase) stays at L2. hug_return clears the overlay.
+ *   L1 day 4 frizz · L2 day 8 + dark circles · L3 day 10 nest + twig + haggard
+ *   L4 day 14 hair up + panda eyes + tears
+ *   It never steps back as days pass. hug_return clears it.
  */
 
 import { DEFAULT_ACCESSORY_IDS, DEFAULT_MASCOT_IDS } from "@/lib/mascot/catalog";
@@ -289,31 +292,35 @@ export function moodLayer(mood: string | null | undefined): string {
 
 export function missedDayMood(days: number): string {
   if (days <= 1) return "normal";
-  if (days <= 3) return "sleepy";
-  if (days <= 5) return "sad_pillow";
-  if (days <= 8) return "pouty_arms_crossed";
-  if (days <= 11) return "back_turned";
-  if (days <= 14) return "note_on_mirror";
-  if (days <= 17) return "pot_on_head_corner";
-  if (days === 18) return "suitcase_leaving";
+  if (days === 2) return "sleepy";
+  if (days === 3) return "sad_pillow";
+  if (days <= 5) return "pouty_arms_crossed";
+  if (days <= 7) return "back_turned";
+  if (days <= 9) return "note_on_mirror";
+  if (days <= 11) return "pot_on_head_corner";
+  if (days === 12) return "suitcase_leaving";
   return "waiting_door_sign";
 }
 
+/** From this missed day the door sign says abandoned, flies show, and the overlay is L4. */
+const ABANDONED_DAY = 14;
+
+function isAbandoned(missedDays: number, mood: string): boolean {
+  return moodLayer(mood) === "waiting_door_sign" && missedDays >= ABANDONED_DAY;
+}
+
 export function disheveledLevel(missedDays: number, mood: string): DisheveledLevel {
-  const layer = moodLayer(mood);
-  if (layer === "hug_return") return 0;
-  if (missedDays === 18) return 2;
-  if (layer === "suitcase_leaving" && missedDays < 21) return 2;
-  if (missedDays >= 21) return 4;
-  if (missedDays >= 15) return 3;
-  if (missedDays >= 12) return 2;
-  if (missedDays >= 6) return 1;
+  if (moodLayer(mood) === "hug_return") return 0;
+  if (missedDays >= ABANDONED_DAY) return 4;
+  if (missedDays >= 10) return 3;
+  if (missedDays >= 8) return 2;
+  if (missedDays >= 4) return 1;
   return 0;
 }
 
-/** Cute flies only on the day-21 door beat. hug_return turns them off. */
+/** Cute flies only on the abandoned door. hug_return turns them off. */
 export function showFlies(missedDays: number, mood: string): boolean {
-  return moodLayer(mood) === "waiting_door_sign" && missedDays >= 21;
+  return isAbandoned(missedDays, mood);
 }
 
 export function markOpacity(level: SkinLevel): number {
@@ -741,7 +748,7 @@ export function resolveMissedDays(
 function lineKeyFor(mood: string, missedDays: number, source: "checkin" | "missed" | "session"): LineKey {
   if (source === "session") return "happy";
   if (source === "missed" && mood === "normal") return "reminder";
-  if (mood === "waiting_door_sign" && missedDays >= 21) return "waiting_door_abandoned";
+  if (isAbandoned(missedDays, mood)) return "waiting_door_abandoned";
   if (LINE_KEYS.has(mood)) return mood as LineKey;
   return "normal";
 }
@@ -778,7 +785,7 @@ export function resolveBeDaView(input: {
     improved: improvedConcerns(snap.skinMarks, snap.skinMarksPrev),
     disheveled: disheveledLevel(missed, mood),
     flies: showFlies(missed, mood),
-    sign: missed >= 21 && mood === "waiting_door_sign" ? "abandoned" : "comeBack",
+    sign: isAbandoned(missed, mood) ? "abandoned" : "comeBack",
     missedDays: missed,
     bars: concernBars(snap.skinMarks, snap.skinMarksPrev),
     glowLevel: snap.glowLevel,
@@ -790,16 +797,17 @@ export function resolveBeDaView(input: {
   };
 }
 
-/** One card per catalog mood for the review sheet. Day numbers pick the art beat. */
+/** One card per missed-day stage plus hug_return, for the review sheet. */
 export const MOOD_SHEET: { id: string; missedDays: number; mood: string }[] = [
   { id: "normal", missedDays: 1, mood: "normal" },
   { id: "sleepy", missedDays: 2, mood: "sleepy" },
-  { id: "sad_pillow", missedDays: 4, mood: "sad_pillow" },
-  { id: "pouty_arms_crossed", missedDays: 6, mood: "pouty_arms_crossed" },
-  { id: "back_turned", missedDays: 9, mood: "back_turned" },
-  { id: "note_on_mirror", missedDays: 12, mood: "note_on_mirror" },
-  { id: "pot_on_head_corner", missedDays: 15, mood: "pot_on_head_corner" },
-  { id: "suitcase_leaving", missedDays: 18, mood: "suitcase_leaving" },
-  { id: "waiting_door_sign", missedDays: 21, mood: "waiting_door_sign" },
+  { id: "sad_pillow", missedDays: 3, mood: "sad_pillow" },
+  { id: "pouty_arms_crossed", missedDays: 4, mood: "pouty_arms_crossed" },
+  { id: "back_turned", missedDays: 6, mood: "back_turned" },
+  { id: "note_on_mirror", missedDays: 8, mood: "note_on_mirror" },
+  { id: "pot_on_head_corner", missedDays: 10, mood: "pot_on_head_corner" },
+  { id: "suitcase_leaving", missedDays: 12, mood: "suitcase_leaving" },
+  { id: "waiting_door_sign", missedDays: 13, mood: "waiting_door_sign" },
+  { id: "waiting_door_abandoned", missedDays: 14, mood: "waiting_door_sign" },
   { id: "hug_return", missedDays: 0, mood: "hug_return" },
 ];

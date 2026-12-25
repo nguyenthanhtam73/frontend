@@ -31,8 +31,8 @@ export function LoiShot() {
   }, [theme]);
   const line = pickLoiLine(LOI_LINES, { speaker: "be_da", personality: "be_da", ...triggerFor(scene, theme) }, []);
   const player = resolveBeDaView({
-    snapshot: { ...defaultSnapshot(), isDefault: false, mood: scene === "missed3" ? "sad_pillow" : "happy", gender: "female", missedDays: scene === "missed3" ? 4 : 0 },
-    missedDays: scene === "missed3" ? 4 : 0,
+    snapshot: { ...defaultSnapshot(), isDefault: false, mood: scene === "missed3" ? "sad_pillow" : "happy", gender: "female", missedDays: scene === "missed3" ? 3 : 0 },
+    missedDays: scene === "missed3" ? 3 : 0,
     sessionHappy: false,
     locale: "vi",
   });

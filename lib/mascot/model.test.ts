@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { mascotAssetUrl } from "@/lib/mascot/asset-url";
+import { mascotAssetPath, mascotAssetUrl } from "@/lib/mascot/asset-url";
 
 import {
   concernBars,
@@ -15,6 +17,7 @@ import {
   markOpacity,
   missedDayMood,
   missedDaysFromLast,
+  MOOD_SHEET,
   moodLayer,
   parseMascot,
   parseSkinMark,
@@ -43,61 +46,126 @@ describe("mood layers", () => {
 });
 
 describe("missed-day scale", () => {
-  it("steps through the beats up to the day-21 door", () => {
-    assert.equal(missedDayMood(1), "normal");
-    assert.equal(missedDayMood(2), "sleepy");
-    assert.equal(missedDayMood(3), "sleepy");
-    assert.equal(missedDayMood(4), "sad_pillow");
-    assert.equal(missedDayMood(5), "sad_pillow");
-    assert.equal(missedDayMood(6), "pouty_arms_crossed");
-    assert.equal(missedDayMood(9), "back_turned");
-    assert.equal(missedDayMood(12), "note_on_mirror");
-    assert.equal(missedDayMood(15), "pot_on_head_corner");
-    assert.equal(missedDayMood(18), "suitcase_leaving");
-    assert.equal(missedDayMood(19), "waiting_door_sign");
-    assert.equal(missedDayMood(21), "waiting_door_sign");
-    assert.equal(missedDayMood(30), "waiting_door_sign");
+  const SCHEDULE = [
+    { day: 1, mood: "normal", level: 0, sign: "comeBack", flies: false },
+    { day: 2, mood: "sleepy", level: 0, sign: "comeBack", flies: false },
+    { day: 3, mood: "sad_pillow", level: 0, sign: "comeBack", flies: false },
+    { day: 4, mood: "pouty_arms_crossed", level: 1, sign: "comeBack", flies: false },
+    { day: 5, mood: "pouty_arms_crossed", level: 1, sign: "comeBack", flies: false },
+    { day: 6, mood: "back_turned", level: 1, sign: "comeBack", flies: false },
+    { day: 7, mood: "back_turned", level: 1, sign: "comeBack", flies: false },
+    { day: 8, mood: "note_on_mirror", level: 2, sign: "comeBack", flies: false },
+    { day: 9, mood: "note_on_mirror", level: 2, sign: "comeBack", flies: false },
+    { day: 10, mood: "pot_on_head_corner", level: 3, sign: "comeBack", flies: false },
+    { day: 11, mood: "pot_on_head_corner", level: 3, sign: "comeBack", flies: false },
+    { day: 12, mood: "suitcase_leaving", level: 3, sign: "comeBack", flies: false },
+    { day: 13, mood: "waiting_door_sign", level: 3, sign: "comeBack", flies: false },
+    { day: 14, mood: "waiting_door_sign", level: 4, sign: "abandoned", flies: true },
+    { day: 60, mood: "waiting_door_sign", level: 4, sign: "abandoned", flies: true },
+  ] as const;
+
+  function missed(day: number) {
+    return resolveBeDaView({
+      snapshot: { ...defaultSnapshot(), missedDays: day, isDefault: false },
+      missedDays: day,
+      sessionHappy: false,
+      locale: "vi",
+    });
+  }
+
+  it("follows the 10-stage schedule", () => {
+    for (const row of SCHEDULE) {
+      const view = missed(row.day);
+      assert.equal(missedDayMood(row.day), row.mood, `mood day ${row.day}`);
+      assert.equal(view.mood, row.mood, `view mood day ${row.day}`);
+      assert.equal(view.disheveled, row.level, `level day ${row.day}`);
+      assert.equal(disheveledLevel(row.day, row.mood), row.level, `disheveledLevel day ${row.day}`);
+      assert.equal(view.sign, row.sign, `sign day ${row.day}`);
+      assert.equal(view.flies, row.flies, `flies day ${row.day}`);
+      assert.equal(showFlies(row.day, row.mood), row.flies, `showFlies day ${row.day}`);
+    }
+    assert.equal(missed(13).lineKey, "waiting_door_sign");
+    assert.equal(missed(14).lineKey, "waiting_door_abandoned");
   });
 
-  it("grows the messy overlay and keeps suitcase at frizz + circles", () => {
-    assert.equal(disheveledLevel(5, "sad_pillow"), 0);
-    assert.equal(disheveledLevel(6, "pouty_arms_crossed"), 1);
-    assert.equal(disheveledLevel(12, "note_on_mirror"), 2);
-    assert.equal(disheveledLevel(15, "pot_on_head_corner"), 3);
-    assert.equal(disheveledLevel(18, "suitcase_leaving"), 2);
-    assert.equal(disheveledLevel(20, "waiting_door_sign"), 3);
-    assert.equal(disheveledLevel(21, "waiting_door_sign"), 4);
+  it("never gets tidier as days pass", () => {
+    for (let day = 1; day < 30; day += 1) {
+      assert.ok(missed(day + 1).disheveled >= missed(day).disheveled, `day ${day + 1}`);
+    }
   });
 
-  it("clears the overlay on hug_return", () => {
-    assert.equal(disheveledLevel(21, "hug_return"), 0);
+  it("lists every stage on the review sheet", () => {
+    const stages = MOOD_SHEET.filter((row) => row.mood !== "hug_return");
+    assert.deepEqual(
+      stages.map((row) => row.missedDays),
+      [1, 2, 3, 4, 6, 8, 10, 12, 13, 14],
+    );
+    for (const row of stages) assert.equal(missedDayMood(row.missedDays), row.mood, row.id);
+    assert.equal(new Set(MOOD_SHEET.map((row) => row.id)).size, MOOD_SHEET.length);
+  });
+
+  it("clears the overlay and flies on hug_return", () => {
+    assert.equal(disheveledLevel(14, "hug_return"), 0);
     assert.equal(disheveledLevel(0, "hug_return"), 0);
+    assert.equal(showFlies(14, "hug_return"), false);
   });
 
-  it("puts flies and the abandoned sign only on day 21", () => {
-    assert.equal(showFlies(20, "waiting_door_sign"), false);
-    assert.equal(showFlies(21, "waiting_door_sign"), true);
-    assert.equal(showFlies(21, "hug_return"), false);
-    const door = resolveBeDaView({
-      snapshot: { ...defaultSnapshot(), mood: "happy", missedDays: 21, isDefault: false },
-      missedDays: 21,
-      sessionHappy: false,
-      locale: "vi",
-    });
-    assert.equal(door.mood, "waiting_door_sign");
-    assert.equal(door.sign, "abandoned");
-    assert.equal(door.lineKey, "waiting_door_abandoned");
-    assert.equal(door.flies, true);
-    assert.equal(door.disheveled, 4);
-    const earlier = resolveBeDaView({
-      snapshot: { ...defaultSnapshot(), missedDays: 19, isDefault: false },
-      missedDays: 19,
-      sessionHappy: false,
-      locale: "vi",
-    });
-    assert.equal(earlier.mood, "waiting_door_sign");
-    assert.equal(earlier.sign, "comeBack");
-    assert.equal(earlier.flies, false);
+  // The API still sends the older day thresholds (sleepy 2–3, sad_pillow 4–5, pouty 6–8,
+  // back_turned 9–11, note 12–14, pot 15–17, suitcase 18–20, door 21+) and `messy_level`.
+  it("draws the new schedule from missed_days when the API mood is on the old one", () => {
+    const old = [
+      [1, "normal"], [2, "sleepy"], [4, "sad_pillow"], [6, "pouty_arms_crossed"], [9, "back_turned"],
+      [12, "note_on_mirror"], [15, "pot_on_head_corner"], [18, "suitcase_leaving"], [21, "waiting_door_sign"],
+    ] as const;
+    for (let day = 1; day <= 25; day += 1) {
+      const apiMood = [...old].reverse().find(([from]) => day >= from)![1];
+      const snapshot = parseMascot({ mood: apiMood, missed_days: day, messy_level: 0, line_vi: "api line" });
+      const view = resolveBeDaView({ snapshot, missedDays: snapshot.missedDays, sessionHappy: false, locale: "vi" });
+      assert.equal(view.mood, missedDayMood(day), `day ${day}`);
+      assert.equal(view.disheveled, missed(day).disheveled, `day ${day}`);
+      // The API line is only spoken when its mood is the one on screen.
+      assert.equal(view.useServerLine, apiMood === view.mood, `line day ${day}`);
+    }
+  });
+});
+
+describe("pouty arms and the pot", () => {
+  function stackFor(day: number, gender: "female" | "male", top = "") {
+    const snapshot = { ...defaultSnapshot(), gender, isDefault: false as const };
+    snapshot.loadout.top = top;
+    return mascotStack(resolveBeDaView({ snapshot, missedDays: day, sessionHappy: false, locale: "vi" }));
+  }
+
+  const onDisk = (src: string) => existsSync(join(process.cwd(), "public", mascotAssetPath(src)));
+
+  it("folds the arms in the pajama colour of each character", () => {
+    const female = stackFor(4, "female").find((layer) => layer.slot === "arms");
+    const male = stackFor(4, "male").find((layer) => layer.slot === "arms");
+    assert.equal(female?.src, mascotAssetUrl("/mascot/outfits/arms_crossed__pajamas.svg"));
+    assert.equal(male?.src, mascotAssetUrl("/mascot/outfits/arms_crossed__pajamas_boy.svg"));
+    assert.ok(onDisk(female!.src) && onDisk(male!.src));
+    assert.equal(stackFor(3, "female").some((layer) => layer.slot === "arms"), false);
+  });
+
+  it("has folded sleeves for every gift top and drops the chin rest", () => {
+    const tops = readdirSync(join(process.cwd(), "public/mascot/gift/top"))
+      .filter((name) => name.startsWith("top_"))
+      .map((name) => name.replace(/\.svg$/, ""));
+    assert.ok(tops.length > 0);
+    for (const top of tops) {
+      const stack = stackFor(4, "female", top);
+      const arms = stack.filter((layer) => layer.slot === "arms");
+      assert.equal(arms.length, 1, top);
+      assert.ok(onDisk(arms[0]!.src), arms[0]!.src);
+      assert.equal(stack.some((layer) => layer.slot === "gift-sleeve"), false, top);
+    }
+  });
+
+  it("sits the pot over the middle of the head", () => {
+    const pot = readFileSync(join(process.cwd(), "public/mascot/props/pot.svg"), "utf8");
+    const x = Number(pot.match(/translate\((\d+) \d+\)/)?.[1]);
+    const rimCentre = Number(pot.match(/<ellipse cx="(\d+)" cy="28"/)?.[1]);
+    assert.equal(x + rimCentre, 110);
   });
 });
 
@@ -152,13 +220,13 @@ describe("check-in face and lines", () => {
     });
     assert.equal(view.mood, "happy");
     assert.equal(view.lineKey, "happy");
-    assert.equal(view.disheveled, 1);
+    assert.equal(view.disheveled, 2);
   });
 
-  it("lets hug_return replace the day-21 door so the flies can leave", () => {
+  it("lets hug_return replace the abandoned door so the flies can leave", () => {
     const view = resolveBeDaView({
-      snapshot: { ...defaultSnapshot(), mood: "hug_return", missedDays: 21, isDefault: false },
-      missedDays: 21,
+      snapshot: { ...defaultSnapshot(), mood: "hug_return", missedDays: 14, isDefault: false },
+      missedDays: 14,
       sessionHappy: false,
       locale: "vi",
     });
