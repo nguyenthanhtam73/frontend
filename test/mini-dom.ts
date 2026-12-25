@@ -1,6 +1,8 @@
 /**
  * Just enough DOM for react-dom/client under node:test, plus tap-by-testid.
  * Events are not dispatched: `click` calls the handler React stored on the node.
+ * No `React.act`: the build runs these tests with NODE_ENV=production, where it
+ * does not exist. Use `settle` after anything that renders.
  */
 type Props = Record<string, unknown> & { onClick?: () => void; disabled?: boolean };
 
@@ -101,11 +103,18 @@ export function installMiniDom(search = ""): MiniNode {
   for (const name of ["HTMLElement", "Element", "Node", "HTMLIFrameElement"]) {
     define(name, class {});
   }
-  define("IS_REACT_ACT_ENVIRONMENT", true);
 
   const host = createNode(doc, 1, "DIV");
   body.childNodes.push(host);
   return host;
+}
+
+/** Yields to React's scheduler until `until` holds, or for about 300ms. */
+export async function settle(until: () => boolean = () => false): Promise<void> {
+  for (let i = 0; i < 60; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    if (until()) return;
+  }
 }
 
 function reactProps(node: MiniNode): Props {

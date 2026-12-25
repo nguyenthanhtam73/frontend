@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { BeDaIntroScreen } from "@/components/mascot/intro/be-da-intro-screen";
 import type { BeDaGender, SkinMark } from "@/lib/mascot/model";
-import { click, installMiniDom } from "@/test/mini-dom";
+import { byTestId, click, installMiniDom, settle } from "@/test/mini-dom";
 
 const MARKS: SkinMark[] = [{ concern: "acne", level: "light" }];
 
@@ -110,18 +109,22 @@ describe("Bé Da intro, 3 pages", () => {
         onFinish={() => calls.push("finish")}
       />
     );
+    const show = async (page: number, testId: string) => {
+      root.render(screen(page));
+      await settle(() => byTestId(host, testId) != null);
+    };
     try {
-      await act(async () => root.render(screen(0)));
-      act(() => click(host, "beda-gender-male"));
-      act(() => click(host, "beda-intro-next"));
-      act(() => click(host, "beda-intro-skip"));
-      await act(async () => root.render(screen(1)));
-      act(() => click(host, "beda-intro-back"));
-      await act(async () => root.render(screen(2)));
-      act(() => click(host, "beda-intro-done"));
+      await show(0, "beda-intro-next");
+      click(host, "beda-gender-male");
+      click(host, "beda-intro-next");
+      click(host, "beda-intro-skip");
+      await show(1, "beda-intro-back");
+      click(host, "beda-intro-back");
+      await show(2, "beda-intro-done");
+      click(host, "beda-intro-done");
       assert.deepEqual(calls, ["gender:male", "page:1", "finish", "page:0", "finish"]);
     } finally {
-      await act(async () => root.unmount());
+      root.unmount();
     }
   });
 });

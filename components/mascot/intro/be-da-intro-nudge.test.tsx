@@ -3,7 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { NextIntlClientProvider } from "next-intl";
-import { act, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -13,7 +13,7 @@ import { INTRO_INVITE_DISMISSED_KEY } from "@/lib/mascot/intro";
 import { defaultSnapshot, type MascotSnapshot } from "@/lib/mascot/model";
 import { mascotQueryKey } from "@/lib/mascot/query-key";
 import { useAuthStore, type AuthUser } from "@/lib/stores/auth-store";
-import { byTestId, click, installMiniDom, type MiniNode } from "@/test/mini-dom";
+import { byTestId, click, installMiniDom, settle, type MiniNode } from "@/test/mini-dom";
 
 const originalFetch = globalThis.fetch;
 
@@ -51,20 +51,11 @@ function clientWith(patch: Partial<MascotSnapshot>) {
   return client;
 }
 
-/** Lets next/dynamic, react-query, and effects settle. */
-async function settle(until: () => boolean = () => false) {
-  for (let i = 0; i < 60 && !until(); i += 1) {
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
-    });
-  }
-}
-
 async function mountNudge(host: MiniNode, client: QueryClient, moves: string[]) {
   // Imported after installMiniDom: next/dynamic picks its server stub when `window` is missing at load.
   const { BeDaIntroNudge } = await import("@/components/mascot/intro/be-da-intro-nudge");
   const root = createRoot(host as unknown as HTMLElement);
-  await act(async () => root.render(app(client, moves, <BeDaIntroNudge />)));
+  root.render(app(client, moves, <BeDaIntroNudge />));
   return root;
 }
 
@@ -104,23 +95,24 @@ describe("Bé Da invite card", { concurrency: false }, () => {
     assert.equal(shown(host), true);
     assert.deepEqual(moves, []);
 
-    act(() => click(host, "beda-intro-invite-close"));
+    click(host, "beda-intro-invite-close");
+    await settle(() => !shown(host));
     assert.equal(shown(host), false);
     assert.equal(sessionStorage.getItem(INTRO_INVITE_DISMISSED_KEY), "u1");
     assert.equal(client.getQueryData<MascotSnapshot>(mascotQueryKey)?.introSeen, false);
     assert.deepEqual(requests, []);
-    await act(async () => root.unmount());
+    root.unmount();
 
     root = await mountNudge(host, client, moves);
     await settle();
     assert.equal(shown(host), false);
-    await act(async () => root.unmount());
+    root.unmount();
 
     signIn({ id: "u2" });
     root = await mountNudge(host, client, moves);
     await settle(() => shown(host));
     assert.equal(shown(host), true);
-    await act(async () => root.unmount());
+    root.unmount();
     assert.deepEqual(moves, []);
   });
 
@@ -137,7 +129,7 @@ describe("Bé Da invite card", { concurrency: false }, () => {
       const root = await mountNudge(host, clientWith({ introSeen }), []);
       await settle();
       assert.equal(shown(host), false, name);
-      await act(async () => root.unmount());
+      root.unmount();
     }
   });
 });
@@ -172,14 +164,15 @@ describe("«Bỏ qua» on the intro route", { concurrency: false }, () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const moves: string[] = [];
     const root = createRoot(host as unknown as HTMLElement);
-    await act(async () => root.render(app(client, moves, <BeDaIntroRoute />)));
+    root.render(app(client, moves, <BeDaIntroRoute />));
     await settle(() => byTestId(host, "beda-gender-male") != null);
-    act(() => click(host, "beda-gender-male"));
-    act(() => click(host, "beda-intro-skip"));
+    click(host, "beda-gender-male");
+    await settle(() => byTestId(host, "beda-gender-male")?.["aria-pressed"] === true);
+    click(host, "beda-intro-skip");
     await settle(() => (bridge ? bridge.length > 0 : moves.length > 0));
     await settle();
     const seen = client.getQueryData<MascotSnapshot>(mascotQueryKey)?.introSeen;
-    await act(async () => root.unmount());
+    root.unmount();
     return { posts, moves, seen };
   }
 
