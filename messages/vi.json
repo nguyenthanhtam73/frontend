@@ -3606,6 +3606,12 @@
       "routineEditMoveUp": "Lên",
       "routineEditMoveDown": "Xuống",
       "routineEditRemove": "Xóa",
+      "tip": {
+        "progress": "Da thay đổi",
+        "shelf": "Tủ mỹ phẩm",
+        "mirror": "Lịch chăm da",
+        "journal": "Nhật ký da"
+      },
       "mirrorSinkAria": "Gương và bồn rửa — mở lịch chăm da",
       "journalAria": "Mở sổ nhật ký da",
       "journalTitle": "Sổ nhật ký da",

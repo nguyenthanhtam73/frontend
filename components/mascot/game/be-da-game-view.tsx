@@ -507,6 +507,18 @@ export function BeDaGameView({
   };
   const shownHallCount = hallCount ?? lobbyPeople.length + 1;
   const doorCountLabel = t("game.doorCount", { count: friendCount });
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    if (awake) return;
+    const wake = () => setAwake(true);
+    window.addEventListener("pointerdown", wake, true);
+    window.addEventListener("keydown", wake, true);
+    return () => {
+      window.removeEventListener("pointerdown", wake, true);
+      window.removeEventListener("keydown", wake, true);
+    };
+  }, [awake]);
+  const roomHud = !spaOpen && !showLobby && !chestOpen && !wardrobeOpen;
   const summary = routineSummary(careSteps ?? []);
   const openSteps = summary.morning.total + summary.evening.total - summary.morning.done - summary.evening.done;
   const activeNav: GameTab | null = spaOpen ? null : chestOpen ? "quests" : tab;
@@ -608,16 +620,11 @@ export function BeDaGameView({
           giftTaken={giftTaken}
           chestReady={chestReady}
           onReopenChest={onReopenChest}
-          doorCountLabel={doorCountLabel}
+          awake={awake}
           hideCards={chestOpen || tab === "wardrobe"}
           showHero={!chestOpen}
           plainRoom={plainRoom}
           holdFrame={holdFrame}
-          introResetAdmin={
-            introResetAdmin && !spaOpen && !showLobby && !chestOpen && !wardrobeOpen && !inRoomSheetOpen
-          }
-          onIntroReset={onIntroReset}
-          onOpenLobby={() => onTab("lobby")}
           onOpenWardrobe={() => onTab("wardrobe")}
           loiText={loiText}
           onOpenMissions={() => {
@@ -769,6 +776,15 @@ export function BeDaGameView({
             </div>
           </>
         )}
+        {roomHud ? (
+          <div className="beda-hud-room">
+            <button type="button" className="beda-door" data-testid="beda-playing-pill" onClick={() => onTab("lobby")}>
+              <GameIcon name="door" />
+              <strong>{doorCountLabel}</strong>
+            </button>
+            {introResetAdmin && !inRoomSheetOpen ? <BeDaIntroReset onDone={onIntroReset} /> : null}
+          </div>
+        ) : null}
         <button
           type="button"
           className="beda-mute"
@@ -1034,10 +1050,8 @@ function Room({
   giftTaken,
   chestReady = false,
   onReopenChest,
-  doorCountLabel,
   hideCards,
   showHero,
-  onOpenLobby,
   onOpenWardrobe,
   onOpenMissions,
   onOpenRoutine,
@@ -1048,8 +1062,7 @@ function Room({
   plainRoom = false,
   holdFrame = false,
   hidePlayerFigure = false,
-  introResetAdmin = false,
-  onIntroReset,
+  awake = false,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -1064,10 +1077,8 @@ function Room({
   giftTaken: boolean;
   chestReady?: boolean;
   onReopenChest?: () => void;
-  doorCountLabel: string;
   hideCards: boolean;
   showHero: boolean;
-  onOpenLobby: () => void;
   onOpenWardrobe: () => void;
   onOpenMissions: () => void;
   onOpenRoutine: () => void;
@@ -1078,12 +1089,17 @@ function Room({
   plainRoom?: boolean;
   holdFrame?: boolean;
   hidePlayerFigure?: boolean;
-  introResetAdmin?: boolean;
-  onIntroReset?: () => void;
+  /** Any tap or key in the room has woken a sleepy Bé Da. */
+  awake?: boolean;
 }) {
   const t = useTranslations("mascot");
   const pct = progress == null ? 0 : Math.round(progress * 100);
-  const { frameRef, heroRef } = useRoomWalk(showHero, hideCards || !showHero);
+  // Neglect stays a standing sleepy Bé Da until the first interaction.
+  const roomSleepy = player.mood === "sleepy" || player.disheveled > 0;
+  const asleep = roomSleepy && !awake;
+  const { frameRef, heroRef } = useRoomWalk(showHero, hideCards || !showHero, asleep);
+  const [warm, setWarm] = useState(false);
+  useEffect(() => setWarm(true), []);
   const [floorHint, setFloorHint] = useState(false);
   useEffect(() => {
     if (hideCards || !showHero) return;
@@ -1121,8 +1137,6 @@ function Room({
       clearBedaReady(document.body);
     };
   }, []);
-  // Neglect stays a standing sleepy Bé Da. Every other mood uses the lobby's v2 sheet.
-  const roomSleepy = player.mood === "sleepy" || player.disheveled > 0;
   const roomArt = roomSleepy ? lookArt(player, look, false) : playerActorArt(player, look);
   const snapRef = useRef<ShellSnapshot>({ scene: "room", sky, sprites: [] });
   snapRef.current = {
@@ -1150,7 +1164,7 @@ function Room({
       data-testid="beda-room"
       data-walk-mask={ROOM_WALK_MASK}
     >
-      <span className="beda-move-dest" data-testid="beda-move-dest" aria-hidden>
+      <span className="beda-move-dest is-room" data-testid="beda-move-dest" aria-hidden>
         <span className="beda-move-dest__ripple" aria-hidden />
         <span className="beda-move-dest__ring" aria-hidden />
       </span>
@@ -1198,7 +1212,7 @@ function Room({
       <div className="beda-window-bar" aria-hidden />
       <button
         type="button"
-        className="beda-progress-frame"
+        className="beda-progress-frame beda-hot"
         data-testid="beda-progress-frame"
         aria-label={t("game.progressFrameAria")}
         onClick={onOpenProgress}
@@ -1208,10 +1222,11 @@ function Room({
           alt=""
           decoding="async"
         />
+        <HotTip>{t("game.tip.progress")}</HotTip>
       </button>
       <button
         type="button"
-        className="beda-shelf"
+        className="beda-shelf beda-hot"
         data-testid="beda-shelf"
         aria-label={t("game.cabinetShelfAria")}
         onClick={onOpenCabinet}
@@ -1221,16 +1236,18 @@ function Room({
         <i className="beda-bottle" style={{ left: "32%", height: 22, background: "#f8b6c8", animationDelay: "0.4s" }} aria-hidden />
         <i className="beda-bottle" style={{ left: "54%", height: 26, background: "#ffe08a", animationDelay: "0.8s" }} aria-hidden />
         <i className="beda-bottle" style={{ left: "76%", height: 34, background: "#c9b8f2", animationDelay: "1.1s" }} aria-hidden />
+        <HotTip>{t("game.tip.shelf")}</HotTip>
       </button>
       <button
         type="button"
-        className="beda-mirror-sink"
+        className="beda-mirror-sink beda-hot"
         data-testid="beda-mirror-sink"
         aria-label={t("game.mirrorSinkAria")}
         onClick={onOpenRoutine}
       >
         <span className="beda-mirror" aria-hidden />
         <img className="beda-sink" src={mascotAssetUrl("/mascot/props/sink.svg")} alt="" decoding="async" />
+        <HotTip>{t("game.tip.mirror")}</HotTip>
       </button>
       <div className="beda-bed" aria-hidden>
         <i className="beda-bed-leg is-back-left" />
@@ -1251,7 +1268,7 @@ function Room({
       {!hideCards ? (
         <button
           type="button"
-          className="beda-journal-prop"
+          className="beda-journal-prop beda-hot"
           data-testid="beda-journal-prop"
           aria-label={t("game.journalAria")}
           onClick={onOpenJournal}
@@ -1261,12 +1278,13 @@ function Room({
             alt=""
             decoding="async"
           />
+          <HotTip>{t("game.tip.journal")}</HotTip>
         </button>
       ) : null}
       {!hideCards ? (
         <button
           type="button"
-          className={cabinetOpen ? "beda-cabinet is-open" : "beda-cabinet"}
+          className={cabinetOpen ? "beda-cabinet beda-hot is-open" : "beda-cabinet beda-hot"}
           data-testid="beda-cabinet"
           aria-label={t("game.wardrobe")}
           onClick={openCabinet}
@@ -1276,6 +1294,7 @@ function Room({
             alt=""
             decoding="async"
           />
+          <HotTip>{t("game.wardrobe")}</HotTip>
         </button>
       ) : null}
 
@@ -1312,35 +1331,31 @@ function Room({
                 </button>
               </>
             ) : (
-              (["morning", "evening"] as const).map((section) => {
-                const stats = summary[section];
-                if (stats.total === 0) return null;
-                return (
-                  <button
-                    key={section}
-                    type="button"
-                    className="beda-quest-row"
-                    data-testid="beda-mission-summary"
-                    data-section={section}
-                    data-done={stats.done}
-                    data-total={stats.total}
-                    onClick={onOpenMissions}
-                  >
-                    {t(section === "morning" ? "game.morningCount" : "game.eveningCount", stats)}
-                  </button>
-                );
-              })
+              <div className="beda-quest-meters">
+                {(["morning", "evening"] as const).map((section) => {
+                  const stats = summary[section];
+                  if (stats.total === 0) return null;
+                  return (
+                    <button
+                      key={section}
+                      type="button"
+                      className="beda-quest-row"
+                      data-testid="beda-mission-summary"
+                      data-section={section}
+                      data-done={stats.done}
+                      data-total={stats.total}
+                      onClick={onOpenMissions}
+                    >
+                      <span>{t(section === "morning" ? "game.morningCount" : "game.eveningCount", stats)}</span>
+                      <span className="beda-quest-meter" aria-hidden>
+                        <span style={{ width: `${Math.round((stats.done / stats.total) * 100)}%` }} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </section>
-          <div className="beda-private-bar-trail">
-            <button type="button" className="beda-card beda-door" data-testid="beda-playing-pill" onClick={onOpenLobby}>
-              <GameIcon name="door" />
-              <span>
-                <strong>{doorCountLabel}</strong>
-              </span>
-            </button>
-            {introResetAdmin ? <BeDaIntroReset onDone={onIntroReset} /> : null}
-          </div>
         </div>
       ) : null}
 
@@ -1366,10 +1381,23 @@ function Room({
         <Bubble kind={bubbleKind} bubbleId={player.loadout.bubble} loiText={loiText} />
         {hidePlayerFigure ? (
           <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
-        ) : hideCards || roomSleepy ? (
-          <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={!roomSleepy} marks className="w-full" />
+        ) : hideCards ? (
+          <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={!asleep} marks className="w-full" />
         ) : (
-          <RoomStride view={player} locale={locale} dress={gameDress(look)} />
+          <>
+            {asleep ? (
+              <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={false} marks className="beda-sleeper w-full" />
+            ) : null}
+            {!asleep || warm ? (
+              <RoomStride
+                view={player}
+                locale={locale}
+                dress={gameDress(look)}
+                standby={asleep}
+                waking={roomSleepy && awake}
+              />
+            ) : null}
+          </>
         )}
         {tryFlash > 0 ? <span key={tryFlash} className="beda-try-glow" aria-hidden /> : null}
         <div className="beda-rug" aria-hidden />
@@ -1397,6 +1425,15 @@ function Room({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Short name of a tappable prop, shown on hover or keyboard focus. */
+function HotTip({ children }: { children: ReactNode }) {
+  return (
+    <span className="beda-hot-tip" aria-hidden>
+      {children}
+    </span>
   );
 }
 

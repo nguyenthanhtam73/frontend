@@ -10,7 +10,8 @@ import {
   blendFeet,
   footPose,
   legSwing,
-  paceFactor,
+  brakeFactor,
+  BRAKE_PX,
   queueTap,
   STEP_PX,
   phaseForPixels,
@@ -70,9 +71,23 @@ describe("room stride", () => {
     for (let i = 0; i < 40; i += 1) travel = stepTravel(travel, 1 / 60, grid, { dir: null, cruise: 0.3, width: 390, height: 844 });
     assert.equal(travel.speed, 0);
     assert.equal(travel.goal, null);
-    assert.equal(paceFactor(0, 0.2), 0.38);
-    assert.equal(paceFactor(0.05, 0.2), 1);
-    assert.ok(paceFactor(0.2, 0.01) < 0.7);
+  });
+
+  it("speeds up from standing and brakes into a tapped spot", () => {
+    assert.equal(brakeFactor(BRAKE_PX * 3), 1);
+    assert.ok(brakeFactor(BRAKE_PX / 4) < 0.6);
+    assert.ok(brakeFactor(0) > 0.2);
+    const size = { width: 1280, height: 720 };
+    let travel = queueTap(createTravel({ x: 0.2, y: 0.74 }), grid, { x: 0.6, y: 0.74 });
+    const speeds: number[] = [];
+    for (let i = 0; i < 900 && travel.goal; i += 1) {
+      travel = stepTravel(travel, 1 / 60, grid, { dir: null, cruise: 92 / size.width, ...size });
+      if (travel.goal) speeds.push(travel.speed);
+    }
+    const top = Math.max(...speeds);
+    assert.ok(speeds[0]! < top * 0.2, `starts at ${speeds[0]} of ${top}`);
+    assert.ok(speeds[speeds.length - 1]! < top * 0.5, `arrives at ${speeds[speeds.length - 1]} of ${top}`);
+    assert.equal(travel.goal, null);
   });
 
   it("flips facing in one frame without a horizontal squeeze", () => {
@@ -102,7 +117,7 @@ describe("room stride", () => {
     assert.ok(calm.ly < 0 || calm.ry < 0);
   });
 
-  it("takes one step per 20 screen pixels, across and up", () => {
+  it("takes one step per fixed screen distance, across and up", () => {
     assert.equal(phaseForPixels(STEP_PX), Math.PI);
     assert.equal(phaseForPixels(0), 0);
     const width = 400;

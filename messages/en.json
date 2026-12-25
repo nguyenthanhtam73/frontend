@@ -3606,6 +3606,12 @@
       "routineEditMoveUp": "Up",
       "routineEditMoveDown": "Down",
       "routineEditRemove": "Remove",
+      "tip": {
+        "progress": "Skin changes",
+        "shelf": "Cosmetics",
+        "mirror": "Care plan",
+        "journal": "Skin journal"
+      },
       "mirrorSinkAria": "Mirror and sink — open skincare schedule",
       "journalAria": "Open skin journal",
       "journalTitle": "Skin journal",
