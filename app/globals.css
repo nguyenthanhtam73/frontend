@@ -608,6 +608,8 @@ img.be-da-flies-exit {
   .be-da-diary-dock .be-da-diary-chip .be-da-chip-wave {
     width: 4.5rem;
     flex-shrink: 0;
+    /* A rotated sleeve's transparent box would otherwise widen the page. */
+    overflow: clip;
   }
 
   .be-da-diary-dock .be-da-diary-bubble {
