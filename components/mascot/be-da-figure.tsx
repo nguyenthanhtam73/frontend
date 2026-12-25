@@ -3,7 +3,7 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
-import { mascotStack } from "@/lib/mascot/layers";
+import { isSceneryLayer, mascotStack } from "@/lib/mascot/layers";
 import type { GameDress } from "@/lib/mascot/game/look";
 import { idleSleeves } from "@/lib/mascot/game/sheet-arms";
 import { startBeDaBlinkLoop } from "@/lib/mascot/idle";
@@ -33,6 +33,11 @@ export function BeDaFigure({
    * `arms` is only the short sleeves. Home Bé Da leaves this unset.
    */
   parts = "all",
+  /**
+   * A staged room figure draws her and her scenery apart, so turning round
+   * never mirrors a sign. Both leave the glow plates off.
+   */
+  draw = "all",
   /** Leg copies skip the blink clock. The body copy keeps it. */
   blink = true,
   /**
@@ -61,6 +66,7 @@ export function BeDaFigure({
   /** Draw skin marks on a crowd figure. */
   marks?: boolean;
   parts?: "all" | "body" | "arms";
+  draw?: "all" | "character" | "scenery";
   blink?: boolean;
   wearSrc?: string | null;
   className?: string;
@@ -71,7 +77,13 @@ export function BeDaFigure({
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const layers = mascotStack(view, { reaction, stepPose, locale, dress, crowd, marks: marks || undefined });
+  const stack = mascotStack(view, { reaction, stepPose, locale, dress, crowd, marks: marks || undefined });
+  const layers =
+    draw === "all"
+      ? stack
+      : stack.filter(
+          (layer) => !layer.slot.startsWith("glow") && isSceneryLayer(layer.slot) === (draw === "scenery"),
+        );
   const showExitFlies = fliesExit && !view.flies && !crowd;
   const showFace = layers.some((layer) => layer.slot === "face-eyes");
   const hasLids = layers.some((layer) => layer.slot === "fx-eyelids");
@@ -80,7 +92,7 @@ export function BeDaFigure({
     outfit && /\/outfits\/outfit_/.test(outfit.src) && !layers.some((layer) => layer.slot === "arms")
       ? outfit.src
       : null;
-  const floorSrc = !crowd && view.glowLevel >= 5 ? mascotAssetUrl(`/mascot/glow/level_${view.glowLevel}_floor.svg`) : null;
+  const floorSrc = draw === "all" && !crowd && view.glowLevel >= 5 ? mascotAssetUrl(`/mascot/glow/level_${view.glowLevel}_floor.svg`) : null;
   const rootRef = useRef<HTMLElement | null>(null);
   const setRoot = useCallback((node: HTMLElement | null) => {
     rootRef.current = node;

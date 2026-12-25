@@ -66,9 +66,16 @@ import type { GameBubbleKind, GameQuest } from "@/lib/mascot/game/quests";
 import { routineAffiliateLink } from "@/lib/routine/affiliate-link";
 import { sessionGate } from "@/lib/routine/session-window";
 import { RoomStride } from "@/components/mascot/game/room-stride";
+import {
+  gameRoomView,
+  privateRoomView,
+  roomStage,
+  roomStageArt,
+  roomStageReach,
+} from "@/lib/mascot/game/room-view";
 import { useRoomWalk } from "@/components/mascot/game/use-room-walk";
 import { rememberRoomHint, roomHintFresh } from "@/lib/mascot/game/room-walk";
-import { lookArt, playerActorArt } from "@/lib/game/core/art";
+import { playerActorArt } from "@/lib/game/core/art";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { ROOM_SPAWN, ROOM_WALK_MASK } from "@/lib/mascot/game/room-walk";
 import type { ShellSnapshot } from "@/lib/game/core/types";
@@ -410,6 +417,8 @@ export function BeDaGameView({
     cabinetSheetOpen ||
     progressSheetOpen;
   const equipped = equippedGameLook(look, { admin: closetAdmin, ownedIds: new Set(ownedClipIds) });
+  // The friends room and the lobby keep the cosy figure; only the private room is staged.
+  const cosy = gameRoomView(player);
   const [draft, setDraft] = useState(equipped);
   const [tryFlash, setTryFlash] = useState(0);
   const [seedBag, setSeedBag] = useState(false);
@@ -543,7 +552,7 @@ export function BeDaGameView({
       {spa ? (
         <BeDaSpaRoom
           locale={locale}
-          player={player}
+          player={cosy}
           hideYouFigure={playerFigureHidden}
           look={equipped}
           soundOn={soundOn}
@@ -571,7 +580,7 @@ export function BeDaGameView({
       ) : showLobby ? (
         <BeDaLobby
           sky={sky}
-          player={player}
+          player={cosy}
           hideYouFigure={
             playerFigureHidden || (!lobbySampleHall && !lobbySpawnSettled)
           }
@@ -604,7 +613,7 @@ export function BeDaGameView({
       ) : (
         <Room
           sky={sky}
-          player={player}
+          player={privateRoomView(player)}
           hidePlayerFigure={playerFigureHidden}
           locale={locale}
           look={shownLook}
@@ -1086,17 +1095,16 @@ function Room({
   plainRoom?: boolean;
   holdFrame?: boolean;
   hidePlayerFigure?: boolean;
-  /** Any tap or key in the room has woken a sleepy Bé Da. */
+  /** Any tap or key in the room. A neglected Bé Da waits for it before she strolls. */
   awake?: boolean;
 }) {
   const t = useTranslations("mascot");
   const pct = progress == null ? 0 : Math.round(progress * 100);
-  // Neglect stays a standing sleepy Bé Da until the first interaction.
-  const roomSleepy = player.mood === "sleepy" || player.disheveled > 0;
-  const asleep = roomSleepy && !awake;
-  const { frameRef, heroRef } = useRoomWalk(showHero, hideCards || !showHero, asleep);
-  const [warm, setWarm] = useState(false);
-  useEffect(() => setWarm(true), []);
+  // The closet preview (`hideCards`) stays the everyday figure so outfits read.
+  const stage = hideCards ? null : roomStage(player);
+  const waiting = !awake && stage != null && stage !== "normal" && stage !== "hug_return";
+  const { frameRef, heroRef } = useRoomWalk(showHero, hideCards || !showHero, waiting, roomStageReach(stage));
+  const stageLine = stage == null ? null : player.useServerLine ? player.serverLine : t(`lines.${player.lineKey}`);
   const [floorHint, setFloorHint] = useState(false);
   useEffect(() => {
     if (hideCards || !showHero) return;
@@ -1134,7 +1142,8 @@ function Room({
       clearBedaReady(document.body);
     };
   }, []);
-  const roomArt = roomSleepy ? lookArt(player, look, false) : playerActorArt(player, look);
+  const cosy = gameRoomView(player);
+  const roomArt = stage ? roomStageArt(player, gameDress(look), locale) : playerActorArt(cosy, look);
   const snapRef = useRef<ShellSnapshot>({ scene: "room", sky, sprites: [] });
   snapRef.current = {
     scene: "room",
@@ -1363,6 +1372,7 @@ function Room({
         data-testid="beda-hero"
         data-floor={hideCards ? "off" : "on"}
         data-art={roomArt.join(" ")}
+        data-stage={stage ?? undefined}
         data-wardrobe-preview={hideCards ? "on" : "off"}
         style={
           hideCards
@@ -1375,26 +1385,13 @@ function Room({
         }
       >
         <span className="beda-room-shadow" data-testid="beda-room-shadow" aria-hidden />
-        <Bubble kind={bubbleKind} bubbleId={player.loadout.bubble} loiText={loiText} />
+        <Bubble kind={bubbleKind} bubbleId={player.loadout.bubble} loiText={loiText} stageLine={stageLine} />
         {hidePlayerFigure ? (
           <span className="beda-figure-slot" data-testid="beda-figure-slot" aria-hidden />
         ) : hideCards ? (
-          <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={!asleep} marks className="w-full" />
+          <BeDaFigure view={cosy} locale={locale} dress={gameDress(look)} crowd marks className="w-full" />
         ) : (
-          <>
-            {asleep ? (
-              <BeDaFigure view={player} locale={locale} dress={gameDress(look)} crowd={false} marks className="beda-sleeper w-full" />
-            ) : null}
-            {!asleep || warm ? (
-              <RoomStride
-                view={player}
-                locale={locale}
-                dress={gameDress(look)}
-                standby={asleep}
-                waking={roomSleepy && awake}
-              />
-            ) : null}
-          </>
+          <RoomStride view={stage ? player : cosy} locale={locale} dress={gameDress(look)} stage={stage} />
         )}
         {tryFlash > 0 ? <span key={tryFlash} className="beda-try-glow" aria-hidden /> : null}
         <div className="beda-rug" aria-hidden />
@@ -1434,7 +1431,18 @@ function HotTip({ children }: { children: ReactNode }) {
   );
 }
 
-function Bubble({ kind, bubbleId, loiText }: { kind: GameBubbleKind; bubbleId?: string; loiText?: string | null }) {
+function Bubble({
+  kind,
+  bubbleId,
+  loiText,
+  stageLine,
+}: {
+  kind: GameBubbleKind;
+  bubbleId?: string;
+  loiText?: string | null;
+  /** A missed-day or hug_return line. It wins over the care and passing lines. */
+  stageLine?: string | null;
+}) {
   const t = useTranslations("mascot");
   const lead =
     kind === "wash"
@@ -1445,12 +1453,13 @@ function Bubble({ kind, bubbleId, loiText }: { kind: GameBubbleKind; bubbleId?: 
           ? t("game.bubbleScreened")
           : t("game.bubbleDone");
   const nudge = kind === "washed" ? t("game.bubbleSpf") : kind === "wave" ? t("game.bubbleWave") : "";
-  if (!loiText && !lead.trim()) return null;
+  const said = stageLine || loiText;
+  if (!said && !lead.trim()) return null;
   const colour = bubbleColour(bubbleId);
   return (
-    <p className="beda-bubble" data-testid="beda-bubble" data-bubble={colour?.id} data-loi={loiText ? "1" : undefined} style={bubbleFrameStyle(bubbleId)}>
-      {loiText ?? lead}
-      {!loiText && nudge ? (
+    <p className="beda-bubble" data-testid="beda-bubble" data-bubble={colour?.id} data-loi={!stageLine && loiText ? "1" : undefined} style={bubbleFrameStyle(bubbleId)}>
+      {said || lead}
+      {!said && nudge ? (
         <>
           <br />
           <span className="beda-bubble-nudge">{nudge}</span>

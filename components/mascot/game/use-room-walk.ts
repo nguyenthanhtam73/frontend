@@ -7,6 +7,7 @@ import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import {
   gridFromMask,
   gridSize,
+  isWalkable,
   nearestWalkable,
   type WalkGrid,
 } from "@/lib/mascot/game/lobby-walk";
@@ -17,6 +18,7 @@ import {
   roomPropCovers,
   roomSortIndex,
   roomWalkGrid,
+  sealRoomSides,
   roomWanderGoal,
   sealRoomNav,
 } from "@/lib/mascot/game/room-walk";
@@ -47,15 +49,24 @@ function cloneGrid(grid: WalkGrid): WalkGrid {
 /**
  * Tap the personal-room floor. The mask is read once. She eases along the
  * route, and arrow keys (no on-screen pad) do the same walk while held.
- * While `asleep` she stays put instead of wandering off with her eyes shut.
+ * While `asleep` she stays put instead of wandering off. `reach` keeps wide
+ * stage art (door, sign, mirror) inside the room; see `roomStageReach`.
  */
-export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
+export function useRoomWalk(
+  enabled: boolean,
+  hold: boolean,
+  asleep = false,
+  reach: { left: number; right: number } | null = null,
+) {
   const frameRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const holdRef = useRef(hold);
   holdRef.current = hold;
   const asleepRef = useRef(asleep);
   asleepRef.current = asleep;
+  const reachRef = useRef(reach);
+  reachRef.current = reach;
+  const resealRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -151,7 +162,12 @@ export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
           if (!best || score < best.score) best = { dx, dy, score };
         }
       }
-      let dx = best?.dx ?? 0;
+      // With no clear spot, overlapping furniture beats being cut off by the wall.
+      const inside = Math.max(
+        frameBox.left + pad - baseBox.left,
+        Math.min(0, frameBox.right - pad - baseBox.right),
+      );
+      let dx = best?.dx ?? inside;
       let dy = best?.dy ?? 0;
       if (journalBox) {
         let rect = shifted(dx, dy);
@@ -217,11 +233,21 @@ export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
       grid = cloneGrid(base);
       const root = frame.closest(".beda-game") ?? frame.parentElement;
       const nav = root?.querySelector<HTMLElement>(".beda-nav");
-      if (!nav) return;
       const scene = frame.getBoundingClientRect();
-      const box = nav.getBoundingClientRect();
-      if (scene.height < 1) return;
-      sealRoomNav(grid, (box.top - scene.top) / scene.height);
+      if (nav && scene.height >= 1) {
+        sealRoomNav(grid, (nav.getBoundingClientRect().top - scene.top) / scene.height);
+      }
+      const span = reachRef.current;
+      const figure = heroRef.current?.offsetWidth ?? 0;
+      if (span && figure > 0 && scene.width >= 1) sealRoomSides(grid, scene.width, figure, span);
+      if (!isWalkable(grid, travel.x, travel.y)) {
+        const stand = nearestWalkable(grid, travel.x, travel.y);
+        travel = { ...createTravel(stand), face: travel.face, faceTo: travel.faceTo };
+      }
+    };
+    resealRef.current = () => {
+      applySeal();
+      kick();
     };
 
     const moveDest = ensureDomMoveDest(frame);
@@ -422,6 +448,7 @@ export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
 
     return () => {
       dead = true;
+      resealRef.current = null;
       paintDomMoveDest(moveDest, null, { reduced });
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
@@ -435,6 +462,10 @@ export function useRoomWalk(enabled: boolean, hold: boolean, asleep = false) {
       window.removeEventListener("resize", applySeal);
     };
   }, [enabled]);
+
+  useEffect(() => {
+    resealRef.current?.();
+  }, [reach?.left, reach?.right]);
 
   return { frameRef, heroRef };
 }
