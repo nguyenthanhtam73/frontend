@@ -52,6 +52,7 @@ import {
   sampleGlide,
   screenToWorld,
   snapOutsideSpaFurniture,
+  stepSpaStick,
   stepSpaWalker,
   stepWalker,
   stepWalkerAnalog,
@@ -1010,7 +1011,7 @@ export function useSpaMotion(input: {
         syncMoveDest();
         Object.assign(
           walker,
-          stepWalkerAnalog(
+          stepSpaStick(
             walker,
             dt,
             { x: stick.x, y: stick.y, magnitude: stick.magnitude },
@@ -1021,7 +1022,7 @@ export function useSpaMotion(input: {
           ),
         );
       } else if (isCoasting(walker)) {
-        Object.assign(walker, stepWalkerAnalog(walker, dt, { x: 0, y: 0, magnitude: 0 }, mat, floorBounds, reduced, speed));
+        Object.assign(walker, stepSpaStick(walker, dt, { x: 0, y: 0, magnitude: 0 }, mat, floorBounds, reduced, speed));
       } else {
         Object.assign(walker, stepSpaWalker(walker, dt, mat, floorBounds, reduced, speed));
         if (!walker.goal) destAnchor = null;

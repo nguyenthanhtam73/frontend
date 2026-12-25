@@ -62,8 +62,11 @@ export const SPA_BOUNDS: Bounds = { minX: 0.08, maxX: 0.92, minY: 0.665, maxY: 0
 /** Fallback mat in that same room box. The spa hook measures the real mat. */
 export const SPA_MAT: Obstacle = { x: 0.5, y: 0.3, rx: 0.42, ry: 0.15 };
 
-/** Shared DaDiary pot: blocks walking through. Foot depth matches SPA_TREE_FOOT_Y. */
-export const SPA_TREE: Obstacle = { x: 0.458, y: 0.725, rx: 0.055, ry: 0.028 };
+/**
+ * The painted base of the shared DaDiary pot, not the whole plant. It ends above the
+ * front row (y 0.74), so the main path passes in front of it without touching.
+ */
+export const SPA_TREE: Obstacle = { x: 0.458, y: 0.722, rx: 0.032, ry: 0.014 };
 export const SPA_FURNITURE: readonly Obstacle[] = [SPA_TREE];
 
 /** Push feet off the furniture ellipses (reuses rim math from the fountain). */
@@ -71,15 +74,6 @@ export function snapOutsideSpaFurniture(point: Point): Point {
   let next = point;
   for (const piece of SPA_FURNITURE) next = snapOutsideFountain(next, piece);
   return next;
-}
-
-/** Steer around the mat and the furniture. */
-export function steerSpaGoal(from: Point, goal: Point, mat: Obstacle, bounds: Bounds): Point {
-  let target = steerGoal(from, goal, mat, bounds);
-  for (const piece of SPA_FURNITURE) {
-    target = steerGoal(from, target, piece, bounds);
-  }
-  return target;
 }
 
 const MAX_SPEED = 0.45;
@@ -276,6 +270,74 @@ export function stepWalker(
   };
 }
 
+/** Gap kept between the feet and a furniture rim while gliding along it. */
+const SLIDE_RIM = 1.02;
+/** Below this share of the push lying along the rim, the push counts as dead centre. */
+const HEAD_ON = 0.2;
+
+/** Angle of a point round a piece, measured as if the piece were a circle. */
+function rimAngle(point: Point, piece: Obstacle): number {
+  return Math.atan2((point.y - piece.y) / piece.ry, (point.x - piece.x) / piece.rx);
+}
+
+/**
+ * Turn a step that would enter `piece` into the same length of travel along its rim.
+ * A tap walk goes the short way round to its `goal`, so it never changes its mind.
+ * A stick push goes the way it already leans; a dead-centre one is nudged toward the
+ * front of the room, or sideways when pushing up or down, so holding a direction
+ * always carries her past instead of pinning her.
+ */
+export function slideAround(from: Point, to: Point, piece: Obstacle, bounds: Bounds, goal?: Point): Point {
+  if (!ellipseContains(to, piece)) return to;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  if (length === 0) return clampPoint(snapOutsideFountain(to, piece), bounds);
+  const theta = rimAngle(from, piece);
+  const tx = -piece.rx * Math.sin(theta);
+  const ty = piece.ry * Math.cos(theta);
+  const reach = Math.hypot(tx, ty);
+  const lean = (dx * tx + dy * ty) / (length * reach);
+  const nudge = Math.abs(dx) > Math.abs(dy) ? ty : tx * (from.x < piece.x ? -1 : 1);
+  const round = goal ? Math.sin(rimAngle(goal, piece) - theta) : 0;
+  const turn = Math.sign(round || (Math.abs(lean) > HEAD_ON ? lean : nudge)) || 1;
+  // The other side is for a floor edge that closes the first one.
+  for (const side of [turn, -turn]) {
+    const angle = theta + (side * length) / reach;
+    const at = clampPoint(
+      {
+        x: piece.x + Math.cos(angle) * piece.rx * SLIDE_RIM,
+        y: piece.y + Math.sin(angle) * piece.ry * SLIDE_RIM,
+      },
+      bounds,
+    );
+    if (!ellipseContains(at, piece)) return at;
+  }
+  return from;
+}
+
+function slideFurniture(from: Walker, next: Walker, bounds: Bounds, goal?: Point): Walker {
+  let at: Point = next;
+  for (const piece of SPA_FURNITURE) at = slideAround(from, at, piece, bounds, goal);
+  return at === next ? next : { ...next, x: at.x, y: at.y };
+}
+
+/**
+ * Thumbstick step in the spa. The velocity keeps following the stick while the feet
+ * glide round the pot, so the glide runs at walking pace.
+ */
+export function stepSpaStick(
+  walker: Walker,
+  dt: number,
+  dir: Point & { magnitude?: number },
+  mat: Obstacle,
+  bounds: Bounds,
+  reduced: boolean,
+  speed: number,
+): Walker {
+  return slideFurniture(walker, stepWalkerAnalog(walker, dt, dir, mat, bounds, reduced, speed), bounds);
+}
+
 /** One step of a tap walk in the spa. The tapped goal outlives any detour round the pot. */
 export function stepSpaWalker(
   walker: Walker,
@@ -287,8 +349,8 @@ export function stepSpaWalker(
 ): Walker {
   const goal = walker.goal;
   if (!goal) return stepWalker(walker, dt, mat, bounds, reduced, speed, true);
-  const headed = { ...walker, goal: steerSpaGoal(walker, goal, mat, bounds) };
-  const next = stepWalker(headed, dt, mat, bounds, reduced, speed, true);
+  const headed = { ...walker, goal: steerGoal(walker, goal, mat, bounds) };
+  const next = slideFurniture(walker, stepWalker(headed, dt, mat, bounds, reduced, speed, true), bounds, goal);
   const end = clampPoint(goal, bounds);
   const arrived = Math.hypot(end.x - next.x, end.y - next.y) < 0.014;
   return { ...next, goal: arrived ? null : goal };
