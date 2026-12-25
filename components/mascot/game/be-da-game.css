@@ -6634,7 +6634,7 @@ html.dark .beda-spa-shadow {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  /* Star and «Mày» share this one pill, same cap as every other name. */
+  /* Star and «Bạn» share this one pill, same cap as every other name. */
   max-width: var(--beda-tag-max, 9.5rem);
   overflow: hidden;
   background: #17343c;

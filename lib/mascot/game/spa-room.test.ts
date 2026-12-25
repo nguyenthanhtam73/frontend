@@ -146,7 +146,7 @@ describe("spa room sheet chrome", () => {
 });
 
 describe("spa character labels", () => {
-  it("shows registration-style nicknames without the «Mày» placeholder", () => {
+  it("shows registration-style nicknames without the «Bạn» placeholder", () => {
     assert.equal(spaCharacterLabel(" Chanh Leo ", ""), "Chanh Leo");
     assert.equal(spaCharacterLabel("", "Nguyễn An"), "Nguyễn An");
     assert.equal(wirePersonLabel({ nickname: "Mây", display_name: "Tam" }), "Mây");

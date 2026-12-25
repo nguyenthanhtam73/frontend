@@ -17,10 +17,10 @@ const LINES = [
 ] as const;
 
 const WEB = [
-  "Lan đang chờ mày chăm da hôm nay đó 💕",
-  "Lan nhắc nhẹ: hôm nay tao với mày cùng chăm da nha ✨",
-  "Bé Da của Lan đang vẫy mày, vào chăm da hôm nay đi 💗",
-  "Lan giữ một chỗ trên bảng hôm nay cho mày đó 🌸",
+  "Lan đang chờ bạn chăm da hôm nay đó 💕",
+  "Lan nhắc nhẹ: hôm nay mình chăm da cùng nhau nha ✨",
+  "Bé Da của Lan đang vẫy bạn, vào chăm da hôm nay đi 💗",
+  "Lan giữ một chỗ trên bảng hôm nay cho bạn đó 🌸",
 ] as const;
 
 function backend(index: 1 | 2 | 3 | 4, name = "Lan"): string {
@@ -36,8 +36,6 @@ describe("web nudge voice", () => {
   it("uses each backend sentence as its matching web line", () => {
     for (const index of [1, 2, 3, 4] as const) {
       assert.equal(shown({ message: backend(index) }), WEB[index - 1]);
-      assert.equal(shown({ message: backend(index) }).includes("bạn"), false);
-      assert.equal(shown({ message: backend(index) }).includes("mình"), false);
     }
   });
 
@@ -50,16 +48,16 @@ describe("web nudge voice", () => {
   });
 
   it("falls back to the first line when the type is unknown or missing", () => {
-    assert.equal(shown({ message: "hello", variant: 9 }), "Một người đang chờ mày chăm da hôm nay đó 💕");
-    assert.equal(shown({ message: "hello", type: "wave" }), "Một người đang chờ mày chăm da hôm nay đó 💕");
-    assert.equal(shown({}), "Một người đang chờ mày chăm da hôm nay đó 💕");
-    assert.equal(shown({ message: "   " }), "Một người đang chờ mày chăm da hôm nay đó 💕");
+    assert.equal(shown({ message: "hello", variant: 9 }), "Một người đang chờ bạn chăm da hôm nay đó 💕");
+    assert.equal(shown({ message: "hello", type: "wave" }), "Một người đang chờ bạn chăm da hôm nay đó 💕");
+    assert.equal(shown({}), "Một người đang chờ bạn chăm da hôm nay đó 💕");
+    assert.equal(shown({ message: "   " }), "Một người đang chờ bạn chăm da hôm nay đó 💕");
   });
 
   it("keeps a two-word name from the server sentence", () => {
     assert.equal(
       shown({ message: backend(4, "Mây Hồng") }),
-      "Mây Hồng giữ một chỗ trên bảng hôm nay cho mày đó 🌸",
+      "Mây Hồng giữ một chỗ trên bảng hôm nay cho bạn đó 🌸",
     );
   });
 });

@@ -455,7 +455,7 @@ export function spaWalkBounds(frame: SpaFrame): Bounds {
   return { ...(frame.top == null ? SPA_BOUNDS : SPA_PHONE_BOUNDS), maxY: spaFloorMaxY(frame) };
 }
 
-/** Label above a character; never substitute the «Mày» copy — use a real nickname or fallback. */
+/** Label above a character; never substitute the «Bạn» copy — use a real nickname or fallback. */
 export function spaCharacterLabel(nickname: string, fallback = ""): string {
   const trimmed = nickname.trim();
   if (trimmed.length > 0) return trimmed;
@@ -937,7 +937,7 @@ function labelsClear(clear: { x: number; y: number }, gap: number): boolean {
  * Keep each name close above its own head. Sideways first: slide pills apart
  * up to `maxNudge`. A vertical nudge is only a few pixels, and only when that
  * finishes the gap. A tight pile that still touches is `crowded` — the room
- * then shows «★ Mày» and, for a moment, the Bé Da that was tapped.
+ * then shows «★ Bạn» and, for a moment, the Bé Da that was tapped.
  */
 export function placeSpaNameLabels(
   labels: readonly SpaNameLabel[],
@@ -1045,7 +1045,7 @@ export function placeSpaNameLabels(
   return labels.map((label) => byId.get(label.id) ?? { id: label.id, drop: 0, nudge: 0, crowded: false });
 }
 
-/** While a pile is crowded, only «★ Mày» and the tapped name stay up. */
+/** While a pile is crowded, only «★ Bạn» and the tapped name stay up. */
 export function shownNameLabelIds(
   places: readonly { id: string; crowded: boolean }[],
   selfId: string,

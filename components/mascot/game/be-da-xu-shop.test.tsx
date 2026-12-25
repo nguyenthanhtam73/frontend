@@ -84,10 +84,9 @@ describe("xu shop screen", () => {
     const shopLines: string[] = [];
     collectShopStrings(vi.mascot.game.shop, shopLines);
     assert.deepEqual(
-      shopLines.filter((line) => /\bbạn\b|\bmình\b/i.test(line)),
+      shopLines.filter((line) => /(?<!\p{L})(mày|tao)(?!\p{L})/iu.test(line)),
       [],
     );
-    assert.ok((shopLines.join("\n").match(/mày/gi)?.length ?? 0) <= 2);
     assert.match(html, /5\.240 xu/);
     assert.match(html, /data-testid="beda-xu-card-spa_01"[\s\S]*Đã có/);
     assert.equal(html.includes('data-testid="beda-xu-buy-spa_01"'), false);
@@ -124,7 +123,7 @@ describe("xu shop screen", () => {
     assert.match(accessories, /Bình tưới mini/);
     assert.match(accessories, /Kính tròn/);
     assert.equal(/gacha/i.test(html), false);
-    assert.match(html, /không ảnh hưởng nhật ký da của mày đâu/);
+    assert.match(html, /không ảnh hưởng nhật ký da của bạn đâu/);
   });
 
   it("asks before a big debit and says how many xu are missing", () => {
@@ -184,10 +183,10 @@ describe("xu shop screen", () => {
     assert.equal(slipper.includes("beda-xu-buy-spa_03"), false);
     assert.match(success, /data-testid="beda-xu-success"/);
     assert.match(success, /data-testid="beda-xu-speech"/);
-    assert.match(success, /Tao để món này cho Bé Da của mày rồi/);
+    assert.match(success, /Mình để món này cho Bé Da của bạn rồi/);
     assert.equal(success.includes("Tao thấy hợp Bé Da"), false);
     assert.match(success, /Đổi xong rồi!/);
-    assert.match(success, /Tao để món này cho Bé Da của mày rồi/);
+    assert.match(success, /Mình để món này cho Bé Da của bạn rồi/);
     assert.match(success, /Còn 240 xu/);
     assert.match(success, /data-testid="beda-xu-success-wear"/);
     assert.match(success, /Mặc luôn/);

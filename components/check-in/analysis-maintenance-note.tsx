@@ -11,9 +11,12 @@ import { cn } from "@/lib/utils";
 export function AnalysisMaintenanceNote({
   compact = false,
   className,
+  body,
 }: {
   compact?: boolean;
   className?: string;
+  /** Replaces the check-in page's sentence where another voice speaks. */
+  body?: string;
 }) {
   const t = useTranslations("checkIn.maintenance");
 
@@ -41,7 +44,7 @@ export function AnalysisMaintenanceNote({
           compact ? "text-xs" : "text-sm",
         )}
       >
-        {t("body")}
+        {body ?? t("body")}
       </p>
     </div>
   );

@@ -373,7 +373,7 @@ export function BeDaSkinSheet({
               <p className="beda-skin-status">
                 {feedback.phase === "submitting"
                   ? checkIn("feedbackLoading.submittingTitle")
-                  : checkIn(`feedbackLoading.status${(feedback.statusStep % 5) + 1}`)}
+                  : t(`game.skinSheet.status${(feedback.statusStep % 5) + 1}`)}
               </p>
               <div className="beda-skin-progress" aria-hidden>
                 <span style={{ width: `${Math.max(8, feedback.fakeProgress)}%` }} />
@@ -383,22 +383,22 @@ export function BeDaSkinSheet({
                 analysisPending: feedback.payload?.analysis_pending,
                 status: feedback.payload?.analysis.status,
               }) ? (
-                <AnalysisMaintenanceNote compact />
+                <AnalysisMaintenanceNote compact body={t("game.skinSheet.maintenanceBody")} />
               ) : null}
             </div>
           ) : null}
 
           {view === "timeout" ? (
             <div className="beda-skin-message" data-testid="beda-skin-timeout">
-              <h3>{checkIn("feedbackLoading.timeoutTitle")}</h3>
+              <h3>{t("game.skinSheet.timeoutTitle")}</h3>
               <p>{checkIn("feedbackLoading.timeoutBody")}</p>
             </div>
           ) : null}
 
           {view === "failed" ? (
             <div className="beda-skin-message" data-testid="beda-skin-failed" role="alert">
-              <h3>{checkIn("coach.failedTitle")}</h3>
-              <p>{feedback.failureMessage || checkIn("coach.failedUnknown")}</p>
+              <h3>{t("game.skinSheet.failedTitle")}</h3>
+              <p>{feedback.failureMessage || t("game.skinSheet.failedUnknown")}</p>
             </div>
           ) : null}
 

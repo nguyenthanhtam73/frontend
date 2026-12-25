@@ -3754,7 +3754,16 @@
         "bloomedTitle": "The tree is in full bloom",
         "bloomedBody": "Your room cared for it all the way to bloom.",
         "endedTitle": "This room has ended",
-        "endedBody": "This room's tree no longer needs water."
+        "endedBody": "This room's tree no longer needs water.",
+        "status1": "AI is reading your photos and skin tags…",
+        "status2": "Matching your notes with today's photo read…",
+        "status3": "Drafting morning/evening routine ideas…",
+        "status4": "Checking safety reminders and SPF notes…",
+        "status5": "Almost there — this usually takes 15–60 seconds…",
+        "timeoutTitle": "AI is still working — keep waiting?",
+        "failedTitle": "Buddy notes unavailable",
+        "failedUnknown": "The reading step didn't work. Try submitting again — if it keeps failing, wait a few minutes.",
+        "maintenanceBody": "Your photo has been saved safely. The result will be ready in a few minutes — come back and take a look."
       },
       "tree": {
         "title": "Shared tree",

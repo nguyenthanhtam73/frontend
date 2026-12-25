@@ -6,6 +6,7 @@ import { BedaStreakBoardSkeleton } from "@/components/mascot/game/beda-room-shee
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
+import { LOBBY_NICKNAME_PREFIX, type RegistrationNameSource } from "@/lib/mascot/game/lobby-live";
 import {
   boardMedals,
   type BoardMedal,
@@ -14,11 +15,14 @@ import {
 } from "@/lib/mascot/game/spa-room";
 import type { BeDaView } from "@/lib/mascot/model";
 
+const GENERATED_NICKNAME = new RegExp(`^${LOBBY_NICKNAME_PREFIX} \\d{4}$`);
+
 export function StreakBoard({
   rows,
   guests,
   youNickname,
   youLabel,
+  youProfile,
   watered,
   player,
   look,
@@ -30,6 +34,8 @@ export function StreakBoard({
   guests: readonly SpaGuest[];
   youNickname: string;
   youLabel: string;
+  /** Signed-in profile from GET /me. Board rows carry only the room nickname. */
+  youProfile?: RegistrationNameSource | null;
   watered: readonly string[];
   player: BeDaView;
   look: GameLook;
@@ -42,6 +48,7 @@ export function StreakBoard({
   const medals = boardMedals(shown);
   const wateredNames = new Set(watered.map((name) => name.trim()));
   const mineName = youNickname.trim();
+  const myName = boardSelfName(youProfile, mineName, youLabel);
   const done = shown.filter((row) => hasWatered(row.nickname, mineName, youLabel, wateredNames)).length;
   return (
     <div className="beda-board-sheet" role="dialog" aria-modal="true" aria-label={t("game.spaBoard")} data-testid="beda-streak-sheet">
@@ -85,7 +92,7 @@ export function StreakBoard({
                     look={look}
                     locale={locale}
                   />
-                  <b className="beda-board-name">{mine ? youLabel : row.nickname}</b>
+                  <b className="beda-board-name">{mine ? myName : row.nickname}</b>
                   <span className={row.careStreak > 0 ? "beda-board-days" : "beda-board-days is-zero"}>
                     {row.careStreak > 0 ? <Flame /> : null}
                     {t("game.spaBoardDays", { count: row.careStreak })}
@@ -104,6 +111,22 @@ export function StreakBoard({
   );
 }
 
+/**
+ * Your own row: `display_name`, else a room nickname someone chose, else `username`
+ * (the server derives it from the email). A generated «Bé Da 4821» is not a name.
+ */
+export function boardSelfName(
+  profile: RegistrationNameSource | null | undefined,
+  roomNickname: string,
+  fallback: string,
+): string {
+  const displayName = profile?.display_name?.trim();
+  if (displayName) return displayName;
+  const nickname = roomNickname.trim();
+  if (nickname && !GENERATED_NICKNAME.test(nickname)) return nickname;
+  return profile?.username?.trim() || fallback;
+}
+
 function plainPlace(rows: readonly { careStreak: number }[], index: number): number {
   const value = rows[index]?.careStreak ?? 0;
   return new Set(rows.map((row) => row.careStreak).filter((item) => item > value)).size + 1;
@@ -112,8 +135,7 @@ function plainPlace(rows: readonly { careStreak: number }[], index: number): num
 function isMine(nickname: string, youNickname: string, youLabel: string): boolean {
   const name = nickname.trim();
   if (!name) return false;
-  if (youNickname && name === youNickname) return true;
-  return name === youLabel;
+  return name === (youNickname || youLabel);
 }
 
 function hasWatered(nickname: string, youNickname: string, youLabel: string, watered: ReadonlySet<string>): boolean {
