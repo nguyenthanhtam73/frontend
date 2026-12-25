@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 
@@ -71,6 +71,23 @@ export type SpaRoomState = {
   /** Real room codes wait here instead of showing the sample cast. */
   entry?: "loading" | "room" | "error";
 };
+
+/** Phones move the secondary room controls behind «Thêm». */
+const COMPACT_HUD = "(max-width: 599px)";
+
+function subscribeCompact(onChange: () => void) {
+  const media = window.matchMedia?.(COMPACT_HUD);
+  media?.addEventListener("change", onChange);
+  return () => media?.removeEventListener("change", onChange);
+}
+
+function useCompactHud(): boolean {
+  return useSyncExternalStore(
+    subscribeCompact,
+    () => window.matchMedia?.(COMPACT_HUD)?.matches ?? false,
+    () => false,
+  );
+}
 
 export function SpaProblemLine({ notice }: { notice: SpaNotice }) {
   const t = useTranslations("mascot");
@@ -196,6 +213,17 @@ export function BeDaSpaRoom({
   const [boardRows, setBoardRows] = useState<readonly SpaBoardRow[]>(previewBoard ?? []);
   const [boardLoading, setBoardLoading] = useState(false);
   const [quitAsk, setQuitAsk] = useState(false);
+  const compact = useCompactHud();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuShown = compact && menuOpen;
+  useEffect(() => {
+    if (!menuShown) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuShown]);
   /** Null until the first open, so the check-in hooks stay idle for everyone else. */
   const [skinSheet, setSkinSheet] = useState<"open" | "closed" | null>(null);
   const [shownGuest, setShownGuest] = useState<string | null>(holdReveal ? revealGuestId : null);
@@ -251,7 +279,7 @@ export function BeDaSpaRoom({
       observer.disconnect();
       el.removeEventListener("scroll", check);
     };
-  }, [together?.visible, room.entry]);
+  }, [together?.visible, room.entry, compact]);
   // Members the server has not placed yet wait on their room slot.
   const standing = room.guests.map((guest) => {
     const seat = SPA_SEATS.find((item) => item.id === guest.seat) ?? SPA_SEATS[0]!;
@@ -301,7 +329,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-menu, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
     onSelect("");
   }
 
@@ -398,6 +426,82 @@ export function BeDaSpaRoom({
       </>
     );
   }
+
+  const boardButton = (
+    <button
+      type="button"
+      className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"}
+      data-testid="beda-streak-board"
+      onClick={() => {
+        setMenuOpen(false);
+        void openBoard();
+      }}
+    >
+      {t("game.spaBoard")}
+    </button>
+  );
+  const togetherButtons = together?.visible ? (
+    <RoomTogetherDock
+      questLabel={t("game.roomQuestOpen")}
+      todayLabel={t("game.roomTodayOpen")}
+      onQuest={() => {
+        setMenuOpen(false);
+        choosePanel(panel === "quest" ? null : "quest");
+      }}
+      onToday={() => {
+        setMenuOpen(false);
+        choosePanel(panel === "today" ? null : "today");
+      }}
+    />
+  ) : null;
+  const recenterButton = (
+    <button
+      type="button"
+      className="beda-room-me"
+      data-testid="beda-recenter"
+      onClick={() => {
+        setMenuOpen(false);
+        motion.current.recenter();
+      }}
+    >
+      {t("game.backToMe")}
+    </button>
+  );
+  const zoomButtons = (
+    <>
+      <button type="button" aria-label={t("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
+        +
+      </button>
+      <button type="button" aria-label={t("game.zoomOut")} onClick={() => motion.current.zoomBy(1 / 1.2)}>
+        −
+      </button>
+    </>
+  );
+  const muteButton = (
+    <button
+      type="button"
+      className={compact ? "beda-spa-iconbtn" : "beda-spa-iconbtn beda-spa-mute"}
+      data-testid="beda-mute"
+      aria-pressed={soundOn}
+      aria-label={soundOn ? t("game.soundOn") : t("game.soundOff")}
+      onClick={onToggleSound}
+    >
+      <GameIcon name={soundOn ? "soundOn" : "soundOff"} className="beda-ico-sm" />
+    </button>
+  );
+  const quitButton = (
+    <button
+      type="button"
+      className="beda-room-quit"
+      data-testid="beda-room-quit"
+      onClick={() => {
+        setMenuOpen(false);
+        setQuitAsk(true);
+      }}
+    >
+      {t("game.spaLeave")}
+    </button>
+  );
 
   return (
     <>
@@ -515,36 +619,25 @@ export function BeDaSpaRoom({
         ) : null}
       </div>
 
-      <div
-        ref={barRef}
-        className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
-        data-testid="beda-room-bar"
-        data-overflow={barOverflow ? "1" : "0"}
-      >
-        <button type="button" className={boardOpen ? "beda-spa-board is-on" : "beda-spa-board"} data-testid="beda-streak-board" onClick={() => void openBoard()}>
-          {t("game.spaBoard")}
-        </button>
-        {together?.visible ? (
-          <RoomTogetherDock
-            questLabel={t("game.roomQuestOpen")}
-            todayLabel={t("game.roomTodayOpen")}
-            onQuest={() => choosePanel(panel === "quest" ? null : "quest")}
-            onToday={() => choosePanel(panel === "today" ? null : "today")}
-          />
-        ) : null}
-        <button type="button" className="beda-room-me" data-testid="beda-recenter" onClick={() => motion.current.recenter()}>
-          {t("game.backToMe")}
-        </button>
-      </div>
-
-      <div className="beda-zoom" data-testid="beda-zoom">
-        <button type="button" aria-label={t("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
-          +
-        </button>
-        <button type="button" aria-label={t("game.zoomOut")} onClick={() => motion.current.zoomBy(1 / 1.2)}>
-          −
-        </button>
-      </div>
+      {compact ? (
+        <div className="beda-spa-floorline" aria-hidden />
+      ) : (
+        <>
+          <div
+            ref={barRef}
+            className={barOverflow ? "beda-room-bar is-overflow" : "beda-room-bar"}
+            data-testid="beda-room-bar"
+            data-overflow={barOverflow ? "1" : "0"}
+          >
+            {boardButton}
+            {togetherButtons}
+            {recenterButton}
+          </div>
+          <div className="beda-zoom" data-testid="beda-zoom">
+            {zoomButtons}
+          </div>
+        </>
+      )}
 
       <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
 
@@ -583,7 +676,7 @@ export function BeDaSpaRoom({
         </div>
       ) : null}
 
-      <header className="beda-spa-head">
+      <header className={compact ? "beda-spa-head is-compact" : "beda-spa-head"}>
         <button type="button" className="beda-spa-back" data-testid="beda-spa-leave" aria-label={t("game.back")} onClick={onLeave}>
           <LeaveArrow />
         </button>
@@ -603,26 +696,47 @@ export function BeDaSpaRoom({
             {dayLine ? <span className="beda-spa-bit beda-spa-days">{dayLine}</span> : null}
           </span>
         </div>
-        <button type="button" className="beda-room-quit" data-testid="beda-room-quit" onClick={() => setQuitAsk(true)}>
-          {t("game.spaLeave")}
-        </button>
+        {compact ? null : quitButton}
         {lock || room.notice === "ended" ? null : (
           <button type="button" className="beda-invite-open" data-testid="beda-invite-open" onClick={() => void onInvite()}>
             {t("game.spaInviteOpen")}
           </button>
         )}
+        {compact ? (
+          <button
+            type="button"
+            className="beda-spa-more"
+            data-testid="beda-room-more"
+            aria-label={t("game.spaMore")}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <MoreDots />
+          </button>
+        ) : null}
       </header>
 
-      <button
-        type="button"
-        className="beda-spa-iconbtn beda-spa-mute"
-        data-testid="beda-mute"
-        aria-pressed={soundOn}
-        aria-label={soundOn ? t("game.soundOn") : t("game.soundOff")}
-        onClick={onToggleSound}
-      >
-        <GameIcon name={soundOn ? "soundOn" : "soundOff"} className="beda-ico-sm" />
-      </button>
+      {compact ? null : muteButton}
+
+      {menuShown ? (
+        <>
+          <div className="beda-room-menu-shade" aria-hidden onClick={() => setMenuOpen(false)} />
+          <div className="beda-room-menu" data-testid="beda-room-menu" role="group" aria-label={t("game.spaMore")}>
+            <div className="beda-room-menu-grid">
+              {boardButton}
+              {togetherButtons}
+              {recenterButton}
+            </div>
+            <div className="beda-room-menu-tools">
+              {muteButton}
+              <div className="beda-room-menu-zoom" data-testid="beda-zoom">
+                {zoomButtons}
+              </div>
+            </div>
+            {quitButton}
+          </div>
+        </>
+      ) : null}
 
       {notice ? (
         <p className="beda-spa-status" role="status">
@@ -831,6 +945,16 @@ function Star() {
   return (
     <svg className="beda-spa-star" viewBox="0 0 32 32" aria-hidden>
       <path d="m16 4 3.2 7.4 8 .8-6 5.2 1.8 7.8L16 21.2 9 25.2 10.8 17.4 4.8 12.2l8-.8Z" fill="#ffd15c" />
+    </svg>
+  );
+}
+
+function MoreDots() {
+  return (
+    <svg className="beda-ico-sm" viewBox="0 0 32 32" aria-hidden>
+      <circle cx="7" cy="16" r="3" fill="currentColor" />
+      <circle cx="16" cy="16" r="3" fill="currentColor" />
+      <circle cx="25" cy="16" r="3" fill="currentColor" />
     </svg>
   );
 }
