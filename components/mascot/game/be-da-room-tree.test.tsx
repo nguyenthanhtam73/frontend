@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { ReactNode } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
@@ -9,19 +10,24 @@ import { BeDaSpaRoom } from "@/components/mascot/game/be-da-spa-room";
 import { RoomTreePreview } from "@/components/mascot/game/be-da-room-tree";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
-import type { RoomTree } from "@/lib/mascot/game/room-tree";
+import { treeFrame, treeMotionMs, treePlantLayers, type RoomTree, type TreeMotion } from "@/lib/mascot/game/room-tree";
 import { sampleSpaGuests } from "@/lib/mascot/game/spa-room";
 import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
+import { installMiniDom, settle, type MiniNode } from "@/test/mini-dom";
 import vi from "../../../messages/vi.json";
 
-function render(node: ReactNode) {
-  return renderToStaticMarkup(
-    <QueryClientProvider client={new QueryClient()}>
+function app(node: ReactNode, client = new QueryClient()) {
+  return (
+    <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
         {node}
       </NextIntlClientProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+}
+
+function render(node: ReactNode) {
+  return renderToStaticMarkup(app(node));
 }
 
 function tree(extra: Partial<RoomTree> = {}): RoomTree {
@@ -316,5 +322,125 @@ describe("room tree card", () => {
     );
     assert.equal(html.includes("data-testid=\"beda-tree-card\""), false);
     assert.match(html, /data-testid="beda-spa"/);
+  });
+});
+
+type LevelKind = "self" | "friend" | "grow";
+
+const MOTION: Record<LevelKind, TreeMotion> = { self: "water", friend: "other", grow: "grow" };
+
+function levelPanel(kind: LevelKind, ms: number, light = false): RoomTreePanel {
+  return panel(
+    {
+      motion: MOTION[kind],
+      level: true,
+      toastName: kind === "friend" ? "Mây Hồng" : null,
+      animMs: ms,
+      reduced: light,
+      before: tree({ stage: 3, stageName: "Cây con", waters: 2 }),
+    },
+    { stage: 4, stageName: "Cây nhỏ có nụ", waters: 3, canWater: false, reason: "already_watered" },
+  );
+}
+
+const restPanel = panel({}, { stage: 4, stageName: "Cây nhỏ có nụ", waters: 3, canWater: false, reason: "already_watered" });
+
+/** Stage and opacity of every tree drawing in the pot, in paint order. */
+function plantsIn(value: RoomTreePanel): [number, number][] {
+  const html = render(<RoomTreePreview panel={value} locale="vi" />);
+  const found = html.matchAll(/<img class="beda-tree-plant[^"]*"[^>]*?layer_plant_(\d)\.svg[^>]*?style="opacity:([\d.e-]+)/g);
+  return [...found].map((match) => [Number(match[1]), Number(match[2])]);
+}
+
+/** How much of the pot the stacked drawings cover. */
+function coverage(plants: [number, number][]): number {
+  return 1 - plants.reduce((clear, [, opacity]) => clear * (1 - opacity), 1);
+}
+
+function visible(plants: [number, number][]): number[] {
+  return plants.filter(([, opacity]) => opacity > 0).map(([stage]) => stage);
+}
+
+describe("room tree level-up cross-fade", () => {
+  it("swaps the tree without emptying the pot when you water", () => {
+    for (const ms of [0, 2600, 3600]) {
+      assert.deepEqual(plantsIn(levelPanel("self", ms)), [[3, 1], [4, 0]]);
+    }
+    const mid = plantsIn(levelPanel("self", 4200));
+    assert.deepEqual(visible(mid), [3, 4]);
+    assert.ok(mid[0]![1] < 0.5 && mid[1]![1] > 0.5);
+    for (const ms of [4500, 4600, 4800, 5000, 5200, 5300, 5600]) {
+      assert.deepEqual(plantsIn(levelPanel("self", ms)), [[4, 1]], `self at ${ms}ms`);
+    }
+    assert.deepEqual(plantsIn(restPanel), [[4, 1]]);
+  });
+
+  it("swaps the tree without emptying the pot when a friend waters", () => {
+    for (const ms of [0, 1700, 1900]) {
+      assert.deepEqual(plantsIn(levelPanel("friend", ms)), [[3, 1], [4, 0]]);
+    }
+    const mid = plantsIn(levelPanel("friend", 2400));
+    assert.deepEqual(visible(mid), [3, 4]);
+    for (const ms of [2900, 3200, 3900, 4000]) {
+      assert.deepEqual(plantsIn(levelPanel("friend", ms)), [[4, 1]], `friend at ${ms}ms`);
+    }
+  });
+
+  it("keeps a tree in the pot on every frame and never goes back to the old one", () => {
+    for (const light of [false, true]) {
+      for (const kind of ["self", "friend", "grow"] as const) {
+        const length = treeMotionMs(MOTION[kind], true, light);
+        let swapped = false;
+        for (let ms = 0; ms <= length; ms += 20) {
+          const plants = plantsIn(levelPanel(kind, ms, light));
+          const where = `${kind}${light ? " light" : ""} at ${ms}ms`;
+          assert.ok(coverage(plants) >= 0.65, `${where}: ${JSON.stringify(plants)}`);
+          if (swapped) assert.deepEqual(plants, [[4, 1]], where);
+          swapped ||= plants.length === 1 && plants[0]![0] === 4;
+        }
+        assert.equal(swapped, true, `${kind}${light ? " light" : ""} never settled on the new tree`);
+      }
+    }
+  });
+
+  it("does not fade the tree out when the snapshot already has the new stage", () => {
+    for (const ms of [1800, 2700, 4000]) {
+      const layers = treePlantLayers(treeFrame(ms, "other", true, false), 4, 4);
+      assert.deepEqual(layers.map((layer) => [layer.stage, layer.opacity]), [[4, 1]]);
+    }
+  });
+
+  it("keeps the new drawing mounted from the cross-fade to the end of the motion", async () => {
+    Object.defineProperty(globalThis, "ResizeObserver", {
+      configurable: true,
+      value: class {
+        observe() {}
+        disconnect() {}
+      },
+    });
+    const host = installMiniDom();
+    const root = createRoot(host as unknown as HTMLElement);
+    const client = new QueryClient();
+    const drawings = (node: MiniNode): { node: MiniNode; src: string }[] => {
+      const key = Object.keys(node).find((name) => name.startsWith("__reactProps$"));
+      const src = key ? (node[key] as { src?: string }).src : undefined;
+      const own = src?.includes("layer_plant_") ? [{ node, src }] : [];
+      return [...own, ...node.childNodes.flatMap(drawings)];
+    };
+    const show = async (value: RoomTreePanel, count: number) => {
+      root.render(app(<RoomTreePreview panel={value} locale="vi" />, client));
+      await settle(() => drawings(host).length === count);
+      return drawings(host);
+    };
+
+    const fading = await show(levelPanel("self", 4200), 2);
+    const incoming = fading[1]!.node;
+    assert.match(fading[1]!.src, /layer_plant_4/);
+    for (const value of [levelPanel("self", 5200), restPanel]) {
+      const settled = await show(value, 1);
+      assert.equal(settled.length, 1);
+      assert.equal(settled[0]!.node, incoming);
+    }
+    root.unmount();
   });
 });
