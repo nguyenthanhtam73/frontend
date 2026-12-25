@@ -26,7 +26,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 
 1. `glow/level_N_back.svg` — halo behind the room and the body. Back view keeps this layer
 2. `props/room_*` — background only
-3. `body/<id>` — head skin, ears, limbs. Sitting moods use `body/body_sit.svg`. Back view uses `body/body_back.svg` and **skips face parts**
+3. `body/<id>` — head skin, ears, limbs. Sitting moods use `body/body_sit.svg`. Back view uses `body/body_back.svg` and **skips face parts**. Nam's back view is `body/body_back_boy.svg`, which already has his hair and pajamas, so no outfit, hair, or sleeve layer is drawn over it
 4. `outfit/<id>` — clothes only, never the face
 5. `hair/<id>` — shop or photo hair
 6. `accessory/accessory_pink_headband.svg` — on the hair, above the eyes, its own layer. From glow level 3, or sooner with a shop grant
