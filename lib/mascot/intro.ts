@@ -11,6 +11,25 @@ export type IntroPageId = "hello" | "care" | "home";
 
 export const INTRO_PAGES: readonly IntroPageId[] = ["hello", "care", "home"];
 
+/** sessionStorage. «Để sau» on the invite card hides it for this tab only. */
+export const INTRO_INVITE_DISMISSED_KEY = "beda-intro-invite-dismissed";
+
+export function introInviteDismissed(userId: string): boolean {
+  try {
+    return window.sessionStorage.getItem(INTRO_INVITE_DISMISSED_KEY) === userId;
+  } catch {
+    return false;
+  }
+}
+
+export function dismissIntroInvite(userId: string): void {
+  try {
+    window.sessionStorage.setItem(INTRO_INVITE_DISMISSED_KEY, userId);
+  } catch {
+    /* storage blocked: the card stays hidden until this page is left */
+  }
+}
+
 /** Cute sample of a first skin read: a few cheek spots and a little shine. */
 export const SAMPLE_FIRST_MARKS: readonly SkinMark[] = [
   { concern: "acne", level: "light" },
