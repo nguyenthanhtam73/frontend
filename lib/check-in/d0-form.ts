@@ -17,21 +17,11 @@ export function isNeverCheckedInCheckIn(input: {
   return hasNeverCheckedIn(input.streak);
 }
 
-/** Dual sticky CTAs (take photo + skip) instead of a greyed submit. */
-export function shouldShowD0StickyActions(input: {
-  neverCheckedIn: boolean;
-  skipMode: boolean;
-  canSubmit: boolean;
-}): boolean {
-  return input.neverCheckedIn && !input.skipMode && !input.canSubmit;
-}
-
 /**
- * D0 sticky "Gửi không ảnh" is a send, not only a mode switch.
- * Keep an existing tag or note; otherwise use the canned D0 skip note so
- * skip-mode submit is ready without asking the user to pick chips.
+ * A first no-photo check-in can be sent without picking anything: keep an
+ * existing tag or note, otherwise use the canned note so skip mode is ready.
  */
-export function userNoteForD0StickySkipSubmit(input: {
+export function userNoteForD0SkipSubmit(input: {
   conditions: readonly string[];
   symptoms: readonly string[];
   userNote: string;
@@ -39,13 +29,4 @@ export function userNoteForD0StickySkipSubmit(input: {
 }): string {
   if (isSkipModeReady(input)) return input.userNote;
   return input.cannedNote;
-}
-
-/** Fire form.requestSubmit() only after sticky skip has landed in skip-ready state. */
-export function canRequestSubmitAfterD0StickySkip(input: {
-  pending: boolean;
-  skipMode: boolean;
-  skipModeReady: boolean;
-}): boolean {
-  return input.pending && input.skipMode && input.skipModeReady;
 }

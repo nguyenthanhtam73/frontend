@@ -1,19 +1,16 @@
 "use client";
 
-import { AlertCircle, Camera, ImageOff, Tags } from "lucide-react";
+import { AlertCircle, ImageOff, Tags } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { SETTINGS_FACE_MODE_HREF } from "@/lib/privacy/anchors";
 import { cn } from "@/lib/utils";
 
 /** Shown instead of the photo upload card when skip-face mode is active. */
 export function SkipModePanel({
-  onBack,
   readyToSubmit,
 }: {
-  onBack: () => void;
   /** True when user picked at least one tag or wrote a note. */
   readyToSubmit: boolean;
 }) {
@@ -63,16 +60,7 @@ export function SkipModePanel({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Button
-            type="button"
-            size="sm"
-            onClick={onBack}
-            className="min-h-11 gap-2"
-          >
-            <Camera className="size-4" aria-hidden />
-            {t("skipModeBackCta")}
-          </Button>
+        <div className="mt-4">
           <Link
             href={SETTINGS_FACE_MODE_HREF}
             className="inline-flex min-h-11 w-full items-center justify-center rounded-md px-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:w-auto"
@@ -81,7 +69,6 @@ export function SkipModePanel({
           </Link>
         </div>
       </div>
-
     </div>
   );
 }

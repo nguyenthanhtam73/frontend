@@ -52,8 +52,8 @@ describe("guest check-in copy policy", () => {
     const guest = vi.checkIn.guestLocal;
     assert.equal(guest.retryTitle.includes("tài khoản"), true);
     assert.equal(guest.retryCta.includes("gắn lại"), true);
-    assert.equal(guest.retryPhotosMissing.includes("IndexedDB"), true);
-    assert.equal(vi.auth.claimGuestCheckInFailed.includes("Nhật ký da"), true);
+    assert.equal(guest.retryPhotosMissing.includes(guest.redo), true);
+    assert.equal(vi.auth.claimGuestCheckInFailed.includes("Ghi nhật ký da"), true);
     assert.equal(vi.auth.claimGuestCheckInPhotosMissing.includes("ảnh"), true);
   });
 

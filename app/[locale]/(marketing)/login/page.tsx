@@ -29,7 +29,10 @@ import {
   isGuestRoutineSaveReturn,
 } from "@/lib/onboarding/claim-guest-coach-welcome";
 import { readClaimableGuestSession } from "@/lib/onboarding/coach-welcome-session";
-import { resolveAuthReturnDestination } from "@/lib/onboarding/post-auth-destination";
+import {
+  postRegisterDestination,
+  resolveAuthReturnDestination,
+} from "@/lib/onboarding/post-auth-destination";
 import {
   buildAuthHref,
   buildPricingCheckoutHref,
@@ -155,9 +158,11 @@ function LoginPageInner() {
                 } catch {
                   claimed = false;
                 }
+                let checkInClaimFailed = false;
                 try {
                   const checkInClaim = await claimLocalGuestCheckInIfNeeded(token);
                   if (isGuestCheckInClaimFailure(checkInClaim)) {
+                    checkInClaimFailed = true;
                     toast.error(
                       isGuestCheckInPhotosMissing(checkInClaim.reason)
                         ? t("claimGuestCheckInPhotosMissing")
@@ -165,6 +170,7 @@ function LoginPageInner() {
                     );
                   }
                 } catch {
+                  checkInClaimFailed = true;
                   toast.error(t("claimGuestCheckInFailed"));
                 }
                 if (hadClaimableGuest && !claimed) {
@@ -173,11 +179,20 @@ function LoginPageInner() {
                 const invited = roomInviteReturnPath(returnPath);
                 const nextPath = checkoutIntent
                   ? buildPricingCheckoutHref(checkoutIntent)
-                  : invited
-                    ? invited
-                    : claimed || hadClaimableGuest
-                      ? GUEST_CLAIM_RETURN_PATH
-                      : resolveAuthReturnDestination(json.data?.user, returnPath);
+                  : checkInClaimFailed
+                    ? // Same destination as register: /check-in holds the retry card.
+                      postRegisterDestination({
+                        claimed,
+                        hadClaimableGuest,
+                        claimedCheckIn: false,
+                        user: json.data?.user,
+                        returnPath,
+                      })
+                    : invited
+                      ? invited
+                      : claimed || hadClaimableGuest
+                        ? GUEST_CLAIM_RETURN_PATH
+                        : resolveAuthReturnDestination(json.data?.user, returnPath);
                 // Keep loading until navigation replaces this screen — avoids an
                 // idle login form while Next.js still loads the next route.
                 startTransition(() => {

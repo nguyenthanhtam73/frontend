@@ -9,8 +9,8 @@ import { useStreak } from "@/lib/hooks/use-streak";
 
 /**
  * Page hero — D0 / never_checked_in copy says one face photo is enough.
- * `title` is only the eyebrow + heading so the form's photo / skip actions
- * stay on screen. Subtitle and step tiles render under those actions.
+ * `title` is only the eyebrow + heading so the form's photo control stays on
+ * screen. Subtitle and step tiles render after that control.
  */
 export function CheckInPageHero({
   part = "full",
@@ -38,7 +38,7 @@ export function CheckInPageHero({
       <p className="max-w-2xl text-sm leading-snug text-muted-foreground sm:text-base sm:leading-relaxed">
         {subtitle}
       </p>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2">
         <HeroTile
           icon={<Camera className="size-4" aria-hidden />}
           title={t("heroStepPhoto")}
@@ -89,8 +89,8 @@ function HeroTile({
         {icon}
       </span>
       <div className="min-w-0 space-y-0.5">
-        <p className="truncate text-sm font-semibold leading-tight">{title}</p>
-        <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+        <p className="text-sm font-semibold leading-tight">{title}</p>
+        <p className="text-xs leading-snug text-muted-foreground">
           {desc}
         </p>
       </div>

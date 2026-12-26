@@ -4,30 +4,36 @@ import { Camera, ImageOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/** Segmented control: photo capture vs no-photo (tag + notes) mode. */
+/** The only place on /check-in that chooses photo vs no-photo (tag + notes) mode. */
 export function CaptureModeToggle({
   skipMode,
+  groupLabel,
   photoLabel,
   skipLabel,
   onSelectPhoto,
   onSelectSkip,
+  panelId,
   disabled,
 }: {
   skipMode: boolean;
+  groupLabel: string;
   photoLabel: string;
   skipLabel: string;
   onSelectPhoto: () => void;
   onSelectSkip: () => void;
+  /** Element showing the selected mode. */
+  panelId: string;
   disabled?: boolean;
 }) {
   return (
     <div
       role="tablist"
-      aria-label={photoLabel}
+      aria-label={groupLabel}
       className="grid grid-cols-2 gap-1 rounded-xl border bg-muted/40 p-1"
     >
       <ModeTab
         testId="checkin-mode-photo"
+        panelId={panelId}
         active={!skipMode}
         disabled={disabled}
         icon={<Camera className="size-4 shrink-0" aria-hidden />}
@@ -36,6 +42,7 @@ export function CaptureModeToggle({
       />
       <ModeTab
         testId="checkin-mode-skip"
+        panelId={panelId}
         active={skipMode}
         disabled={disabled}
         icon={<ImageOff className="size-4 shrink-0" aria-hidden />}
@@ -48,6 +55,7 @@ export function CaptureModeToggle({
 
 function ModeTab({
   testId,
+  panelId,
   active,
   disabled,
   icon,
@@ -55,6 +63,7 @@ function ModeTab({
   onClick,
 }: {
   testId: string;
+  panelId: string;
   active: boolean;
   disabled?: boolean;
   icon: React.ReactNode;
@@ -67,6 +76,7 @@ function ModeTab({
       role="tab"
       data-testid={testId}
       aria-selected={active}
+      aria-controls={panelId}
       disabled={disabled}
       onClick={onClick}
       className={cn(
@@ -78,7 +88,7 @@ function ModeTab({
       )}
     >
       {icon}
-      <span className="truncate">{label}</span>
+      <span>{label}</span>
     </button>
   );
 }

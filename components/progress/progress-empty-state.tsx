@@ -10,17 +10,17 @@ import { Card, CardContent } from "@/components/ui/card";
 /** Two flavours of empty state:
  *  - "first": the user has never checked in anywhere → full motivational pitch.
  *  - "range": the user HAS history, just nothing inside the current range →
- *    lighter nudge + a shortcut to widen the range to "all".
+ *    lighter nudge + a shortcut to widen the range as far as the plan allows.
  *
  *  The distinction is decided upstream in `ProgressTimeline` (which knows whether
  *  any check-in exists at all); this component only renders the copy + preview. */
 export function ProgressEmptyState({
   mode,
-  onViewAll,
+  expand,
 }: {
   mode: "first" | "range";
-  /** Called by the "range" variant to jump the filter to all-time. */
-  onViewAll?: () => void;
+  /** "range" variant only. Omit when the plan has no wider range to offer. */
+  expand?: { range: "90" | "all"; onSelect: () => void };
 }) {
   const t = useTranslations("progress.empty");
   const isFirst = mode === "first";
@@ -69,10 +69,17 @@ export function ProgressEmptyState({
             <Sparkles className="size-4" aria-hidden />
             {t("cta")}
           </ButtonLink>
-          {/* Only offer "view all" when there IS older history to reveal. */}
-          {!isFirst && onViewAll ? (
-            <Button type="button" variant="outline" size="lg" onClick={onViewAll}>
-              {t("range.viewAll")}
+          {/* Only offer a wider range when there IS older history to reveal. */}
+          {!isFirst && expand ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="min-h-12 w-full sm:w-auto"
+              data-testid="progress-empty-expand-range"
+              onClick={expand.onSelect}
+            >
+              {t(expand.range === "90" ? "range.view90" : "range.viewAll")}
             </Button>
           ) : null}
         </div>

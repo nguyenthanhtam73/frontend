@@ -90,15 +90,12 @@ function fileToItem(file: File): UploadItem {
 export function UploadPhotos({
   slots,
   onSlotsChange,
-  onSkipPhotos,
   hideAngleSlot = false,
   funnelContext,
   blurGateRef,
 }: {
   slots: PhotoSlots;
   onSlotsChange: (slots: PhotoSlots) => void;
-  /** Switch to existing no-photo (tag + notes) mode from the empty photo card. */
-  onSkipPhotos?: () => void;
   /** D0 / never_checked_in: hide the Premium+ angle slot until first check-in. */
   hideAngleSlot?: boolean;
   /** First-party check-in props sent with `checkin_photo_staged`. */
@@ -421,31 +418,6 @@ export function UploadPhotos({
         </p>
       </div>
 
-      {filledCount === 0 ? (
-        <PhotoTipsCard
-          title={t("photoTipsTitle")}
-          tips={
-            hideAngleSlot
-              ? [t("photoTipLight"), t("d0PhotoTipEnough"), t("photoTipClean")]
-              : [t("photoTipLight"), t("photoTipAngle"), t("photoTipClean")]
-          }
-        />
-      ) : null}
-
-      {onSkipPhotos && filledCount === 0 ? (
-        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
-          <button
-            type="button"
-            data-testid="checkin-skip-photos-cta"
-            onClick={onSkipPhotos}
-            className="text-sm font-medium text-primary underline underline-offset-4"
-          >
-            {t("photoSkipTodayCta")}
-          </button>
-          <p className="text-xs text-muted-foreground">{t("photoSkipTodayHint")}</p>
-        </div>
-      ) : null}
-
       <div
         className={cn(
           "grid grid-cols-1 gap-3",
@@ -534,6 +506,24 @@ export function UploadPhotos({
           );
         })}
       </div>
+
+      <p
+        data-testid="checkin-photo-share-privacy"
+        className="text-xs leading-snug text-muted-foreground"
+      >
+        {t("openPhotoPrivacy")}
+      </p>
+
+      {filledCount === 0 ? (
+        <PhotoTipsCard
+          title={t("photoTipsTitle")}
+          tips={
+            hideAngleSlot
+              ? [t("photoTipLight"), t("d0PhotoTipEnough"), t("photoTipClean")]
+              : [t("photoTipLight"), t("photoTipAngle"), t("photoTipClean")]
+          }
+        />
+      ) : null}
 
       {showAdvancedUpsell && multiPhotoLocked && !hideAngleSlot ? (
         <UpsellBanner

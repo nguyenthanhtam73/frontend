@@ -4,9 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
   AlertTriangle,
-  Camera,
   ChevronDown,
-  ImageOff,
   RefreshCw,
   Sparkles,
   X,
@@ -26,7 +24,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { AiFeedbackLoading } from "@/components/check-in/ai-feedback-loading";
 import { AnalysisMaintenanceNote } from "@/components/check-in/analysis-maintenance-note";
-import { CheckInOpenActions } from "@/components/check-in/check-in-open-actions";
 import { DailyCoachFeedback } from "@/components/check-in/daily-coach-feedback";
 import { CheckInPushOffers } from "@/components/check-in/check-in-push-offers";
 import { DailyReminderScheduleCard } from "@/components/reminder/daily-reminder-schedule-card";
@@ -92,10 +89,8 @@ import {
   type GuestCheckInPayload,
 } from "@/lib/check-in/guest-check-in-persist";
 import {
-  canRequestSubmitAfterD0StickySkip,
   isNeverCheckedInCheckIn,
-  shouldShowD0StickyActions,
-  userNoteForD0StickySkipSubmit,
+  userNoteForD0SkipSubmit,
 } from "@/lib/check-in/d0-form";
 import { cn } from "@/lib/utils";
 import type { CreateSkinCheckResponseDTO } from "@/lib/types/skin-check";
@@ -172,9 +167,8 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const formViewedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const photoBlurGateRef = useRef<PhotoBlurGate | null>(null);
-  const openActionsRef = useRef<HTMLDivElement>(null);
+  const photoControlRef = useRef<HTMLDivElement>(null);
   const [pinSubmitBar, setPinSubmitBar] = useState(false);
-  const pendingD0StickySkipSubmitRef = useRef(false);
   const [guestClaiming, setGuestClaiming] = useState(false);
   const [guestClaimReason, setGuestClaimReason] =
     useState<GuestCheckInClaimReason | null>(null);
@@ -216,20 +210,30 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const onboardingDone = useOnboardingStore((s) => s.completedAt);
 
   const items = compactPhotoSlots(photoSlots);
-  const skipModeReady = isSkipModeReady({ conditions, symptoms, userNote });
-  const canSubmit = canSubmitCheckIn({
-    skipMode: skipFaceCapture,
-    photoCount: items.length,
-    skipModeReady,
-  });
   const neverCheckedIn = isNeverCheckedInCheckIn({
     streak: streakQuery.data,
     completedThisSession,
   });
-  const showD0Sticky = shouldShowD0StickyActions({
-    neverCheckedIn,
+  // A first no-photo check-in needs no tag or note. Wait for the streak so a
+  // returning user never gets the first-time note.
+  const submitNote =
+    skipFaceCapture && neverCheckedIn && !(signedIn && streakQuery.isLoading)
+      ? userNoteForD0SkipSubmit({
+          conditions,
+          symptoms,
+          userNote,
+          cannedNote: t("d0SkipDefaultNote"),
+        })
+      : userNote;
+  const skipModeReady = isSkipModeReady({
+    conditions,
+    symptoms,
+    userNote: submitNote,
+  });
+  const canSubmit = canSubmitCheckIn({
     skipMode: skipFaceCapture,
-    canSubmit,
+    photoCount: items.length,
+    skipModeReady,
   });
   const funnelContextRef = useRef<CheckInFunnelContext>({
     never_checked_in: false,
@@ -315,7 +319,8 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
   /** Switch into skip-face (tag + notes only) mode. Clears staged photos. */
   const enterSkipMode = useCallback(
-    (source: CheckInSkipSource) => {
+    () => {
+      const source: CheckInSkipSource = "toggle";
       if (!skipFaceCapture) {
         trackFunnelEvent(FUNNEL_EVENTS.checkInSkipSelected, { source });
         emitFirstParty(FIRST_PARTY_FUNNEL_EVENTS.checkInSkipSelected, { source });
@@ -333,67 +338,14 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     setErrorMsg(null);
   }, [setSkipFaceCapture]);
 
-  const openPhotoPicker = useCallback(() => {
-    const el = document.querySelector<HTMLButtonElement>(
-      '[data-testid="checkin-capture-front"]',
-    );
-    el?.click();
-  }, []);
-
-  const handleStickyTakePhoto = useCallback(() => {
-    const el = document.querySelector<HTMLButtonElement>(
-      '[data-testid="checkin-capture-front"]',
-    );
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    el?.click();
-  }, []);
-
-  /** Top-of-form camera button. Exit skip mode first so the existing picker is mounted. */
-  const handleOpenTakePhoto = useCallback(() => {
-    if (skipFaceCapture) {
-      exitSkipMode();
-      return;
-    }
-    openPhotoPicker();
-  }, [exitSkipMode, openPhotoPicker, skipFaceCapture]);
-
-  /** D0 sticky skip is "send without photo" — enter skip, canned note, submit. */
-  const handleStickySkip = useCallback(() => {
-    pendingD0StickySkipSubmitRef.current = true;
-    setUserNote((prev) =>
-      userNoteForD0StickySkipSubmit({
-        conditions,
-        symptoms,
-        userNote: prev,
-        cannedNote: t("d0StickySkipDefaultNote"),
-      }),
-    );
-    enterSkipMode("sticky");
-  }, [conditions, enterSkipMode, symptoms, t]);
-
-  useEffect(() => {
-    if (
-      !canRequestSubmitAfterD0StickySkip({
-        pending: pendingD0StickySkipSubmitRef.current,
-        skipMode: skipFaceCapture,
-        skipModeReady,
-      })
-    ) {
-      return;
-    }
-    pendingD0StickySkipSubmitRef.current = false;
-    formRef.current?.requestSubmit();
-  }, [skipFaceCapture, skipModeReady]);
-
   useEffect(() => {
     if (skipFaceCapture) setD0TagsOpen(true);
   }, [skipFaceCapture]);
 
   // The bottom submit bar stays in normal flow on the first screen so it cannot
-  // cover the photo / skip actions or the step cards. It pins after those
-  // actions scroll away — same shortcut, once the user is down in the form.
+  // cover the photo control. It pins once that control scrolls away.
   useEffect(() => {
-    const el = openActionsRef.current;
+    const el = photoControlRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -436,7 +388,10 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   ]);
 
   const applyGuestClaimResult = useCallback(
-    (result: Awaited<ReturnType<typeof claimLocalGuestCheckInIfNeeded>>) => {
+    (
+      result: Awaited<ReturnType<typeof claimLocalGuestCheckInIfNeeded>>,
+      { announceFailure }: { announceFailure: boolean },
+    ) => {
       if (result.ok) {
         setGuestLocal(null);
         setGuestClaimReason(null);
@@ -450,7 +405,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       }
       setGuestLocal(readPersistedGuestCheckIn());
       setGuestClaimReason(result.reason);
-      if (isGuestCheckInClaimFailure(result)) {
+      if (announceFailure && isGuestCheckInClaimFailure(result)) {
         toast.error(
           isGuestCheckInPhotosMissing(result.reason)
             ? tAuth("claimGuestCheckInPhotosMissing")
@@ -466,7 +421,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     if (!token || !readPersistedGuestCheckIn()) return;
     setGuestClaiming(true);
     try {
-      applyGuestClaimResult(await claimLocalGuestCheckInIfNeeded(token));
+      applyGuestClaimResult(await claimLocalGuestCheckInIfNeeded(token), {
+        announceFailure: true,
+      });
     } finally {
       setGuestClaiming(false);
     }
@@ -480,7 +437,8 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     void claimLocalGuestCheckInIfNeeded(token).then((result) => {
       if (cancelled) return;
       setGuestClaiming(false);
-      applyGuestClaimResult(result);
+      // The retry card says it; login / register may have just toasted it too.
+      applyGuestClaimResult(result, { announceFailure: false });
     });
     return () => {
       cancelled = true;
@@ -575,7 +533,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               payload: {
                 skipMode: skipFaceCapture,
                 title,
-                userNote,
+                userNote: submitNote,
                 environmentNote,
                 conditions,
                 symptoms,
@@ -624,7 +582,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             skipMode: skipFaceCapture,
             files: skipFaceCapture ? [] : items.map((x) => x.file),
             title,
-            userNote,
+            userNote: submitNote,
             environmentNote,
             conditions,
             symptoms,
@@ -681,26 +639,25 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
         }
       }}
     >
-      <div ref={openActionsRef}>
-        <CheckInOpenActions
-          disabled={feedback.isWaiting || guestSaving}
-          onTakePhoto={handleOpenTakePhoto}
-          onSaveWithoutPhoto={handleStickySkip}
-        />
-      </div>
-      {children}
-      {!signedIn ? <GuestCheckInHint /> : null}
-      <div className="flex flex-col gap-6 lg:grid lg:max-w-5xl lg:grid-cols-[1.05fr_1fr] lg:gap-8 xl:mx-auto">
-      <div className="space-y-3">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+      <div
+        ref={photoControlRef}
+        data-testid="checkin-photo-control"
+        className="space-y-3 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+      >
         <CaptureModeToggle
           skipMode={skipFaceCapture}
+          groupLabel={t("modeToggleLabel")}
           photoLabel={t("modeTogglePhoto")}
           skipLabel={t("modeToggleSkip")}
+          panelId="checkin-mode-panel"
           onSelectPhoto={exitSkipMode}
-          onSelectSkip={() => enterSkipMode("toggle")}
-          disabled={feedback.isWaiting}
+          onSelectSkip={enterSkipMode}
+          disabled={feedback.isWaiting || guestSaving}
         />
         <Card
+          id="checkin-mode-panel"
+          role="tabpanel"
           className={cn(
             "overflow-hidden shadow-sm transition-all duration-300 lg:shadow-md",
             skipFaceCapture && "border-primary/15",
@@ -711,22 +668,23 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               <UploadPhotos
                 slots={photoSlots}
                 onSlotsChange={handleSlotsChange}
-                onSkipPhotos={() => enterSkipMode("panel")}
                 hideAngleSlot={neverCheckedIn}
                 funnelContext={funnelContextRef.current}
                 blurGateRef={photoBlurGateRef}
               />
             ) : (
-              <SkipModePanel
-                onBack={exitSkipMode}
-                readyToSubmit={skipModeReady}
-              />
+              <SkipModePanel readyToSubmit={skipModeReady} />
             )}
           </CardContent>
         </Card>
       </div>
 
-      <div className="space-y-4 lg:min-w-0">
+      <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
+        {children}
+        {!signedIn ? <GuestCheckInHint /> : null}
+      </div>
+
+      <div className="space-y-4 lg:col-start-2 lg:row-start-2 lg:min-w-0">
         <Card>
           <CardContent className="space-y-4 p-4 sm:p-6">
             <div>
@@ -991,26 +949,14 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
         )}
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-          {showD0Sticky ? (
-            <span data-testid="checkin-submit-hint">{t("d0StickyHint")}</span>
-          ) : !canSubmit && !skipFaceCapture ? (
-            <span
-              data-testid="checkin-submit-hint"
-              className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"
-            >
-              {t("submitNeedPhotoHint")}
-              <button
-                type="button"
-                data-testid="checkin-submit-skip"
-                onClick={() => enterSkipMode("sticky")}
-                disabled={feedback.isWaiting}
-                className="font-medium text-primary underline underline-offset-4"
-              >
-                {t("modeToggleSkip")}
-              </button>
+          {!canSubmit ? (
+            <span data-testid="checkin-submit-hint">
+              {skipFaceCapture
+                ? t("skipModeNeedTagsHint")
+                : neverCheckedIn
+                  ? t("d0PhotoCountHint")
+                  : t("submitNeedPhotoHint")}
             </span>
-          ) : !canSubmit && skipFaceCapture ? (
-            <span data-testid="checkin-submit-hint">{t("skipModeNeedTagsHint")}</span>
           ) : (
             <>
               <span className="inline-flex items-center gap-2">
@@ -1028,33 +974,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             </>
           )}
         </div>
-        {showD0Sticky ? (
-          <div className="flex w-full gap-2">
-            <Button
-              type="button"
-              data-testid="checkin-sticky-take-photo"
-              size="default"
-              className="min-h-12 flex-1 gap-1.5 text-sm sm:min-h-11"
-              disabled={feedback.isWaiting}
-              onClick={handleStickyTakePhoto}
-            >
-              <Camera className="size-4 shrink-0" aria-hidden />
-              {t("d0StickyTakePhoto")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              data-testid="checkin-sticky-skip"
-              size="default"
-              className="min-h-12 flex-1 gap-1.5 text-sm sm:min-h-11"
-              disabled={feedback.isWaiting}
-              onClick={handleStickySkip}
-            >
-              <ImageOff className="size-4 shrink-0" aria-hidden />
-              {t("d0StickySkipNoPhoto")}
-            </Button>
-          </div>
-        ) : (
         <div className="flex w-full gap-2 sm:w-auto">
           <Button
             type="button"
@@ -1084,7 +1003,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
                   : t("analyzeToday")}
           </Button>
         </div>
-        )}
       </div>
 
       <StreakContinueHost
