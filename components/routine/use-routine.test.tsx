@@ -8,7 +8,6 @@ import { setAuthTokens } from "@/lib/auth-token";
 import { installMiniDom } from "@/test/mini-dom";
 import { fakeRoutineApi, savedRoutine, sleep, until } from "@/test/routine-harness";
 
-const originalFetch = globalThis.fetch;
 const msg: RoutineMessages = {
   needAuth: "needAuth",
   saveError: "saveError",
@@ -48,7 +47,6 @@ describe("useRoutine tick saving", { concurrency: false }, () => {
     root?.unmount();
     root = null;
     mock.timers.reset();
-    globalThis.fetch = originalFetch;
   });
 
   it("keeps a tick whose debounce fires while a manual save is in flight", async () => {

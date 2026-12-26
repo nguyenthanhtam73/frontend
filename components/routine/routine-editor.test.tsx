@@ -11,7 +11,6 @@ import vi from "@/messages/vi.json";
 import { byTestId, click, installMiniDom, type MiniNode } from "@/test/mini-dom";
 import { fakeRoutineApi, textOf, until } from "@/test/routine-harness";
 
-const originalFetch = globalThis.fetch;
 const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} };
 let root: Root | null = null;
 
@@ -40,7 +39,6 @@ describe("RoutineEditor saving safety", { concurrency: false }, () => {
     root?.unmount();
     root = null;
     mock.timers.reset();
-    globalThis.fetch = originalFetch;
   });
 
   it("shows «Thử lại» with no Save when the load fails, then loads on retry", async () => {
