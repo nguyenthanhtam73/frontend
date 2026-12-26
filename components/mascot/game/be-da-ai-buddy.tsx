@@ -5,8 +5,14 @@ import { useTranslations } from "next-intl";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
-import { AI_PERSONAS, AI_PERSONA_NAMES, AI_PERSONA_PORTRAITS, type AiPersona } from "@/lib/mascot/game/companion";
-import { lobbyNeutralView } from "@/lib/mascot/game/lobby";
+import {
+  AI_PERSONAS,
+  AI_PERSONA_GENDERS,
+  AI_PERSONA_NAMES,
+  AI_PERSONA_PORTRAITS,
+  companionView,
+  type AiPersona,
+} from "@/lib/mascot/game/companion";
 import { gameDress } from "@/lib/mascot/game/look";
 import type { AiBuddyProblem, SpaAiBuddy } from "@/lib/mascot/game/spa-room-api";
 
@@ -148,7 +154,7 @@ export function BeDaAiBuddy({
                 >
                   <span className="beda-buddy-face" aria-hidden>
                     <BeDaFigure
-                      view={lobbyNeutralView()}
+                      view={companionView(AI_PERSONA_GENDERS[persona])}
                       locale={locale}
                       dress={gameDress(AI_PERSONA_PORTRAITS[persona])}
                       crowd

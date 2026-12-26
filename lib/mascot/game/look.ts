@@ -25,13 +25,25 @@ export const GAME_HAIRS = [
 /** Left-side clips. The star clip stays on the right and is not one of these. */
 export const GAME_CLIPS = ["accessory_flower_clip", "accessory_ribbon_bow"] as const;
 
-export type GameOutfitId = (typeof GAME_OUTFITS)[number];
-export type GameHairId = (typeof GAME_HAIRS)[number];
+/**
+ * Drawn for the male AI companions. The player's closet never offers these; a
+ * male player's own figure is still swapped in the layer stack.
+ */
+export const BOY_OUTFITS = ["outfit_boy_tee", "outfit_boy_hoodie", "outfit_boy_pajamas"] as const;
+export const BOY_HAIRS = ["hair_boy_short", "hair_boy_parted"] as const;
+
+export type BoyOutfitId = (typeof BOY_OUTFITS)[number];
+export type BoyHairId = (typeof BOY_HAIRS)[number];
+export type ClosetOutfitId = (typeof GAME_OUTFITS)[number];
+export type GameOutfitId = ClosetOutfitId | BoyOutfitId;
+export type GameHairId = (typeof GAME_HAIRS)[number] | BoyHairId;
 export type GameClipId = (typeof GAME_CLIPS)[number];
 
 /** Worn on the server's night look. Drawn over the hair, never offered as a closet clip. */
 export const GAME_HEADBAND = "accessory_pink_headband";
-export type GameHeadbandId = typeof GAME_HEADBAND;
+/** Bé Gió's evening headband. No bow. */
+export const BOY_HEADBAND = "accessory_blue_headband";
+export type GameHeadbandId = typeof GAME_HEADBAND | typeof BOY_HEADBAND;
 export type GamePose = "wave" | "cheer" | "poke";
 
 export type GameLook = {
@@ -57,8 +69,10 @@ export const DEFAULT_GAME_LOOK: GameLook = {
   clip: null,
 };
 
-const OUTFITS = new Set<string>(GAME_OUTFITS);
-const HAIRS = new Set<string>(GAME_HAIRS);
+const OUTFITS = new Set<string>([...GAME_OUTFITS, ...BOY_OUTFITS]);
+const HAIRS = new Set<string>([...GAME_HAIRS, ...BOY_HAIRS]);
+const BOY_OUTFIT_SET = new Set<string>(BOY_OUTFITS);
+const BOY_HAIR_SET = new Set<string>(BOY_HAIRS);
 const CLIPS = new Set<string>(GAME_CLIPS);
 
 export function isGameOutfit(id: string): id is GameOutfitId {
@@ -67,6 +81,18 @@ export function isGameOutfit(id: string): id is GameOutfitId {
 
 export function isGameHair(id: string): id is GameHairId {
   return HAIRS.has(id);
+}
+
+export function isBoyOutfit(id: string): id is BoyOutfitId {
+  return BOY_OUTFIT_SET.has(id);
+}
+
+export function isBoyHair(id: string): id is BoyHairId {
+  return BOY_HAIR_SET.has(id);
+}
+
+export function isHeadband(id: string | null | undefined): id is GameHeadbandId {
+  return id === GAME_HEADBAND || id === BOY_HEADBAND;
 }
 
 export function isGameClip(id: string): id is GameClipId {
@@ -80,7 +106,7 @@ export function gameDress(look: GameLook, pose?: GamePose | null): GameDress {
     hairId: look.hair,
     clipId: look.clip && isGameClip(look.clip) ? look.clip : null,
     treeClipId: treeClip,
-    headbandId: look.clip === GAME_HEADBAND ? GAME_HEADBAND : null,
+    headbandId: isHeadband(look.clip) ? look.clip : null,
     pose: pose ?? null,
   };
 }
