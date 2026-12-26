@@ -25,4 +25,6 @@ export type ShellApi = {
   zoomBy: (factor: number) => void;
   recenter: () => void;
   panBy: (dx: number, dy: number, user?: boolean) => void;
+  /** Centres the lobby camera on a world fraction without walking there. */
+  focus: (x: number, y: number) => void;
 };

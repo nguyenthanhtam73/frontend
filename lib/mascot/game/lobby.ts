@@ -1,4 +1,4 @@
-import type { GameClipId, GameHairId, GameOutfitId } from "@/lib/mascot/game/look";
+import type { ClosetOutfitId, GameClipId, GameHairId } from "@/lib/mascot/game/look";
 import { defaultSnapshot, resolveBeDaView, type BeDaView } from "@/lib/mascot/model";
 
 /**
@@ -20,7 +20,7 @@ export type SampleLobbyFriend = {
    * Which glow art to wear. Visual variety only — never printed.
    */
   glow: number;
-  outfit: GameOutfitId;
+  outfit: ClosetOutfitId;
   hair: GameHairId;
   clip: GameClipId | null;
   sample: true;

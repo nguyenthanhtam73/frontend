@@ -6,7 +6,7 @@ import {
 } from "@/lib/mascot/catalog";
 import type { GameDress, GamePose } from "@/lib/mascot/game/look";
 import { giftDraws, giftFileId, type GiftWearHints } from "@/lib/mascot/game/gift-wear";
-import { isGameClip, isGameHair, isGameOutfit } from "@/lib/mascot/game/look";
+import { BOY_HEADBAND, isBoyHair, isBoyOutfit, isGameClip, isGameHair, isGameOutfit } from "@/lib/mascot/game/look";
 import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
 import { applyShopWear, withoutShopGear } from "@/lib/mascot/game/shop-wear";
 import { accessoryUnlocked } from "@/lib/mascot/glow";
@@ -241,7 +241,7 @@ export function mascotStack(
   const dressed = options.dress ? applyGameDress(layers, options.dress) : layers;
   const gifted = applyGiftWear(dressed, withoutShopGear(view.loadout), options.dress?.pose ?? null);
   const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
-  const gendered = view.gender === "male" ? applyMaleArt(posed) : posed;
+  const gendered = view.gender === "male" ? applyMaleArt(posed, options.dress) : posed;
   const worn = applyShopWear(gendered, view.loadout, options.dress?.pose ?? null);
   return worn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
 }
@@ -326,11 +326,21 @@ const FRONT_ONLY = new Set([
  * áo thử stay shared. Headbands and clips stay off. Faces are chosen in
  * `facePartSrc`. Dirty level 1 uses the Nam plate. The back view swaps in
  * his own body and drops `FRONT_ONLY`.
+ *
+ * A dress that names a boy hair or outfit (the male AI companions) is drawn as
+ * given, including the blue headband.
  */
-export function applyMaleArt(layers: StackLayer[]): StackLayer[] {
+export function applyMaleArt(layers: StackLayer[], dress?: GameDress | null): StackLayer[] {
   const back = layers.some((layer) => layer.src === BACK_BODY);
+  const ownHair = dress != null && isBoyHair(dress.hairId);
+  const ownOutfit = dress != null && isBoyOutfit(dress.outfitId);
+  const headband = dress?.headbandId === BOY_HEADBAND ? `/mascot/accessory/${BOY_HEADBAND}.svg` : null;
   const out: StackLayer[] = [];
   for (const layer of layers) {
+    if (layer.src === headband) {
+      out.push(layer);
+      continue;
+    }
     if (layer.slot.startsWith("accessory") || layer.src.includes("/accessory/")) continue;
     if (back && FRONT_ONLY.has(layer.slot)) continue;
     if (layer.src === BACK_BODY) {
@@ -338,11 +348,11 @@ export function applyMaleArt(layers: StackLayer[]): StackLayer[] {
       continue;
     }
     if (layer.slot === "hair") {
-      out.push({ ...layer, src: MALE_HAIR });
+      out.push(ownHair ? layer : { ...layer, src: MALE_HAIR });
       continue;
     }
     if (layer.slot === "outfit") {
-      out.push({ ...layer, src: maleOutfitSrc(layer.src) });
+      out.push(ownOutfit ? layer : { ...layer, src: maleOutfitSrc(layer.src) });
       continue;
     }
     if (layer.slot === "arms" || layer.slot === "base-top" || layer.slot === "base-bottom") {

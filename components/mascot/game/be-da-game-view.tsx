@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { BeDaIntroReset } from "@/components/mascot/intro/be-da-intro-reset";
+import { BeDaActivitiesPill, BeDaActivitiesSheet, type ActivityTab } from "@/components/mascot/game/be-da-activities";
+import { BeDaLostCard } from "@/components/mascot/game/be-da-lost-item";
 import { BeDaLobby } from "@/components/mascot/game/be-da-lobby";
+import { BeDaRoomVisitor } from "@/components/mascot/game/be-da-room-visitor";
+import type { AiActivities } from "@/components/mascot/game/use-ai-activities";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { BeDaSpaRoom, type SpaRoomState } from "@/components/mascot/game/be-da-spa-room";
@@ -17,7 +21,8 @@ import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles"
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
 import { BeDaQuestChest, useCoinTicker } from "@/components/mascot/game/be-da-quest-chest";
 import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
-import { GameIcon, IconBack } from "@/components/mascot/game/icons";
+import { DaDiaryExit } from "@/components/mascot/game/be-da-exit";
+import { GameIcon } from "@/components/mascot/game/icons";
 import { formatGameCoins } from "@/lib/mascot/game/coins";
 import type { QuestChestGrant } from "@/lib/mascot/game/quest-chest";
 import { BeDaHallChip, BeDaHallPicker, hallChipLabel } from "@/components/mascot/game/be-da-hall-switcher";
@@ -95,6 +100,10 @@ export type GameToast =
   | { kind: "nudge"; message: string; variant?: unknown; type?: unknown; nudgeType?: unknown }
   /** Today's xu from an AI companion. */
   | { kind: "gift"; name: string; message: string; coins: number }
+  /** Friendship points or a new level with a companion. */
+  | { kind: "ai-friend"; name: string; points: number; level: number; leveledUp: boolean; coins: number }
+  /** A companion was invited into the player's shared room. */
+  | { kind: "ai-invited"; name: string; code: string }
   | null;
 
 const NAV: { id: GameTab; icon: DockIconName; label: "care" | "wardrobe" | "quests" | "lobby" }[] = [
@@ -228,6 +237,8 @@ export function BeDaGameView({
   loiText = null,
   plainRoom = false,
   holdFrame = false,
+  ai = null,
+  lobbyFriendActions,
 }: {
   locale: string;
   tab: GameTab;
@@ -377,6 +388,9 @@ export function BeDaGameView({
   plainRoom?: boolean;
   /** Stay on the opening line. Screenshots of the draw wait. */
   holdFrame?: boolean;
+  /** Quiz, lost item, wash timer, friendship book, and today's visitor. */
+  ai?: AiActivities | null;
+  lobbyFriendActions?: (actor: LobbyActor) => ReactNode;
 }) {
   const t = useTranslations("mascot");
   const sessionNote = (section: "morning" | "evening") => {
@@ -402,11 +416,28 @@ export function BeDaGameView({
     if (coinsValue != null) setCoinGoal((goal) => (goal == null ? goal : coinsValue));
   }, [coinsValue]);
   const questDot = chestReady || chestOpen;
+  const [activity, setActivity] = useState<{ tab?: ActivityTab } | null>(null);
+  const [lostCard, setLostCard] = useState(false);
+  const [lostFocus, setLostFocus] = useState(0);
   const [missionSheet, setMissionSheet] = useState(false);
   const sheetReturn = useRef<GameTab>("care");
   const spaOpen = spa != null;
   const showLobby = tab === "lobby" && !chestOpen && !spaOpen;
   const wardrobeOpen = tab === "wardrobe" && !chestOpen && !spaOpen;
+  useEffect(() => {
+    if (showLobby) return;
+    setLostCard(false);
+    setLostFocus(0);
+  }, [showLobby]);
+  const lostItem = ai?.summary?.lostItem ?? null;
+  const visitor = ai?.summary?.roomVisitor ?? null;
+  const closeActivity = useCallback(() => setActivity(null), []);
+  const findLostItem = () => {
+    setActivity(null);
+    if (!showLobby) onTab("lobby");
+    setLostFocus((n) => n + 1);
+    setLostCard(true);
+  };
   const inRoomSheetOpen =
     missionSheet ||
     routineSheetOpen ||
@@ -615,7 +646,29 @@ export function BeDaGameView({
           activeRoom={activeRoom}
           invites={lobbyInvites}
           bubbles={lobbyBubbles}
-        />
+          lost={
+            lostItem && !lostItem.claimed
+              ? { item: lostItem, focus: lostFocus, onOpen: () => setLostCard(true) }
+              : null
+          }
+          friendActions={lobbyFriendActions}
+        >
+          {ai && !selectedFriendId && !lostCard ? (
+            <BeDaActivitiesPill summary={ai.summary} onOpen={() => setActivity({})} className="is-lobby" />
+          ) : null}
+          {ai && lostCard && lostItem && !selectedFriendId ? (
+            <BeDaLostCard
+              key={`${lostItem.day}:${lostItem.itemId}`}
+              locale={locale}
+              item={lostItem}
+              owner={lostItem.ownerPersona ? ai.summary?.companions[lostItem.ownerPersona] : undefined}
+              busy={ai.busy === "lost"}
+              failed={ai.problem?.action === "lost"}
+              onClaim={ai.claimLost}
+              onClose={() => setLostCard(false)}
+            />
+          ) : null}
+        </BeDaLobby>
       ) : (
         <Room
           sky={sky}
@@ -635,6 +688,21 @@ export function BeDaGameView({
           showHero={!chestOpen}
           plainRoom={plainRoom}
           holdFrame={holdFrame}
+          aiPill={
+            ai && !chestOpen && !wardrobeOpen ? (
+              <BeDaActivitiesPill summary={ai.summary} onOpen={() => setActivity({})} className="is-room" />
+            ) : null
+          }
+          visitor={
+            ai && visitor && !chestOpen && !wardrobeOpen ? (
+              <BeDaRoomVisitor
+                locale={locale}
+                visitor={visitor}
+                busy={ai.busy === "greet"}
+                onGreet={() => void ai.greet()}
+              />
+            ) : null
+          }
           onOpenWardrobe={() => onTab("wardrobe")}
           loiText={loiText}
           onOpenMissions={() => {
@@ -732,7 +800,17 @@ export function BeDaGameView({
         </>
       ) : null}
 
-      {toast ? <Toast toast={toast} /> : null}
+      {ai && activity && !spaOpen && !chestOpen ? (
+        <BeDaActivitiesSheet
+          locale={locale}
+          ai={ai}
+          initialTab={activity.tab}
+          onClose={closeActivity}
+          onFindItem={findLostItem}
+        />
+      ) : null}
+
+      {toast ? <Toast toast={toast} onOpenRoom={onJoinRoom} /> : null}
       {burst > 0 ? (
         <span key={burst} className="beda-burst" aria-hidden>
           {BURST.map((bit) => (
@@ -746,9 +824,7 @@ export function BeDaGameView({
 
       {spa ? null : (
       <div className={showLobby ? "beda-hud is-lobby" : "beda-hud"}>
-        <a className="beda-back" href={homeHref} aria-label={t("game.back")}>
-          <IconBack />
-        </a>
+        <DaDiaryExit href={homeHref} />
         {showLobby ? (
           <BeDaHallChip
             hall={hall}
@@ -1076,6 +1152,8 @@ function Room({
   holdFrame = false,
   hidePlayerFigure = false,
   awake = false,
+  aiPill = null,
+  visitor = null,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -1102,6 +1180,8 @@ function Room({
   hidePlayerFigure?: boolean;
   /** Any tap or key in the room. A neglected Bé Da waits for it before she strolls. */
   awake?: boolean;
+  aiPill?: ReactNode;
+  visitor?: ReactNode;
 }) {
   const t = useTranslations("mascot");
   // `glow_progress` arrives at any fill. A mostly empty bar under her feet reads as a stuck
@@ -1112,7 +1192,13 @@ function Room({
   // The closet preview (`hideCards`) stays the everyday figure so outfits read.
   const stage = hideCards ? null : roomStage(player);
   const waiting = !awake && stage != null && stage !== "normal" && stage !== "hug_return";
-  const { frameRef, heroRef } = useRoomWalk(showHero, hideCards || !showHero, waiting, roomStageReach(stage));
+  const { frameRef, heroRef } = useRoomWalk(
+    showHero,
+    hideCards || !showHero,
+    waiting,
+    roomStageReach(stage),
+    Boolean(visitor),
+  );
   const stageLine = stage == null ? null : player.useServerLine ? player.serverLine : t(`lines.${player.lineKey}`);
   const [floorHint, setFloorHint] = useState(false);
   useEffect(() => {
@@ -1274,6 +1360,8 @@ function Room({
         <div className="beda-bed-pillow" />
         <div className="beda-bed-cover" />
       </div>
+      {visitor}
+      {aiPill}
       <div className="beda-plant" aria-hidden>
         <i className="beda-plant-leaf" style={{ left: 4, top: 8, transform: "rotate(-24deg)" }} />
         <i className="beda-plant-leaf" style={{ left: 18, top: 0, transform: "rotate(16deg)", background: "#8fd4a2" }} />
@@ -1478,8 +1566,24 @@ function Bubble({
   );
 }
 
-function Toast({ toast }: { toast: Exclude<GameToast, null> }) {
+function Toast({
+  toast,
+  onOpenRoom,
+}: {
+  toast: Exclude<GameToast, null>;
+  onOpenRoom?: (code: string) => void;
+}) {
   const t = useTranslations("mascot");
+  if (toast.kind === "ai-invited") {
+    return (
+      <div className="beda-toast is-gift is-invited" role="status" data-testid="beda-toast">
+        <span>{t("game.ai.invite.done", { name: toast.name })}</span>
+        <button type="button" data-testid="beda-toast-open-room" onClick={() => onOpenRoom?.(toast.code)}>
+          {t("game.ai.invite.open")}
+        </button>
+      </div>
+    );
+  }
   if (toast.kind === "worn") {
     return (
       <div className="beda-toast is-wear" role="status" data-testid="beda-toast">
@@ -1491,6 +1595,19 @@ function Toast({ toast }: { toast: Exclude<GameToast, null> }) {
     return (
       <div className="beda-toast is-error" role="status" data-testid="beda-toast">
         {t("game.toast.wearFailed")}
+      </div>
+    );
+  }
+  if (toast.kind === "ai-friend") {
+    return (
+      <div className="beda-toast is-gift is-friend" role="status" data-testid="beda-toast">
+        <i aria-hidden>{toast.leveledUp ? "🎉" : "💞"}</i>
+        <span>
+          {toast.leveledUp
+            ? t("game.ai.levelUp", { name: toast.name, level: toast.level })
+            : t("game.ai.xp", { points: toast.points, name: toast.name })}
+        </span>
+        {toast.coins > 0 ? <b className="beda-toast-xu">{t("game.giftXu", { coins: toast.coins })}</b> : null}
       </div>
     );
   }

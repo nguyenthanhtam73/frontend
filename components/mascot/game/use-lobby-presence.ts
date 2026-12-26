@@ -36,6 +36,7 @@ import {
   type HallSnapshot,
   type LobbyClientFrame,
   type LobbyFacing,
+  type LobbyFriendship,
   type LobbyGift,
   type LobbyServerMessage,
 } from "@/lib/mascot/game/lobby-live";
@@ -80,10 +81,11 @@ export function useLobbyPresence(options: {
   onBotReply?: () => void;
   /** Today's companion xu arrived. */
   onGift?: (gift: LobbyGift) => void;
+  onFriendship?: (friendship: LobbyFriendship) => void;
   /** An accepted invite seated us in this room. Uses the normal room entry. */
   onEnterRoom?: (code: string) => void;
 }) {
-  const { active, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onGift, onEnterRoom } = options;
+  const { active, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onGift, onFriendship, onEnterRoom } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
@@ -114,6 +116,7 @@ export function useLobbyPresence(options: {
   const remoteRef = useRef(onRemoteEmote);
   const botReplyRef = useRef(onBotReply);
   const giftRef = useRef(onGift);
+  const friendshipRef = useRef(onFriendship);
   const speech = useSpeechBubbles();
   const { say, drop: dropSpeech, clear: clearSpeech } = speech;
   const sentLook = useRef("");
@@ -131,6 +134,7 @@ export function useLobbyPresence(options: {
   remoteRef.current = onRemoteEmote;
   botReplyRef.current = onBotReply;
   giftRef.current = onGift;
+  friendshipRef.current = onFriendship;
 
   const wantsLive =
     active &&
@@ -202,6 +206,10 @@ export function useLobbyPresence(options: {
     const handle = (message: LobbyServerMessage) => {
       if (message.op === "error" && message.code === "nickname_rejected") {
         setNicknameError(true);
+        return;
+      }
+      if (message.op === "ai_friendship") {
+        friendshipRef.current?.(message);
         return;
       }
       if (message.op === "ai_gift") {

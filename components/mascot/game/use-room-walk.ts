@@ -15,6 +15,7 @@ import {
   ROOM_SPAWN,
   ROOM_WALK_MASK,
   ROOM_WORLD,
+  blockRoomRect,
   roomPropCovers,
   roomSortIndex,
   roomWalkGrid,
@@ -51,12 +52,14 @@ function cloneGrid(grid: WalkGrid): WalkGrid {
  * route, and arrow keys (no on-screen pad) do the same walk while held.
  * While `asleep` she stays put instead of wandering off. `reach` keeps wide
  * stage art (door, sign, mirror) inside the room; see `roomStageReach`.
+ * A `guest` standing on the floor closes off the left side up to their art.
  */
 export function useRoomWalk(
   enabled: boolean,
   hold: boolean,
   asleep = false,
   reach: { left: number; right: number } | null = null,
+  guest = false,
 ) {
   const frameRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -117,7 +120,7 @@ export function useRoomWalk(
           ".beda-bed, .beda-cabinet, .beda-plant, .beda-journal-prop, .beda-progress-frame, .beda-mirror-sink, .beda-shelf, .beda-sink",
         ),
         ...(frame.closest(".beda-game") ?? frame).querySelectorAll<HTMLElement>(
-          ".beda-quest, .beda-hud > *, .beda-door, .beda-intro-reset",
+          ".beda-quest, .beda-hud > *, .beda-door, .beda-intro-reset, .beda-ai-pill, .beda-visitor",
         ),
       ].map((item) => item.getBoundingClientRect());
       const figure = el.querySelector(".bd-figure")?.getBoundingClientRect() ?? null;
@@ -240,6 +243,11 @@ export function useRoomWalk(
       const span = reachRef.current;
       const figure = heroRef.current?.offsetWidth ?? 0;
       if (span && figure > 0 && scene.width >= 1) sealRoomSides(grid, scene.width, figure, span);
+      const visitor = frame.querySelector<HTMLElement>(".beda-visitor");
+      if (visitor && figure > 0 && scene.width >= 1) {
+        const edge = visitor.getBoundingClientRect().right - scene.left + figure * 0.32;
+        blockRoomRect(grid, { x0: 0, y0: 0, x1: Math.min(0.6, edge / scene.width), y1: 1.01 });
+      }
       if (!isWalkable(grid, travel.x, travel.y)) {
         const stand = nearestWalkable(grid, travel.x, travel.y);
         travel = { ...createTravel(stand), face: travel.face, faceTo: travel.faceTo };
@@ -465,7 +473,7 @@ export function useRoomWalk(
 
   useEffect(() => {
     resealRef.current?.();
-  }, [reach?.left, reach?.right]);
+  }, [reach?.left, reach?.right, guest]);
 
   return { frameRef, heroRef };
 }
