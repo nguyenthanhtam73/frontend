@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RoutineCategory, RoutineStepDTO } from "@/lib/types/routine";
 import { UpsellBanner } from "@/components/premium/upsell-banner";
 import { ToastBanner } from "@/components/ui/toast-banner";
+import { Button } from "@/components/ui/button";
 import { Feature } from "@/lib/premium/features";
 import { useFeatureGate } from "@/lib/premium/use-feature-gate";
 import { useSkinProfileQuery } from "@/lib/hooks/use-skin-profile";
@@ -88,10 +89,10 @@ export function RoutineEditor() {
     () => ({
       needAuth: t("needAuth"),
       saveError: t("saveError"),
-      loadError: t("loadError"),
       saveSuccess: t("saveSuccess"),
       autoSaved: t("autoSaved"),
       autoSavedDirty: t("autoSavedDirty"),
+      tickSaveError: t("tickSaveError"),
     }),
     [t],
   );
@@ -432,8 +433,31 @@ export function RoutineEditor() {
     [r.history, r.applyHistoryAsTodayDraft, todayISO, engageValidation],
   );
 
-  if (r.status === "loading" && !r.routine.routineDate) {
-    return <RoutineEditorSkeleton />;
+  function sectionTickError(section: "morning" | "evening") {
+    if (!r.tickError?.sections.includes(section)) return null;
+    return resolveSaveErrorMessage(r.tickError.text);
+  }
+
+  if (!r.loaded) {
+    if (r.status !== "error") return <RoutineEditorSkeleton />;
+    return (
+      <div
+        role="alert"
+        data-testid="routine-load-error"
+        className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-6 text-center"
+      >
+        <p className="text-pretty text-sm leading-relaxed text-destructive">{t("loadError")}</p>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          data-testid="routine-load-retry"
+          onClick={() => void r.reload()}
+        >
+          {t("loadRetry")}
+        </Button>
+      </div>
+    );
   }
 
   const showSaveBar =
@@ -451,10 +475,6 @@ export function RoutineEditor() {
           : "pb-8",
       )}
     >
-      {r.loadError ? (
-        <Banner kind="err" message={r.loadError} onClose={r.dismissLoadError} />
-      ) : null}
-
       <SkillModeBar
         value={skillMode}
         onChange={handleSkillChange}
@@ -626,6 +646,7 @@ export function RoutineEditor() {
           editLocked={editLocked}
           tickPhase={morningGate.phase}
           tickClosedLabel={sessionNote(morningGate.phase)}
+          tickError={sectionTickError("morning")}
           onEditLockedAttempt={engageEditQuota}
         />
         <SectionCard
@@ -666,6 +687,7 @@ export function RoutineEditor() {
           editLocked={editLocked}
           tickPhase={eveningGate.phase}
           tickClosedLabel={sessionNote(eveningGate.phase)}
+          tickError={sectionTickError("evening")}
           onEditLockedAttempt={engageEditQuota}
         />
       </div>

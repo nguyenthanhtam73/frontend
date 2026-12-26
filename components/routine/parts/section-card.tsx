@@ -95,6 +95,7 @@ export function SectionCard({
   editLocked = false,
   tickPhase = "open",
   tickClosedLabel,
+  tickError,
   highlightEmptyTitles = false,
   sectionAlert,
   onEditLockedAttempt,
@@ -121,6 +122,8 @@ export function SectionCard({
   /** open lets ticks through. early and late dim the session and block ticks. */
   tickPhase?: "open" | "early" | "late";
   tickClosedLabel?: string;
+  /** A tick in this session could not be saved and was put back. */
+  tickError?: string | null;
   highlightEmptyTitles?: boolean;
   sectionAlert?: SectionAlert | null;
   onEditLockedAttempt?: () => void;
@@ -212,6 +215,16 @@ export function SectionCard({
             </Button>
           ) : null}
         </header>
+
+        {tickError ? (
+          <p
+            role="alert"
+            data-testid={`routine-tick-error-${section}`}
+            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs leading-snug text-destructive"
+          >
+            {tickError}
+          </p>
+        ) : null}
 
         {sectionAlert ? (
           <div className="flex flex-row items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.05] px-3 py-2.5 sm:gap-3">
