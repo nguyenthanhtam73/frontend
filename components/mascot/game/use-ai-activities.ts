@@ -222,21 +222,27 @@ export function useAiActivities({
     const sending: AiWashState = { ...current, sending: true, problem: null };
     washRef.current = sending;
     setWash(sending);
+    // «Dừng lại» while the request is out must not be undone by its answer.
+    const stillOpen = () => {
+      const now = washRef.current;
+      return now.phase === "running" && now.session.sessionId === current.session.sessionId;
+    };
     try {
       const result = await completeWashTimer(current.session.sessionId);
-      setWash({ phase: "done", session: current.session, result });
+      if (stillOpen()) setWash({ phase: "done", session: current.session, result });
       patch((summary) => ({ ...summary, wash: { ...summary.wash, dailyRewardClaimed: true } }));
       settle(result.coinBalance, result.friendship);
       announceLevel(result.friendship);
     } catch (err) {
       const code = aiErrorCode(err) || "generic";
+      if (code === "session_already_completed") refresh();
+      if (!stillOpen()) return;
       if (code === "session_expired" || code === "session_not_found") {
         setWash({ phase: "idle", problem: code });
         return;
       }
       if (code === "session_already_completed") {
         setWash({ phase: "idle", problem: code });
-        refresh();
         return;
       }
       const wait = code === "too_early" ? remainingSeconds(err) : null;
@@ -249,7 +255,10 @@ export function useAiActivities({
     }
   }, [announceLevel, patch, refresh, settle]);
 
-  const resetWash = useCallback(() => setWash(IDLE), []);
+  const resetWash = useCallback(() => {
+    washRef.current = IDLE;
+    setWash(IDLE);
+  }, []);
 
   /** `ai_friendship` from the lobby socket. */
   const onFriendshipFrame = useCallback(
