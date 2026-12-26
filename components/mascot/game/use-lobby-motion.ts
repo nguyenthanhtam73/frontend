@@ -50,9 +50,9 @@ import {
   createWalker,
   ellipseContains,
   followCamera,
-  planRemoteGlide,
+  followRemote,
+  forgetRemotes,
   lobbyWorldSpeed,
-  sampleGlide,
   screenToWorld,
   snapOutsideSpaFurniture,
   stepSpaStick,
@@ -62,8 +62,8 @@ import {
   isCoasting,
   zoomAt,
   type Camera,
-  type Glide,
   type Obstacle,
+  type RemoteBook,
 } from "@/lib/mascot/game/walk";
 import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import {
@@ -209,6 +209,8 @@ export function useLobbyMotion(input: {
   enabled?: boolean;
   /** Live lobby: wait for hello before booting the camera on the provisional spawn. */
   spawnSettled?: boolean;
+  /** Another hall is another crowd, so positions do not carry across. */
+  hall?: number;
 }) {
   const youProp = useRef(input.you);
   const actorsProp = useRef(input.actors);
@@ -226,6 +228,10 @@ export function useLobbyMotion(input: {
   onEmptyTap.current = input.onEmptyTap;
   stickProp.current = input.stickRef;
   spawnProp.current = input.spawnSettled !== false;
+  const hallProp = useRef(input.hall);
+  hallProp.current = input.hall;
+  // Outlives the loop below, which restarts when a reconnect unsettles the spawn.
+  const remotes = useRef<RemoteBook>(new Map());
 
   const api = useRef({
     panBy(dx: number, dy: number, user?: boolean) {
@@ -255,9 +261,8 @@ export function useLobbyMotion(input: {
     let reduced = reducedMotion();
     let lite = liteMotion();
     const walker = createWalker(youProp.current);
-    const glides = new Map<string, Glide>();
-    const glideTargets = new Map<string, { x: number; y: number }>();
-    const sampleGlides = new Map<string, Glide>();
+    const book = remotes.current;
+    const sampleSeats = new Map<string, { x: number; y: number }>();
     const moveDest = ensureDomMoveDest(world);
     let destAnchor: { x: number; y: number } | null = null;
     let rippleKey = 0;
@@ -591,20 +596,13 @@ export function useLobbyMotion(input: {
           });
           continue;
         }
-        let x = actor.x;
-        let y = actor.y;
-        let face = actor.facing === "left" ? -1 : 1;
-        const known = glideTargets.get(actor.id);
-        if (!known || Math.hypot(known.x - actor.x, known.y - actor.y) > 0.0008) {
-          glides.set(actor.id, planRemoteGlide(glides.get(actor.id) ?? null, actor.x, actor.y, now, size.worldW, size.worldH));
-          glideTargets.set(actor.id, { x: actor.x, y: actor.y });
-        }
-        const glide = glides.get(actor.id);
-        const drawn = glide ? sampleGlide(glide, now) : { x: actor.x, y: actor.y };
-        x = drawn.x;
-        y = drawn.y;
-        const moving = !!glide && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + glide.dur;
-        face = moving ? glide!.face : face;
+        const { x, y, face } = followRemote(book, actor.id, actor, {
+          now,
+          worldW: size.worldW,
+          worldH: size.worldH,
+          reduced,
+          scope: hallProp.current,
+        });
         placeLobby(pose, x, y, size.worldW, size.worldH, 0.78 + y * 0.4);
         lives.push({ x, y, nickname: actor.nickname ?? actor.id });
         drawStride(pose, { x: x * size.worldW, y: y * size.worldH, dt, face, reduced });
@@ -648,18 +646,13 @@ export function useLobbyMotion(input: {
           if (seat.hidden) {
             sample.el.style.display = "none";
             delete sample.el.dataset.cell;
-            sampleGlides.delete(seat.id);
+            sampleSeats.delete(seat.id);
+            book.delete(seat.id);
             continue;
           }
           sample.el.style.display = "";
           sample.el.dataset.cell = String(seat.cell);
-          const knownSeat = sampleGlides.get(seat.id);
-          if (!knownSeat || Math.hypot(knownSeat.toX - seat.x, knownSeat.toY - seat.y) > 0.0008) {
-            sampleGlides.set(
-              seat.id,
-              planRemoteGlide(knownSeat ?? null, seat.x, seat.y, now, size.worldW, size.worldH),
-            );
-          }
+          sampleSeats.set(seat.id, { x: seat.x, y: seat.y });
           const tag = sample.el.querySelector<HTMLElement>(".beda-tag");
           tag?.style.setProperty("--edge", `${seat.edge}px`);
           const tagW = Math.max(48, (tag?.textContent?.trim().length ?? 6) * 7 + 16);
@@ -684,14 +677,23 @@ export function useLobbyMotion(input: {
       }
       for (const sample of samples) {
         if (sample.el.style.display === "none") continue;
-        const glide = sampleGlides.get(sample.seat.id);
-        const drawn = glide && !reduced ? sampleGlide(glide, now) : glide ? { x: glide.toX, y: glide.toY } : { x: sample.seat.homeX, y: sample.seat.homeY };
-        placeLobby(sample.el, drawn.x, drawn.y, size.worldW, size.worldH, 0.78 + Math.max(0, drawn.y) * 0.4);
+        const spot = sampleSeats.get(sample.seat.id);
         const actor = actorsProp.current.find((item) => item.id === sample.seat.id);
-        const moving = !!glide && !reduced && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + glide.dur;
-        const face = moving ? glide!.face : actor?.facing === "left" ? -1 : 1;
+        const motion = spot
+          ? followRemote(book, sample.seat.id, { ...spot, facing: actor?.facing }, {
+              now,
+              worldW: size.worldW,
+              worldH: size.worldH,
+              reduced,
+              scope: hallProp.current,
+            })
+          : null;
+        const drawn = motion ?? { x: sample.seat.homeX, y: sample.seat.homeY };
+        placeLobby(sample.el, drawn.x, drawn.y, size.worldW, size.worldH, 0.78 + Math.max(0, drawn.y) * 0.4);
+        const face = motion?.face ?? (actor?.facing === "left" ? -1 : 1);
         drawStride(sample.el, { x: drawn.x * size.worldW, y: drawn.y * size.worldH, dt, face, reduced });
       }
+      forgetRemotes(book, now);
       const bodies = [
         screenFigure(walker.x, walker.y, youProp.current.nickname || "Bé Da", 1.2, cam, size.worldW, size.worldH),
         ...lives.map((live) => screenFigure(live.x, live.y, live.nickname, undefined, cam, size.worldW, size.worldH)),
@@ -827,6 +829,7 @@ export function useSpaMotion(input: {
   const youProp = useRef(input.you ?? null);
   const onWalk = useRef(input.onWalk);
   const stickProp = useRef(input.stickRef);
+  const remotes = useRef<RemoteBook>(new Map());
   guestsProp.current = input.guests ?? [];
   youProp.current = input.you ?? null;
   onWalk.current = input.onWalk;
@@ -836,7 +839,6 @@ export function useSpaMotion(input: {
     zoomBy(factor: number) {
       void factor;
     },
-    recenter() {},
   });
   const code = input.memory?.code ?? "";
   const userId = input.memory?.userId ?? null;
@@ -870,8 +872,7 @@ export function useSpaMotion(input: {
     const clearMat: Obstacle = { x: -2, y: -2, rx: 0, ry: 0 };
     let mat: Obstacle = clearMat;
     let matAt = -1_000;
-    const glides = new Map<string, Glide>();
-    const glideTargets = new Map<string, { x: number; y: number }>();
+    const book = remotes.current;
     const pointers = new Map<number, { x: number; y: number }>();
     let gesture: "pending" | "pan" | "follow" = "pending";
     let pinch: { dist: number; x: number; y: number } | null = null;
@@ -1033,10 +1034,6 @@ export function useSpaMotion(input: {
       zoomRoom(factor, screen.viewW / 2, screen.viewH / 2);
       apply();
     };
-    api.current.recenter = () => {
-      follow = true;
-      fling = { x: 0, y: 0 };
-    };
 
     if (remembered) {
       Object.assign(walker, walkableSpaPoint(remembered, spaWalkBounds(measure())));
@@ -1180,21 +1177,14 @@ export function useSpaMotion(input: {
       for (const guest of guestsProp.current) {
         const guestPose = stage.querySelector<HTMLElement>(`[data-friend-id="${guest.id}"].beda-pose`);
         if (!guestPose) continue;
-        const known = glideTargets.get(guest.id);
-        if (!known || Math.hypot(known.x - guest.x, known.y - guest.y) > 0.0008) {
-          glides.set(guest.id, planRemoteGlide(glides.get(guest.id) ?? null, guest.x, guest.y, now, stageW, stageH));
-          glideTargets.set(guest.id, { x: guest.x, y: guest.y });
-        }
-        const glide = glides.get(guest.id);
-        const drawn = glide && !reduced ? sampleGlide(glide, now) : { x: guest.x, y: guest.y };
-        const moving = !!glide && !reduced && Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.0008 && now < glide.t0 + Math.max(glide.dur, 1);
+        const drawn = followRemote(book, guest.id, guest, { now, worldW: stageW, worldH: stageH, reduced, scope: code });
         const drawnY = Math.min(drawn.y, floorBounds.maxY);
         guestPose.style.setProperty("--mx", `${drawn.x * stageW}px`);
         guestPose.style.setProperty("--my", `${drawnY * stageH}px`);
         guestPose.style.zIndex = String(spaStackZ(drawnY));
-        const face = moving ? glide!.face : guest.facing === "left" ? -1 : 1;
-        drawStride(guestPose, { x: drawn.x * stageW, y: drawnY * stageH, dt, face, reduced });
+        drawStride(guestPose, { x: drawn.x * stageW, y: drawnY * stageH, dt, face: drawn.face, reduced });
       }
+      forgetRemotes(book, now);
       const frameBox = frame.getBoundingClientRect();
       const spot = frame.querySelector<HTMLElement>(".beda-spa-floor .beda-tree-spot");
       const potImg = spot?.querySelector<HTMLImageElement>(".beda-tree-pot");

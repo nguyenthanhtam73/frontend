@@ -798,31 +798,24 @@ export async function startPixiShell(options: {
       hit.width = viewport.worldScreenWidth;
       hit.height = viewport.worldScreenHeight;
     }
-    const remotes = stepRemotes(
-      book,
-      snap.sprites.filter((sprite) => !sprite.local),
-      now,
-      worldW,
-      worldH,
-      reduced,
-    );
+    // People standing off the path are moved onto it as a destination, so they walk there.
+    const others = snap.sprites
+      .filter((sprite) => !sprite.local)
+      .map((sprite) =>
+        grid && !isWalkable(grid, sprite.x, sprite.y) ? { ...sprite, ...snappedStand(sprite.id, grid, sprite.x, sprite.y) } : sprite,
+      );
+    const remotes = stepRemotes(book, others, now, worldW, worldH, reduced, snap.lobbyHall);
     const pendingLabels: { el: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
     const night =
       document.documentElement.classList.contains("dark") || document.documentElement.style.colorScheme === "dark";
     for (const sprite of snap.sprites) {
       const figure = figures.get(sprite.id);
       if (!figure) continue;
-      let at = sprite.local && walker ? walker : (remotes.get(sprite.id) ?? sprite);
-      if (grid && !(sprite.local && walker) && !isWalkable(grid, at.x, at.y)) {
+      const motion = remotes.get(sprite.id);
+      let at: WalkPoint = sprite.local && walker ? walker : (motion ?? sprite);
+      if (grid && sprite.local && !walker && !isWalkable(grid, at.x, at.y)) {
         at = snappedStand(sprite.id, grid, at.x, at.y);
       }
-      const glide = book.glides.get(sprite.id);
-      const remoteMoving =
-        !sprite.local &&
-        !!glide &&
-        glide.dur > 0 &&
-        now < glide.t0 + glide.dur &&
-        Math.hypot(glide.toX - glide.fromX, glide.toY - glide.fromY) > 0.004;
       const worldX = at.x * worldW;
       const worldY = at.y * worldH;
       const root = figure.rig.root;
@@ -831,9 +824,7 @@ export async function startPixiShell(options: {
       const face =
         sprite.local && walker
           ? walker.face < 0 ? -1 : 1
-          : remoteMoving
-            ? glide!.face < 0 ? -1 : 1
-            : sprite.facing === "left" ? -1 : 1;
+          : (motion?.face ?? (sprite.facing === "left" ? -1 : 1));
       const height = heightFor(at.y);
       const stride = stepGait(figure.gait, {
         x: worldX,

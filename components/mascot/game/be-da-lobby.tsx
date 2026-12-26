@@ -294,6 +294,7 @@ export function BeDaLobby({
     stickRef: stickDrive,
     enabled: !pixi,
     spawnSettled,
+    hall,
     getFollow: follow.target,
     onManualWalk: follow.stop,
     onEmptyTap: () => {
