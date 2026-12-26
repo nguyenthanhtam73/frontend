@@ -436,7 +436,10 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   ]);
 
   const applyGuestClaimResult = useCallback(
-    (result: Awaited<ReturnType<typeof claimLocalGuestCheckInIfNeeded>>) => {
+    (
+      result: Awaited<ReturnType<typeof claimLocalGuestCheckInIfNeeded>>,
+      { announceFailure }: { announceFailure: boolean },
+    ) => {
       if (result.ok) {
         setGuestLocal(null);
         setGuestClaimReason(null);
@@ -450,7 +453,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       }
       setGuestLocal(readPersistedGuestCheckIn());
       setGuestClaimReason(result.reason);
-      if (isGuestCheckInClaimFailure(result)) {
+      if (announceFailure && isGuestCheckInClaimFailure(result)) {
         toast.error(
           isGuestCheckInPhotosMissing(result.reason)
             ? tAuth("claimGuestCheckInPhotosMissing")
@@ -466,7 +469,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     if (!token || !readPersistedGuestCheckIn()) return;
     setGuestClaiming(true);
     try {
-      applyGuestClaimResult(await claimLocalGuestCheckInIfNeeded(token));
+      applyGuestClaimResult(await claimLocalGuestCheckInIfNeeded(token), {
+        announceFailure: true,
+      });
     } finally {
       setGuestClaiming(false);
     }
@@ -480,7 +485,8 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     void claimLocalGuestCheckInIfNeeded(token).then((result) => {
       if (cancelled) return;
       setGuestClaiming(false);
-      applyGuestClaimResult(result);
+      // The retry card says it; login / register may have just toasted it too.
+      applyGuestClaimResult(result, { announceFailure: false });
     });
     return () => {
       cancelled = true;
