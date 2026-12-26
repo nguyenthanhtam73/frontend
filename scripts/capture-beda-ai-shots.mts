@@ -2,7 +2,7 @@
  * Screenshots of the AI companion activities with the API and sockets mocked in
  * the browser. Start the app first:
  *   NEXT_PUBLIC_API_URL=http://localhost:8089 npm run build && npx next start -p 3100
- *   npx tsx scripts/capture-beda-ai-shots.mts [outDir] [--video dir]
+ *   npx tsx scripts/capture-beda-ai-shots.mts [outDir]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -206,6 +206,19 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
           { at_second: 40, text: "Vùng mũi và cằm thêm vài vòng nữa." },
           { at_second: 60, text: "Xả sạch rồi thấm khô nhẹ nhàng nhé!" },
         ],
+      });
+    }
+    if (p.endsWith("/wash-timer/complete")) {
+      state.washDone = true;
+      return answer(route, {
+        session_id: "wash-1",
+        persona: "be_gio",
+        completed: true,
+        coins_awarded: 5,
+        coin_balance: 143,
+        daily_reward_claimed: true,
+        reply_message: "Da sạch tinh rồi nè, giỏi quá!",
+        friendship: friendship("be_gio", "Bé Gió", 10),
       });
     }
     if (p.endsWith("/room-visitor/greet")) {
