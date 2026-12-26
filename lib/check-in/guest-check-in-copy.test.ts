@@ -28,7 +28,7 @@ describe("guest check-in copy policy", () => {
       guestLocal: vi.checkIn.guestLocal,
     });
     assert.equal(blob.includes("rồi mới check-in"), false);
-    assert.equal(vi.coachWelcome.nextStepHintGuest.includes("Check-in thử"), true);
+    assert.equal(vi.coachWelcome.nextStepHintGuest.includes("Ghi thử"), true);
     assert.equal(
       vi.coachWelcome.ctaGuestRegisterToCheckIn,
       "Đăng ký để lưu nhật ký & soi da dài hạn",

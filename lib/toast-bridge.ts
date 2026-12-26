@@ -22,8 +22,11 @@ export type NetErrorKind =
   | "parse"
   | "unknown";
 
+/** Localized copy the network layer can read: error kinds plus plan gates. */
+export type NetErrorCopyKey = NetErrorKind | "premium_required";
+
 let toastHandler: ToastHandler | null = null;
-let netErrorCopy: Record<NetErrorKind, string> | null = null;
+let netErrorCopy: Record<NetErrorCopyKey, string> | null = null;
 
 export function setToastHandler(fn: ToastHandler | null): void {
   toastHandler = fn;
@@ -44,11 +47,11 @@ export function pushToast(opts: ToastOptions): boolean {
   return true;
 }
 
-export function setNetErrorCopy(copy: Record<NetErrorKind, string>): void {
+export function setNetErrorCopy(copy: Record<NetErrorCopyKey, string>): void {
   netErrorCopy = copy;
 }
 
 /** Localized fallback message for a given error kind (undefined until registered). */
-export function getNetErrorCopy(kind: NetErrorKind): string | undefined {
+export function getNetErrorCopy(kind: NetErrorCopyKey): string | undefined {
   return netErrorCopy?.[kind];
 }

@@ -63,7 +63,7 @@ function photoChoiceButtons(host: MiniNode): string[] {
     .filter((label) => /không (cần |dùng )?ảnh|không chụp|bỏ chụp|có ảnh|ảnh da hôm nay/i.test(label));
 }
 
-const BOTH_MODES = ["Check-in có ảnh", "Check-in không ảnh"];
+const BOTH_MODES = ["Ghi có ảnh", "Ghi không ảnh"];
 
 describe("/check-in hero cards", () => {
   it("shows all three intro cards in full, one column", () => {

@@ -6,13 +6,11 @@ export type ApiEnvelope<T = unknown> = {
   error?: { code?: string; message?: string };
 };
 
-/** Prefer server `error.message` (and `code`) so login/register show real causes (DB down, bad credentials, etc.). */
+/** Prefer server `error.message` so login shows real causes (bad credentials, etc.). `code` is for code paths, not people. */
 export function getApiErrorMessage(body: unknown, fallback: string): string {
   if (!body || typeof body !== "object") return fallback;
   const err = (body as ApiEnvelope).error;
   const msg = typeof err?.message === "string" ? err.message.trim() : "";
-  const code = typeof err?.code === "string" ? err.code.trim() : "";
-  if (msg && code) return `${msg} (${code})`;
   if (msg) return msg;
   return fallback;
 }

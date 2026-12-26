@@ -20,9 +20,9 @@ function readCheckIn(locale: "vi" | "en") {
 describe("D0 never_checked_in check-in copy", () => {
   it("VI photo control names both modes once and keeps the blurred-share privacy line", () => {
     const vi = readCheckIn("vi");
-    assert.equal(vi.modeTogglePhoto, "Check-in có ảnh");
-    assert.equal(vi.modeToggleSkip, "Check-in không ảnh");
-    assert.equal(vi.d0SkipDefaultNote, "Check-in không ảnh — lần đầu");
+    assert.equal(vi.modeTogglePhoto, "Ghi có ảnh");
+    assert.equal(vi.modeToggleSkip, "Ghi không ảnh");
+    assert.equal(vi.d0SkipDefaultNote, "Ghi không ảnh — lần đầu");
     assert.equal(
       vi.openPhotoPrivacy,
       "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
