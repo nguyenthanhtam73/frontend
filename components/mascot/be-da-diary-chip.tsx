@@ -22,6 +22,7 @@ import {
   chipNotice,
   chipProgress,
   chipRoute,
+  coversAny,
   pendingSteps,
   placePopover,
   readChipCollapsed,
@@ -48,6 +49,8 @@ import type { RoutineDTO } from "@/lib/types/routine";
 const BUBBLE_MS = 12_000;
 const BUBBLE_REMINDER_MS = 90_000;
 const TAP_MS = 600;
+/** Controls and day calendars her speech bubble must not hide. */
+const KEEP_CLEAR = "main :is(a, button, input, textarea, select, ol)";
 
 function storedLook(admin: boolean): GameLook {
   if (typeof window === "undefined") return DEFAULT_GAME_LOOK;
@@ -105,6 +108,8 @@ export function BeDaDiaryChip() {
   const [bubbleShown, setBubbleShown] = useState(true);
   const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
   const [clearance, setClearance] = useState(0);
+  const [crowded, setCrowded] = useState(false);
+  const bubbleRef = useRef<HTMLSpanElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
@@ -211,6 +216,31 @@ export function BeDaDiaryChip() {
       window.removeEventListener("resize", measure);
     };
   }, [off, collapsed]);
+
+  useEffect(() => {
+    if (off || open || collapsed) return;
+    const check = () => {
+      const box = bubbleRef.current?.getBoundingClientRect?.();
+      if (!box) return;
+      const kept = Array.from(document.querySelectorAll?.<HTMLElement>(KEEP_CLEAR) ?? [])
+        .filter((element) => !chipRef.current?.contains(element))
+        .map((element) => element.getBoundingClientRect());
+      setCrowded(coversAny(box, kept));
+    };
+    check();
+    // She shrinks while the page scrolls, so measure again once she is back to size.
+    const settled = window.setTimeout(check, 400);
+    const changes = new MutationObserver(check);
+    changes.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", check);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.clearTimeout(settled);
+      changes.disconnect();
+      window.removeEventListener("resize", check);
+      window.removeEventListener("scroll", check);
+    };
+  }, [off, open, collapsed, line, clearance, scrolling]);
 
   useEffect(() => {
     if (off) return;
@@ -378,10 +408,11 @@ export function BeDaDiaryChip() {
           <>
             {open ? null : (
               <span
+                ref={bubbleRef}
                 id={bubbleId}
                 className="be-da-diary-bubble"
                 data-testid="be-da-chip-bubble"
-                data-shown={bubbleShown ? "true" : "false"}
+                data-shown={bubbleShown && !crowded ? "true" : "false"}
                 data-bubble={bubbleColour(room.loadout.bubble)?.id}
                 style={bubbleFrameStyle(room.loadout.bubble)}
               >

@@ -194,6 +194,26 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     });
   }
 
+  for (const [where, top, shown] of [
+    ["under it", 700, "false"],
+    ["clear of it", 400, "true"],
+  ] as const) {
+    it(`${shown === "true" ? "speaks" : "stays quiet"} with a control ${where}`, async () => {
+      const box = (at: number) => ({ left: 200, right: 380, top: at, bottom: at + 30 });
+      const create = document.createElement.bind(document);
+      Object.assign(document, {
+        createElement: (name: string) =>
+          Object.assign(create(name), { getBoundingClientRect: () => box(690) }),
+        querySelectorAll: (selector: string) =>
+          selector.startsWith("main ") ? [{ getBoundingClientRect: () => box(top) }] : [],
+      });
+      Object.assign(globalThis, { getComputedStyle: () => ({ position: "static" }) });
+      await mount("/check-in");
+      await says(count(chip.bubble.checkIn.morning, 2));
+      await until(() => prop("be-da-chip-bubble", "data-shown") === shown, `data-shown ${shown}`);
+    });
+  }
+
   it("reads the editor's cache on /routine instead of asking again", async () => {
     await mount("/routine");
     client.setQueryData(routineTodayQueryKey, done(server.routine, ["morning"]));

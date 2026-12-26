@@ -11,6 +11,7 @@ import {
   chipNotice,
   chipProgress,
   chipRoute,
+  coversAny,
   pendingSteps,
   placePopover,
   readChipCollapsed,
@@ -196,5 +197,21 @@ describe("diary chip clearance over pinned bottom chrome", () => {
     const toast = { left: 0, right: 390, bottom: 12, height: 140.4 };
     assert.equal(chipClearance([saveBar], corner), 108);
     assert.equal(chipClearance([saveBar, toast], corner), 153);
+  });
+});
+
+describe("diary bubble keeps controls clear", () => {
+  const bubble = { left: 180, right: 380, top: 690, bottom: 734 };
+
+  it("notices a control under any part of it", () => {
+    assert.equal(coversAny(bubble, [{ left: 300, right: 360, top: 700, bottom: 720 }]), true);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 390, top: 730, bottom: 780 }]), true);
+  });
+
+  it("ignores neighbours that only touch it, and hidden controls", () => {
+    assert.equal(coversAny(bubble, []), false);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 180, top: 690, bottom: 734 }]), false);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 390, top: 734, bottom: 780 }]), false);
+    assert.equal(coversAny(bubble, [{ left: 200, right: 200, top: 700, bottom: 700 }]), false);
   });
 });

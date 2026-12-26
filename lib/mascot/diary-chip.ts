@@ -194,3 +194,18 @@ export function chipClearance(
   }
   return Math.ceil(clearance);
 }
+
+export type ScreenBox = { left: number; right: number; top: number; bottom: number };
+
+/** Whether `box` hides any part of another box that has a size. */
+export function coversAny(box: ScreenBox, others: readonly ScreenBox[]): boolean {
+  return others.some(
+    (other) =>
+      other.right > other.left &&
+      other.bottom > other.top &&
+      other.left < box.right &&
+      other.right > box.left &&
+      other.top < box.bottom &&
+      other.bottom > box.top,
+  );
+}
