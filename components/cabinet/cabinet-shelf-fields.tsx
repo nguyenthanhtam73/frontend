@@ -71,7 +71,7 @@ export function CabinetShelfFields({
             value={draft.openedAt}
             onChange={(e) => onChange({ openedAt: clampOpenedDate(e.target.value, today) })}
           />
-          <div className="cab-options">
+          <div className="cab-options cab-options-quick">
             {QUICK_OPENED.map((quick) => {
               const value = addCalendarMonths(today, -quick.monthsAgo)!;
               const active = draft.openedAt === value;
