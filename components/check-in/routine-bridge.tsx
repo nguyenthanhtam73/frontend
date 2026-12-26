@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApplyConfirmDialog } from "@/components/routine/parts/apply-confirm-dialog";
-import { affiliatePayload, routineAffiliateLink } from "@/lib/routine/affiliate-link";
+import { routineAffiliateLink } from "@/lib/routine/affiliate-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ToastBanner } from "@/components/ui/toast-banner";
@@ -24,7 +24,10 @@ import { ApiError, apiGet, apiPost } from "@/lib/api-client";
 import type { RoutineDTO, RoutineStepDTO } from "@/lib/types/routine";
 import { cn } from "@/lib/utils";
 
-import { localId } from "@/components/routine/routine-helpers";
+import { localId, stripStep, type StepSection } from "@/components/routine/routine-helpers";
+import { createPendingTicks, createWriteQueue } from "@/components/routine/tick-sync";
+import { sessionGate, type SessionGate } from "@/lib/routine/session-window";
+import { routineTickBody } from "@/lib/routine/today-query";
 
 import { buildStepsFromHints, suggestionToken } from "./routine-hint-parser";
 
@@ -45,11 +48,14 @@ export function RoutineBridge({
 }) {
   const t = useTranslations("checkIn.routineBridge");
 
-  const [routine, setRoutine] = useState<RoutineDTO | null>(null);
+  const [routine, setRoutineState] = useState<RoutineDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
+  const [tickError, setTickError] = useState<{ sections: StepSection[]; text: string } | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [, setClockTick] = useState(0);
   const [autoSaving, setAutoSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
   const [appliedToken, setAppliedToken] = useState<string | null>(null);
@@ -63,6 +69,15 @@ export function RoutineBridge({
   const savedFlashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toggleAnimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const routineBeforeApplyRef = useRef<RoutineDTO | null>(null);
+  const routineRef = useRef<RoutineDTO | null>(null);
+  const persistedRef = useRef<RoutineDTO | null>(null);
+  const [enqueue] = useState(createWriteQueue);
+  const [pendingTicks] = useState(createPendingTicks);
+
+  const setRoutine = useCallback((next: RoutineDTO) => {
+    routineRef.current = next;
+    setRoutineState(next);
+  }, []);
 
   const hasSuggestion =
     suggestedMorning.length > 0 || suggestedEvening.length > 0;
@@ -88,13 +103,17 @@ export function RoutineBridge({
       return;
     }
     let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
     (async () => {
       try {
         const data = await apiGet<RoutineDTO>("/api/v1/routines", {
           toastOnError: false,
         });
         if (cancelled) return;
-        if (data) setRoutine(data);
+        if (!data) throw new Error("empty_response");
+        persistedRef.current = data;
+        setRoutine(data);
       } catch {
         if (!cancelled) setLoadError(t("loadError"));
       } finally {
@@ -104,7 +123,7 @@ export function RoutineBridge({
     return () => {
       cancelled = true;
     };
-  }, [hasAuth, t]);
+  }, [hasAuth, t, loadAttempt, setRoutine]);
 
   useEffect(() => {
     return () => {
@@ -134,72 +153,128 @@ export function RoutineBridge({
         toastOnError: false,
       });
       if (!saved) throw new Error("save_failed");
+      pendingTicks.clear();
+      persistedRef.current = saved;
+      setTickError(null);
       setRoutine(saved);
       return saved;
     },
-    [],
+    [pendingTicks, setRoutine],
   );
+
+  const flushTicks = useCallback(
+    () =>
+      enqueue(async () => {
+        const baseline = persistedRef.current;
+        if (!baseline || pendingTicks.size === 0) return;
+        const mark = pendingTicks.mark();
+        setAutoSaving(true);
+        try {
+          const saved = await apiPost<RoutineDTO>(
+            "/api/v1/routines",
+            routineTickBody(pendingTicks.overlay(baseline)),
+            { toastOnError: false },
+          );
+          if (!saved) throw new Error("save_failed");
+          persistedRef.current = saved;
+          pendingTicks.confirm(mark, saved);
+          setRoutine(pendingTicks.overlay(saved));
+          setSavedFlash(true);
+          if (savedFlashTimer.current) clearTimeout(savedFlashTimer.current);
+          savedFlashTimer.current = setTimeout(() => setSavedFlash(false), 1800);
+        } catch (err) {
+          const current = routineRef.current;
+          if (!current) return;
+          const rolledBack = pendingTicks.rollback(mark, current);
+          setRoutine(rolledBack.routine);
+          setSavedFlash(false);
+          setTickError({
+            sections: rolledBack.sections,
+            text:
+              err instanceof ApiError && err.code === "quota_exceeded"
+                ? t("quotaError")
+                : t("saveError"),
+          });
+        } finally {
+          setAutoSaving(false);
+        }
+      }),
+    [enqueue, pendingTicks, setRoutine, t],
+  );
+
+  /** Send a tick still waiting on its timer ahead of a full replace. */
+  const flushTicksNow = useCallback(() => {
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = null;
+    void flushTicks();
+  }, [flushTicks]);
 
   const applySuggested = useCallback(async () => {
     if (!hasSuggestion || !hasAuth) return;
     setApplying(true);
     setApplyError(null);
-    routineBeforeApplyRef.current = routine
-      ? {
-          ...routine,
-          morning: routine.morning.map((s) => ({ ...s })),
-          evening: routine.evening.map((s) => ({ ...s })),
-        }
-      : null;
+    flushTicksNow();
     try {
-      const next: RoutineDTO = {
-        user_id: routine?.user_id ?? "",
-        routine_date: routine?.routine_date ?? "",
-        morning: suggestedSteps.morning.map((s) => ({
-          ...s,
-          id: localId(),
-          completed: false,
-        })),
-        evening: suggestedSteps.evening.map((s) => ({
-          ...s,
-          id: localId(),
-          completed: false,
-        })),
-        notes: routine?.notes ?? "",
-        source: "ai_suggested",
-        skill_mode: routine?.skill_mode ?? "",
-        saved: true,
-      };
-      const saved = await persistRoutine(next);
-      if (saved) {
-        setAppliedToken(token);
-        setToastMsg(t("applySuccess"));
-      }
+      await enqueue(async () => {
+        const current = routineRef.current;
+        const before = persistedRef.current;
+        routineBeforeApplyRef.current = before
+          ? {
+              ...before,
+              morning: before.morning.map((s) => ({ ...s })),
+              evening: before.evening.map((s) => ({ ...s })),
+            }
+          : null;
+        const next: RoutineDTO = {
+          user_id: current?.user_id ?? "",
+          routine_date: current?.routine_date ?? "",
+          morning: suggestedSteps.morning.map((s) => ({
+            ...s,
+            id: localId(),
+            completed: false,
+          })),
+          evening: suggestedSteps.evening.map((s) => ({
+            ...s,
+            id: localId(),
+            completed: false,
+          })),
+          notes: current?.notes ?? "",
+          source: "ai_suggested",
+          skill_mode: current?.skill_mode ?? "",
+          saved: true,
+        };
+        await persistRoutine(next);
+      });
+      setAppliedToken(token);
+      setToastMsg(t("applySuccess"));
     } catch {
       setApplyError(t("applyError"));
     } finally {
       setApplying(false);
       setConfirmOpen(false);
     }
-  }, [hasAuth, hasSuggestion, persistRoutine, routine, suggestedSteps, t, token]);
+  }, [enqueue, flushTicksNow, hasAuth, hasSuggestion, persistRoutine, suggestedSteps, t, token]);
 
   const undoApply = useCallback(async () => {
     if (!hasAuth || !isApplied) return;
     setUnapplying(true);
     setApplyError(null);
+    flushTicksNow();
     try {
-      const prev = routineBeforeApplyRef.current;
-      const next: RoutineDTO = prev ?? {
-        user_id: routine?.user_id ?? "",
-        routine_date: routine?.routine_date ?? "",
-        morning: [],
-        evening: [],
-        notes: routine?.notes ?? "",
-        source: "manual",
-        skill_mode: routine?.skill_mode ?? "",
-        saved: true,
-      };
-      await persistRoutine({ ...next, source: "manual" });
+      await enqueue(async () => {
+        const current = routineRef.current;
+        const next: RoutineDTO = routineBeforeApplyRef.current ?? {
+          user_id: current?.user_id ?? "",
+          routine_date: current?.routine_date ?? "",
+          morning: [],
+          evening: [],
+          notes: current?.notes ?? "",
+          source: "manual",
+          skill_mode: current?.skill_mode ?? "",
+          saved: true,
+        };
+        await persistRoutine({ ...next, source: "manual" });
+      });
       setAppliedToken(null);
       routineBeforeApplyRef.current = null;
       setToastMsg(t("unapplySuccess"));
@@ -208,7 +283,7 @@ export function RoutineBridge({
     } finally {
       setUnapplying(false);
     }
-  }, [hasAuth, isApplied, persistRoutine, routine, t]);
+  }, [enqueue, flushTicksNow, hasAuth, isApplied, persistRoutine, t]);
 
   function requestApply() {
     if (!hasSuggestion || !hasAuth) return;
@@ -221,37 +296,46 @@ export function RoutineBridge({
     void applySuggested();
   }
 
-  function toggleStep(section: "morning" | "evening", id: string) {
-    if (!routine) return;
-    const updated: RoutineDTO = {
-      ...routine,
-      [section]: routine[section].map((s) =>
+  function toggleStep(section: StepSection, id: string) {
+    const current = routineRef.current;
+    const step = current?.[section].find((s) => s.id === id);
+    if (!current || !step) return;
+    if (sessionGate(section).phase !== "open") {
+      setClockTick((n) => n + 1);
+      return;
+    }
+    if (hasAuth) pendingTicks.add(section, id, !step.completed);
+    setRoutine({
+      ...current,
+      [section]: current[section].map((s) =>
         s.id === id ? { ...s, completed: !s.completed } : s,
       ),
-    };
-    setRoutine(updated);
+    });
+    setTickError(null);
     setJustToggledId(id);
     if (toggleAnimTimer.current) clearTimeout(toggleAnimTimer.current);
     toggleAnimTimer.current = setTimeout(() => setJustToggledId(null), 550);
 
     if (!hasAuth) return;
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
-    autoSaveTimer.current = setTimeout(async () => {
-      setAutoSaving(true);
-      try {
-        await persistRoutine(updated);
-        setSavedFlash(true);
-        if (savedFlashTimer.current) clearTimeout(savedFlashTimer.current);
-        savedFlashTimer.current = setTimeout(() => setSavedFlash(false), 1800);
-      } catch {
-        setLoadError(t("saveError"));
-      } finally {
-        setAutoSaving(false);
-      }
+    autoSaveTimer.current = setTimeout(() => {
+      autoSaveTimer.current = null;
+      void flushTicks();
     }, AUTO_SAVE_MS);
   }
 
-  if (!hasSuggestion && !routine && !loading) {
+  const now = new Date();
+  const morningGate = sessionGate("morning", now);
+  const eveningGate = sessionGate("evening", now);
+  const sessionNote = ({ section, phase }: SessionGate) => {
+    if (phase === "open") return null;
+    if (section === "evening") return t("eveningEarly");
+    return phase === "early" ? t("morningEarly") : t("morningLate");
+  };
+  // Applying before the load lands would replace steps nobody has seen.
+  const notLoaded = loading || !!loadError;
+
+  if (!hasSuggestion && !routine && !loading && !loadError) {
     return null;
   }
 
@@ -346,7 +430,8 @@ export function RoutineBridge({
                   type="button"
                   size="sm"
                   onClick={requestApply}
-                  disabled={applying || !hasAuth}
+                  disabled={applying || !hasAuth || notLoaded}
+                  data-testid="routine-bridge-apply"
                   className="min-h-11 gap-1.5 sm:min-h-9"
                 >
                   {applying ? (
@@ -406,7 +491,7 @@ export function RoutineBridge({
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 {t("loading")}
               </div>
-            ) : totalSteps === 0 ? (
+            ) : loadError ? null : totalSteps === 0 ? (
               <div className="space-y-2 rounded-xl border border-dashed bg-muted/30 px-3 py-3 text-xs leading-relaxed text-muted-foreground">
                 <p>{t("emptyHint")}</p>
                 <Link
@@ -425,6 +510,9 @@ export function RoutineBridge({
                   steps={morning}
                   justToggledId={justToggledId}
                   onToggle={(id) => toggleStep("morning", id)}
+                  section="morning"
+                  closedNote={sessionNote(morningGate)}
+                  error={tickError?.sections.includes("morning") ? tickError.text : null}
                   emptyLabel={t("amEmpty")}
                   doneLabel={t("doneShort")}
                   toggleOnLabel={t("toggleOn")}
@@ -437,6 +525,9 @@ export function RoutineBridge({
                   steps={evening}
                   justToggledId={justToggledId}
                   onToggle={(id) => toggleStep("evening", id)}
+                  section="evening"
+                  closedNote={sessionNote(eveningGate)}
+                  error={tickError?.sections.includes("evening") ? tickError.text : null}
                   emptyLabel={t("pmEmpty")}
                   doneLabel={t("doneShort")}
                   toggleOnLabel={t("toggleOn")}
@@ -447,9 +538,19 @@ export function RoutineBridge({
             )}
 
             {loadError ? (
-              <p className="text-xs text-destructive" role="alert">
-                {loadError}
-              </p>
+              <div className="flex flex-wrap items-center gap-2" role="alert">
+                <p className="text-xs text-destructive">{loadError}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11 text-xs sm:min-h-9"
+                  data-testid="routine-bridge-retry"
+                  onClick={() => setLoadAttempt((n) => n + 1)}
+                >
+                  {t("retry")}
+                </Button>
+              </div>
             ) : null}
           </div>
         </CardContent>
@@ -469,6 +570,9 @@ function QuickColumn({
   toggleOnLabel,
   toggleOffLabel,
   disabled,
+  section,
+  closedNote,
+  error,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -480,10 +584,14 @@ function QuickColumn({
   toggleOnLabel: string;
   toggleOffLabel: string;
   disabled: boolean;
+  section: StepSection;
+  closedNote: string | null;
+  error: string | null;
 }) {
+  const locked = disabled || closedNote != null;
   const tProduct = useTranslations("productSuggestions");
   return (
-    <div className="rounded-xl border bg-card p-3">
+    <div className={cn("rounded-xl border bg-card p-3", closedNote && "opacity-60")}>
       <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
         {icon}
         <span>{label}</span>
@@ -493,18 +601,36 @@ function QuickColumn({
             : ""}
         </span>
       </div>
+      {closedNote ? (
+        <p
+          className="mb-2 text-[11px] font-semibold leading-snug text-muted-foreground"
+          data-testid={`routine-bridge-closed-${section}`}
+        >
+          {closedNote}
+        </p>
+      ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mb-2 text-xs leading-snug text-destructive"
+          data-testid={`routine-bridge-tick-error-${section}`}
+        >
+          {error}
+        </p>
+      ) : null}
       {steps.length === 0 ? (
         <p className="text-xs text-muted-foreground">{emptyLabel}</p>
       ) : (
         <ul className="space-y-1.5">
-          {steps.map((s) => {
+          {steps.map((s, index) => {
             const link = routineAffiliateLink(s);
             return (
             <li key={s.id}>
               <button
                 type="button"
+                data-testid={`routine-bridge-step-${section}-${index}`}
                 onClick={() => onToggle(s.id)}
-                disabled={disabled}
+                disabled={locked}
                 aria-pressed={!!s.completed}
                 aria-label={s.completed ? toggleOnLabel : toggleOffLabel}
                 className={cn(
@@ -515,6 +641,7 @@ function QuickColumn({
                   justToggledId === s.id &&
                     "motion-safe:scale-[0.97] motion-safe:ring-2 motion-safe:ring-primary/35",
                   disabled && "opacity-60",
+                  locked && "cursor-not-allowed",
                 )}
               >
                 <span
@@ -563,21 +690,4 @@ function QuickColumn({
       )}
     </div>
   );
-}
-
-function stripStep(s: RoutineStepDTO): RoutineStepDTO {
-  const howTo = (s.how_to ?? "").trim();
-  const dose = (s.dose ?? "").trim();
-  const why = (s.why ?? "").trim();
-  return {
-    id: s.id,
-    title: s.title.trim(),
-    category: (s.category ?? "other").trim(),
-    notes: (s.notes ?? "").trim(),
-    completed: !!s.completed,
-    ...(howTo ? { how_to: howTo } : {}),
-    ...(dose ? { dose } : {}),
-    ...(why ? { why } : {}),
-    ...affiliatePayload(s),
-  };
 }
