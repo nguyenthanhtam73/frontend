@@ -66,6 +66,9 @@ export function ProgressTimeline() {
     },
     [progressGate.isPremium],
   );
+  // The empty-range shortcut must never open the upsell, so Free stops at 90 days.
+  const expandRange = progressGate.isPremium ? "all" : range === "90" ? null : "90";
+
   // Whether the user has EVER checked in (any time), used to pick the right empty
   // state. `null` = not yet determined. A single ranged query can't tell a brand
   // new user apart from an empty range, so we resolve this via an all-time probe.
@@ -241,7 +244,11 @@ export function ProgressTimeline() {
         // encouraging first-time copy; it upgrades to "range" once history is found.
         <ProgressEmptyState
           mode={everCheckedIn ? "range" : "first"}
-          onViewAll={() => handleRangeChange("all")}
+          expand={
+            expandRange
+              ? { range: expandRange, onSelect: () => handleRangeChange(expandRange) }
+              : undefined
+          }
         />
       ) : null}
 

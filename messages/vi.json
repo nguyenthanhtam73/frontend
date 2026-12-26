@@ -1835,7 +1835,8 @@
       "range": {
         "title": "Chưa có dữ liệu trong khoảng này",
         "body": "Chưa có check-in nào trong khoảng thời gian này. Hãy check-in để bắt đầu xây dựng lịch sử da của bạn.",
-        "viewAll": "Xem toàn bộ thời gian"
+        "viewAll": "Xem toàn bộ thời gian",
+        "view90": "Xem 90 ngày"
       },
       "preview": {
         "label": "Đây là những gì bạn sẽ thấy",

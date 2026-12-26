@@ -1835,7 +1835,8 @@
       "range": {
         "title": "No data in this range yet",
         "body": "There are no check-ins in this time window. Check in to start building your skin history.",
-        "viewAll": "View all time"
+        "viewAll": "View all time",
+        "view90": "View 90 days"
       },
       "preview": {
         "label": "Here's what you'll see",
