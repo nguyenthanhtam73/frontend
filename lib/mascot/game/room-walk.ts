@@ -41,6 +41,17 @@ export function roomPropCovers(feetY: number, baseY: number): boolean {
   return feetY < baseY;
 }
 
+/** Where the soles sit in a 220×250 figure box, from the top. */
+export const FIGURE_FEET = 0.832;
+
+/**
+ * Today's visitor never blocks the floor; only the layer changes. Behind her
+ * while she stands lower on the screen, in front while her feet are higher.
+ */
+export function roomVisitorLayer(herFeetY: number, visitorFeetY: number): number {
+  return roomPropCovers(herFeetY, visitorFeetY) ? ROOM_PROP_Z + 2 : ROOM_PROP_Z - 2;
+}
+
 export const ROOM_SPAWN: WalkPoint = { x: 0.5, y: 0.72 };
 
 /**

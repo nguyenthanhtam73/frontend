@@ -129,29 +129,34 @@
   }
 }
 
-/* Today's visitor stands left of Bé Da, below the furniture and above the nav. */
+/* Today's visitor stands off to the left of Bé Da, above the nav. It never blocks
+   her walk or a floor tap. The wrapper has no z-index on purpose: its parts sort
+   against her layer (42) one by one. */
 .beda-visitor {
-  --visitor-figure: 112px;
+  /* 0.88 of her box draws each companion at about 85–95% of her height. */
+  --visitor-figure: calc(var(--beda-floor-figure) * 0.88);
   position: absolute;
-  z-index: 46;
-  left: max(6px, calc(50% - 300px));
+  left: max(4px, calc(50% - var(--beda-floor-figure) * 1.8));
   bottom: calc(var(--beda-nav-reserve) + 8px);
   display: flex;
-  width: 128px;
+  width: var(--visitor-figure);
   flex-direction: column;
   align-items: center;
   gap: 3px;
   pointer-events: none;
 }
 
+/* Under her layer, so she is never stuck behind the words. */
 .beda-visitor-bubble {
   position: relative;
+  z-index: 39;
   display: -webkit-box;
   overflow: hidden;
-  margin: 0 0 4px;
+  max-width: 100%;
+  margin: 0;
   border-radius: 16px;
   background: #fff;
-  padding: 7px 9px;
+  padding: 7px 10px;
   color: #3c2a30;
   font-size: 12px;
   font-weight: 700;
@@ -162,11 +167,19 @@
   -webkit-line-clamp: 4;
 }
 
-/* The art has blank margins, so the box overlaps the bubble and name a little. */
+/* The walk loop moves these above or below her from the visitor's soles. */
+.beda-ai-body.beda-visitor-body,
+.beda-visitor-name,
+.beda-visitor-greet {
+  position: relative;
+  z-index: var(--visitor-z, 44);
+}
+
+/* The art has blank margins, so the bubble and name tuck into the box. */
 .beda-ai-body.beda-visitor-body {
   width: var(--visitor-figure);
   align-self: center;
-  margin: -8px 0 -4px;
+  margin: calc(var(--visitor-figure) * -0.17) 0 calc(var(--visitor-figure) * -0.1);
 }
 
 .beda-visitor-name {
@@ -211,17 +224,12 @@
 .beda-visitor ~ .beda-floor-hint {
   right: 8px;
   left: auto;
-  max-width: calc(100% - 148px);
+  max-width: calc(100% - 150px);
   transform: none;
   text-align: center;
 }
 
 @media (min-width: 600px) {
-  .beda-visitor {
-    --visitor-figure: 164px;
-    width: 176px;
-  }
-
   .beda-visitor-bubble {
     font-size: 13px;
   }
@@ -236,17 +244,46 @@
 
 @media (max-height: 720px) {
   .beda-visitor {
-    --visitor-figure: 78px;
     bottom: calc(var(--beda-nav-reserve) + 4px);
   }
 
   .beda-visitor-bubble {
-    -webkit-line-clamp: 2;
-    font-size: 11px;
+    -webkit-line-clamp: 3;
+    font-size: 12px;
   }
 
   .beda-visitor-greet {
     min-height: 32px;
+  }
+}
+
+/* A landscape phone has no height for a stack, so the words stand beside the figure. */
+@media (max-height: 480px) {
+  .beda-visitor {
+    display: grid;
+    width: auto;
+    grid-template-columns: var(--visitor-figure) 132px;
+    align-items: end;
+    justify-items: center;
+  }
+
+  .beda-visitor-bubble,
+  .beda-visitor-name,
+  .beda-visitor-greet {
+    grid-column: 2;
+    translate: calc(var(--visitor-figure) * -0.14) 0;
+  }
+
+  .beda-ai-body.beda-visitor-body {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    margin-bottom: calc(var(--visitor-figure) * -0.19);
+  }
+
+  .beda-visitor ~ .beda-floor-hint {
+    right: 8px;
+    left: auto;
+    transform: none;
   }
 }
 

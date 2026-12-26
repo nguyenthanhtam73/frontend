@@ -3,6 +3,8 @@
 .beda-game {
   --beda-nav-reserve: calc(10px + clamp(58px, 16vw, 72px) + 4px + 18px + 18px + env(safe-area-inset-bottom, 0px));
   --beda-hud-clearance: calc(58px + env(safe-area-inset-top, 0px));
+  /* Bé Da's width on the private-room floor. Today's visitor is sized from it. */
+  --beda-floor-figure: clamp(168px, 44vw, 220px);
   --beda-room-overlay-z: 1200;
   --beda-room-sheet-max: min(78dvh, 660px);
   --beda-room-sheet-frame: min(
@@ -659,7 +661,7 @@
   bottom: auto;
   left: calc(var(--rx, 0.48) * 100%);
   top: calc(var(--ry, 0.76) * 100%);
-  width: clamp(168px, 44vw, 220px);
+  width: var(--beda-floor-figure);
   transform: translate(-50%, -100%);
 }
 
@@ -6354,16 +6356,13 @@ html.dark .beda-chest-plus,
   .beda-game {
     --beda-nav-reserve: calc(10px + 80px + 4px + 20px + 18px + env(safe-area-inset-bottom, 0px));
     --beda-hud-clearance: calc(72px + env(safe-area-inset-top, 0px));
+    --beda-floor-figure: clamp(180px, 20vw, 240px);
   }
 
   .beda-hero-wrap {
     bottom: calc(var(--beda-nav-reserve) + 28px);
     /* Wide enough to read, narrow enough to leave the closet and the window clear. */
     width: clamp(220px, 26vw, 300px);
-  }
-
-  .beda-hero-wrap.is-floor {
-    width: clamp(180px, 20vw, 240px);
   }
 
   .beda-hero-wrap.is-floor .beda-bubble {
