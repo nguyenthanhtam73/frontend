@@ -2,7 +2,7 @@
 
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,14 @@ export function SavedProductInsight({ product }: { product: WardrobeProductDTO }
   return insight ? <InsightDisclosure insight={insight} /> : null;
 }
 
+/** `nearest` shows the whole block when it fits, and otherwise starts at its top. */
+function revealOpenedInsight(event: SyntheticEvent<HTMLDetailsElement>) {
+  const panel = event.currentTarget;
+  if (!panel.open) return;
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  panel.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
+}
+
 function InsightDisclosure({ insight }: { insight: WardrobeProductInsight }) {
   const t = useTranslations("cabinet");
   const fit =
@@ -46,7 +54,7 @@ function InsightDisclosure({ insight }: { insight: WardrobeProductInsight }) {
         : t("insight.verdictMaybe");
 
   return (
-    <details className="cab-insight" data-testid="cabinet-product-insight-toggle">
+    <details className="cab-insight" data-testid="cabinet-product-insight-toggle" onToggle={revealOpenedInsight}>
       <summary>
         <span>✨ {t("shelf.aiTitle")}</span>
         <span className={fitClass(insight.fit.verdict)}>{fit}</span>
