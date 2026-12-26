@@ -9,7 +9,6 @@ import type { RoutineSourceLabels } from "./routine-source-badge";
 
 type MiniLabels = {
   streak: (n: number) => string;
-  streakUnit: string;
   today: string;
   yesterday: string;
   openHistory: string;

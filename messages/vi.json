@@ -262,10 +262,8 @@
   "pwa": {
     "dialogLabel": "Cài DaDiary",
     "title": "Cài DaDiary lên màn hình chính",
-    "description": "Mở nhanh, dùng được cả khi không có mạng — như một app chăm da nho nhỏ của riêng bạn.",
     "install": "Cài đặt",
     "installing": "Đang cài…",
-    "later": "Để sau",
     "dismiss": "Đóng",
     "updateDialogLabel": "Có phiên bản DaDiary mới",
     "updateTitle": "Có phiên bản mới",
@@ -287,9 +285,7 @@
   },
   "iosInstall": {
     "bannerTitle": "Cài DaDiary về màn hình chính để dùng như app",
-    "bannerDescription": "Bấm nút Chia sẻ → Thêm vào Màn hình chính",
-    "guideCta": "Hướng dẫn chi tiết",
-    "gotIt": "Đóng",
+    "guideCta": "Cách cài",
     "dismiss": "Đóng",
     "dialogLabel": "Hướng dẫn cài DaDiary trên iPhone",
     "guideTitle": "Cài DaDiary lên iPhone / iPad",

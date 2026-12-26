@@ -476,10 +476,10 @@ img.be-da-flies-exit {
 .be-da-diary-chip {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
-  /* 140px above the previous 5.75rem offset. At a 16px root (390) that is 232px, plus the safe-area inset. */
-  bottom: calc(5.75rem + 140px + env(safe-area-inset-bottom));
+  /* The corner, or just above a save bar / update toast that holds it. */
+  bottom: calc(max(var(--be-da-clearance, 0px), env(safe-area-inset-bottom)) + 12px);
   z-index: 25;
-  width: 8.25rem;
+  width: 5.5rem;
   line-height: 0;
   pointer-events: none;
   transform-origin: 100% 100%;
@@ -514,6 +514,16 @@ img.be-da-flies-exit {
 .be-da-chip-tab:focus-visible {
   outline: 2px solid #e07a9a;
   outline-offset: 2px;
+}
+
+/* A nav tab an edge would slice. See <MobileNavStrip />. */
+[data-nav-strip] li {
+  transition: opacity 160ms ease;
+}
+
+[data-nav-strip] li[data-clipped]:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* A soft cushion under her feet, so she never floats on bare page. */
@@ -749,13 +759,13 @@ img.be-da-flies-exit {
   right: 0;
   bottom: calc(100% - 2px);
   width: max-content;
-  max-width: min(13rem, calc(100vw - 24px));
+  max-width: min(12.5rem, calc(100vw - 24px));
   border: 1px solid #f6b8c8;
   border-radius: 1rem;
   background: #fff8f3;
-  padding: 6px 11px;
+  padding: 5px 10px;
   color: #6b4450;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
   text-align: left;
@@ -803,7 +813,7 @@ img.be-da-flies-exit {
   right: max(12px, env(safe-area-inset-right));
   bottom: 12px;
   z-index: 40;
-  width: min(18rem, calc(100vw - 24px));
+  width: min(16rem, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -836,13 +846,23 @@ img.be-da-flies-exit {
 
 @media (min-width: 1024px) {
   .be-da-diary-chip {
+    width: 6.5rem;
+  }
+}
+
+/* Room for the full-size figure starts above iPad landscape. */
+@media (min-width: 1280px) {
+  .be-da-diary-chip {
     width: 9.75rem;
-    /* 140px above the previous 1rem offset. At the 17px desktop root that is 157px when the safe area is empty. */
-    bottom: calc(140px + max(1rem, env(safe-area-inset-bottom)));
   }
 
   .be-da-diary-bubble {
+    max-width: 13rem;
     font-size: 14px;
+  }
+
+  .be-da-popover {
+    width: 18rem;
   }
 }
 
@@ -894,6 +914,7 @@ img.be-da-flies-exit {
   .be-da-diary-dock .be-da-diary-bubble {
     position: static;
     min-width: 0;
+    font-size: 13px;
     opacity: 1;
     translate: none;
   }
@@ -1021,9 +1042,11 @@ body[data-beda-game="on"]::-webkit-scrollbar {
 body[data-beda-game="on"] [data-site-header],
 body[data-beda-game="on"] [data-site-footer],
 body[data-beda-game="on"] [data-activation-banner],
+body[data-beda-game="on"] [data-install-strip],
 body[data-game-embed="1"] [data-site-header],
 body[data-game-embed="1"] [data-site-footer],
-body[data-game-embed="1"] [data-activation-banner] {
+body[data-game-embed="1"] [data-activation-banner],
+body[data-game-embed="1"] [data-install-strip] {
   display: none !important;
 }
 
@@ -1572,8 +1595,8 @@ html.dark .beda-loading-body > .beda-loading-tip {
 
 /*
  * While the /routine save bar holds the bottom edge: scroll focused fields
- * above it, and move the install / update banners to the bottom left, clear of
- * its Save button and of Bé Da.
+ * above it, and move the update banner to the bottom left, clear of its Save
+ * button and of Bé Da.
  */
 @media (width >= 40rem) {
   html:has([data-save-stuck]) {

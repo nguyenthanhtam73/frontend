@@ -4,6 +4,7 @@ import { Download, RefreshCw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { InstallStrip } from "@/components/pwa/install-strip";
 import { IosInstallBanner } from "@/components/pwa/ios-install-banner";
 import { Button } from "@/components/ui/button";
 import { IconDismissButton } from "@/components/ui/icon-dismiss-button";
@@ -64,7 +65,7 @@ const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 const UPDATE_POLL_MS = 60 * 60 * 1000;
 
 /**
- * Mounts the service worker, surfaces a small "install app" toast, and shows
+ * Mounts the service worker, offers a slim "install app" strip, and shows
  * a "new version available" banner whenever a fresh service worker has
  * downloaded in the background. The user keeps control: we never refresh or
  * activate a new SW without an explicit click.
@@ -382,12 +383,24 @@ export function PwaRegister() {
     !hideInstallOnFunnel;
 
   // The iOS banner self-gates (iOS only, not standalone, not dismissed) and
-  // never overlaps the Android/desktop install toast, since `beforeinstallprompt`
-  // doesn't fire on iOS. Render it independently of the toast container.
+  // never doubles the Android/desktop strip, since `beforeinstallprompt`
+  // doesn't fire on iOS.
   return (
     <>
       <IosInstallBanner />
-      {showUpdate || showInstall ? (
+      {showInstall ? (
+        <InstallStrip
+          icon={Download}
+          label={t("dialogLabel")}
+          title={t("title")}
+          action={installing ? t("installing") : t("install")}
+          onAction={handleInstall}
+          busy={installing}
+          dismissLabel={t("dismiss")}
+          onDismiss={handleInstallDismiss}
+        />
+      ) : null}
+      {showUpdate ? (
         <div
           data-bottom-banner
           className={cn(
@@ -398,45 +411,21 @@ export function PwaRegister() {
           )}
           style={liftForBottomBar ? undefined : { paddingBottom: "env(safe-area-inset-bottom)" }}
         >
-          {showUpdate && (
-            <ToastShell
-              tone="info"
-              icon={<RefreshCw className="size-4" aria-hidden />}
-              title={t("updateTitle")}
-              description={t("updateDescription")}
-              primary={{
-                label: updating ? t("updating") : t("updateCta"),
-                onClick: handleApplyUpdate,
-                disabled: updating,
-              }}
-              secondary={{
-                label: t("updateLater"),
-                onClick: handleUpdateDismiss,
-                ariaLabel: t("updateDismiss"),
-              }}
-              dialogLabel={t("updateDialogLabel")}
-            />
-          )}
-
-          {showInstall && (
-            <ToastShell
-              tone="brand"
-              icon={<Download className="size-4" aria-hidden />}
-              title={t("title")}
-              description={t("description")}
-              primary={{
-                label: installing ? t("installing") : t("install"),
-                onClick: handleInstall,
-                disabled: installing,
-              }}
-              secondary={{
-                label: t("later"),
-                onClick: handleInstallDismiss,
-                ariaLabel: t("dismiss"),
-              }}
-              dialogLabel={t("dialogLabel")}
-            />
-          )}
+          <UpdateToast
+            title={t("updateTitle")}
+            description={t("updateDescription")}
+            primary={{
+              label: updating ? t("updating") : t("updateCta"),
+              onClick: handleApplyUpdate,
+              disabled: updating,
+            }}
+            secondary={{
+              label: t("updateLater"),
+              onClick: handleUpdateDismiss,
+              ariaLabel: t("updateDismiss"),
+            }}
+            dialogLabel={t("updateDialogLabel")}
+          />
         </div>
       ) : null}
     </>
@@ -444,7 +433,7 @@ export function PwaRegister() {
 }
 
 // ---------------------------------------------------------------------
-// Shared toast shell
+// Update toast
 // ---------------------------------------------------------------------
 
 type ToastAction = {
@@ -454,17 +443,13 @@ type ToastAction = {
   ariaLabel?: string;
 };
 
-function ToastShell({
-  tone,
-  icon,
+function UpdateToast({
   title,
   description,
   primary,
   secondary,
   dialogLabel,
 }: {
-  tone: "brand" | "info";
-  icon: React.ReactNode;
   title: string;
   description: string;
   primary: ToastAction;
@@ -477,10 +462,9 @@ function ToastShell({
       aria-live="polite"
       aria-label={dialogLabel}
       className={cn(
-        "pointer-events-auto relative flex flex-col gap-3 rounded-2xl border bg-popover/95 p-4 shadow-lg backdrop-blur",
+        "pointer-events-auto relative flex flex-col gap-3 rounded-2xl border border-primary/40 bg-popover/95 p-4 shadow-lg backdrop-blur",
         "supports-backdrop-filter:bg-popover/85",
         "animate-in slide-in-from-bottom-2 fade-in duration-300 motion-reduce:animate-none",
-        tone === "info" ? "border-primary/40" : "border-border",
       )}
     >
       <IconDismissButton
@@ -494,14 +478,9 @@ function ToastShell({
       <div className="flex items-start gap-3 pr-6">
         <span
           aria-hidden
-          className={cn(
-            "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl",
-            tone === "info"
-              ? "bg-primary/15 text-primary"
-              : "bg-linear-to-br from-primary/15 to-accent/40 text-primary",
-          )}
+          className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
         >
-          {icon}
+          <RefreshCw className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">{title}</p>

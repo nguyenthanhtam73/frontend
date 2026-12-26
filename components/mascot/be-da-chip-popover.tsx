@@ -67,17 +67,17 @@ export function BeDaChipPopover({
         <p
           data-testid="be-da-chip-notice"
           data-notice={notice}
-          className="mt-2 flex items-center gap-2 rounded-xl bg-[#fde8ec] px-2.5 py-1.5 text-xs font-bold text-[#8c2f4f] dark:bg-[#f48fb1]/15 dark:text-[#ffc6da]"
+          className="mt-1.5 flex items-center gap-2 rounded-xl bg-[#fde8ec] px-2.5 py-1.5 text-xs font-bold text-[#8c2f4f] dark:bg-[#f48fb1]/15 dark:text-[#ffc6da]"
         >
           <span className="size-2 shrink-0 rounded-full bg-[#e5487a]" aria-hidden />
           {t(`chip.notice.${notice}`, { count: pendingSteps(progress) })}
         </p>
       ) : null}
 
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-[#8a6170] dark:text-[#b9c7cc]">
+      <p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-[#8a6170] dark:text-[#b9c7cc]">
         {t("chip.today")}
       </p>
-      <div className="mt-1.5 grid grid-cols-2 gap-2">
+      <div className="mt-1 grid grid-cols-2 gap-2">
         <Session name="morning" count={progress?.morning ?? null} />
         <Session name="evening" count={progress?.evening ?? null} />
       </div>
@@ -85,7 +85,7 @@ export function BeDaChipPopover({
       <Link
         href="/be-da"
         data-testid="be-da-chip-room"
-        className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-[#b83b69] px-4 text-sm font-extrabold text-white outline-none hover:bg-[#a23059] focus-visible:ring-2 focus-visible:ring-[#e07a9a] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent dark:bg-[#f7a8c4] dark:text-[#3d1426] dark:hover:bg-[#fbbdd3]"
+        className="mt-2 flex min-h-11 items-center justify-center rounded-full bg-[#b83b69] px-4 text-sm font-extrabold text-white outline-none hover:bg-[#a23059] focus-visible:ring-2 focus-visible:ring-[#e07a9a] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent dark:bg-[#f7a8c4] dark:text-[#3d1426] dark:hover:bg-[#fbbdd3]"
       >
         {t("chip.room")}
       </Link>
@@ -93,7 +93,7 @@ export function BeDaChipPopover({
         type="button"
         data-testid="be-da-chip-collapse"
         onClick={onCollapse}
-        className="mt-1.5 flex min-h-10 w-full items-center justify-center rounded-full text-sm font-bold text-[#7a5563] outline-none hover:bg-[#fde8ec]/70 focus-visible:ring-2 focus-visible:ring-[#e07a9a] dark:text-[#d9c3cc] dark:hover:bg-white/10"
+        className="mt-0.5 flex min-h-10 w-full items-center justify-center rounded-full text-sm font-bold text-[#7a5563] outline-none hover:bg-[#fde8ec]/70 focus-visible:ring-2 focus-visible:ring-[#e07a9a] dark:text-[#d9c3cc] dark:hover:bg-white/10"
       >
         {t("chip.collapse")}
       </button>
@@ -110,7 +110,7 @@ function Session({ name, count }: { name: "morning" | "evening"; count: SessionC
   return (
     <div
       data-testid={`be-da-chip-${name}`}
-      className="rounded-2xl border border-[#f3dcc8] bg-white/70 px-2.5 py-2 dark:border-white/10 dark:bg-white/5"
+      className="rounded-2xl border border-[#f3dcc8] bg-white/70 px-2.5 py-1.5 dark:border-white/10 dark:bg-white/5"
     >
       <p className="flex items-center gap-1.5 text-xs font-bold">
         <Icon className="size-3.5 text-[#c77d1e] dark:text-[#ffd58a]" aria-hidden />

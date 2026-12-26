@@ -2,14 +2,14 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { AUTH_CHANGED_EVENT, AUTH_TOKEN_STORAGE_KEY, getAccessToken } from "@/lib/auth-token";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useGuardedRouter } from "@/lib/hooks/use-guarded-router";
-import { hidesFunnelMarketingNav, normalizePath, revealScrollDelta } from "@/lib/site-nav";
+import { hidesFunnelMarketingNav, normalizePath } from "@/lib/site-nav";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useCurrentHash } from "@/lib/use-current-hash";
@@ -19,6 +19,7 @@ import { LogOut } from "lucide-react";
 
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
+import { MobileNavStrip } from "./mobile-nav-strip";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Active when pathname matches route, or trailing segments (nested routes). Hash links compare `hash` (without #). */
@@ -278,37 +279,9 @@ export function SiteHeader() {
   const hasSession = useHasAppSession();
   const hideFunnelNav = hidesFunnelMarketingNav(pathname, hasSession);
   const navLinks = showGuestNav ? guestNavLinks : signedInNavLinks;
-  const mobileNavScrollerRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const scroller = mobileNavScrollerRef.current;
-    if (!scroller) return;
-
-    const align = () => {
-      if (scroller.clientWidth === 0) return;
-      const active = scroller.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!active) return;
-      const delta = revealScrollDelta(scroller.getBoundingClientRect(), active.getBoundingClientRect());
-      if (delta !== 0) scroller.scrollLeft += delta;
-    };
-
-    align();
-    const frame = requestAnimationFrame(align);
-    window.addEventListener("resize", align);
-    let cancelled = false;
-    void document.fonts?.ready.then(() => {
-      if (!cancelled) align();
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", align);
-    };
-  }, [pathname, hash, showGuestNav, user?.is_admin, user?.can_skin_review]);
-
   // Mobile: denser chips but min-h-11 (≥44px) for touch. Desktop: roomier pills.
   const linkBase =
-    "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium leading-snug transition-colors sm:min-h-0 sm:px-3.5 sm:py-2 sm:text-base";
+    "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium leading-snug transition-colors sm:min-h-0 sm:px-3.5 sm:py-2 sm:text-base";
 
   function renderNavUl(ulClassName: string) {
     return (
@@ -316,7 +289,7 @@ export function SiteHeader() {
         {navLinks.map((link) => {
           const active = isNavLinkActive(pathname, hash, link.href);
           return (
-            <li key={link.href} className="shrink-0">
+            <li key={link.href} className="shrink-0 snap-start">
               <Link
                 href={link.href}
                 prefetch
@@ -338,7 +311,7 @@ export function SiteHeader() {
   }
 
   const navStrip = renderNavUl(
-    "flex w-max min-w-full flex-nowrap items-center justify-start gap-0.5 pr-1 sm:gap-1",
+    "flex w-max min-w-full flex-nowrap items-center justify-start gap-0.5 sm:gap-1",
   );
   const navWrapped = renderNavUl(
     "flex flex-wrap items-center justify-center gap-x-2 gap-y-2",
@@ -391,12 +364,11 @@ export function SiteHeader() {
           aria-label={t("mainNavAria")}
           data-testid="site-header-nav-mobile"
         >
-          <div
-            ref={mobileNavScrollerRef}
-            className="mx-auto w-full min-w-0 max-w-6xl overflow-x-auto overscroll-x-contain px-2.5 min-[24rem]:px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
+          <MobileNavStrip
+            layoutKey={`${pathname}#${hash}:${showGuestNav}:${user?.is_admin}:${user?.can_skin_review}`}
           >
             {navStrip}
-          </div>
+          </MobileNavStrip>
         </nav>
       ) : null}
     </header>

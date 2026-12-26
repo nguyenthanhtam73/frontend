@@ -8,8 +8,10 @@ import {
   isAuthEntryPath,
   isMarketingPath,
   isOnboardingFunnelPath,
+  navStripEdges,
+  navStripScrollLeft,
   normalizePath,
-  revealScrollDelta,
+  type NavStrip,
 } from "./site-nav";
 
 describe("site-nav funnel helpers", () => {
@@ -85,22 +87,47 @@ describe("marketing paths", () => {
   });
 });
 
-describe("revealScrollDelta", () => {
-  const strip = { left: 16, right: 374 };
+describe("mobile nav strip", () => {
+  const widths = [70, 120, 105, 112, 125, 80];
+  const tabs = widths.map((width, i) => {
+    const left = 10 + widths.slice(0, i).reduce((sum, w) => sum + w + 2, 0);
+    return { left, right: left + width };
+  });
+  const width = 390;
+  const strip: NavStrip = { tabs, width, maxScroll: tabs.at(-1)!.right + 10 - width, inset: 36 };
 
-  it("returns 0 when the item is already fully inside the strip", () => {
-    assert.equal(revealScrollDelta(strip, { left: 40, right: 180 }), 0);
+  const sliced = (scrollLeft: number) => {
+    const { before, after, clipped } = navStripEdges(strip, scrollLeft);
+    const from = scrollLeft + (before ? strip.inset : 0);
+    const to = scrollLeft + width - (after ? strip.inset : 0);
+    return tabs.filter((tab, i) => !clipped[i] && (tab.left < from - 1 || tab.right > to + 1));
+  };
+
+  it("hides the tab the edge would cut through and points to it", () => {
+    const { before, after, clipped } = navStripEdges(strip, 0);
+    assert.deepEqual([before, after], [false, true]);
+    assert.deepEqual(clipped, [false, false, false, true, true, true]);
   });
 
-  it("scrolls a clipped right-edge tab fully into view", () => {
-    assert.equal(revealScrollDelta(strip, { left: 280, right: 420 }), 58);
+  it("keeps the first tabs in place while the active one already fits", () => {
+    for (const active of [0, 1, 2]) assert.equal(navStripScrollLeft(strip, active), 0);
   });
 
-  it("scrolls a clipped left-edge tab fully into view", () => {
-    assert.equal(revealScrollDelta(strip, { left: -20, right: 90 }), -48);
+  it("brings the active tab into view, starting on a whole tab", () => {
+    for (let active = 0; active < tabs.length; active += 1) {
+      const scrollLeft = navStripScrollLeft(strip, active);
+      assert.equal(navStripEdges(strip, scrollLeft).clipped[active], false, `tab ${active}`);
+      assert.deepEqual(sliced(scrollLeft), []);
+      if (scrollLeft > 0 && scrollLeft < strip.maxScroll) {
+        assert.ok(tabs.some((tab) => tab.left - strip.inset === scrollLeft), `tab ${active}`);
+      }
+    }
   });
 
-  it("pins the start of a tab wider than the strip", () => {
-    assert.equal(revealScrollDelta(strip, { left: 0, right: 500 }), -28);
+  it("does not scroll or hide anything when every tab fits", () => {
+    const wide: NavStrip = { ...strip, width: 900, maxScroll: 0 };
+    assert.equal(navStripScrollLeft(wide, 5), 0);
+    const { before, after, clipped } = navStripEdges(wide, 0);
+    assert.equal(before || after || clipped.some(Boolean), false);
   });
 });

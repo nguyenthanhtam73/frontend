@@ -6,10 +6,12 @@ import {
   CHIP_COLLAPSED_KEY,
   chestWaiting,
   chipBubble,
+  chipClearance,
   chipMood,
   chipNotice,
   chipProgress,
   chipRoute,
+  coversAny,
   pendingSteps,
   placePopover,
   readChipCollapsed,
@@ -178,5 +180,38 @@ describe("diary chip popover placement", () => {
   it("stays on screen on a short landscape phone", () => {
     const viewport = { width: 600, height: 380 };
     inside(placePopover({ left: 456, right: 588, top: 0, bottom: 150 }, size, viewport), viewport);
+  });
+});
+
+describe("diary chip clearance over pinned bottom chrome", () => {
+  const corner = { left: 290, right: 390 };
+  const saveBar = { left: 0, right: 390, bottom: 0, height: 108 };
+
+  it("rests in the corner when nothing is pinned under it", () => {
+    assert.equal(chipClearance([], corner), 0);
+    assert.equal(chipClearance([{ ...saveBar, height: 0 }], corner), 0);
+    assert.equal(chipClearance([{ left: 16, right: 290, bottom: 128, height: 90 }], corner), 0);
+  });
+
+  it("rises to the top of the tallest thing in its column", () => {
+    const toast = { left: 0, right: 390, bottom: 12, height: 140.4 };
+    assert.equal(chipClearance([saveBar], corner), 108);
+    assert.equal(chipClearance([saveBar, toast], corner), 153);
+  });
+});
+
+describe("diary bubble keeps controls clear", () => {
+  const bubble = { left: 180, right: 380, top: 690, bottom: 734 };
+
+  it("notices a control under any part of it", () => {
+    assert.equal(coversAny(bubble, [{ left: 300, right: 360, top: 700, bottom: 720 }]), true);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 390, top: 730, bottom: 780 }]), true);
+  });
+
+  it("ignores neighbours that only touch it, and hidden controls", () => {
+    assert.equal(coversAny(bubble, []), false);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 180, top: 690, bottom: 734 }]), false);
+    assert.equal(coversAny(bubble, [{ left: 0, right: 390, top: 734, bottom: 780 }]), false);
+    assert.equal(coversAny(bubble, [{ left: 200, right: 200, top: 700, bottom: 700 }]), false);
   });
 });

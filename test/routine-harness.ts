@@ -51,6 +51,8 @@ export function fakeRoutineApi(initial: RoutineDTO = savedRoutine()) {
     failPost: false,
     /** Answer POSTs with this API error instead. */
     postError: null as { status: number; code: string; message: string } | null,
+    /** Body of GET /routines/history. */
+    history: { entries: [] as RoutineDTO[], streak_days: 0 },
     /** Body of GET /me/usage. */
     usage: {} as Record<string, unknown>,
     /** While true, POSTs wait for `release`. */
@@ -79,7 +81,7 @@ export function fakeRoutineApi(initial: RoutineDTO = savedRoutine()) {
 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    if (url.includes("/api/v1/routines/history")) return reply({ entries: [], streak_days: 0 });
+    if (url.includes("/api/v1/routines/history")) return reply(api.history);
     if (url.includes("/api/v1/me/usage")) return reply(api.usage);
     if (!url.endsWith("/api/v1/routines")) return reply({});
     if (init?.method !== "POST") return api.failGet ? reply(null, 500) : reply(api.stored);

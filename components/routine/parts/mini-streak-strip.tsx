@@ -10,7 +10,6 @@ const MINI_DAYS = 5;
 
 type Labels = {
   streak: (n: number) => string;
-  streakUnit: string;
   today: string;
   yesterday: string;
   openHistory: string;
@@ -60,8 +59,7 @@ export function MiniStreakStrip({
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-xs font-semibold tabular-nums text-foreground">
-          {labels.streak(streak)}{" "}
-          <span className="font-normal text-muted-foreground">{labels.streakUnit}</span>
+          {labels.streak(streak)}
         </p>
         {onOpenHistory ? (
           <button

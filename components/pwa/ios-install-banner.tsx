@@ -5,17 +5,15 @@ import {
   Plus,
   Share,
   SquareArrowOutUpRight,
-  X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { InstallStrip } from "@/components/pwa/install-strip";
 import { Button } from "@/components/ui/button";
-import { IconDismissButton } from "@/components/ui/icon-dismiss-button";
 import { usePathname } from "@/i18n/navigation";
-import { hasMobileBottomChrome, hidesPwaInstallBanner } from "@/lib/site-nav";
-import { cn } from "@/lib/utils";
+import { hidesPwaInstallBanner } from "@/lib/site-nav";
 
 /* -------------------------------------------------------------------------
  * iOS "Add to Home Screen" hint
@@ -35,24 +33,14 @@ import { cn } from "@/lib/utils";
 const DISMISS_KEY = "dadiary_ios_pwa_dismissed";
 // Don't nag: once dismissed, stay quiet for a week before offering again.
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
-// Small delay so the banner slides in after first paint rather than fighting
-// the initial render. 900ms feels natural — present but not jarring.
-const SHOW_DELAY_MS = 900;
 
 export function IosInstallBanner() {
   const pathname = usePathname();
-  const liftForBottomBar = hasMobileBottomChrome(pathname);
   const hideOnFunnel = hidesPwaInstallBanner(pathname);
   const t = useTranslations("iosInstall");
 
-  // `mounted` gates the portal until `document.body` exists (SSR safety).
-  const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isIosDevice()) return;
@@ -60,8 +48,8 @@ export function IosInstallBanner() {
     if (!isPwaCapableIosBrowser()) return;
     if (recentlyDismissed()) return;
 
-    const id = window.setTimeout(() => setVisible(true), SHOW_DELAY_MS);
-    return () => clearTimeout(id);
+    // No delay: the strip is in the page flow, so a late one would push content.
+    setVisible(true);
   }, []);
 
   const dismiss = useCallback(() => {
@@ -70,112 +58,66 @@ export function IosInstallBanner() {
     setVisible(false);
   }, []);
 
-  if (!mounted || !visible || hideOnFunnel) return null;
+  if (!visible || hideOnFunnel) return null;
 
-  return createPortal(
+  return (
     <>
-      {/* Bottom banner — lift above pricing sticky billing on /pricing */}
-      <div
-        data-bottom-banner
-        className={cn(
-          "pointer-events-none fixed inset-x-3 z-50 flex justify-center sm:left-auto sm:right-4 sm:max-w-sm",
-          liftForBottomBar
-            ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:bottom-4"
-            : "bottom-3 sm:bottom-4",
-        )}
-        style={liftForBottomBar ? undefined : { paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <div
-          role="dialog"
-          aria-live="polite"
-          aria-label={t("bannerTitle")}
-          className={cn(
-            "pointer-events-auto relative w-full rounded-2xl border border-primary/30 bg-popover/95 p-4 shadow-lg backdrop-blur",
-            "supports-backdrop-filter:bg-popover/85",
-            "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in motion-safe:duration-300",
-          )}
-        >
-          <IconDismissButton
-            onClick={dismiss}
-            ariaLabel={t("dismiss")}
-            className="absolute right-1 top-1 text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-4" aria-hidden />
-          </IconDismissButton>
-
-          <div className="flex items-start gap-3 pr-6">
-            <span
-              aria-hidden
-              className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/15 to-accent/40 text-primary"
-            >
-              <ArrowUpFromLine className="size-4" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold leading-snug text-foreground">
-                {t("bannerTitle")}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {t("bannerDescription")}
-              </p>
-            </div>
-          </div>
-
-          {/* min-h-11 keeps both buttons at a ≥44px touch target on mobile. */}
-          <div className="mt-3 flex items-center justify-end gap-2">
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={dismiss}>
-              {t("gotIt")}
-            </Button>
-            <Button size="sm" className="min-h-11" onClick={() => setGuideOpen(true)}>
-              {t("guideCta")}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <InstallStrip
+        icon={ArrowUpFromLine}
+        label={t("bannerTitle")}
+        title={t("bannerTitle")}
+        action={t("guideCta")}
+        onAction={() => setGuideOpen(true)}
+        dismissLabel={t("dismiss")}
+        onDismiss={dismiss}
+      />
 
       {/* Detailed 3-step guide modal */}
-      {guideOpen ? (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
-          <button
-            type="button"
-            aria-label={t("guideClose")}
-            className="absolute inset-0 bg-black/50 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
-            onClick={() => setGuideOpen(false)}
-          />
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="ios-guide-title"
-            className="relative w-full max-w-md space-y-4 rounded-2xl border bg-background p-5 shadow-2xl motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in motion-safe:duration-200"
-          >
-            <div className="space-y-1">
-              <p id="ios-guide-title" className="text-base font-semibold leading-snug">
-                {t("guideTitle")}
-              </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {t("guideIntro")}
-              </p>
-            </div>
-
-            <ol className="space-y-3">
-              <GuideStep index={1} icon={<Share className="size-4" aria-hidden />} text={t("step1")} />
-              <GuideStep index={2} icon={<Plus className="size-4" aria-hidden />} text={t("step2")} />
-              <GuideStep
-                index={3}
-                icon={<SquareArrowOutUpRight className="size-4" aria-hidden />}
-                text={t("step3")}
+      {guideOpen
+        ? createPortal(
+            <div className="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center">
+              <button
+                type="button"
+                aria-label={t("guideClose")}
+                className="absolute inset-0 bg-black/50 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+                onClick={() => setGuideOpen(false)}
               />
-            </ol>
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="ios-guide-title"
+                className="relative w-full max-w-md space-y-4 rounded-2xl border bg-background p-5 shadow-2xl motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in motion-safe:duration-200"
+              >
+                <div className="space-y-1">
+                  <p id="ios-guide-title" className="text-base font-semibold leading-snug">
+                    {t("guideTitle")}
+                  </p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {t("guideIntro")}
+                  </p>
+                </div>
 
-            <div className="flex justify-end">
-              <Button size="sm" className="min-h-11 sm:min-h-9" onClick={dismiss}>
-                {t("guideClose")}
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>,
-    document.body,
+                <ol className="space-y-3">
+                  <GuideStep index={1} icon={<Share className="size-4" aria-hidden />} text={t("step1")} />
+                  <GuideStep index={2} icon={<Plus className="size-4" aria-hidden />} text={t("step2")} />
+                  <GuideStep
+                    index={3}
+                    icon={<SquareArrowOutUpRight className="size-4" aria-hidden />}
+                    text={t("step3")}
+                  />
+                </ol>
+
+                <div className="flex justify-end">
+                  <Button size="sm" className="min-h-11 sm:min-h-9" onClick={dismiss}>
+                    {t("guideClose")}
+                  </Button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
 
