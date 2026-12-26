@@ -7415,8 +7415,7 @@ html.dark .beda-spa-shadow {
   background: #5fe0b0;
 }
 
-.beda-spa-board,
-.beda-room-me {
+.beda-spa-board {
   position: static;
   z-index: 6;
   min-height: 44px;
@@ -8054,7 +8053,7 @@ html.dark .beda-spa-shadow {
 /* A cut pill fades instead of ending on a hard edge, so the row reads as scrollable. */
 .beda-room-bar.is-overflow {
   justify-content: flex-start;
-  /* Room after the last pill so «Về Bé Da» can scroll fully into view. */
+  /* Room after the last pill so it can scroll fully into view. */
   padding-right: 16px;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
@@ -8074,8 +8073,7 @@ html.dark .beda-spa-shadow {
 }
 
 .beda-room-dock button,
-.beda-room-bar .beda-spa-board,
-.beda-room-bar .beda-room-me {
+.beda-room-bar .beda-spa-board {
   display: flex;
   flex: 0 0 auto;
   width: auto;
@@ -10339,6 +10337,10 @@ html.dark .beda-sheet-skeleton-tile {
 
   .beda-room-menu .beda-room-dock {
     display: contents;
+  }
+
+  .beda-room-menu-grid > .beda-spa-board {
+    grid-column: 1 / -1;
   }
 
   .beda-room-menu-grid button {
