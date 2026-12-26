@@ -76,6 +76,7 @@ export function IosInstallBanner() {
     <>
       {/* Bottom banner — lift above pricing sticky billing on /pricing */}
       <div
+        data-bottom-banner
         className={cn(
           "pointer-events-none fixed inset-x-3 z-50 flex justify-center sm:left-auto sm:right-4 sm:max-w-sm",
           liftForBottomBar

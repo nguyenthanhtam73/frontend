@@ -1569,3 +1569,17 @@ html.dark .beda-loading-body > .beda-loading-tip {
     display: none;
   }
 }
+
+/*
+ * While the /routine save bar holds the bottom edge: scroll focused fields
+ * above it and lift the install / update banners off its Save button.
+ */
+@media (width >= 40rem) {
+  html:has([data-save-stuck]) {
+    scroll-padding-bottom: 8rem;
+  }
+
+  html:has([data-save-stuck]) [data-bottom-banner] {
+    bottom: 8rem;
+  }
+}

@@ -389,6 +389,7 @@ export function PwaRegister() {
       <IosInstallBanner />
       {showUpdate || showInstall ? (
         <div
+          data-bottom-banner
           className={cn(
             "pointer-events-none fixed inset-x-3 z-50 flex flex-col items-stretch gap-2 sm:left-auto sm:right-4 sm:max-w-sm",
             liftForBottomBar
