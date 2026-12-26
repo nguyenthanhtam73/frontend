@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  canRequestSubmitAfterD0StickySkip,
   isNeverCheckedInCheckIn,
-  shouldShowD0StickyActions,
-  userNoteForD0StickySkipSubmit,
+  userNoteForD0SkipSubmit,
 } from "./d0-form";
 import { canSubmitCheckIn, isSkipModeReady } from "./check-in-submit";
 
@@ -40,52 +38,12 @@ describe("isNeverCheckedInCheckIn", () => {
   });
 });
 
-describe("shouldShowD0StickyActions", () => {
-  it("shows take-photo + skip before submit is enabled", () => {
-    assert.equal(
-      shouldShowD0StickyActions({
-        neverCheckedIn: true,
-        skipMode: false,
-        canSubmit: false,
-      }),
-      true,
-    );
-  });
-
-  it("hides once a photo is staged, skip is on, or the user already checked in", () => {
-    assert.equal(
-      shouldShowD0StickyActions({
-        neverCheckedIn: true,
-        skipMode: false,
-        canSubmit: true,
-      }),
-      false,
-    );
-    assert.equal(
-      shouldShowD0StickyActions({
-        neverCheckedIn: true,
-        skipMode: true,
-        canSubmit: false,
-      }),
-      false,
-    );
-    assert.equal(
-      shouldShowD0StickyActions({
-        neverCheckedIn: false,
-        skipMode: false,
-        canSubmit: false,
-      }),
-      false,
-    );
-  });
-});
-
-describe("userNoteForD0StickySkipSubmit", () => {
+describe("userNoteForD0SkipSubmit", () => {
   const canned = "First check-in without photo";
 
   it("fills a canned note when skip-mode would not be ready", () => {
     assert.equal(
-      userNoteForD0StickySkipSubmit({
+      userNoteForD0SkipSubmit({
         conditions: [],
         symptoms: [],
         userNote: "",
@@ -94,7 +52,7 @@ describe("userNoteForD0StickySkipSubmit", () => {
       canned,
     );
     assert.equal(
-      userNoteForD0StickySkipSubmit({
+      userNoteForD0SkipSubmit({
         conditions: [],
         symptoms: [],
         userNote: "   ",
@@ -106,7 +64,7 @@ describe("userNoteForD0StickySkipSubmit", () => {
 
   it("keeps an existing note or tags instead of overwriting", () => {
     assert.equal(
-      userNoteForD0StickySkipSubmit({
+      userNoteForD0SkipSubmit({
         conditions: [],
         symptoms: [],
         userNote: "a bit dry",
@@ -115,7 +73,7 @@ describe("userNoteForD0StickySkipSubmit", () => {
       "a bit dry",
     );
     assert.equal(
-      userNoteForD0StickySkipSubmit({
+      userNoteForD0SkipSubmit({
         conditions: ["oily"],
         symptoms: [],
         userNote: "",
@@ -126,44 +84,9 @@ describe("userNoteForD0StickySkipSubmit", () => {
   });
 });
 
-describe("canRequestSubmitAfterD0StickySkip", () => {
-  it("submits only after sticky skip has entered skip-ready state", () => {
-    assert.equal(
-      canRequestSubmitAfterD0StickySkip({
-        pending: true,
-        skipMode: true,
-        skipModeReady: true,
-      }),
-      true,
-    );
-    assert.equal(
-      canRequestSubmitAfterD0StickySkip({
-        pending: false,
-        skipMode: true,
-        skipModeReady: true,
-      }),
-      false,
-    );
-    assert.equal(
-      canRequestSubmitAfterD0StickySkip({
-        pending: true,
-        skipMode: false,
-        skipModeReady: true,
-      }),
-      false,
-    );
-    assert.equal(
-      canRequestSubmitAfterD0StickySkip({
-        pending: true,
-        skipMode: true,
-        skipModeReady: false,
-      }),
-      false,
-    );
-  });
-
-  it("sticky skip canned note makes skip-mode submit-ready", () => {
-    const userNote = userNoteForD0StickySkipSubmit({
+describe("D0 no-photo submit", () => {
+  it("the canned note makes skip-mode submit-ready", () => {
+    const userNote = userNoteForD0SkipSubmit({
       conditions: [],
       symptoms: [],
       userNote: "",
@@ -177,14 +100,6 @@ describe("canRequestSubmitAfterD0StickySkip", () => {
     assert.equal(skipModeReady, true);
     assert.equal(
       canSubmitCheckIn({ skipMode: true, photoCount: 0, skipModeReady }),
-      true,
-    );
-    assert.equal(
-      canRequestSubmitAfterD0StickySkip({
-        pending: true,
-        skipMode: true,
-        skipModeReady,
-      }),
       true,
     );
   });

@@ -18,17 +18,11 @@ function readCheckIn(locale: "vi" | "en") {
 }
 
 describe("D0 never_checked_in check-in copy", () => {
-  it("VI sticky actions match the product lock", () => {
+  it("VI photo control names both modes once and keeps the blurred-share privacy line", () => {
     const vi = readCheckIn("vi");
-    assert.equal(vi.d0StickyTakePhoto, "Chụp ảnh");
-    assert.equal(vi.d0StickySkipNoPhoto, "Gửi không ảnh");
-    assert.equal(vi.d0StickySkipDefaultNote, "Check-in không ảnh — lần đầu");
-  });
-
-  it("VI open actions lead with photo, blurred-share privacy, then skip", () => {
-    const vi = readCheckIn("vi");
-    assert.equal(vi.openTakePhoto, "Chụp ảnh da hôm nay");
-    assert.equal(vi.openSaveWithoutPhoto, "Lưu không cần ảnh");
+    assert.equal(vi.modeTogglePhoto, "Check-in có ảnh");
+    assert.equal(vi.modeToggleSkip, "Check-in không ảnh");
+    assert.equal(vi.d0SkipDefaultNote, "Check-in không ảnh — lần đầu");
     assert.equal(
       vi.openPhotoPrivacy,
       "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
@@ -36,7 +30,7 @@ describe("D0 never_checked_in check-in copy", () => {
     assert.equal(vi.openPhotoPrivacy.includes("chỉ mình"), false);
   });
 
-  it("EN open photo line says only a blurred copy goes public on share", () => {
+  it("EN photo line says only a blurred copy goes public on share", () => {
     const en = readCheckIn("en");
     assert.equal(
       en.openPhotoPrivacy,
@@ -111,10 +105,4 @@ describe("D0 never_checked_in check-in copy", () => {
     }
   });
 
-  it("EN sticky actions stay the skip / take-photo pair", () => {
-    const en = readCheckIn("en");
-    assert.equal(en.d0StickyTakePhoto, "Take photo");
-    assert.equal(en.d0StickySkipNoPhoto, "Send without photo");
-    assert.equal(en.d0StickySkipDefaultNote, "First check-in without photo");
-  });
 });
