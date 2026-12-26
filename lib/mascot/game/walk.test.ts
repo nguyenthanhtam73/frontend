@@ -18,9 +18,6 @@ import {
   snapOutsideFountain,
   adoptServerPoint,
   followCamera,
-  planRemoteGlide,
-  pushGlide,
-  sampleGlide,
   screenToWorld,
   segmentHits,
   steerGoal,
@@ -104,36 +101,6 @@ describe("lobby walk", () => {
     assert.ok(maxPx < 5, `own jump ${maxPx}`);
   });
 
-  it("glides a remote figure through ten updates under 5px a frame", () => {
-    const worldW = 507;
-    const worldH = 1521;
-    let drawn = { x: 0.4, y: 0.55 };
-    let glide: ReturnType<typeof pushGlide> = {
-      fromX: drawn.x,
-      fromY: drawn.y,
-      toX: drawn.x,
-      toY: drawn.y,
-      t0: 0,
-      dur: 0,
-      face: 1,
-    };
-    let maxPx = 0;
-    for (let index = 0; index < 10; index += 1) {
-      const next = { x: 0.43 + index * 0.025, y: 0.55 + (index % 2) * 0.015 };
-      const dx = (next.x - drawn.x) * worldW;
-      const dy = (next.y - drawn.y) * worldH;
-      const dur = Math.max(220, (Math.hypot(dx, dy) / 90) * 1000);
-      glide = pushGlide(glide, next.x, next.y, index * 200, dur);
-      for (let step = 1; step <= 12; step += 1) {
-        const pos = sampleGlide(glide, index * 200 + step * (200 / 12));
-        const jumped = Math.hypot((pos.x - drawn.x) * worldW, (pos.y - drawn.y) * worldH);
-        maxPx = Math.max(maxPx, jumped);
-        drawn = pos;
-      }
-    }
-    assert.ok(maxPx < 5, `remote jump ${maxPx}`);
-  });
-
   it("turns ticker deltaTime into seconds and caps a hitch", () => {
     assert.equal(secondsFromDeltaTime(1), 1 / 60);
     assert.equal(secondsFromDeltaTime(2), 2 / 60);
@@ -177,41 +144,11 @@ describe("lobby walk", () => {
     assert.equal(walker.goal, null);
   });
 
-  it("glides a 2 Hz step at walk speed and snaps a respawn", () => {
-    const worldW = 390;
-    const worldH = 520;
-    const start = planRemoteGlide(null, 0.4, 0.6, 0, worldW, worldH);
-    const next = planRemoteGlide(start, 0.4 + 40 / worldW, 0.6, 500, worldW, worldH);
-    assert.ok(next.dur >= 400 && next.dur <= 500, `dur ${next.dur}`);
-    let drawn = sampleGlide(next, 500);
-    let maxPx = 0;
-    for (let step = 1; step <= 30; step += 1) {
-      const pos = sampleGlide(next, 500 + step * (1000 / 60));
-      maxPx = Math.max(maxPx, Math.hypot((pos.x - drawn.x) * worldW, (pos.y - drawn.y) * worldH));
-      drawn = pos;
-    }
-    assert.ok(maxPx < 5, `frame jump ${maxPx}`);
-    const far = planRemoteGlide(next, 0.4, 0.95, 1200, worldW, worldH);
-    assert.equal(far.dur, 0);
-    assert.equal(sampleGlide(far, 1216).y, 0.95);
-  });
-
   it("keeps a predicted position when the server echo is close", () => {
     const local = { x: 0.42, y: 0.61 };
     assert.deepEqual(adoptServerPoint(local, { x: 0.4, y: 0.6 }, true), local);
     assert.deepEqual(adoptServerPoint(local, { x: 0.8, y: 0.9 }, true), { x: 0.8, y: 0.9 });
     assert.deepEqual(adoptServerPoint(local, { x: 0.5, y: 0.62 }, false), { x: 0.5, y: 0.62 });
-  });
-
-  it("glides remote players across the tick gap", () => {
-    const glide = pushGlide(null, 0.2, 0.6, 0);
-    const next = pushGlide(glide, 0.5, 0.7, 1000);
-    const mid = sampleGlide(next, 1000 + 110);
-    assert.ok(mid.x > 0.2 && mid.x < 0.5);
-    assert.ok(mid.y > 0.6 && mid.y < 0.7);
-    const end = sampleGlide(next, 1000 + 400);
-    assert.equal(end.x, 0.5);
-    assert.equal(end.y, 0.7);
   });
 });
 

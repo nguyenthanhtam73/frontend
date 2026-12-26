@@ -480,19 +480,6 @@ export function BeDaSpaRoom({
       }}
     />
   ) : null;
-  const recenterButton = (
-    <button
-      type="button"
-      className="beda-room-me"
-      data-testid="beda-recenter"
-      onClick={() => {
-        setMenuOpen(false);
-        motion.current.recenter();
-      }}
-    >
-      {t("game.backToMe")}
-    </button>
-  );
   const zoomButtons = (
     <>
       <button type="button" aria-label={t("game.zoomIn")} onClick={() => motion.current.zoomBy(1.2)}>
@@ -660,7 +647,6 @@ export function BeDaSpaRoom({
           >
             {boardButton}
             {togetherButtons}
-            {recenterButton}
           </div>
           <div className="beda-zoom" data-testid="beda-zoom">
             {zoomButtons}
@@ -769,7 +755,6 @@ export function BeDaSpaRoom({
             <div className="beda-room-menu-grid">
               {boardButton}
               {togetherButtons}
-              {recenterButton}
             </div>
             <div className="beda-room-menu-tools">
               {muteButton}

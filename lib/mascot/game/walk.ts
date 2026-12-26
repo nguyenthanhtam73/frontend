@@ -8,11 +8,17 @@ import { LOBBY_WORLD } from "@/lib/mascot/game/lobby";
 
 export const ZOOM_MIN = 0.6;
 export const ZOOM_MAX = 2.5;
-/** Shortest glide between presence ticks. Longer walks stretch with the distance. */
-export const REMOTE_GLIDE_MS = 220;
-/** A jump farther than this is a respawn, not a step. Snap instead of sliding across the room. */
-export const REMOTE_SNAP_PX = 160;
-export const REMOTE_SNAP_NORM = 0.28;
+/** A jump this far in 0–1 world space is a respawn, not a step. Anything nearer is walked. */
+export const REMOTE_SNAP_NORM = 0.35;
+/** A server echo this far from the local player moves her there. */
+export const LOCAL_ADOPT_NORM = 0.28;
+/**
+ * Seconds planned to reach each new point. Longer than the 0.45–0.6s between
+ * server hops, so the next one arrives while she is still walking.
+ */
+export const REMOTE_HORIZON_S = 0.9;
+/** How long a figure that left the screen keeps its place, to outlast a reconnect. */
+export const REMOTE_MEMORY_MS = 90_000;
 
 export type Point = { x: number; y: number };
 
@@ -430,54 +436,133 @@ export function isCoasting(walker: Walker): boolean {
   return !walker.goal && (walker.vx !== 0 || walker.vy !== 0);
 }
 
-export type Glide = {
-  fromX: number;
-  fromY: number;
+/** Where someone else is drawn, and how they are walking to the last server point. */
+export type RemoteMotion = {
+  x: number;
+  y: number;
+  /** World units per second. Both zero while standing. */
+  vx: number;
+  vy: number;
   toX: number;
   toY: number;
-  t0: number;
-  dur: number;
-  face: number;
+  /** Layout pixels per second planned for the current stretch. */
+  pace: number;
+  face: -1 | 1;
+  /** Last facing the server reported. */
+  said: -1 | 1;
+  /** When this motion was last advanced. */
+  at: number;
+  /** When this figure was last on screen. */
+  seen: number;
+  /** Hall or room the position belongs to. */
+  scope: string | number;
 };
 
-export function smoothstep(t: number): number {
-  const x = clamp(t, 0, 1);
-  return x * x * (3 - 2 * x);
+export type RemoteBook = Map<string, RemoteMotion>;
+
+export type RemoteTarget = { x: number; y: number; facing?: "left" | "right" };
+
+export type RemoteFrame = {
+  now: number;
+  worldW: number;
+  worldH: number;
+  reduced: boolean;
+  scope?: string | number;
+};
+
+/** Slow enough not to outrun a companion's stroll on the smallest world. */
+const REMOTE_MIN_PX_PER_SEC = 12;
+/** Catch-up pace is the larger of these: screen pixels, or a share of the world. */
+const REMOTE_BRISK_PX_PER_SEC = LOBBY_SCREEN_PX_PER_SEC * 1.6;
+const REMOTE_BRISK_WORLD_PER_SEC = 0.085;
+/** She eases off over the last quarter second of a walk. */
+const REMOTE_BRAKE_S = 0.25;
+/** How quickly velocity turns toward the wanted one. At least 4 / brake, so a stop does not overshoot. */
+const REMOTE_STEER = 16;
+/** A longer gap between frames is a pause, not a distance to make up at once. Slow frames stay under it. */
+const REMOTE_PAUSE_S = 0.25;
+const REMOTE_RESUME_STEP_S = 0.05;
+/** Sideways speed needed to turn round, in pixels per second and as a share of the walk. */
+const FACE_PX_PER_SEC = 6;
+const FACE_SHARE = 0.35;
+
+export function isRemoteWalking(motion: RemoteMotion): boolean {
+  return motion.vx !== 0 || motion.vy !== 0;
 }
 
-export function sampleGlide(glide: Glide, now: number): Point {
-  const t = glide.dur <= 0 ? 1 : (now - glide.t0) / glide.dur;
-  const s = smoothstep(t);
-  return {
-    x: glide.fromX + (glide.toX - glide.fromX) * s,
-    y: glide.fromY + (glide.toY - glide.fromY) * s,
-  };
+function advanceRemote(motion: RemoteMotion, now: number, worldW: number, worldH: number): void {
+  const gap = Math.max(0, (now - motion.at) / 1000);
+  let left = gap > REMOTE_PAUSE_S ? REMOTE_RESUME_STEP_S : gap;
+  motion.at = now;
+  while (left > 1e-6) {
+    const dt = Math.min(left, 1 / 60);
+    left -= dt;
+    const dx = (motion.toX - motion.x) * worldW;
+    const dy = (motion.toY - motion.y) * worldH;
+    const remaining = Math.hypot(dx, dy);
+    const want = Math.max(REMOTE_MIN_PX_PER_SEC, motion.pace * Math.min(1, remaining / (motion.pace * REMOTE_BRAKE_S || 1)));
+    const k = 1 - Math.exp(-REMOTE_STEER * dt);
+    let vx = motion.vx * worldW;
+    let vy = motion.vy * worldH;
+    if (remaining > 0) {
+      vx += ((dx / remaining) * want - vx) * k;
+      vy += ((dy / remaining) * want - vy) * k;
+    }
+    if (remaining <= Math.max(0.5, want * dt) || (vx * dx + vy * dy) * dt >= remaining * remaining) {
+      motion.x = motion.toX;
+      motion.y = motion.toY;
+      motion.vx = 0;
+      motion.vy = 0;
+      return;
+    }
+    motion.x += (vx * dt) / worldW;
+    motion.y += (vy * dt) / worldH;
+    motion.vx = vx / worldW;
+    motion.vy = vy / worldH;
+    if (Math.abs(vx) > Math.max(FACE_PX_PER_SEC, Math.hypot(vx, vy) * FACE_SHARE)) motion.face = vx < 0 ? -1 : 1;
+  }
 }
 
 /**
- * Glide from the figure's current drawn point to the next server point.
- * Duration matches the walk speed, so a 2 Hz update does not play as a dash.
- * A huge gap snaps. `previous` null means the figure is appearing now.
+ * Advances one remote figure to `now` and returns it. A new server point keeps
+ * her position and velocity and only changes where she heads and how fast. She
+ * is placed outright when first seen, in a new scope, on a respawn-sized jump,
+ * or when motion is reduced.
  */
-export function planRemoteGlide(
-  previous: Glide | null,
-  x: number,
-  y: number,
-  now: number,
-  worldW: number,
-  worldH: number,
-): Glide {
-  const from = previous ? sampleGlide(previous, now) : { x, y };
-  const dx = (x - from.x) * Math.max(1, worldW);
-  const dy = (y - from.y) * Math.max(1, worldH);
-  const dist = Math.hypot(dx, dy);
-  const norm = Math.hypot(x - from.x, y - from.y);
-  if (previous && (dist >= REMOTE_SNAP_PX || norm >= REMOTE_SNAP_NORM)) {
-    const face = x - from.x < -0.003 ? -1 : x - from.x > 0.003 ? 1 : previous.face;
-    return { fromX: x, fromY: y, toX: x, toY: y, t0: now, dur: 0, face };
+export function followRemote(book: RemoteBook, id: string, target: RemoteTarget, frame: RemoteFrame): RemoteMotion {
+  const { now, reduced, scope = 0 } = frame;
+  const worldW = Math.max(1, frame.worldW);
+  const worldH = Math.max(1, frame.worldH);
+  const said = target.facing === "left" ? -1 : target.facing === "right" ? 1 : null;
+  let motion = book.get(id);
+  const jump = motion ? Math.hypot(target.x - motion.x, target.y - motion.y) : 0;
+  if (!motion || motion.scope !== scope || reduced || jump >= REMOTE_SNAP_NORM) {
+    const face = said ?? motion?.face ?? 1;
+    motion = { x: target.x, y: target.y, vx: 0, vy: 0, toX: target.x, toY: target.y, pace: 0, face, said: face, at: now, seen: now, scope };
+    book.set(id, motion);
+    return motion;
   }
-  const dur = Math.min(800, Math.max(REMOTE_GLIDE_MS, (dist / LOBBY_SCREEN_PX_PER_SEC) * 1000));
-  return pushGlide(previous, x, y, now, dur);
+  if (Math.hypot(target.x - motion.toX, target.y - motion.toY) > 0.0008) {
+    motion.toX = target.x;
+    motion.toY = target.y;
+    const gap = Math.hypot((target.x - motion.x) * worldW, (target.y - motion.y) * worldH);
+    const brisk = Math.max(REMOTE_BRISK_PX_PER_SEC, REMOTE_BRISK_WORLD_PER_SEC * worldW);
+    motion.pace = clamp(gap / REMOTE_HORIZON_S, REMOTE_MIN_PX_PER_SEC, brisk);
+  }
+  advanceRemote(motion, now, worldW, worldH);
+  if (said != null && said !== motion.said) {
+    motion.said = said;
+    if (!isRemoteWalking(motion)) motion.face = said;
+  }
+  motion.seen = now;
+  return motion;
+}
+
+/** Drops figures that have been gone longer than a reconnect takes. Call after following everyone present. */
+export function forgetRemotes(book: RemoteBook, now: number): void {
+  for (const [id, motion] of book) {
+    if (now - motion.seen > REMOTE_MEMORY_MS) book.delete(id);
+  }
 }
 
 /**
@@ -486,18 +571,8 @@ export function planRemoteGlide(
  */
 export function adoptServerPoint(local: Point, server: Point, owned: boolean): Point {
   if (!owned) return { x: server.x, y: server.y };
-  if (Math.hypot(server.x - local.x, server.y - local.y) >= REMOTE_SNAP_NORM) return { x: server.x, y: server.y };
+  if (Math.hypot(server.x - local.x, server.y - local.y) >= LOCAL_ADOPT_NORM) return { x: server.x, y: server.y };
   return local;
-}
-
-/** Start a glide from wherever the figure is drawn now. Same point is a no-op. */
-export function pushGlide(previous: Glide | null, x: number, y: number, now: number, dur = REMOTE_GLIDE_MS): Glide {
-  const from = previous ? sampleGlide(previous, now) : { x, y };
-  const face = x - from.x < -0.003 ? -1 : x - from.x > 0.003 ? 1 : previous?.face ?? 1;
-  if (Math.hypot(x - from.x, y - from.y) < 0.0008) {
-    return { fromX: x, fromY: y, toX: x, toY: y, t0: now, dur, face };
-  }
-  return { fromX: from.x, fromY: from.y, toX: x, toY: y, t0: now, dur, face };
 }
 
 export function zoomAt(camera: Camera, factor: number, focusX: number, focusY: number, min = ZOOM_MIN): Camera {

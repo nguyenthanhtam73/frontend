@@ -70,7 +70,7 @@ function mount(phone: boolean, calls: string[]) {
 }
 
 const has = (host: MiniNode, testId: string) => byTestId(host, testId) != null;
-const SECONDARY = ["beda-streak-board", "beda-open-quest", "beda-open-today", "beda-recenter", "beda-mute", "beda-zoom", "beda-room-quit"];
+const SECONDARY = ["beda-streak-board", "beda-open-quest", "beda-open-today", "beda-mute", "beda-zoom", "beda-room-quit"];
 
 describe("friends room HUD", () => {
   const roots: { unmount: () => void }[] = [];
@@ -94,13 +94,14 @@ describe("friends room HUD", () => {
     };
     await openMenu();
     for (const id of SECONDARY) assert.ok(has(host, id), id);
+    assert.equal(has(host, "beda-recenter"), false);
 
     // Sound leaves the menu open so it can be tapped again.
     click(host, "beda-mute");
     await settle();
     assert.ok(has(host, "beda-room-menu"));
 
-    for (const id of ["beda-open-quest", "beda-open-today", "beda-recenter"]) {
+    for (const id of ["beda-open-quest", "beda-open-today"]) {
       if (!has(host, "beda-room-menu")) await openMenu();
       click(host, id);
       await settle(() => !has(host, "beda-room-menu"));
@@ -127,5 +128,7 @@ describe("friends room HUD", () => {
     await settle(() => has(host, "beda-room-bar"));
     for (const id of ["beda-room-bar", ...SECONDARY]) assert.ok(has(host, id), id);
     assert.equal(has(host, "beda-room-more"), false);
+    assert.equal(has(host, "beda-recenter"), false);
+    assert.ok(has(host, "beda-spa-leave"));
   });
 });

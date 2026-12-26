@@ -5,57 +5,42 @@ import {
   createWalker,
   snapOutsideFountain,
   lobbyWorldSpeed,
-  planRemoteGlide,
-  sampleGlide,
+  followRemote,
+  forgetRemotes,
   stepWalker,
   stepWalkerAnalog,
   type Bounds,
-  type Glide,
   type Obstacle,
   type Point,
+  type RemoteBook,
+  type RemoteMotion,
+  type RemoteTarget,
   type Walker,
 } from "@/lib/mascot/game/walk";
 
 export { snapOutsideFountain };
 
-export type RemoteBook = {
-  glides: Map<string, Glide>;
-  targets: Map<string, Point>;
-};
+export type { RemoteBook };
 
 export function emptyRemoteBook(): RemoteBook {
-  return { glides: new Map(), targets: new Map() };
+  return new Map();
 }
 
-/** Other people ease between the positions the current sync already delivers. */
+/** Other people walk toward the positions the current sync already delivers. */
 export function stepRemotes(
   book: RemoteBook,
-  actors: readonly { id: string; x: number; y: number }[],
+  actors: readonly (RemoteTarget & { id: string })[],
   now: number,
   worldW: number,
   worldH: number,
   reduced: boolean,
-): Map<string, Point> {
-  const live = new Set(actors.map((actor) => actor.id));
-  for (const id of book.glides.keys()) {
-    if (!live.has(id)) {
-      book.glides.delete(id);
-      book.targets.delete(id);
-    }
-  }
-  const drawn = new Map<string, Point>();
+  scope = 0,
+): Map<string, RemoteMotion> {
+  const drawn = new Map<string, RemoteMotion>();
   for (const actor of actors) {
-    const known = book.targets.get(actor.id);
-    if (!known || Math.hypot(known.x - actor.x, known.y - actor.y) > 0.0008) {
-      book.glides.set(
-        actor.id,
-        planRemoteGlide(book.glides.get(actor.id) ?? null, actor.x, actor.y, now, worldW, worldH),
-      );
-      book.targets.set(actor.id, { x: actor.x, y: actor.y });
-    }
-    const glide = book.glides.get(actor.id);
-    drawn.set(actor.id, glide && !reduced ? sampleGlide(glide, now) : { x: actor.x, y: actor.y });
+    drawn.set(actor.id, followRemote(book, actor.id, actor, { now, worldW, worldH, reduced, scope }));
   }
+  forgetRemotes(book, now);
   return drawn;
 }
 

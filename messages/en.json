@@ -4145,7 +4145,7 @@
       "gift": {
         "label": "A gift",
         "got": "You got 1 Leaf gift box",
-        "gotBody": "Opening it gives one outfit or one accessory. Only the leaf tree has these.",
+        "gotBody": "Opening it gives coins (8–88 xu) or 1 Leaf outfit or accessory.",
         "open": "Open the box",
         "later": "Later",
         "keep": "An unopened box stays in the closet",
