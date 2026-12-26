@@ -1572,7 +1572,8 @@ html.dark .beda-loading-body > .beda-loading-tip {
 
 /*
  * While the /routine save bar holds the bottom edge: scroll focused fields
- * above it and lift the install / update banners off its Save button.
+ * above it, and move the install / update banners to the bottom left, clear of
+ * its Save button and of Bé Da.
  */
 @media (width >= 40rem) {
   html:has([data-save-stuck]) {
@@ -1580,6 +1581,8 @@ html.dark .beda-loading-body > .beda-loading-tip {
   }
 
   html:has([data-save-stuck]) [data-bottom-banner] {
+    right: auto;
     bottom: 8rem;
+    left: 1rem;
   }
 }
