@@ -479,8 +479,9 @@ const REMOTE_BRISK_WORLD_PER_SEC = 0.085;
 const REMOTE_BRAKE_S = 0.25;
 /** How quickly velocity turns toward the wanted one. At least 4 / brake, so a stop does not overshoot. */
 const REMOTE_STEER = 16;
-/** A longer gap between frames is a pause, not a distance to make up at once. */
-const REMOTE_MAX_STEP_S = 0.05;
+/** A longer gap between frames is a pause, not a distance to make up at once. Slow frames stay under it. */
+const REMOTE_PAUSE_S = 0.25;
+const REMOTE_RESUME_STEP_S = 0.05;
 /** Sideways speed needed to turn round, in pixels per second and as a share of the walk. */
 const FACE_PX_PER_SEC = 6;
 const FACE_SHARE = 0.35;
@@ -490,7 +491,8 @@ export function isRemoteWalking(motion: RemoteMotion): boolean {
 }
 
 function advanceRemote(motion: RemoteMotion, now: number, worldW: number, worldH: number): void {
-  let left = clamp((now - motion.at) / 1000, 0, REMOTE_MAX_STEP_S);
+  const gap = Math.max(0, (now - motion.at) / 1000);
+  let left = gap > REMOTE_PAUSE_S ? REMOTE_RESUME_STEP_S : gap;
   motion.at = now;
   while (left > 1e-6) {
     const dt = Math.min(left, 1 / 60);

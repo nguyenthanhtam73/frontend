@@ -62,6 +62,19 @@ describe("remote actor motion", () => {
     });
   }
 
+  it("covers the same ground on a slow device as on a fast one", () => {
+    const walked = (fps: number) => {
+      const book: RemoteBook = new Map();
+      let motion = followRemote(book, "a", { x: 0.3, y: 0.6 }, { now: 0, worldW: MAP, worldH: MAP, reduced: false });
+      for (let i = 1; i <= fps; i += 1) {
+        const frame = { now: (i * 1000) / fps, worldW: MAP, worldH: MAP, reduced: false };
+        motion = followRemote(book, "a", { x: 0.55, y: 0.6 }, frame);
+      }
+      return (motion.x - 0.3) * MAP;
+    };
+    assert.ok(Math.abs(walked(6) - walked(60)) < 25, `${walked(6)} vs ${walked(60)}`);
+  });
+
   it("snaps a respawn-sized jump", () => {
     for (const gap of [REMOTE_SNAP_NORM + 1e-9, 0.6]) {
       const figure = walker({ x: 0.2, y: 0.6 });
