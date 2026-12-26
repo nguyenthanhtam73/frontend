@@ -36,6 +36,11 @@ function reply(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
+/**
+ * Replaces `fetch` for the rest of the test process; do not restore it. Effects
+ * from a finished test can still send requests, and on a real network the API's
+ * 401 clears the tokens of whichever test is running by then.
+ */
 export function fakeRoutineApi(initial: RoutineDTO = savedRoutine()) {
   const posts: RoutinePost[] = [];
   const held: ((ok: boolean) => void)[] = [];
