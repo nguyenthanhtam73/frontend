@@ -31,8 +31,8 @@ describe("AffiliateSuggestionSection", () => {
   it("renders 1–3 shop links and never the product-page url", () => {
     const html = renderSection(oily);
     assert.match(html, /Gợi ý cho da bạn/);
-    assert.match(html, /Link tiếp thị/);
-    assert.match(html, /DaDiary có thể nhận hoa hồng nhỏ khi bạn mua qua link này, giá bạn trả không đổi\./);
+    assert.match(html, /Liên kết tiếp thị/);
+    assert.match(html, /DaDiary có thể nhận hoa hồng nhỏ khi bạn mua qua liên kết này, giá bạn trả không đổi\./);
     assert.equal(html.includes("Chính hãng"), false);
     assert.match(html, /Vì sao hợp với bạn/);
     assert.match(html, /Xem trên Shopee/);

@@ -49,6 +49,10 @@ export function fakeRoutineApi(initial: RoutineDTO = savedRoutine()) {
     posts,
     failGet: false,
     failPost: false,
+    /** Answer POSTs with this API error instead. */
+    postError: null as { status: number; code: string; message: string } | null,
+    /** Body of GET /me/usage. */
+    usage: {} as Record<string, unknown>,
     /** While true, POSTs wait for `release`. */
     hold: false,
     release(ok = true) {
@@ -76,11 +80,16 @@ export function fakeRoutineApi(initial: RoutineDTO = savedRoutine()) {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.includes("/api/v1/routines/history")) return reply({ entries: [], streak_days: 0 });
+    if (url.includes("/api/v1/me/usage")) return reply(api.usage);
     if (!url.endsWith("/api/v1/routines")) return reply({});
     if (init?.method !== "POST") return api.failGet ? reply(null, 500) : reply(api.stored);
 
     const body = JSON.parse(String(init.body)) as RoutinePost;
     posts.push(body);
+    if (api.postError) {
+      const { status, ...error } = api.postError;
+      return new Response(JSON.stringify({ success: false, error }), { status });
+    }
     const answer = (ok: boolean) => (ok ? reply(write(body)) : reply(null, 500));
     if (api.hold) return new Promise<Response>((resolve) => held.push((ok) => resolve(answer(ok))));
     return answer(!api.failPost);

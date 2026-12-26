@@ -25,7 +25,6 @@ export function skinCheckSubmitErrorText(err: unknown, skipMode: boolean, t: Che
     return t("submitErrorNetwork");
   }
   return t("submitErrorGeneric", {
-    status,
     detail: err.serverMessage || t("submitErrorUnknown"),
   });
 }

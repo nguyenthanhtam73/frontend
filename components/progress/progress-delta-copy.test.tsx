@@ -47,7 +47,7 @@ describe("progress comparison copy", () => {
   it("talks about this month without a score or mình", () => {
     assert.equal(
       vi.progress.summary.headlineDown,
-      "Tháng này da hơi mệt hơn tháng trước, không sao, từ từ chăm lại nha mày.",
+      "Tháng này da hơi mệt hơn tháng trước, không sao, bạn cứ từ từ chăm lại nhé.",
     );
     assert.equal(vi.progress.summary.headlineDown.includes("mình"), false);
     assert.equal(vi.progress.summary.headlineUp.includes("mình"), false);

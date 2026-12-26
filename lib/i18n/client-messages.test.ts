@@ -271,3 +271,49 @@ describe("everyday Vietnamese", () => {
     assert.equal(/\bpts\b/.test(card), false);
   });
 });
+
+describe("Vietnamese copy in the sign-up, routine, check-in and progress flows", () => {
+  const FLOWS = [
+    "netError",
+    "auth",
+    "onboarding",
+    "coachWelcome",
+    "activation",
+    "checkIn",
+    "routine",
+    "progress",
+    "premium",
+    "coachProductGuidance",
+    "productSuggestions",
+    "affiliateSuggestions",
+  ] as const;
+
+  function strings(value: unknown, key: string): [string, string][] {
+    if (typeof value === "string") return [[key, value]];
+    return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => strings(v, `${key}.${k}`));
+  }
+
+  // `{model}` lines are admin-only or unused; placeholders are not copy.
+  const all = FLOWS.flatMap((ns) => strings(vi[ns], ns)).map(
+    ([key, text]) => [key, text.replace(/\{[^}]*\}/g, "")] as const,
+  );
+
+  function assertNone(pattern: RegExp) {
+    assert.deepEqual(
+      all.filter(([, text]) => pattern.test(text)).map(([key, text]) => `${key}: ${text}`),
+      [],
+    );
+  }
+
+  it("never names the server stack or a raw error code", () => {
+    assertNone(/backend|openai|\bAPI\b|\bCORS\b|NEXT_PUBLIC|multipart|premium_required|quota_exceeded/i);
+  });
+
+  it("speaks to «bạn», never «mày» or «tao»", () => {
+    assertNone(/(?<![\p{L}])(mày|tao)(?![\p{L}])/iu);
+  });
+
+  it("has no stray English words", () => {
+    assertNone(/(?<![\p{L}])(routines?|check-?ins?|upload|preview|editor|streak|tick|refresh|snapshot)(?![\p{L}])/iu);
+  });
+});

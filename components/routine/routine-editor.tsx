@@ -70,6 +70,7 @@ import { hasAnyCompleted } from "./parts/history-stats";
 export function RoutineEditor() {
   const t = useTranslations("routine");
   const tPremium = useTranslations("premium");
+  const tNetError = useTranslations("netError");
   const locale = useLocale();
 
   const skillMode = useSkillStore((s) => s.mode);
@@ -197,6 +198,7 @@ export function RoutineEditor() {
     if (code === "quota_exceeded") {
       return resolveEditExceeded();
     }
+    if (code === "premium_required") return tNetError("premiumRequired");
     return code ?? "";
   }
 
@@ -943,6 +945,7 @@ export function RoutineEditor() {
           beginnerSimple ? null : (validation.warnings[0] ?? null)
         }
         savedFlash={savedFlash}
+        stickyDesktop={!editLocked}
         onReset={() => {
           setSaveAttempted(false);
           setValidationEngaged(false);

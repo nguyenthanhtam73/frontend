@@ -14,12 +14,12 @@ export function Banner({
   kind,
   message,
   onClose,
-  closeLabel = "Close",
+  closeLabel,
 }: {
   kind: "ok" | "err";
   message: string;
   onClose: () => void;
-  closeLabel?: string;
+  closeLabel: string;
 }) {
   const tone =
     kind === "ok"

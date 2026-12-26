@@ -33,6 +33,7 @@ export function ToastBridge() {
       server: t("server"),
       parse: t("parse"),
       unknown: t("unknown"),
+      premium_required: t("premiumRequired"),
     });
   }, [t]);
 

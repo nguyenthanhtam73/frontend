@@ -395,7 +395,7 @@ export function useRoutine(msg: RoutineMessages, locale = "vi") {
           const text =
             result.code === "need_auth"
               ? msg.needAuth
-              : result.code === "quota_exceeded"
+              : result.code === "quota_exceeded" || result.code === "premium_required"
                 ? result.code
                 : msg.tickSaveError;
           setTickError({ sections: rolledBack.sections, text });

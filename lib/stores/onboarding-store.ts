@@ -433,16 +433,16 @@ export function buildStarterPackBullets(s: OnboardingState): string[] {
   const lines: string[] = [];
   if (s.skillMode === "beginner") {
     lines.push("Nền an toàn: sữa rửa mặt dịu + kem dưỡng ẩm + SPF buổi sáng (kể cả ở nhà gần cửa sổ).");
-    lines.push("Một hoạt chất mới / tuần — patch test trước khi full face.");
+    lines.push("Mỗi tuần chỉ thêm một hoạt chất mới — thử trước ở một vùng nhỏ rồi mới thoa cả mặt.");
   } else if (s.skillMode === "intermediate") {
     lines.push("Xen kẽ hoạt chất (VD: tẩy da chết nhẹ buổi tối) — luôn kẹp cấp ẩm và làm dịu khi da căng.");
-    lines.push("Ghi routine 5–7 ngày để nhìn pattern da, không đổi cùng lúc nhiều sản phẩm.");
+    lines.push("Ghi nhật ký da 5–7 ngày để thấy da phản ứng ra sao, không đổi cùng lúc nhiều sản phẩm.");
   } else if (s.skillMode === "advanced") {
     lines.push("Thoa từng lớp có lý do; nhớ thứ tự khi dùng chất tẩy da chết hoặc chất làm mới da, và da chịu được không.");
     lines.push("So ảnh cùng ánh sáng/góc trước khi kết luận “tiến triển”.");
   }
   if (s.goal && s.goal !== "unsure") {
-    lines.push(`Mục tiêu: ${s.goal} — coach AI sẽ ưu tiên giải thích “vì sao” trước “dùng gì”.`);
+    lines.push(`Mục tiêu: ${s.goal} — bạn đồng hành AI sẽ ưu tiên giải thích “vì sao” trước “dùng gì”.`);
   }
   return lines.slice(0, 6);
 }

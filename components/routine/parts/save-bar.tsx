@@ -15,7 +15,9 @@ export type SaveBarStatus =
 
 /**
  * Mobile: fixed bottom save bar (safe-area inset) so it cannot overlay AM/PM
- * steps or empty-state CTAs. Desktop: in-flow card.
+ * steps or empty-state CTAs. Desktop: card at the end of the editor, which
+ * sticks to the viewport bottom with `stickyDesktop`. Sticky (not fixed) keeps
+ * its place in the flow, so it cannot hide the last step card.
  *
  * Quota hint sits under the status line in a separate column — never as a
  * flex-1 sibling of the CTAs (that crushed it into a vertical letter column).
@@ -28,6 +30,7 @@ export function SaveBar({
   warningHint,
   savedFlash,
   autosaveDirty = false,
+  stickyDesktop = false,
   onReset,
   onSave,
   labels,
@@ -40,6 +43,7 @@ export function SaveBar({
   savedFlash?: boolean;
   /** When true, autosave hint explains only ticks were persisted. */
   autosaveDirty?: boolean;
+  stickyDesktop?: boolean;
   onReset: () => void;
   onSave: () => void;
   labels: {
@@ -59,6 +63,7 @@ export function SaveBar({
   return (
     <div
       data-testid="routine-save-bar"
+      data-save-stuck={stickyDesktop ? "true" : undefined}
       className={cn(
         "z-20 flex min-w-0 flex-col gap-2 border-t bg-background px-4 py-2.5",
         "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:bg-background/95 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:backdrop-blur-md",
@@ -67,6 +72,8 @@ export function SaveBar({
           ? "border-primary/30 max-lg:shadow-[0_-6px_28px_-6px_rgba(0,0,0,0.12)]"
           : "border-border/80 max-lg:shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.12)]",
         status === "saved" && "border-emerald-500/30 bg-emerald-500/5",
+        stickyDesktop &&
+          "lg:sticky lg:bottom-4 lg:z-20 lg:bg-card/95 lg:shadow-[0_10px_36px_-10px_rgba(0,0,0,0.28)] lg:backdrop-blur-md dark:lg:shadow-[0_10px_36px_-8px_rgba(0,0,0,0.75)]",
       )}
     >
       {/* Status + quota stack in their own column so quota never shares the CTA flex row. */}

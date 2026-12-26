@@ -53,8 +53,14 @@ export class ApiError extends Error {
     this.payload = opts.payload;
   }
 
-  /** Best user-facing message: server message → localized copy → fallback. */
+  /** Best user-facing message: server message → localized copy → fallback.
+   *  Plan gates always use localized copy: the server text is one generic line
+   *  in Vietnamese only. */
   userMessage(fallback?: string): string {
+    if (this.code === "premium_required") {
+      const premium = getNetErrorCopy("premium_required");
+      if (premium) return premium;
+    }
     const copyKind: NetErrorKind = this.kind === "api" ? "unknown" : this.kind;
     return (
       this.serverMessage ||
