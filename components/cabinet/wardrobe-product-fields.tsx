@@ -11,7 +11,7 @@ import {
 export { WARDROBE_CATEGORY_IDS, type WardrobeCategoryId };
 
 export const wardrobeInputClass =
-  "w-full min-h-11 max-w-full rounded-xl border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm";
+  "w-full min-h-11 max-w-full rounded-2xl border border-input bg-background px-3 py-2 text-base shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm";
 
 export function WardrobeField({
   label,

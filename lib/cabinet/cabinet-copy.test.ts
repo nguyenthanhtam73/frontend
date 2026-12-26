@@ -143,18 +143,14 @@ describe("cabinet user-facing copy", () => {
   });
 
   it("caps add and edit opened dates at today in Vietnam", () => {
-    const form = fs.readFileSync(
-      path.join(ROOT, "components/cabinet/wardrobe-product-form.tsx"),
-      "utf8",
-    );
-    const edit = fs.readFileSync(
-      path.join(ROOT, "components/cabinet/wardrobe-product-edit-dialog.tsx"),
-      "utf8",
-    );
-    assert.match(form, /max=\{vietnamDateKey\(\)\}/);
-    assert.match(form, /clampOpenedDate/);
-    assert.match(edit, /max=\{openedDateMax\}/);
-    assert.match(edit, /clampOpenedDate/);
+    const read = (file: string) => fs.readFileSync(path.join(ROOT, "components/cabinet", file), "utf8");
+    const fields = read("cabinet-shelf-fields.tsx");
+    const form = read("wardrobe-product-form.tsx");
+    const edit = read("wardrobe-product-edit-dialog.tsx");
+    assert.match(fields, /max=\{today\}/);
+    assert.match(fields, /clampOpenedDate\(e\.target\.value, today\)/);
+    assert.match(form, /today=\{vietnamDateKey\(\)\}/);
+    assert.match(edit, /today=\{openedDateMax\}/);
     assert.match(edit, /noValidate/);
   });
 

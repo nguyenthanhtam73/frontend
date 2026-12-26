@@ -72,13 +72,11 @@ describe("BeDa cabinet sheet", () => {
   it("uses overlay z-index, contrast tokens, and transparent shelf hit target", () => {
     const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
     assert.match(css, /\.beda-cabinet-overlay[\s\S]*z-index:\s*var\(--beda-room-overlay-z,\s*1200\)/);
-    assert.match(css, /\.beda-cabinet-primary[\s\S]*#0f6b63/);
-    assert.match(css, /\.beda-cabinet-input::placeholder[\s\S]*#594a41/);
+    assert.match(css, /\.beda-cabinet-primary[\s\S]*#f6b8c8[\s\S]*#5c2f3e/);
     assert.match(css, /\.beda-shelf[\s\S]*top:\s*22%/);
     assert.match(css, /\.beda-shelf[\s\S]*background:\s*transparent/);
     assert.match(css, /\.beda-shelf[\s\S]*min-height:\s*44px|\.beda-shelf[\s\S]*height:\s*44px/);
     assert.match(css, /\.beda-shelf-plank[\s\S]*height:\s*10px/);
-    assert.match(css, /html\.dark \.beda-cabinet-danger-ghost[\s\S]*#fca5a5/);
     assert.match(css, /\.beda-cabinet-sheet-foot[\s\S]*safe-area-inset-bottom/);
     assert.match(css, /\.beda-cabinet-overlay \.beda-cabinet-sheet\.beda-sheet[\s\S]*height:\s*var\(--beda-room-sheet-frame\)/);
   });

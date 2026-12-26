@@ -5,6 +5,7 @@ import { Settings2 } from "lucide-react";
 
 import { CabinetAffiliateSuggestions } from "@/components/affiliate/affiliate-suggestions";
 import { CabinetStarterPack } from "@/components/cabinet/cabinet-starter-pack";
+import { CosmeticIcon } from "@/components/cabinet/cosmetic-icon";
 import { WardrobeProductForm } from "@/components/cabinet/wardrobe-product-form";
 import { WardrobeProductList } from "@/components/cabinet/wardrobe-product-list";
 import { WardrobeProvider } from "@/components/cabinet/wardrobe-provider";
@@ -14,20 +15,26 @@ export function SkincareCabinetOverview() {
   const t = useTranslations("cabinet");
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-          {t("sectionLabel")}
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t("sub")}</p>
-        <Link
-          href="/settings"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
-        >
-          <Settings2 className="size-4" aria-hidden />
-          {t("settingsLink")}
-        </Link>
+    <div className="cab-theme space-y-6 sm:space-y-8">
+      <div className="cab-hero">
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{t("sectionLabel")}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{t("sub")}</p>
+          <Link
+            href="/settings"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline underline-offset-4"
+          >
+            <Settings2 className="size-4" aria-hidden />
+            {t("settingsLink")}
+          </Link>
+        </div>
+        <div className="cab-hero-art">
+          <CosmeticIcon kind="cleanser" />
+          <CosmeticIcon kind="serum" />
+          <CosmeticIcon kind="moisturizer" />
+          <CosmeticIcon kind="spf" />
+        </div>
       </div>
 
       <WardrobeProvider>

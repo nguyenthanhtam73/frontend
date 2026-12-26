@@ -59,7 +59,7 @@ export function WardrobeProductDeleteDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent>
+      <DialogContent className="cab-theme rounded-3xl">
         <DialogHeader>
           <DialogTitle>{t("deleteTitle")}</DialogTitle>
           <DialogDescription>
