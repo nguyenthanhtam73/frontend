@@ -10,6 +10,8 @@ import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/g
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
+import { LobbyInviteButton, LobbyInviteStack } from "@/components/mascot/game/be-da-lobby-invite";
+import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
 import {
@@ -19,7 +21,7 @@ import {
   sampleFriendView,
   type LobbySpot,
 } from "@/lib/mascot/game/lobby";
-import { type LobbyActor } from "@/lib/mascot/game/lobby-live";
+import { isSessionId, type LobbyActor } from "@/lib/mascot/game/lobby-live";
 import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import type { ShellSnapshot } from "@/lib/game/core/types";
 import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
@@ -97,6 +99,7 @@ export function BeDaLobby({
   creatingRoom = false,
   createProblem = null,
   activeRoom = null,
+  invites = null,
   hideYouFigure = false,
   loaderGender = player.gender,
 }: {
@@ -131,6 +134,8 @@ export function BeDaLobby({
   createProblem?: SpaNotice;
   /** The one room this account is still in. Hides create, join, and find. */
   activeRoom?: RoomClock | null;
+  /** Room invites over the lobby socket. Only live people can be invited. */
+  invites?: LobbyInvitePanel | null;
 }) {
   const tLobby = useTranslations("mascot");
   const frameRef = useRef<HTMLDivElement>(null);
@@ -390,7 +395,7 @@ export function BeDaLobby({
       onKeyDown={onKeyDown}
       onClick={(event: MouseEvent<HTMLDivElement>) => {
         const target = event.target as HTMLElement;
-        if (target.closest("button, a, input, .beda-actions")) return;
+        if (target.closest("button, a, input, .beda-actions, .beda-invite-stack")) return;
         setShowHint(false);
         onSelect("");
       }}
@@ -679,6 +684,22 @@ export function BeDaLobby({
             nickname={selected.nickname}
             onClose={() => onSelect("")}
             onAction={onAction}
+            extraActions={
+              invites && live && !selected.sample && isSessionId(selected.id) ? (
+                <LobbyInviteButton
+                  state={invites.buttonFor(selected.id)}
+                  onInvite={() => invites.invite(selected.id, selected.nickname)}
+                />
+              ) : undefined
+            }
+          />
+        ) : null}
+        {invites ? (
+          <LobbyInviteStack
+            panel={invites}
+            locale={locale}
+            creatingRoom={creatingRoom}
+            onCreateRoom={onCreateRoom}
           />
         ) : null}
         <div className="beda-zoom" data-testid="beda-zoom">
@@ -702,7 +723,9 @@ export function BeDaLobby({
             </svg>
           </button>
         </div>
-        {showHint && !editing ? <div className="beda-drag-hint">{dragLabel}</div> : null}
+        {showHint && !editing && !invites?.incoming && !invites?.notice ? (
+          <div className="beda-drag-hint">{dragLabel}</div>
+        ) : null}
         <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
       </div>
     </div>
