@@ -12,8 +12,7 @@ import { defaultSnapshot, type MascotSnapshot } from "@/lib/mascot/model";
 import { mascotQueryKey } from "@/lib/mascot/query-key";
 import { useAuthStore, type AuthUser } from "@/lib/stores/auth-store";
 import { byTestId, installMiniDom, settle, type MiniNode } from "@/test/mini-dom";
-
-const originalFetch = globalThis.fetch;
+import messages from "../../messages/vi.json";
 
 const router = {
   push: () => {},
@@ -29,7 +28,7 @@ function app(client: QueryClient, children: ReactNode) {
     <AppRouterContext.Provider value={router}>
       <NextIntlClientProvider
         locale="vi"
-        messages={{ mascot: { homeAria: "Bé Da", diaryHello: "Chào bạn" } }}
+        messages={messages}
         timeZone="Asia/Ho_Chi_Minh"
       >
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -51,6 +50,7 @@ function signedIn(introSeen: boolean | null) {
   });
 
   const server = { introSeen };
+  // Never restored: a late request from a finished test must not reach the real API.
   globalThis.fetch = (async () => {
     const data = server.introSeen === null ? {} : { intro_seen: server.introSeen };
     return new Response(JSON.stringify({ success: true, data }), {
@@ -95,7 +95,6 @@ const invite = (host: MiniNode) => byTestId(host, "beda-intro-invite") != null;
 
 describe("floating Bé Da and the intro", { concurrency: false }, () => {
   afterEach(() => {
-    globalThis.fetch = originalFetch;
     useAuthStore.setState({ user: null, loading: false });
   });
 
