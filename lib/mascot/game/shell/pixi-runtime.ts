@@ -64,8 +64,8 @@ const ROOM_BOUNDS = { minX: 0.16, maxX: 0.84, minY: 0.58, maxY: 0.9 };
 const TAP_PX = 10;
 /** Screen pixels between the shoes and the top of the name. */
 const NAME_GAP_PX = 6;
-/** Where the hair starts in the rig's 220×250 art. */
-const HAIR_TOP_Y = 50;
+/** The top of the hair or a headband bow in the rig's 220×250 art. */
+const HAIR_TOP_Y = 36;
 
 type Figure = {
   key: string;

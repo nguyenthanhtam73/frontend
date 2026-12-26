@@ -708,7 +708,7 @@ export function BeDaLobby({
             <button type="submit">{tLobby("game.nicknameSave")}</button>
           </form>
         ) : null}
-        {follow.followed && follow.followed.id !== selectedId ? (
+        {follow.followed && !selected ? (
           <div className="beda-follow-chip" data-testid="beda-follow-chip">
             <span role="status">{tLobby("game.followingBot", { name: follow.followed.nickname })}</span>
             <button type="button" data-testid="beda-follow-chip-stop" onClick={follow.stop}>

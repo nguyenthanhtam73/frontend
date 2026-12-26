@@ -90,7 +90,7 @@ function spaAnchor(speaker: string, frame: HTMLElement) {
   const person = Array.from(frame.querySelectorAll<HTMLElement>(".beda-spa-person[data-friend-id]")).find(
     (el) => el.dataset.friendId === speaker,
   );
-  return anchorFromArt(person?.querySelector(".beda-spa-art"));
+  return anchorFromArt(person?.querySelector(".beda-spa-art .bd-figure"));
 }
 
 /** Phones move the secondary room controls behind «Thêm». */

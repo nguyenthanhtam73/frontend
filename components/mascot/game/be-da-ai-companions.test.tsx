@@ -255,8 +255,10 @@ async function openCard(host: MiniNode, id: string) {
 
 async function follow(host: MiniNode) {
   await openCard(host, MAY);
+  await until(() => /Đi dạo cùng/.test(textsOf(host, "beda-friend-follow")[0] ?? ""));
   click(host, "beda-friend-follow");
   await until(() => has(host, "beda-follow-chip"));
+  assert.ok(shell.getFollow?.(), "the stroll started");
 }
 
 const GESTURES = ["wave", "heart", "cheer", "poke", "outfit"];
@@ -306,6 +308,12 @@ describe("AI companions in the Shared Lobby", () => {
     assert.equal(shell.getFollow?.(), null);
 
     await follow(host);
+    await openCard(host, MOCHI);
+    await until(() => !has(host, "beda-follow-chip"));
+    assert.equal(has(host, "beda-follow-chip"), false, "the chip makes way for a tap card");
+    assert.ok(shell.getFollow?.(), "the stroll goes on");
+    click(host, "beda-friend-card-close");
+    await until(() => has(host, "beda-follow-chip"));
     shell.onManualWalk?.();
     await until(() => !has(host, "beda-follow-chip"));
     assert.equal(has(host, "beda-follow-chip"), false);

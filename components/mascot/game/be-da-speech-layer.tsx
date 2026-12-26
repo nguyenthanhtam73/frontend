@@ -114,10 +114,10 @@ export function BeDaSpeechLayer({
   );
 }
 
-/** A figure drawn in the DOM. Hair starts about a fifth down the 220×250 art. */
+/** A figure drawn in the DOM. A headband bow starts about a seventh down the 220×250 art. */
 export function anchorFromArt(art: Element | null | undefined): SpeakerAnchor | null {
   if (!art) return null;
   const box = art.getBoundingClientRect();
   if (box.width <= 0 || box.height <= 0) return null;
-  return { x: box.left + box.width / 2, headY: box.top + box.height * 0.2, feetY: box.bottom };
+  return { x: box.left + box.width / 2, headY: box.top + box.height * 0.14, feetY: box.bottom };
 }
