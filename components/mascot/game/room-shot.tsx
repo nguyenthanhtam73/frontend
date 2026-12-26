@@ -230,7 +230,13 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
         ];
 
   const player = resolveBeDaView({
-    snapshot: { ...defaultSnapshot(), isDefault: false, mood: "happy" },
+    snapshot: {
+      ...defaultSnapshot(),
+      isDefault: false,
+      mood: "happy",
+      glowProgress: dev.admin ? 0.9 : null,
+      nearLevelUp: dev.admin,
+    },
     missedDays: 0,
     sessionHappy: false,
     locale: "vi",
@@ -262,8 +268,6 @@ export function RoomShot({ dev = PHONG_DEV_DEFAULTS }: { dev?: PhongDevParams })
           progressDevPreview={progressPreview}
           onSaveRoutineEdit={async () => true}
           bubbleKind={speechBubble ? "wash" : "washed"}
-          progress={dev.admin ? 0.4 : null}
-          showPrettyLine={dev.admin}
           chestOpen={false}
           friendCount={4}
           selectedFriendId={spaFriendId}

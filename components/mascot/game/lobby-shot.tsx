@@ -125,8 +125,6 @@ export function LobbyShot() {
           soundOn
           quests={[]}
           bubbleKind="washed"
-          progress={null}
-          showPrettyLine={false}
           chestOpen={false}
           friendCount={4}
           selectedFriendId={friendId}

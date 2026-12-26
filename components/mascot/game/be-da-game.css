@@ -3319,8 +3319,24 @@ html.dark .beda-journal-submit {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 14px 8px;
+  padding: 0 14px 20px;
   -webkit-overflow-scrolling: touch;
+}
+
+.beda-cabinet-sheet .cab-insight {
+  scroll-margin-block: 6px 16px;
+}
+
+/* `.beda-sheet p` inflates every line, which pushes the verdict below short sheets. */
+.beda-cabinet-sheet .cab-insight p,
+.beda-cabinet-sheet .cab-insight li {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.beda-cabinet-sheet .cab-insight > section {
+  padding-block: 8px;
 }
 
 .beda-cabinet-sheet-foot {

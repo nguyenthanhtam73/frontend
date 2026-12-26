@@ -463,6 +463,8 @@ html.dark .beda-cabinet-overlay .cab-theme {
 .cab-insight {
   border: 1.5px solid var(--cab-line);
   border-radius: 14px;
+  /* An opened block on /cabinet stops clear of the two-row sticky site header. */
+  scroll-margin-block: 120px 24px;
 }
 
 .cab-insight > summary {

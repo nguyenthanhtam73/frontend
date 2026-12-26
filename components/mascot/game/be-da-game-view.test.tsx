@@ -46,8 +46,6 @@ function renderGame(
       { id: "wave", done: false },
     ],
     bubbleKind: "washed",
-    progress: 0.68,
-    showPrettyLine: true,
     chestOpen: false,
     friendCount: 18,
     selectedFriendId: "keo-deo",
@@ -530,8 +528,6 @@ describe("Bé Da game screen", () => {
         sessionHappy: false,
         locale: "vi",
       }),
-      showPrettyLine: false,
-      progress: 0.2,
     });
     assert.match(html, /data-stage="waiting_door_abandoned"/);
     assert.match(html, /\/mascot\/props\/door\.svg/);
