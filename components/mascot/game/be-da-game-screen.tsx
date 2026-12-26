@@ -486,6 +486,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       setBurst((n) => n + 1);
       playGameTing(soundRef.current);
     },
+    onEnterRoom: joinRoom,
   });
   const treeListen = useRef<(event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void>(() => undefined);
   const spaRoom = useSpaRoom({
@@ -580,6 +581,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       /* the route change still leaves the room */
     }
     router.push("/be-da");
+  }
+
+  function joinRoom(next: string) {
+    rememberSpaRoom(localStorage, next);
+    router.push(roomInvitePath(next));
   }
 
   async function createRoom(treeType?: string) {
@@ -821,10 +827,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       createProblem={createProblem}
       myRooms={myRooms}
       activeRoom={inSpa ? null : roomLock}
-      onJoinRoom={(next) => {
-        rememberSpaRoom(localStorage, next);
-        router.push(roomInvitePath(next));
-      }}
+      onJoinRoom={joinRoom}
+      lobbyInvites={inSpa ? null : presence.invites}
       onSpaRetry={() => spaRoom.retry()}
       onSpaQuit={() => {
         void spaRoom.leaveMembership().finally(() => leaveSpa("care"));

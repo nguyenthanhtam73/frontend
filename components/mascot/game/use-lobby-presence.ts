@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useLobbyInvites } from "@/components/mascot/game/use-lobby-invites";
 import { apiBaseUrl } from "@/lib/api";
 import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
@@ -73,8 +74,10 @@ export function useLobbyPresence(options: {
   genderReady?: boolean;
   user?: AuthUser | null;
   onRemoteEmote?: (toast: { name: string; kind: LobbyEmoteKind }) => void;
+  /** An accepted invite seated us in this room. Uses the normal room entry. */
+  onEnterRoom?: (code: string) => void;
 }) {
-  const { active, look, gender, genderReady = true, user, onRemoteEmote } = options;
+  const { active, look, gender, genderReady = true, user, onRemoteEmote, onEnterRoom } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
@@ -104,6 +107,12 @@ export function useLobbyPresence(options: {
   const connRef = useRef<LobbyConnection | null>(null);
   const remoteRef = useRef(onRemoteEmote);
   const sentLook = useRef("");
+  const hallKeyRef = useRef("");
+  const invites = useLobbyInvites({
+    send: (frame) => connRef.current?.send(frame),
+    onEnterRoom,
+  });
+  const { receive: receiveInvite, reset: resetInvites } = invites;
   lookRef.current = look;
   youRef.current = you;
   nickRef.current = nickname;
@@ -197,6 +206,9 @@ export function useLobbyPresence(options: {
         }
       }
       if (message.op === "hello") {
+        const hallKey = `${message.sessionId}:${message.lobby}`;
+        if (hallKeyRef.current && hallKeyRef.current !== hallKey) resetInvites();
+        hallKeyRef.current = hallKey;
         sessionRef.current = message.sessionId;
         lobbyRef.current = message.lobby;
         setNicknameError(false);
@@ -225,6 +237,7 @@ export function useLobbyPresence(options: {
         sessionRef.current = null;
         lobbyRef.current = 0;
       }
+      receiveInvite(message);
       setHall((prev) => applyLobbyMessage(prev, message));
       setHallUi((prev) => applyHallSwitchMessage(prev, message, Date.now()));
     };
@@ -248,7 +261,9 @@ export function useLobbyPresence(options: {
           if (!cancelled) handle(message);
         },
         onStatus: (status) => {
-          if (!cancelled) setLive(status === "live");
+          if (cancelled) return;
+          setLive(status === "live");
+          if (status !== "live") resetInvites();
         },
       });
       connRef.current = connection;
@@ -261,8 +276,10 @@ export function useLobbyPresence(options: {
       connRef.current = null;
       document.cookie = clearLobbyAccessCookie(plan);
       setLive(false);
+      hallKeyRef.current = "";
+      resetInvites();
     };
-  }, [active, genderReady]);
+  }, [active, genderReady, receiveInvite, resetInvites]);
 
   useEffect(() => {
     if (hallUi.cooldownUntil <= clock) return;
@@ -439,6 +456,7 @@ export function useLobbyPresence(options: {
     closeHallPicker,
     dismissHallNotice,
     refreshHallCounts,
+    invites: invites.panel,
   };
 }
 

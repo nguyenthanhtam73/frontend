@@ -12,6 +12,7 @@ import { BeDaSpaRoom, type SpaRoomState } from "@/components/mascot/game/be-da-s
 import { SeedBagLoader } from "@/components/mascot/game/be-da-seed-bag";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
+import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
 import { BeDaQuestChest, useCoinTicker } from "@/components/mascot/game/be-da-quest-chest";
 import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
@@ -208,6 +209,7 @@ export function BeDaGameView({
   creatingRoom = false,
   createProblem = null,
   activeRoom = null,
+  lobbyInvites = null,
   spaInviteOpen = false,
   together = null,
   tree = null,
@@ -347,6 +349,8 @@ export function BeDaGameView({
   creatingRoom?: boolean;
   createProblem?: SpaNotice;
   activeRoom?: RoomClock | null;
+  /** Room invites in the Shared Lobby. */
+  lobbyInvites?: LobbyInvitePanel | null;
   /** Opens the invite card on first paint. Used by tests and screenshots. */
   spaInviteOpen?: boolean;
   together?: RoomTogether | null;
@@ -599,6 +603,7 @@ export function BeDaGameView({
           creatingRoom={creatingRoom}
           createProblem={createProblem}
           activeRoom={activeRoom}
+          invites={lobbyInvites}
         />
       ) : (
         <Room

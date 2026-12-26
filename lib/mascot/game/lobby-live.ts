@@ -115,7 +115,19 @@ export type LobbyServerMessage =
       events: LobbyEvent[];
     }
   | { op: "lobby_full"; lobby: number; count: number; cap: number; label?: string }
-  | { op: "error"; code: string; retry_after_ms?: number }
+  | {
+      op: "error";
+      code: string;
+      retry_after_ms?: number;
+      /** Set on a refused room invite. */
+      target?: string;
+      /** Set on a refused invite answer. */
+      inviteId?: string;
+    }
+  | { op: "invite_sent"; inviteId: string; target: string; expiresInMs: number }
+  | { op: "invite_received"; inviteId: string; from: string; person: WirePerson; expiresInMs: number }
+  | { op: "invite_joined"; inviteId: string; roomCode: string }
+  | { op: "invite_accepted" | "invite_declined"; inviteId: string; from: string; person: WirePerson }
   | { op: "bye" }
   | { op: "replaced" }
   | { op: "ignore" };
@@ -152,6 +164,8 @@ export type LobbyClientFrame =
   | { op: "switch"; lobby: number }
   | { op: "switch"; mode: "least_full" }
   | { op: "hide"; hide: string[] }
+  | { op: "invite"; target: string }
+  | { op: "invite-reply"; invite_id: string; decision: "accept" | "decline" }
   | { op: "leave" };
 
 export type LobbyCookiePlan =
@@ -352,6 +366,13 @@ export function encodeLobbyFrame(frame: LobbyClientFrame): string {
     case "hide":
       base.hide = frame.hide.filter(isSessionId).slice(0, 64);
       break;
+    case "invite":
+      base.target = frame.target;
+      break;
+    case "invite-reply":
+      base.invite_id = frame.invite_id;
+      base.decision = frame.decision;
+      break;
     case "leave":
       break;
     default:
@@ -362,6 +383,10 @@ export function encodeLobbyFrame(frame: LobbyClientFrame): string {
 
 function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 function readPerson(value: unknown): WirePerson | null {
@@ -472,11 +497,44 @@ export function parseLobbyMessage(raw: string): LobbyServerMessage {
     }
     case "error": {
       const retry = num(row.retry_after_ms);
+      const target = text(row.target);
+      const inviteId = text(row.invite_id);
       return {
         op: "error",
         code: typeof row.code === "string" ? row.code : "bad_message",
         ...(retry != null && retry > 0 ? { retry_after_ms: retry } : {}),
+        ...(target ? { target } : {}),
+        ...(inviteId ? { inviteId } : {}),
       };
+    }
+    case "invite_sent": {
+      const inviteId = text(row.invite_id);
+      const target = text(row.target);
+      const expiresInMs = num(row.expires_in_ms);
+      if (!inviteId || !target || expiresInMs == null || expiresInMs <= 0) return { op: "ignore" };
+      return { op: "invite_sent", inviteId, target, expiresInMs };
+    }
+    case "invite_received": {
+      const inviteId = text(row.invite_id);
+      const from = text(row.from);
+      const person = readPerson(row.person);
+      const expiresInMs = num(row.expires_in_ms);
+      if (!inviteId || !from || !person || expiresInMs == null || expiresInMs <= 0) return { op: "ignore" };
+      return { op: "invite_received", inviteId, from, person, expiresInMs };
+    }
+    case "invite_joined": {
+      const inviteId = text(row.invite_id);
+      const roomCode = text(row.room_code);
+      if (!inviteId || !roomCode) return { op: "ignore" };
+      return { op: "invite_joined", inviteId, roomCode };
+    }
+    case "invite_accepted":
+    case "invite_declined": {
+      const inviteId = text(row.invite_id);
+      const from = text(row.from);
+      const person = readPerson(row.person);
+      if (!inviteId || !from || !person) return { op: "ignore" };
+      return { op: row.op, inviteId, from, person };
     }
     case "bye":
       return { op: "bye" };

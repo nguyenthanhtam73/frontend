@@ -4941,6 +4941,340 @@ html.dark .beda-hide-cancel {
   }
 }
 
+/* Tap menu: invite into the shared tree room. */
+.beda-friend-card .beda-action-row.is-invite {
+  width: 100%;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-invite .beda-action.is-invite {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(#3f9a68, #2b7a4f);
+  box-shadow: 0 4px 0 #1b5436;
+  font-size: 14px;
+  white-space: normal;
+}
+
+.beda-friend-card.beda-actions .beda-action.is-invite .beda-ico {
+  width: 20px;
+  height: 20px;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-invite .beda-action.is-invite:disabled {
+  border-color: transparent;
+  background: #e3efe6;
+  box-shadow: none;
+  color: #2b6144;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Invite card and invite notices. Under the HUD, clear of the joystick, the tap menu, and the nav. */
+.beda-lobby-chrome > .beda-invite-stack {
+  position: absolute;
+  z-index: 95;
+  top: calc(112px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  width: min(360px, calc(100% - 24px));
+  flex-direction: column;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.beda-invite-stack > * {
+  pointer-events: auto;
+}
+
+/* Phones: leave the zoom column on the right free. */
+@media (max-width: 599px) {
+  .beda-lobby-chrome > .beda-invite-stack {
+    left: 12px;
+    width: calc(100% - 76px);
+    transform: none;
+  }
+}
+
+.beda-invite-pop {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid #bfe3cc;
+  border-radius: 20px;
+  background: #fffdf8;
+  padding: 12px 12px 16px;
+  color: #2f3b33;
+  box-shadow: 0 5px 0 #a9cfb8, 0 14px 28px rgba(20, 40, 30, 0.22);
+  animation:
+    beda-invite-in 220ms ease-out,
+    beda-invite-out 360ms ease-in var(--beda-invite-fade, 3600s) forwards;
+}
+
+.beda-invite-pop.is-replying {
+  animation: none;
+}
+
+@keyframes beda-invite-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes beda-invite-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.beda-invite-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.beda-invite-avatar {
+  display: flex;
+  overflow: hidden;
+  width: 60px;
+  height: 68px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(#dff3ff 65%, #cdeccb 65%);
+}
+
+.beda-invite-avatar > .bd-figure {
+  width: 82px;
+  flex: none;
+}
+
+.beda-invite-copy {
+  min-width: 0;
+}
+
+.beda-invite-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.beda-invite-title strong {
+  font-weight: 900;
+}
+
+.beda-invite-sub {
+  margin: 2px 0 0;
+  color: #5d6f63;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.beda-invite-actions {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+}
+
+.beda-invite-actions button,
+.beda-invite-note-action {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-invite-decline {
+  background: #eef2ec;
+  box-shadow: 0 4px 0 #cbd6cb;
+  color: #46574b;
+}
+
+.beda-invite-accept,
+.beda-invite-note-action {
+  background: #2b7a4f;
+  box-shadow: 0 4px 0 #1b5436;
+  color: #fff;
+}
+
+.beda-invite-actions button:disabled,
+.beda-invite-note-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.beda-invite-timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(43, 122, 79, 0.14);
+}
+
+.beda-invite-timer i {
+  display: block;
+  height: 100%;
+  background: #4fae6a;
+  transform-origin: left center;
+  animation: beda-invite-drain linear forwards;
+}
+
+@keyframes beda-invite-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.beda-invite-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-radius: 18px;
+  background: #fff;
+  padding: 8px 8px 8px 14px;
+  color: #2f3b33;
+  box-shadow: 0 4px 0 #cfdcd3, 0 12px 24px rgba(0, 0, 0, 0.16);
+  animation: beda-invite-in 220ms ease-out;
+}
+
+.beda-invite-note p {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.beda-invite-note-x {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b7b70;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.beda-invite-note-action {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+/* A gesture toast drops below the invite card instead of covering its buttons. */
+.beda-game:has(.beda-invite-pop) .beda-toast {
+  top: calc(296px + env(safe-area-inset-top));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-invite-pop,
+  .beda-invite-note {
+    animation: none;
+  }
+}
+
+html.dark .beda-invite-pop {
+  border-color: #3c5a48;
+  background: #222b26;
+  box-shadow: 0 5px 0 #131a16, 0 14px 28px rgba(0, 0, 0, 0.4);
+  color: #eef5ef;
+}
+
+html.dark .beda-invite-avatar {
+  background: linear-gradient(#3b4a63 65%, #3f5a47 65%);
+}
+
+html.dark .beda-invite-sub {
+  color: #b4c6b9;
+}
+
+html.dark .beda-invite-decline {
+  background: #38443d;
+  box-shadow: 0 4px 0 #171e1a;
+  color: #e3ede5;
+}
+
+html.dark .beda-invite-note {
+  background: #222b26;
+  box-shadow: 0 4px 0 #131a16, 0 12px 24px rgba(0, 0, 0, 0.4);
+  color: #eef5ef;
+}
+
+html.dark .beda-invite-note-x {
+  color: #b4c6b9;
+}
+
+html.dark .beda-friend-card.beda-actions .beda-action-row.is-invite .beda-action.is-invite:disabled {
+  background: #2e4237;
+  color: #cfe8d7;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .beda-invite-pop {
+    border-color: #3c5a48;
+    background: #222b26;
+    box-shadow: 0 5px 0 #131a16, 0 14px 28px rgba(0, 0, 0, 0.4);
+    color: #eef5ef;
+  }
+
+  html:not(.light) .beda-invite-avatar {
+    background: linear-gradient(#3b4a63 65%, #3f5a47 65%);
+  }
+
+  html:not(.light) .beda-invite-sub {
+    color: #b4c6b9;
+  }
+
+  html:not(.light) .beda-invite-decline {
+    background: #38443d;
+    box-shadow: 0 4px 0 #171e1a;
+    color: #e3ede5;
+  }
+
+  html:not(.light) .beda-invite-note {
+    background: #222b26;
+    box-shadow: 0 4px 0 #131a16, 0 12px 24px rgba(0, 0, 0, 0.4);
+    color: #eef5ef;
+  }
+
+  html:not(.light) .beda-invite-note-x {
+    color: #b4c6b9;
+  }
+
+  html:not(.light) .beda-friend-card.beda-actions .beda-action-row.is-invite .beda-action.is-invite:disabled {
+    background: #2e4237;
+    color: #cfe8d7;
+  }
+}
+
 .beda-actions {
   position: absolute;
   z-index: 2;
