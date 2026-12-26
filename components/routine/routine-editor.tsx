@@ -509,7 +509,6 @@ export function RoutineEditor() {
           todayISO={todayISO}
           miniLabels={{
             streak: (n) => t("historyStreak", { n }),
-            streakUnit: t("historyStreakUnit"),
             today: t("historyToday"),
             yesterday: t("historyYesterday"),
             openHistory: t("miniStreakOpenHistory"),

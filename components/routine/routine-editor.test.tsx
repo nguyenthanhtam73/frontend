@@ -64,6 +64,14 @@ describe("RoutineEditor saving safety", { concurrency: false }, () => {
     assert.equal(api.posts.length, 0);
   });
 
+  it("names the streak unit once above the editor", async () => {
+    const api = fakeRoutineApi();
+    api.history.streak_days = 3;
+    const host = await mount();
+    await until(() => textOf(host).includes("Chuỗi 3 ngày"), "streak heading");
+    assert.equal(/ngày\s*ngày/.test(textOf(host)), false);
+  });
+
   it("puts a failed tick back and shows the error on that session", async () => {
     mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-26T08:00:00+07:00") });
     const api = fakeRoutineApi();
