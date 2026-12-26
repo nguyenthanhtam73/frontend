@@ -1,6 +1,13 @@
 import { snapOutsideFountain } from "@/lib/mascot/game/walk";
-import type { GameLook, GamePose } from "@/lib/mascot/game/look";
-import { isGameClip, isGameHair, isGameOutfit } from "@/lib/mascot/game/look";
+import { readCompanion, readSpeech, type CompanionFields } from "@/lib/mascot/game/companion";
+import {
+  GAME_HEADBAND,
+  isGameClip,
+  isGameHair,
+  isGameOutfit,
+  type GameLook,
+  type GamePose,
+} from "@/lib/mascot/game/look";
 import { isTreeWearClip } from "@/lib/mascot/game/room-tree";
 import {
   clampLobbyPoint,
@@ -55,7 +62,7 @@ const SESSION_ID = /^[abcdefghjkmnpqrstuvwxyz23456789]{12}$/;
 
 export type LobbyFacing = "left" | "right";
 
-export type WirePerson = {
+export type WirePerson = CompanionFields & {
   id: string;
   nickname: string;
   outfit: string;
@@ -91,10 +98,23 @@ export type LobbyCount = {
 };
 
 export type LobbyEvent = {
-  op: "join" | "leave" | "wave" | "heart" | "compliment";
+  op: "join" | "leave" | "wave" | "heart" | "compliment" | "cheer" | "poke";
   id?: string;
   from?: string;
   target?: string;
+  /** An AI companion's speech bubble. */
+  message?: string;
+};
+
+/** Sent only to the person whose first companion gesture of the Vietnam day paid xu. */
+export type LobbyGift = {
+  coins: number;
+  balance: number | null;
+  from: string;
+  name: string;
+  persona: string;
+  vnDate: string;
+  message: string;
 };
 
 export type LobbyServerMessage =
@@ -128,6 +148,7 @@ export type LobbyServerMessage =
   | { op: "invite_received"; inviteId: string; from: string; person: WirePerson; expiresInMs: number }
   | { op: "invite_joined"; inviteId: string; roomCode: string }
   | { op: "invite_accepted" | "invite_declined"; inviteId: string; from: string; person: WirePerson }
+  | ({ op: "ai_gift" } & LobbyGift)
   | { op: "bye" }
   | { op: "replaced" }
   | { op: "ignore" };
@@ -161,6 +182,8 @@ export type LobbyClientFrame =
   | { op: "wave"; target?: string }
   | { op: "heart"; target?: string }
   | { op: "compliment"; target: string }
+  /** The lobby takes these two only when aimed at an AI companion. */
+  | { op: "cheer" | "poke"; target: string }
   | { op: "switch"; lobby: number }
   | { op: "switch"; mode: "least_full" }
   | { op: "hide"; hide: string[] }
@@ -357,6 +380,8 @@ export function encodeLobbyFrame(frame: LobbyClientFrame): string {
       if (frame.target && isSessionId(frame.target)) base.target = frame.target;
       break;
     case "compliment":
+    case "cheer":
+    case "poke":
       base.target = frame.target;
       break;
     case "switch":
@@ -411,6 +436,7 @@ function readPerson(value: unknown): WirePerson | null {
     y: feet.y,
     facing,
     action: typeof row.action === "string" ? row.action : "idle",
+    ...readCompanion(row),
   };
 }
 
@@ -444,12 +470,24 @@ function readEvents(value: unknown): LobbyEvent[] {
     if (!item || typeof item !== "object") continue;
     const row = item as Record<string, unknown>;
     const op = row.op;
-    if (op !== "join" && op !== "leave" && op !== "wave" && op !== "heart" && op !== "compliment") continue;
+    if (
+      op !== "join" &&
+      op !== "leave" &&
+      op !== "wave" &&
+      op !== "heart" &&
+      op !== "compliment" &&
+      op !== "cheer" &&
+      op !== "poke"
+    ) {
+      continue;
+    }
+    const message = readSpeech(row.message);
     out.push({
       op,
       id: typeof row.id === "string" ? row.id : undefined,
       from: typeof row.from === "string" ? row.from : undefined,
       target: typeof row.target === "string" ? row.target : undefined,
+      ...(message ? { message } : {}),
     });
   }
   return out;
@@ -536,6 +574,21 @@ export function parseLobbyMessage(raw: string): LobbyServerMessage {
       if (!inviteId || !from || !person) return { op: "ignore" };
       return { op: row.op, inviteId, from, person };
     }
+    case "ai_gift": {
+      const coins = num(row.coins);
+      if (coins == null || coins <= 0) return { op: "ignore" };
+      const balance = num(row.balance);
+      return {
+        op: "ai_gift",
+        coins,
+        balance: balance != null && balance >= 0 ? balance : null,
+        from: text(row.from),
+        name: text(row.name),
+        persona: text(row.persona),
+        vnDate: text(row.vn_date),
+        message: readSpeech(row.message),
+      };
+    }
     case "bye":
       return { op: "bye" };
     case "replaced":
@@ -603,7 +656,7 @@ export function hallOccupancy(
   const row = state.counts.find((item) => item.lobby === state.lobby);
   return {
     lobby: state.lobby > 0 ? state.lobby : 1,
-    count: row?.count ?? state.people.length,
+    count: row?.count ?? state.people.filter((person) => !person.isBot).length,
     cap: row?.cap ?? state.cap ?? LOBBY_CAP,
   };
 }
@@ -612,7 +665,10 @@ export function lobbyLook(outfit: string, hair: string, accessory: string): Game
   return {
     outfit: isGameOutfit(outfit) ? outfit : "outfit_pajamas",
     hair: isGameHair(hair) ? hair : "hair_sleep_buns",
-    clip: accessory && (isGameClip(accessory) || isTreeWearClip(accessory)) ? accessory : null,
+    clip:
+      accessory && (isGameClip(accessory) || isTreeWearClip(accessory) || accessory === GAME_HEADBAND)
+        ? accessory
+        : null,
   };
 }
 
@@ -635,11 +691,14 @@ export type LobbyActor = {
   sample: boolean;
   /** Male visitors use the drawn boy hair and pajamas. */
   gender?: "male";
+  /** AI companion. Never a real person. */
+  isBot?: true;
+  persona?: string;
 };
 
 /**
- * Real people first. Sample visitors fill what is left so the scene stays
- * at or under 28 heads, including you. Hidden people are not drawn.
+ * The live hall shows only what the server sends, AI residents included.
+ * Sample visitors are the offline / demo fallback. Hidden people are not drawn.
  */
 export function lobbyActors(input: {
   live: boolean;
@@ -648,8 +707,8 @@ export function lobbyActors(input: {
   hidden: ReadonlySet<string>;
   poses: Readonly<Record<string, GamePose | null | undefined>>;
 }): LobbyActor[] {
-  const real: LobbyActor[] = [];
   if (input.live) {
+    const real: LobbyActor[] = [];
     // Seats include you, so a neighbour is not given your spot. You are drawn from local feet.
     const seats = spreadLobbyArrivals(input.people);
     for (const person of input.people) {
@@ -667,16 +726,15 @@ export function lobbyActors(input: {
         look: lobbyLook(person.outfit, person.hair, person.accessory),
         sample: false,
         ...(person.gender === "male" ? { gender: "male" as const } : {}),
+        ...(person.isBot ? { isBot: true as const, persona: person.persona } : {}),
       });
     }
+    return real;
   }
-  const room = Math.max(0, Math.min(LOBBY_SAMPLE_CAP, LOBBY_CAP - 1 - real.length));
-  const samples: LobbyActor[] = [];
-  for (const friend of lobbyShownSamples(input.hidden)) {
-    if (samples.length >= room) break;
-    samples.push(sampleActor(friend, input.poses[friend.id] ?? null));
-  }
-  return [...samples, ...real];
+  const room = Math.max(0, Math.min(LOBBY_SAMPLE_CAP, LOBBY_CAP - 1));
+  return lobbyShownSamples(input.hidden)
+    .slice(0, room)
+    .map((friend) => sampleActor(friend, input.poses[friend.id] ?? null));
 }
 
 function sampleActor(friend: SampleLobbyFriend, pose: GamePose | null): LobbyActor {

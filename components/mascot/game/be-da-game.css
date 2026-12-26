@@ -11308,3 +11308,600 @@ html.dark .beda-skin-error {
     animation: none !important;
   }
 }
+
+/* AI companions: badge, tap menu, follow chip, speech bubbles, gift, room buddy. */
+.beda-ai-badge {
+  display: inline-flex;
+  flex: none;
+  height: 15px;
+  align-items: center;
+  border: 1px solid #cbb8f8;
+  border-radius: 999px;
+  background: #efe9ff;
+  padding: 0 4px;
+  color: #5636a8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-shadow: none;
+}
+
+.beda-friend-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.beda-friend-card-head .beda-friend-card-title .beda-card-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.beda-friend-card-title .beda-card-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.beda-friend-card-sub {
+  margin: 0;
+  color: #8a6670;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.beda-friend-card .beda-action-row.is-bot {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-bot .beda-action {
+  box-sizing: border-box;
+  grid-column: span 2;
+  width: 100%;
+  max-width: none;
+  min-height: 54px;
+  justify-content: center;
+  padding: 3px 2px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-bot .beda-action:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.beda-friend-card .beda-action-row.is-bot .beda-ico {
+  width: 26px;
+  height: 26px;
+}
+
+.beda-friend-card .beda-action-row.is-follow {
+  width: 100%;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-follow .beda-action.is-follow {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: linear-gradient(#3f9a68, #2b7a4f);
+  box-shadow: 0 4px 0 #1b5436;
+  font-size: 14px;
+}
+
+.beda-friend-card.beda-actions .beda-action.is-follow[aria-pressed="true"] {
+  background: linear-gradient(#8a7b80, #6d5e63);
+  box-shadow: 0 4px 0 #4b3f43;
+}
+
+.beda-friend-card .beda-action.is-follow .beda-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.beda-lobby-chrome > .beda-follow-chip {
+  position: absolute;
+  right: 10px;
+  bottom: calc(var(--beda-nav-reserve) + 16px);
+  display: flex;
+  max-width: calc(100% - 124px);
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fffaf6;
+  padding: 4px 4px 4px 12px;
+  color: #3c2a30;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(40, 24, 20, 0.18);
+}
+
+@media (min-width: 600px) {
+  .beda-lobby-chrome > .beda-follow-chip {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+.beda-follow-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beda-follow-chip > button {
+  min-height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #ffe4ea;
+  padding: 0 12px;
+  color: #8a3048;
+  font: inherit;
+  cursor: pointer;
+}
+
+.beda-speech-layer,
+.beda-lobby-chrome > .beda-speech-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.beda-spa > .beda-speech-layer {
+  z-index: 13;
+}
+
+.beda-speech {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(216px, 68vw);
+  visibility: hidden;
+  border: 2px solid #ffc4d6;
+  border-radius: 16px;
+  background: #fffdfb;
+  padding: 7px 11px;
+  color: #4a2c33;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 6px 14px rgba(70, 34, 44, 0.18);
+  animation:
+    beda-speech-in 180ms ease-out,
+    beda-speech-out 400ms ease-in 3600ms forwards;
+}
+
+.beda-speech::after {
+  position: absolute;
+  bottom: -7px;
+  left: var(--tail, 50%);
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #ffc4d6;
+  border-bottom: 2px solid #ffc4d6;
+  background: #fffdfb;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.beda-speech[data-below="1"]::after {
+  top: -7px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+@keyframes beda-speech-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes beda-speech-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-speech {
+    animation: none;
+  }
+}
+
+.beda-toast.is-gift {
+  width: max-content;
+  max-width: min(400px, calc(100% - 24px));
+  border: 2px solid #ffd978;
+  background: #fff8e4;
+  padding: 6px 8px 6px 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.beda-toast.is-gift > span {
+  min-width: 0;
+}
+
+/* Wide screens have room beside the hall pill, so the gift stays off the scene. */
+@media (min-width: 600px) {
+  .beda-game:not(:has(.beda-invite-pop)) .beda-toast.is-gift {
+    top: calc(68px + env(safe-area-inset-top));
+  }
+}
+
+.beda-toast-xu {
+  flex: none;
+  border-radius: 999px;
+  background: linear-gradient(#ffd45a, #f2a626);
+  padding: 4px 9px;
+  color: #5a3600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.beda-spa > .beda-spa-buddy {
+  position: absolute;
+  z-index: 12;
+  top: calc(72px + env(safe-area-inset-top));
+  left: 10px;
+  display: flex;
+  max-width: calc(100% - 20px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.beda-spa > .beda-spa-status ~ .beda-spa-buddy,
+.beda-spa:has(> .beda-spa-status) > .beda-spa-buddy {
+  top: calc(120px + env(safe-area-inset-top));
+}
+
+@media (min-width: 600px) {
+  .beda-spa > .beda-spa-buddy {
+    top: calc(96px + env(safe-area-inset-top));
+  }
+}
+
+.beda-buddy-invite,
+.beda-buddy-chip {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff6ee;
+  color: #3a2a24;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(40, 24, 16, 0.24);
+}
+
+.beda-buddy-invite {
+  padding: 0 16px 0 14px;
+  cursor: pointer;
+}
+
+.beda-buddy-chip {
+  padding: 0 4px 0 14px;
+}
+
+.beda-buddy-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.beda-buddy-chip button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffe4ea;
+  padding: 0 12px;
+  color: #8a3048;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.beda-buddy-chip button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.beda-buddy-error {
+  margin: 0;
+  max-width: 260px;
+  border-radius: 14px;
+  background: #fff1f2;
+  padding: 7px 12px;
+  color: #9f1239;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(80, 20, 30, 0.16);
+}
+
+.beda-buddy-picker {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 10px calc(var(--beda-nav-reserve) + 10px);
+}
+
+@media (min-width: 600px) {
+  .beda-buddy-picker {
+    align-items: center;
+  }
+}
+
+.beda-buddy-shade {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(30, 16, 22, 0.42);
+}
+
+.beda-buddy-picker section {
+  position: relative;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: 24px;
+  background: #fffaf6;
+  padding: 12px 14px 16px;
+  color: #3c2a30;
+  box-shadow: 0 16px 40px rgba(30, 16, 22, 0.3);
+}
+
+.beda-buddy-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.beda-buddy-picker h2 {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.beda-buddy-picker header button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: #ffe4ea;
+  color: #8a3048;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.beda-buddy-note {
+  margin: 2px 0 12px;
+  color: #7a5a62;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.beda-buddy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.beda-buddy-grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 2px solid #f6d9e0;
+  border-radius: 18px;
+  background: #fff;
+  padding: 6px 2px 8px;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.beda-buddy-grid button:hover,
+.beda-buddy-grid button:focus-visible {
+  border-color: #9a78e8;
+  background: #f6f2ff;
+}
+
+.beda-buddy-grid button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.beda-buddy-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 76px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffeef2;
+}
+
+.beda-buddy-face > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 128%;
+  translate: -50% -41.6%;
+}
+
+.beda-buddy-picker .beda-buddy-error {
+  max-width: none;
+  margin-top: 10px;
+  box-shadow: none;
+}
+
+.beda-board-buddy {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  border: 1px dashed #cbb8f8;
+  border-radius: 14px;
+  background: #f8f5ff;
+  padding: 4px 10px 4px 38px;
+}
+
+.beda-board-buddy .beda-board-name {
+  flex: none;
+}
+
+.beda-board-buddy-note {
+  margin-left: auto;
+  color: #5636a8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+html.dark .beda-ai-badge {
+  border-color: #8c75d6;
+  background: #3f3263;
+  color: #e6dcff;
+}
+
+html.dark .beda-friend-card-sub {
+  color: #c4a8b0;
+}
+
+html.dark .beda-lobby-chrome > .beda-follow-chip,
+html.dark .beda-buddy-invite,
+html.dark .beda-buddy-chip,
+html.dark .beda-buddy-picker section {
+  background: #2a2228;
+  color: #f5ebe8;
+}
+
+html.dark .beda-follow-chip > button,
+html.dark .beda-buddy-chip button,
+html.dark .beda-buddy-picker header button {
+  background: #4a3340;
+  color: #f5d4dc;
+}
+
+html.dark .beda-buddy-note {
+  color: #c4a8b0;
+}
+
+html.dark .beda-buddy-grid button {
+  border-color: #4a3a42;
+  background: #352b31;
+}
+
+html.dark .beda-speech {
+  border-color: #9a6075;
+  background: #2f252b;
+  color: #fbeef1;
+}
+
+html.dark .beda-speech::after {
+  border-color: #9a6075;
+  background: #2f252b;
+}
+
+html.dark .beda-board-buddy {
+  border-color: #6d58a8;
+  background: #2f2842;
+}
+
+html.dark .beda-board-buddy-note {
+  color: #d3c4ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .beda-ai-badge {
+    border-color: #8c75d6;
+    background: #3f3263;
+    color: #e6dcff;
+  }
+
+  html:not(.light) .beda-friend-card-sub {
+    color: #c4a8b0;
+  }
+
+  html:not(.light) .beda-lobby-chrome > .beda-follow-chip,
+  html:not(.light) .beda-buddy-invite,
+  html:not(.light) .beda-buddy-chip,
+  html:not(.light) .beda-buddy-picker section {
+    background: #2a2228;
+    color: #f5ebe8;
+  }
+
+  html:not(.light) .beda-follow-chip > button,
+  html:not(.light) .beda-buddy-chip button,
+  html:not(.light) .beda-buddy-picker header button {
+    background: #4a3340;
+    color: #f5d4dc;
+  }
+
+  html:not(.light) .beda-buddy-note {
+    color: #c4a8b0;
+  }
+
+  html:not(.light) .beda-buddy-grid button {
+    border-color: #4a3a42;
+    background: #352b31;
+  }
+
+  html:not(.light) .beda-speech {
+    border-color: #9a6075;
+    background: #2f252b;
+    color: #fbeef1;
+  }
+
+  html:not(.light) .beda-speech::after {
+    border-color: #9a6075;
+    background: #2f252b;
+  }
+
+  html:not(.light) .beda-board-buddy {
+    border-color: #6d58a8;
+    background: #2f2842;
+  }
+
+  html:not(.light) .beda-board-buddy-note {
+    color: #d3c4ff;
+  }
+}

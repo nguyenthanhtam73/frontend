@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { BedaRoutineManualEditBody } from "@/components/mascot/game/be-da-routine-sheet";
 import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import { BeDaGameView, type GameTab, type GameToast } from "@/components/mascot/game/be-da-game-view";
+import { syncGiftBalance } from "@/lib/mascot/game/companion-gift";
 import { XuShopScreen } from "@/components/mascot/game/be-da-xu-shop";
 import { useRouter } from "@/i18n/navigation";
 import { apiGet, apiPost } from "@/lib/api-client";
@@ -471,7 +472,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
 
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 2800);
+    const id = window.setTimeout(() => setToast(null), toast.kind === "gift" ? 4200 : 2800);
     return () => window.clearTimeout(id);
   }, [toast]);
 
@@ -485,6 +486,12 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       setToast(event);
       setBurst((n) => n + 1);
       playGameTing(soundRef.current);
+    },
+    onBotReply: () => playGameTing(soundRef.current),
+    onGift: (gift) => {
+      syncGiftBalance(queryClient, gift.balance);
+      setToast({ kind: "gift", name: gift.name, message: gift.message, coins: gift.coins });
+      setBurst((n) => n + 1);
     },
     onEnterRoom: joinRoom,
   });
@@ -511,6 +518,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       setBurst((n) => n + 1);
       playGameTing(soundRef.current);
     },
+    onBotReply: () => playGameTing(soundRef.current),
   });
   const together = useRoomShared(code, code != null && spaRoom.entry === "room", user?.id ?? null);
   const tree = useRoomTree(
@@ -628,14 +636,15 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       const guest = spaRoom.guests.find((item) => item.id === selectedFriendId);
       if (!guest) return;
       feedback();
-      setToast({ name: guest.nickname, kind });
+      // A companion answers in its own speech bubble.
+      if (!guest.isBot) setToast({ name: guest.nickname, kind });
       spaRoom.emote(guest, kind);
       return;
     }
     const friend = presence.actors.find((item) => item.id === selectedFriendId);
-    if (!friend || kind === "cheer" || kind === "poke") return;
+    if (!friend || (!friend.isBot && (kind === "cheer" || kind === "poke"))) return;
     feedback();
-    setToast({ name: friend.nickname, kind });
+    if (!friend.isBot) setToast({ name: friend.nickname, kind });
     presence.emote(friend, kind);
     if (kind !== "wave") return;
     if (waved) return;
@@ -816,6 +825,10 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
               daysLeft: code && spaRoom.endsAt ? remainingRoomDays(new Date(spaRoom.endsAt), new Date()) : null,
               lock: code ? spaRoom.conflict : null,
               entry: code ? spaRoom.entry : "room",
+              aiBuddy: code ? spaRoom.aiBuddy : undefined,
+              bubbles: spaRoom.bubbles,
+              onAddBuddy: spaRoom.addBuddy,
+              onRemoveBuddy: spaRoom.removeBuddy,
             }
           : null
       }
@@ -829,6 +842,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       activeRoom={inSpa ? null : roomLock}
       onJoinRoom={joinRoom}
       lobbyInvites={inSpa ? null : presence.invites}
+      lobbyBubbles={inSpa ? undefined : presence.bubbles}
       onSpaRetry={() => spaRoom.retry()}
       onSpaQuit={() => {
         void spaRoom.leaveMembership().finally(() => leaveSpa("care"));

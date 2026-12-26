@@ -11,6 +11,8 @@ export const GAME_ICONS = {
   wave: mascotAssetUrl("/mascot/icons/wave.svg"),
   heart: mascotAssetUrl("/mascot/icons/heart.svg"),
   outfit: mascotAssetUrl("/mascot/icons/khen_do.svg"),
+  cheer: mascotAssetUrl("/mascot/icons/cheer.svg"),
+  poke: mascotAssetUrl("/mascot/icons/poke.svg"),
   check: mascotAssetUrl("/mascot/icons/quest_check.svg"),
   door: mascotAssetUrl("/mascot/icons/door.svg"),
   pin: mascotAssetUrl("/mascot/icons/minimap_pin.svg"),

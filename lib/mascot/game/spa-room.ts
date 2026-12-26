@@ -12,6 +12,7 @@ import {
   type RegistrationNameSource,
   type WirePerson,
 } from "@/lib/mascot/game/lobby-live";
+import { readCompanion, readSpeech } from "@/lib/mascot/game/companion";
 import { SPA_BOUNDS, SPA_PHONE_BOUNDS, clamp, clampCamera, clampPoint, type Bounds, type Camera } from "@/lib/mascot/game/walk";
 
 /**
@@ -166,6 +167,9 @@ export type SpaGuest = {
   careStreak?: number;
   /** Known bubble colour from the room payload. Missing keeps the default bubble. */
   bubble?: string;
+  /** The room's AI companion. Not a member. */
+  isBot?: true;
+  persona?: string;
 };
 
 export type SpaBoardRow = { nickname: string; careStreak: number };
@@ -561,7 +565,7 @@ export type RoomEvent = {
   id?: string;
   from?: string;
   target?: string;
-  /** Server sentence on a nudge. Gestures never carry text. The web does not show it. */
+  /** Server sentence on a nudge (not shown), or an AI companion's speech bubble. */
   message?: string;
   /** Optional nudge variant. The server does not send one today. */
   variant?: unknown;
@@ -1096,6 +1100,7 @@ export function seatGuests(
       sample: false,
       careStreak: person.careStreak,
       ...(bubbleColour(person.bubble) ? { bubble: person.bubble } : {}),
+      ...(person.isBot ? { isBot: true as const, persona: person.persona } : {}),
     });
   }
   return guests;
@@ -1263,6 +1268,7 @@ function readPerson(value: unknown): WirePerson | null {
     action: typeof row.action === "string" ? row.action : "idle",
     placed,
     ...(typeof row.bubble === "string" && bubbleColour(row.bubble) ? { bubble: row.bubble } : {}),
+    ...readCompanion(row),
   };
   const careStreak = readCareStreak(row.care_streak);
   if (careStreak != null) person.careStreak = careStreak;
@@ -1321,8 +1327,13 @@ function readEvents(value: unknown): RoomEvent[] {
     ) {
       continue;
     }
+    // A nudge carries a server sentence; a companion's gesture carries its speech bubble.
     const message =
-      op === "nudge" && typeof row.message === "string" ? row.message.trim().slice(0, 240) : "";
+      op === "nudge"
+        ? typeof row.message === "string"
+          ? row.message.trim().slice(0, 240)
+          : ""
+        : readSpeech(row.message);
     out.push({
       op,
       id: typeof row.id === "string" ? row.id : undefined,
@@ -1363,7 +1374,7 @@ export function parseRoomMessage(raw: string): RoomServerMessage {
       return {
         op: "room",
         code,
-        count: num(row.count) ?? readPeople(row.people).length,
+        count: num(row.count) ?? readPeople(row.people).filter((person) => !person.isBot).length,
         cap: num(row.cap) ?? SPA_ROOM_CAP,
         people: readPeople(row.people),
       };
@@ -1422,7 +1433,7 @@ export function applyRoomMessage(state: RoomSnapshot, message: RoomServerMessage
     const people = [...byId.values()];
     return {
       ...state,
-      count: message.count || people.length,
+      count: message.count || people.filter((person) => !person.isBot).length,
       cap: message.cap || state.cap,
       people,
     };

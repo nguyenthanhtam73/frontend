@@ -380,6 +380,16 @@ export function applyGameDress(layers: StackLayer[], dress: GameDress): StackLay
       opacity: 1,
     });
   }
+  if (dress.headbandId && !next.some((layer) => layer.slot === "accessory-headband")) {
+    const hairAt = next.findIndex((layer) => layer.slot === "hair");
+    if (hairAt >= 0) {
+      next.splice(hairAt + 1, 0, {
+        slot: "accessory-headband",
+        src: `/mascot/accessory/${dress.headbandId}.svg`,
+        opacity: 1,
+      });
+    }
+  }
   const clipSrc =
     dress.treeClipId && isTreeWearClip(dress.treeClipId)
       ? `/mascot/accessory/${dress.treeClipId}.svg`

@@ -58,11 +58,14 @@ import {
 import { createGait, stepGait, type Gait } from "@/lib/mascot/game/gait";
 import { RIG_SOLE_Y, RIG_VIEW } from "@/lib/mascot/game/rig";
 import { createRig, destroyRig, drawRig, type Rig } from "@/lib/mascot/game/shell/pixi-rig";
+import { createFollowDriver } from "@/lib/mascot/game/lobby-follow";
 
 const ROOM_BOUNDS = { minX: 0.16, maxX: 0.84, minY: 0.58, maxY: 0.9 };
 const TAP_PX = 10;
 /** Screen pixels between the shoes and the top of the name. */
 const NAME_GAP_PX = 6;
+/** The top of the hair or a headband bow in the rig's 220×250 art. */
+const HAIR_TOP_Y = 36;
 
 type Figure = {
   key: string;
@@ -81,6 +84,10 @@ export async function startPixiShell(options: {
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
   getStick?: () => JoystickDrive;
   onEmptyTap?: () => void;
+  /** Lobby follow mode: the spot to walk to, or null when not following. */
+  getFollow?: () => { x: number; y: number } | null;
+  /** A tap, arrow key, or joystick walk. It ends follow mode. */
+  onManualWalk?: () => void;
   api?: { current: ShellApi };
   /** Fires once, after the ticker's render pass, not when `app.init` resolves. */
   onFirstFrame?: () => void;
@@ -138,6 +145,13 @@ export async function startPixiShell(options: {
   let walkGrid: WalkGrid | null = null;
   let walkGridKey = "";
   let route: WalkPoint[] = [];
+  const follower = createFollowDriver();
+  let following = false;
+  const takeOver = () => {
+    following = false;
+    follower.release();
+    options.onManualWalk?.();
+  };
   /** Nearest path cell for a person standing on black. Keyed by id, grid, and cell. */
   const standCache = new Map<string, WalkPoint>();
   let layoutPark: (worldW: number, worldH: number) => void = () => {};
@@ -410,7 +424,7 @@ export async function startPixiShell(options: {
     });
   };
 
-  const aimNorm = (point: { x: number; y: number }, scene: ShellSceneName) => {
+  const walkTo = (point: { x: number; y: number }, scene: ShellSceneName): WalkGrid | null => {
     const size = worldSize(scene, viewW, viewH);
     const grid = scene === "lobby" ? ensureWalkGrid(size.worldW, size.worldH) : null;
     if (!walker) {
@@ -426,16 +440,21 @@ export async function startPixiShell(options: {
       const goal = snapOutsideFountain(nearestWalkable(grid, point.x, point.y));
       route = findRoute(grid, walker, goal);
       walker.goal = route.shift() ?? null;
-      const anchor = routeEndpoint(walker.goal, route);
-      if (anchor) aimPixiMoveDest(moveDest, snapOutsideFountain(anchor));
     } else {
       route = [];
       walker.goal = point;
-      aimPixiMoveDest(moveDest, point);
     }
     owned = true;
     holdLobbyFocus = false;
     viewport.plugins.resume("clamp");
+    return grid;
+  };
+
+  const aimNorm = (point: { x: number; y: number }, scene: ShellSceneName) => {
+    takeOver();
+    const grid = walkTo(point, scene);
+    const anchor = grid ? routeEndpoint(walker!.goal, route) : point;
+    if (anchor) aimPixiMoveDest(moveDest, grid ? snapOutsideFountain(anchor) : anchor);
   };
 
   const aim = (worldX: number, worldY: number) => {
@@ -605,6 +624,19 @@ export async function startPixiShell(options: {
       const span = snap.scene === "room" ? viewW : worldW;
       const stick = options.getStick?.() ?? ZERO_JOYSTICK_DRIVE;
       const stickMove = stick.active && stick.magnitude > 0;
+      if (stickMove) takeOver();
+      else if (lobby && spawnSettled) {
+        const order = follower.step(options.getFollow?.() ?? null);
+        if (order.kind === "go") {
+          if (!following) viewport.plugins.resume("follow");
+          following = true;
+          walkTo(order.spot, snap.scene);
+        } else if (order.kind === "stop") {
+          following = false;
+          walker.goal = null;
+          route = [];
+        }
+      }
       if (stickMove) {
         walker.goal = null;
         route = [];
@@ -648,7 +680,7 @@ export async function startPixiShell(options: {
         walker.vy = 0;
       }
       if (lobby) {
-        const anchor = routeEndpoint(walker.goal, route);
+        const anchor = following ? null : routeEndpoint(walker.goal, route);
         if (anchor) {
           moveDest.anchor = snapOutsideFountain(anchor);
           paintPixiMoveDest(moveDest, worldW, worldH, now, reduced);
@@ -866,6 +898,9 @@ export async function startPixiShell(options: {
         if (label) labelNodes.set(sprite.id, label);
       }
       if (label) {
+        // Feet-to-hair height on screen, for speech bubbles.
+        const rise = String(Math.round((height * viewport.scale.y * (RIG_SOLE_Y - HAIR_TOP_Y)) / RIG_VIEW.h));
+        if (label.dataset.rise !== rise) label.dataset.rise = rise;
         label.dataset.nx = at.x.toFixed(4);
         label.dataset.ny = at.y.toFixed(4);
         let size = labelSize.get(label);

@@ -23,6 +23,8 @@ export function BeDaPixiStage({
   onWalk,
   getStick,
   onEmptyTap,
+  getFollow,
+  onManualWalk,
   api,
   onReady,
   onError,
@@ -36,6 +38,8 @@ export function BeDaPixiStage({
   onWalk?: (x: number, y: number, pace?: "walk" | "idle") => void;
   getStick?: () => JoystickDrive;
   onEmptyTap?: () => void;
+  getFollow?: () => { x: number; y: number } | null;
+  onManualWalk?: () => void;
   api?: { current: ShellApi };
   onReady?: () => void;
   onError?: () => void;
@@ -49,6 +53,10 @@ export function BeDaPixiStage({
   const walkRef = useRef(onWalk);
   const stickRef = useRef(getStick);
   const emptyRef = useRef(onEmptyTap);
+  const followRef = useRef(getFollow);
+  const manualRef = useRef(onManualWalk);
+  followRef.current = getFollow;
+  manualRef.current = onManualWalk;
   snapshotRef.current = snapshot;
   walkRef.current = onWalk;
   stickRef.current = getStick;
@@ -102,6 +110,8 @@ export function BeDaPixiStage({
             onWalk: (x, y, pace) => walkRef.current?.(x, y, pace),
             getStick: () => stickRef.current?.() ?? { x: 0, y: 0, magnitude: 0, active: false },
             onEmptyTap: () => emptyRef.current?.(),
+            getFollow: () => followRef.current?.() ?? null,
+            onManualWalk: () => manualRef.current?.(),
             api,
             onFirstFrame: hooks.onFirstFrame,
           }),

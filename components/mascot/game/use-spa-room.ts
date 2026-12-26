@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useSpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import { apiBaseUrl } from "@/lib/api";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
@@ -20,7 +21,14 @@ import {
   type LobbyFacing,
 } from "@/lib/mascot/game/lobby-live";
 import type { LobbySocketLike } from "@/lib/mascot/game/lobby-socket";
+import type { AiPersona } from "@/lib/mascot/game/companion";
 import {
+  addAiBuddy,
+  aiBuddyProblem,
+  removeAiBuddy,
+  type AiBuddyProblem,
+  type SpaAiBuddy,
+  type SpaRoomRecord,
   getSpaBoard,
   getSpaRoom,
   isAlreadyInRoomError,
@@ -77,9 +85,11 @@ export function useSpaRoom(options: {
   genderReady?: boolean;
   user?: AuthUser | null;
   onRemoteEmote?: (toast: SpaRemote) => void;
+  /** The AI buddy answered you. Its speech bubble is already on screen. */
+  onBotReply?: () => void;
   onTreeEvent?: (event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void;
 }) {
-  const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onTreeEvent } = options;
+  const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onTreeEvent } = options;
   const [live, setLive] = useState(false);
   const [notice, setNotice] = useState<SpaNotice>(null);
   const [room, setRoom] = useState<RoomSnapshot>(() => emptyRoom(code ?? ""));
@@ -97,6 +107,15 @@ export function useSpaRoom(options: {
   const [conflict, setConflict] = useState<RoomClock | null>(null);
   const [roomName, setRoomName] = useState("");
   const [endsAt, setEndsAt] = useState<string | null>(null);
+  /** From REST. Undefined until the room has answered once. */
+  const [restBuddy, setRestBuddy] = useState<SpaAiBuddy | null | undefined>(undefined);
+  const speech = useSpeechBubbles();
+  const { say, drop: dropSpeech, clear: clearSpeech } = speech;
+  const botReplyRef = useRef(onBotReply);
+  botReplyRef.current = onBotReply;
+  const codeRef = useRef(code);
+  codeRef.current = code;
+  const refreshRef = useRef<() => void>(() => undefined);
 
   const lookRef = useRef(look);
   const nickRef = useRef(nickname);
@@ -179,6 +198,8 @@ export function useSpaRoom(options: {
     setConflict(null);
     setRoomName("");
     setEndsAt(null);
+    setRestBuddy(undefined);
+    clearSpeech();
     setRoom(emptyRoom(code));
     setTimedOut(false);
     enteredRef.current = false;
@@ -195,10 +216,12 @@ export function useSpaRoom(options: {
             if (cancelled) return;
             setMembers(next.memberCount);
             setPreviewCount(next.memberCount);
+            setRestBuddy(next.aiBuddy);
           })
           .catch(() => undefined);
       }, 200);
     };
+    refreshRef.current = refreshMembers;
     const markEntered = () => {
       if (cancelled || enteredRef.current) return;
       enteredRef.current = true;
@@ -244,6 +267,7 @@ export function useSpaRoom(options: {
                 joinedRef.current = true;
                 setPreviewCount(room.memberCount);
                 setMembers(room.memberCount);
+                setRestBuddy(room.aiBuddy);
                 connRef.current?.send(encodeRoomFrame(joinFrame()), "join");
               })
               .catch((err: unknown) => {
@@ -293,6 +317,7 @@ export function useSpaRoom(options: {
         const previousIds = new Set(roomRef.current.people.map((person) => person.id));
         if (spaMembershipChanged(message, previousIds)) refreshMembers();
         const known = [...roomRef.current.people, ...message.upserts];
+        for (const id of message.left) dropSpeech(id);
         for (const event of message.events) {
           if ((event.op === "tree_watered" || event.op === "tree_level_up") && event.tree) {
             treeRef.current?.({ ...event, tree: event.tree });
@@ -323,6 +348,11 @@ export function useSpaRoom(options: {
           const person = known.find((item) => item.id === event.from);
           if (!person) continue;
           showPose(event.from, lobbyPose(event.op) ?? "wave");
+          if (person.isBot) {
+            if (event.message) say(event.from, event.message);
+            if (event.target && event.target === roomRef.current.sessionId) botReplyRef.current?.();
+            continue;
+          }
           remoteRef.current?.({
             name: person.nickname,
             kind: event.op === "compliment" ? "outfit" : event.op,
@@ -378,6 +408,7 @@ export function useSpaRoom(options: {
         setMembers(preview.memberCount);
         setRoomName(preview.name);
         setEndsAt(preview.endsAt);
+        setRestBuddy(preview.aiBuddy);
         setRoom((prev) => ({ ...prev, code: preview.code, cap: preview.cap, count: preview.memberCount }));
         if (preview.memberCount >= preview.cap && !preview.joined) {
           setNotice("full");
@@ -404,6 +435,7 @@ export function useSpaRoom(options: {
         setMembers(joined.memberCount);
         setRoomName(joined.name);
         setEndsAt(joined.endsAt);
+        setRestBuddy(joined.aiBuddy);
         setRoom((prev) => ({ ...prev, code: joined.code, cap: joined.cap, count: joined.memberCount }));
       } catch (err) {
         if (!cancelled) {
@@ -439,8 +471,9 @@ export function useSpaRoom(options: {
       const plan = readCookiePlan();
       if (plan?.ok) document.cookie = clearLobbyAccessCookie(plan);
       setLive(false);
+      clearSpeech();
     };
-  }, [active, code, attempt, genderReady]);
+  }, [active, code, attempt, genderReady, say, dropSpeech, clearSpeech]);
 
   function showPose(id: string, pose: GamePose) {
     setPoses((prev) => ({ ...prev, [id]: pose }));
@@ -485,7 +518,7 @@ export function useSpaRoom(options: {
     live: live && notice !== "full",
     notice,
     serverCount: room.count,
-    visibleGuests: guests.length,
+    visibleGuests: guests.filter((guest) => !guest.isBot).length,
     previewCount,
     memberCount: members,
   });
@@ -500,12 +533,18 @@ export function useSpaRoom(options: {
         /* The board route is optional until the backend ships. */
       }
     }
-    const rows = roomRef.current.people.map((person) => ({
-      nickname: person.nickname,
-      careStreak: person.careStreak ?? 0,
-    }));
+    const rows = roomRef.current.people
+      .filter((person) => !person.isBot)
+      .map((person) => ({
+        nickname: person.nickname,
+        careStreak: person.careStreak ?? 0,
+      }));
     if (rows.length === 0) {
-      return rankCareStreaks(guests.map((guest) => ({ nickname: guest.nickname, careStreak: guest.careStreak ?? 0 })));
+      return rankCareStreaks(
+        guests
+          .filter((guest) => !guest.isBot)
+          .map((guest) => ({ nickname: guest.nickname, careStreak: guest.careStreak ?? 0 })),
+      );
     }
     return rankCareStreaks(rows);
   }
@@ -526,6 +565,45 @@ export function useSpaRoom(options: {
       "move-to",
     );
   }
+
+  function applyBuddyRecord(next: SpaRoomRecord) {
+    setMembers(next.memberCount);
+    setPreviewCount(next.memberCount);
+    setRestBuddy(next.aiBuddy);
+    if (!next.aiBuddy) {
+      // The socket `left` can trail the REST answer. The figure leaves now.
+      setRoom((prev) => ({ ...prev, people: prev.people.filter((person) => !person.isBot) }));
+      clearSpeech();
+    }
+  }
+
+  async function changeBuddy(call: (roomCode: string) => Promise<SpaRoomRecord>): Promise<AiBuddyProblem | null> {
+    const roomCode = serverCode ?? code;
+    if (!roomCode) return "generic";
+    const asked = codeRef.current;
+    try {
+      const next = await call(roomCode);
+      if (codeRef.current === asked) applyBuddyRecord(next);
+      return null;
+    } catch (err) {
+      // Someone else may have changed the room in the meantime.
+      if (codeRef.current === asked) refreshRef.current();
+      return aiBuddyProblem(err);
+    }
+  }
+
+  const presentBot = room.people.find((person) => person.isBot);
+  const aiBuddy: SpaAiBuddy | null | undefined =
+    restBuddy ??
+    (presentBot
+      ? {
+          nickname: presentBot.nickname,
+          persona: presentBot.persona ?? "",
+          outfit: presentBot.outfit,
+          hair: presentBot.hair,
+          accessory: presentBot.accessory,
+        }
+      : restBuddy);
 
   function emote(guest: Pick<SpaGuest, "id" | "sample">, kind: SpaEmoteKind) {
     const pose: GamePose = kind === "wave" ? "wave" : kind === "poke" ? "poke" : "cheer";
@@ -557,6 +635,10 @@ export function useSpaRoom(options: {
     loadBoard,
     emote,
     walkTo,
+    aiBuddy,
+    bubbles: speech.bubbles,
+    addBuddy: (persona: AiPersona) => changeBuddy((roomCode) => addAiBuddy(roomCode, persona)),
+    removeBuddy: () => changeBuddy(removeAiBuddy),
     entry: code ? spaEntryPhase({ live, entered, timedOut, notice }) : "room",
     retry: () => setAttempt((n) => n + 1),
     leaveMembership: async () => {
