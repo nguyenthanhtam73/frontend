@@ -1586,3 +1586,18 @@ html.dark .beda-loading-body > .beda-loading-tip {
     left: 1rem;
   }
 }
+
+/*
+ * On desktop the bar passes Bé Da as it leaves the bottom edge. Below 1440px
+ * its buttons would land under her column, so pad them clear of it, and drop
+ * her speech bubble while there is something to save.
+ */
+@media (width >= 64rem) {
+  html:has(.be-da-diary-chip:not(.is-collapsed)) [data-save-stuck] {
+    padding-right: max(1.25rem, calc((100% - 100vw) / 2 + 11rem));
+  }
+
+  html:has([data-save-stuck]) .be-da-diary-bubble {
+    visibility: hidden;
+  }
+}
