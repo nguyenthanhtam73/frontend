@@ -144,8 +144,6 @@ export function BeDaGameView({
   progressSheetInitiallyOpen = false,
   progressDevPreview,
   bubbleKind,
-  progress,
-  showPrettyLine,
   chestOpen,
   chestReady = false,
   chestSession = "",
@@ -265,8 +263,6 @@ export function BeDaGameView({
   progressSheetInitiallyOpen?: boolean;
   progressDevPreview?: BedaProgressDevPreview;
   bubbleKind: GameBubbleKind;
-  progress: number | null;
-  showPrettyLine: boolean;
   chestOpen: boolean;
   /** Unclaimed session chest. Keeps the dot and the wiggle after the modal is dismissed. */
   chestReady?: boolean;
@@ -613,8 +609,6 @@ export function BeDaGameView({
           look={shownLook}
           tryFlash={tryFlash}
           bubbleKind={bubbleKind}
-          progress={progress}
-          showPrettyLine={showPrettyLine}
           quests={quests}
           summary={summary}
           giftTaken={giftTaken}
@@ -1048,8 +1042,6 @@ function Room({
   look,
   tryFlash = 0,
   bubbleKind,
-  progress,
-  showPrettyLine,
   quests,
   summary,
   giftTaken,
@@ -1075,8 +1067,6 @@ function Room({
   look: GameLook;
   tryFlash?: number;
   bubbleKind: GameBubbleKind;
-  progress: number | null;
-  showPrettyLine: boolean;
   quests: GameQuest[];
   summary: ReturnType<typeof routineSummary>;
   giftTaken: boolean;
@@ -1098,6 +1088,10 @@ function Room({
   awake?: boolean;
 }) {
   const t = useTranslations("mascot");
+  // `glow_progress` arrives at any fill. A mostly empty bar under her feet reads as a stuck
+  // loader, so both the line and the bar wait for the server's `near_level_up`.
+  const nearly = player.nearLevelUp;
+  const progress = nearly ? player.glowProgress : null;
   const pct = progress == null ? 0 : Math.round(progress * 100);
   // The closet preview (`hideCards`) stays the everyday figure so outfits read.
   const stage = hideCards ? null : roomStage(player);
@@ -1395,7 +1389,7 @@ function Room({
         {tryFlash > 0 ? <span key={tryFlash} className="beda-try-glow" aria-hidden /> : null}
         <div className="beda-rug" aria-hidden />
         <div className="beda-pretty">
-          {showPrettyLine ? t("glowNear") : t("game.atHome")}
+          {nearly ? t("glowNear") : t("game.atHome")}
           {progress != null ? (
             <div
               className="beda-pretty-bar"

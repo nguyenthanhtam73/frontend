@@ -95,8 +95,6 @@ function render(
           soundOn
           quests={[]}
           bubbleKind="washed"
-          progress={0.2}
-          showPrettyLine={false}
           chestOpen={false}
           friendCount={0}
           selectedFriendId=""
@@ -274,5 +272,39 @@ describe("Bé Da /be-da neglect stages", () => {
       }
     }
     assert.equal(roomStageReach(null), null);
+  });
+});
+
+describe("room glow caption", () => {
+  function glow(glowProgress: number | null, nearLevelUp: boolean): string {
+    return render(
+      resolveBeDaView({
+        snapshot: { ...defaultSnapshot(), isDefault: false, mood: "happy", glowProgress, nearLevelUp },
+        missedDays: 0,
+        sessionHappy: false,
+        locale: "vi",
+      }),
+    );
+  }
+
+  it("shows no line or bar for a glow fill that is not near the next level", () => {
+    for (const progress of [0, 0.1, 0.68, 1, null]) {
+      const html = glow(progress, false);
+      assert.equal(html.includes(vi.mascot.glowNear), false, `line at ${progress}`);
+      assert.equal(html.includes('data-testid="beda-pretty-bar"'), false, `bar at ${progress}`);
+      assert.ok(html.includes(vi.mascot.game.atHome), `caption at ${progress}`);
+    }
+  });
+
+  it("shows the line and the fill once the server says near_level_up", () => {
+    const html = glow(0.9, true);
+    assert.ok(html.includes(vi.mascot.glowNear));
+    assert.match(html, /aria-valuenow="90"[^>]*data-testid="beda-pretty-bar"/);
+  });
+
+  it("keeps the line without a bar when the fill is missing", () => {
+    const html = glow(null, true);
+    assert.ok(html.includes(vi.mascot.glowNear));
+    assert.equal(html.includes('data-testid="beda-pretty-bar"'), false);
   });
 });

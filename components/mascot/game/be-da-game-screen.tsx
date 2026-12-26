@@ -743,8 +743,6 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       onToggleCareStep={toggleCareStep}
       onFinishCareSteps={finishCareSteps}
       bubbleKind={gameBubbleKind(quests)}
-      progress={view.glowProgress}
-      showPrettyLine={view.glowProgress != null || view.nearLevelUp}
       chestOpen={chestOpen}
       friendCount={presence.count}
       selectedFriendId={selectedFriendId}

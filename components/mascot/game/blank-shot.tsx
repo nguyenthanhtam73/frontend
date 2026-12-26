@@ -92,8 +92,6 @@ function ChestShot({ sky, gender = "female" }: { sky: "morning" | "night"; gende
         { id: "wave", done: true },
       ]}
       bubbleKind="done"
-      progress={null}
-      showPrettyLine={false}
       chestOpen={open}
       chestReady={open}
       friendCount={4}
@@ -152,8 +150,6 @@ function ForcedRoom({
         soundOn
         quests={[]}
         bubbleKind="washed"
-        progress={null}
-        showPrettyLine={false}
         chestOpen={false}
         friendCount={4}
         selectedFriendId=""
@@ -201,8 +197,6 @@ function ForcedRoom({
       soundOn
       quests={[]}
       bubbleKind="washed"
-      progress={null}
-      showPrettyLine={false}
       chestOpen={false}
       friendCount={4}
       selectedFriendId=""
