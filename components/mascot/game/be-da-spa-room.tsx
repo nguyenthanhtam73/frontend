@@ -16,7 +16,13 @@ import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
 import { useSpaMotion } from "@/components/mascot/game/use-lobby-motion";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
+import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
+import { BeDaAiBuddy } from "@/components/mascot/game/be-da-ai-buddy";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
+import { BeDaSpeechLayer, anchorFromArt } from "@/components/mascot/game/be-da-speech-layer";
+import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
+import type { AiPersona } from "@/lib/mascot/game/companion";
+import type { AiBuddyProblem, SpaAiBuddy } from "@/lib/mascot/game/spa-room-api";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import { gameDress, type GameLook, type GamePose } from "@/lib/mascot/game/look";
@@ -70,7 +76,22 @@ export type SpaRoomState = {
   onlineCount?: number | null;
   /** Real room codes wait here instead of showing the sample cast. */
   entry?: "loading" | "room" | "error";
+  /** The room's AI companion. Undefined until the room has answered, and in the sample room. */
+  aiBuddy?: SpaAiBuddy | null;
+  /** AI companion speech bubbles, keyed by session id. */
+  bubbles?: SpeechBubbles;
+  onAddBuddy?: (persona: AiPersona) => Promise<AiBuddyProblem | null>;
+  onRemoveBuddy?: () => Promise<AiBuddyProblem | null>;
 };
+
+const NO_BUBBLES: SpeechBubbles = {};
+
+function spaAnchor(speaker: string, frame: HTMLElement) {
+  const person = Array.from(frame.querySelectorAll<HTMLElement>(".beda-spa-person[data-friend-id]")).find(
+    (el) => el.dataset.friendId === speaker,
+  );
+  return anchorFromArt(person?.querySelector(".beda-spa-art"));
+}
 
 /** Phones move the secondary room controls behind «Thêm». */
 const COMPACT_HUD = "(max-width: 599px)";
@@ -330,7 +351,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-menu, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-menu, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade, .beda-spa-buddy, .beda-buddy-picker")) return;
     onSelect("");
   }
 
@@ -357,7 +378,7 @@ export function BeDaSpaRoom({
       rankCareStreaks([
         { nickname: room.youNickname || t("game.you"), careStreak: youStreak },
         ...room.guests
-          .filter((guest) => !guest.sample)
+          .filter((guest) => !guest.sample && !guest.isBot)
           .map((guest) => ({ nickname: guest.nickname, careStreak: guest.careStreak ?? 0 })),
       ]),
     );
@@ -512,9 +533,11 @@ export function BeDaSpaRoom({
       {selectedGuest ? (
         <BeDaFriendCard
           nickname={selectedGuest.nickname}
+          bot={selectedGuest.isBot}
           onClose={() => onSelect("")}
           onAction={onAction}
           extraActions={
+            selectedGuest.isBot ? undefined : (
             <div className="beda-action-row is-gesture">
               <button type="button" className="beda-action is-cheer" data-testid="beda-cheer" onClick={() => onAction("cheer")}>
                 {t("game.cheer")}
@@ -523,6 +546,7 @@ export function BeDaSpaRoom({
                 {t("game.poke")}
               </button>
             </div>
+            )
           }
         />
       ) : null}
@@ -610,7 +634,7 @@ export function BeDaSpaRoom({
               armReveal(guest.id);
             }}
           >
-            <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} />
+            <NamePill nickname={guest.nickname} streak={guest.careStreak ?? 0} bot={guest.isBot} />
           </button>
         ))}
         {showYou && youTagName ? (
@@ -719,6 +743,19 @@ export function BeDaSpaRoom({
 
       {compact ? null : muteButton}
 
+      {room.onAddBuddy && room.onRemoveBuddy && room.aiBuddy !== undefined && !lock ? (
+        <BeDaAiBuddy
+          key={room.code}
+          locale={locale}
+          buddy={room.aiBuddy}
+          canInvite={!roomEnded && room.notice !== "full" && count < cap}
+          onAdd={room.onAddBuddy}
+          onRemove={room.onRemoveBuddy}
+        />
+      ) : null}
+
+      <BeDaSpeechLayer bubbles={room.bubbles ?? NO_BUBBLES} anchor={spaAnchor} />
+
       {menuShown ? (
         <>
           <div className="beda-room-menu-shade" aria-hidden onClick={() => setMenuOpen(false)} />
@@ -825,6 +862,7 @@ export function BeDaSpaRoom({
         <StreakBoard
           rows={boardRows}
           guests={room.guests}
+          aiBuddy={room.aiBuddy ?? null}
           youNickname={room.youNickname || ""}
           youLabel={t("game.you")}
           youProfile={user}
@@ -902,7 +940,7 @@ function SpaPerson({
             <RoomStride view={view} locale={locale} dress={dress} marks={false} imageLoading="lazy" overlay={<Cheeks />} />
           </span>
         </span>
-        {guest.pose === "cheer" || guest.pose === "poke" ? (
+        {!guest.isBot && (guest.pose === "cheer" || guest.pose === "poke") ? (
           <span
             className="beda-gesture-bubble"
             data-bubble={bubbleColour(guest.bubble)?.id}
@@ -917,13 +955,24 @@ function SpaPerson({
   );
 }
 
-function NamePill({ nickname, streak, mine = false }: { nickname: string; streak: number; mine?: boolean }) {
+function NamePill({
+  nickname,
+  streak,
+  mine = false,
+  bot = false,
+}: {
+  nickname: string;
+  streak: number;
+  mine?: boolean;
+  bot?: boolean;
+}) {
   const t = useTranslations("mascot");
   return (
     <span className="beda-name">
       <span className={mine ? "beda-tag beda-tag-me" : "beda-tag"}>
         {mine ? <Star /> : null}
         <span className="beda-tag-label">{nickname}</span>
+        {bot ? <AiBadge /> : null}
       </span>
       <StreakFlame streak={streak} label={t("game.spaStreak", { count: streak })} />
     </span>

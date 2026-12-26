@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useLobbyInvites } from "@/components/mascot/game/use-lobby-invites";
+import { useSpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import { apiBaseUrl } from "@/lib/api";
 import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
@@ -35,6 +36,7 @@ import {
   type HallSnapshot,
   type LobbyClientFrame,
   type LobbyFacing,
+  type LobbyGift,
   type LobbyServerMessage,
 } from "@/lib/mascot/game/lobby-live";
 import {
@@ -59,7 +61,7 @@ export type LobbyYou = {
   nickname: string;
 };
 
-export type LobbyEmoteKind = "wave" | "heart" | "outfit";
+export type LobbyEmoteKind = "wave" | "heart" | "outfit" | "cheer" | "poke";
 
 /**
  * Sample visitors until the shared hall answers. If the access cookie cannot
@@ -74,10 +76,14 @@ export function useLobbyPresence(options: {
   genderReady?: boolean;
   user?: AuthUser | null;
   onRemoteEmote?: (toast: { name: string; kind: LobbyEmoteKind }) => void;
+  /** A companion answered you. Its speech bubble is already on screen. */
+  onBotReply?: () => void;
+  /** Today's companion xu arrived. */
+  onGift?: (gift: LobbyGift) => void;
   /** An accepted invite seated us in this room. Uses the normal room entry. */
   onEnterRoom?: (code: string) => void;
 }) {
-  const { active, look, gender, genderReady = true, user, onRemoteEmote, onEnterRoom } = options;
+  const { active, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onGift, onEnterRoom } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
@@ -106,6 +112,10 @@ export function useLobbyPresence(options: {
   const sessionRef = useRef<string | null>(null);
   const connRef = useRef<LobbyConnection | null>(null);
   const remoteRef = useRef(onRemoteEmote);
+  const botReplyRef = useRef(onBotReply);
+  const giftRef = useRef(onGift);
+  const speech = useSpeechBubbles();
+  const { say, drop: dropSpeech, clear: clearSpeech } = speech;
   const sentLook = useRef("");
   const hallKeyRef = useRef("");
   const invites = useLobbyInvites({
@@ -119,6 +129,8 @@ export function useLobbyPresence(options: {
   hallRef.current = hall;
   liveRef.current = live;
   remoteRef.current = onRemoteEmote;
+  botReplyRef.current = onBotReply;
+  giftRef.current = onGift;
 
   const wantsLive =
     active &&
@@ -170,6 +182,7 @@ export function useLobbyPresence(options: {
       connRef.current?.stop();
       connRef.current = null;
       setLive(false);
+      clearSpeech();
       if (!active) {
         setHallUi(initialHallSwitchUi());
         setHelloSeen(false);
@@ -191,14 +204,24 @@ export function useLobbyPresence(options: {
         setNicknameError(true);
         return;
       }
+      if (message.op === "ai_gift") {
+        giftRef.current?.(message);
+        return;
+      }
       if (message.op === "tick") {
         const known = [...hallRef.current.people, ...message.upserts];
+        for (const id of message.left) dropSpeech(id);
         for (const event of message.events) {
-          if (event.op !== "wave" && event.op !== "heart" && event.op !== "compliment") continue;
+          if (event.op === "join" || event.op === "leave") continue;
           if (!event.from || event.from === sessionRef.current) continue;
           const person = known.find((item) => item.id === event.from);
           if (!person) continue;
           showPose(event.from, lobbyPose(event.op) ?? "wave");
+          if (person.isBot) {
+            if (event.message) say(event.from, event.message);
+            if (event.target && event.target === sessionRef.current) botReplyRef.current?.();
+            continue;
+          }
           remoteRef.current?.({
             name: person.nickname,
             kind: event.op === "compliment" ? "outfit" : event.op,
@@ -207,7 +230,10 @@ export function useLobbyPresence(options: {
       }
       if (message.op === "hello") {
         const hallKey = `${message.sessionId}:${message.lobby}`;
-        if (hallKeyRef.current && hallKeyRef.current !== hallKey) resetInvites();
+        if (hallKeyRef.current && hallKeyRef.current !== hallKey) {
+          resetInvites();
+          clearSpeech();
+        }
         hallKeyRef.current = hallKey;
         sessionRef.current = message.sessionId;
         lobbyRef.current = message.lobby;
@@ -263,7 +289,10 @@ export function useLobbyPresence(options: {
         onStatus: (status) => {
           if (cancelled) return;
           setLive(status === "live");
-          if (status !== "live") resetInvites();
+          if (status !== "live") {
+            resetInvites();
+            clearSpeech();
+          }
         },
       });
       connRef.current = connection;
@@ -278,8 +307,9 @@ export function useLobbyPresence(options: {
       setLive(false);
       hallKeyRef.current = "";
       resetInvites();
+      clearSpeech();
     };
-  }, [active, genderReady, receiveInvite, resetInvites]);
+  }, [active, genderReady, receiveInvite, resetInvites, say, dropSpeech, clearSpeech]);
 
   useEffect(() => {
     if (hallUi.cooldownUntil <= clock) return;
@@ -368,8 +398,10 @@ export function useLobbyPresence(options: {
     });
   }
 
-  function emote(actor: { id: string; sample: boolean }, kind: LobbyEmoteKind) {
-    const pose: GamePose = kind === "wave" ? "wave" : "cheer";
+  function emote(actor: { id: string; sample: boolean; isBot?: boolean }, kind: LobbyEmoteKind) {
+    const botOnly = kind === "cheer" || kind === "poke";
+    if (botOnly && !actor.isBot) return;
+    const pose: GamePose = kind === "wave" ? "wave" : kind === "poke" ? "poke" : "cheer";
     showPose(actor.id, pose);
     const nextYou = { ...youRef.current, pose };
     youRef.current = nextYou;
@@ -457,6 +489,7 @@ export function useLobbyPresence(options: {
     dismissHallNotice,
     refreshHallCounts,
     invites: invites.panel,
+    bubbles: speech.bubbles,
   };
 }
 

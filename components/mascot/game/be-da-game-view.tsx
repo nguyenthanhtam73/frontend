@@ -13,6 +13,7 @@ import { SeedBagLoader } from "@/components/mascot/game/be-da-seed-bag";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
+import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
 import { BeDaQuestChest, useCoinTicker } from "@/components/mascot/game/be-da-quest-chest";
 import { DockIcon, type DockIconName } from "@/components/mascot/game/dock-icons";
@@ -92,6 +93,8 @@ export type GameToast =
   | { name: string; kind: "wave" | "heart" | "outfit" | "worn" | "cheer" | "poke" }
   | { name: ""; kind: "wear-failed" }
   | { kind: "nudge"; message: string; variant?: unknown; type?: unknown; nudgeType?: unknown }
+  /** Today's xu from an AI companion. */
+  | { kind: "gift"; name: string; message: string; coins: number }
   | null;
 
 const NAV: { id: GameTab; icon: DockIconName; label: "care" | "wardrobe" | "quests" | "lobby" }[] = [
@@ -210,6 +213,7 @@ export function BeDaGameView({
   createProblem = null,
   activeRoom = null,
   lobbyInvites = null,
+  lobbyBubbles,
   spaInviteOpen = false,
   together = null,
   tree = null,
@@ -351,6 +355,8 @@ export function BeDaGameView({
   activeRoom?: RoomClock | null;
   /** Room invites in the Shared Lobby. */
   lobbyInvites?: LobbyInvitePanel | null;
+  /** AI companions' speech bubbles in the Shared Lobby. */
+  lobbyBubbles?: SpeechBubbles;
   /** Opens the invite card on first paint. Used by tests and screenshots. */
   spaInviteOpen?: boolean;
   together?: RoomTogether | null;
@@ -391,6 +397,10 @@ export function BeDaGameView({
   const [coinGold, setCoinGold] = useState(false);
   const ticking = useCoinTicker(coinsValue, coinGoal);
   const coinText = ticking == null ? coinsLabel : formatGameCoins(ticking, locale);
+  // A later balance change (a companion's gift) must not stay hidden behind the chest's number.
+  useEffect(() => {
+    if (coinsValue != null) setCoinGoal((goal) => (goal == null ? goal : coinsValue));
+  }, [coinsValue]);
   const questDot = chestReady || chestOpen;
   const [missionSheet, setMissionSheet] = useState(false);
   const sheetReturn = useRef<GameTab>("care");
@@ -604,6 +614,7 @@ export function BeDaGameView({
           createProblem={createProblem}
           activeRoom={activeRoom}
           invites={lobbyInvites}
+          bubbles={lobbyBubbles}
         />
       ) : (
         <Room
@@ -1480,6 +1491,17 @@ function Toast({ toast }: { toast: Exclude<GameToast, null> }) {
     return (
       <div className="beda-toast is-error" role="status" data-testid="beda-toast">
         {t("game.toast.wearFailed")}
+      </div>
+    );
+  }
+  if (toast.kind === "gift") {
+    return (
+      <div className="beda-toast is-gift" role="status" data-testid="beda-toast">
+        <i>
+          <GameIcon name="coin" className="beda-ico-sm" />
+        </i>
+        <span>{toast.message || t("game.giftLine", { name: toast.name })}</span>
+        <b className="beda-toast-xu">{t("game.giftXu", { coins: toast.coins })}</b>
       </div>
     );
   }

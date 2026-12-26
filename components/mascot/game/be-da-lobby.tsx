@@ -9,7 +9,10 @@ import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/g
 import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
-import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
+import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
+import { BeDaFriendCard, type FriendCardAction } from "@/components/mascot/game/be-da-friend-card";
+import { BeDaSpeechLayer, anchorFromArt } from "@/components/mascot/game/be-da-speech-layer";
+import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import { LobbyInviteButton, LobbyInviteStack } from "@/components/mascot/game/be-da-lobby-invite";
 import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import { GameIcon } from "@/components/mascot/game/icons";
@@ -27,6 +30,7 @@ import type { ShellSnapshot } from "@/lib/game/core/types";
 import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
 import { useBedaSpawnPulse } from "@/components/mascot/game/use-beda-spawn";
 import { useLobbyMotion } from "@/components/mascot/game/use-lobby-motion";
+import { useFollowCompanion } from "@/components/mascot/game/use-follow-companion";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import {
   SPA_CODE_ALPHABET,
@@ -52,6 +56,23 @@ function actorArt(actor: LobbyActor): string[] {
   const base = actor.sample && sample ? sampleFriendView(sample) : lobbyNeutralView();
   const view = actor.gender === "male" ? { ...base, gender: "male" as const } : base;
   return lookArt(view, actor.look, true);
+}
+
+const NO_BUBBLES: SpeechBubbles = {};
+
+function lobbyAnchor(speaker: string, frame: HTMLElement) {
+  const scene = frame.closest<HTMLElement>(".beda-lobby");
+  const person = Array.from(scene?.querySelectorAll<HTMLElement>("[data-friend-id]") ?? []).find(
+    (el) => el.dataset.friendId === speaker,
+  );
+  if (!scene || !person || person.style.display === "none") return null;
+  if (scene.dataset.engine !== "pixi") return anchorFromArt(person.querySelector(".beda-friend-art"));
+  // The canvas has no DOM box. The runtime keeps this element just under the feet.
+  const rise = Number(person.dataset.rise);
+  if (!rise || !person.style.left) return null;
+  const box = person.getBoundingClientRect();
+  const feetY = box.top - 6;
+  return { x: box.left + box.width / 2, headY: feetY - rise, feetY };
 }
 
 const TREES = [
@@ -102,6 +123,7 @@ export function BeDaLobby({
   invites = null,
   hideYouFigure = false,
   loaderGender = player.gender,
+  bubbles = NO_BUBBLES,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -123,7 +145,7 @@ export function BeDaLobby({
   nextHall: number | null;
   nicknameError: boolean;
   onSelect: (id: string) => void;
-  onAction: (kind: "wave" | "heart" | "outfit") => void;
+  onAction: (kind: FriendCardAction) => void;
   onWalk: (x: number, y: number) => void;
   onNickname: (value: string) => boolean;
   onSwitchHall: (lobby: number) => void;
@@ -136,6 +158,8 @@ export function BeDaLobby({
   activeRoom?: RoomClock | null;
   /** Room invites over the lobby socket. Only live people can be invited. */
   invites?: LobbyInvitePanel | null;
+  /** AI companions' speech bubbles, keyed by session id. */
+  bubbles?: SpeechBubbles;
 }) {
   const tLobby = useTranslations("mascot");
   const frameRef = useRef<HTMLDivElement>(null);
@@ -173,6 +197,7 @@ export function BeDaLobby({
     { id: "you", x: you.x, y: you.y },
   ];
   const selected = actors.find((actor) => actor.id === selectedId) ?? null;
+  const follow = useFollowCompanion({ actors, you, hall, live });
   const stickDrive = useRef<JoystickDrive>({ ...ZERO_JOYSTICK_DRIVE });
   const entranceVeil =
     pixi &&
@@ -251,6 +276,8 @@ export function BeDaLobby({
     stickRef: stickDrive,
     enabled: !pixi,
     spawnSettled,
+    getFollow: follow.target,
+    onManualWalk: follow.stop,
     onEmptyTap: () => {
       setShowHint(false);
       onSelect("");
@@ -395,7 +422,7 @@ export function BeDaLobby({
       onKeyDown={onKeyDown}
       onClick={(event: MouseEvent<HTMLDivElement>) => {
         const target = event.target as HTMLElement;
-        if (target.closest("button, a, input, .beda-actions, .beda-invite-stack")) return;
+        if (target.closest("button, a, input, .beda-actions, .beda-invite-stack, .beda-follow-chip")) return;
         setShowHint(false);
         onSelect("");
       }}
@@ -408,6 +435,8 @@ export function BeDaLobby({
           labels={frameRef}
           onWalk={onWalk}
           getStick={() => stickDrive.current}
+          getFollow={follow.target}
+          onManualWalk={follow.stop}
           onEmptyTap={() => {
             setShowHint(false);
             onSelect("");
@@ -679,13 +708,43 @@ export function BeDaLobby({
             <button type="submit">{tLobby("game.nicknameSave")}</button>
           </form>
         ) : null}
+        {follow.followed && follow.followed.id !== selectedId ? (
+          <div className="beda-follow-chip" data-testid="beda-follow-chip">
+            <span role="status">{tLobby("game.followingBot", { name: follow.followed.nickname })}</span>
+            <button type="button" data-testid="beda-follow-chip-stop" onClick={follow.stop}>
+              {tLobby("game.followStop")}
+            </button>
+          </div>
+        ) : null}
         {selected ? (
           <BeDaFriendCard
             nickname={selected.nickname}
+            bot={selected.isBot}
             onClose={() => onSelect("")}
             onAction={onAction}
             extraActions={
-              invites && live && !selected.sample && isSessionId(selected.id) ? (
+              selected.isBot ? (
+                <div className="beda-action-row is-follow">
+                  <button
+                    type="button"
+                    className="beda-action is-follow"
+                    data-testid="beda-friend-follow"
+                    aria-pressed={follow.followId === selected.id}
+                    onClick={() => {
+                      if (follow.followId === selected.id) {
+                        follow.stop();
+                        return;
+                      }
+                      follow.start(selected);
+                      // Close the card so the stroll is visible.
+                      onSelect("");
+                    }}
+                  >
+                    <GameIcon name="pin" />
+                    {tLobby(follow.followId === selected.id ? "game.followStop" : "game.followStart")}
+                  </button>
+                </div>
+              ) : invites && live && !selected.sample && isSessionId(selected.id) ? (
                 <LobbyInviteButton
                   state={invites.buttonFor(selected.id)}
                   onInvite={() => invites.invite(selected.id, selected.nickname)}
@@ -694,6 +753,7 @@ export function BeDaLobby({
             }
           />
         ) : null}
+        <BeDaSpeechLayer bubbles={bubbles} anchor={lobbyAnchor} />
         {invites ? (
           <LobbyInviteStack
             panel={invites}
@@ -785,6 +845,7 @@ function FriendButton({
         )}
         <span className="beda-tag" style={{ ["--nudge" as string]: `${nudge}px` }}>
           <span className="beda-tag-label">{actor.nickname}</span>
+          {actor.isBot ? <AiBadge /> : null}
         </span>
       </button>
     </div>

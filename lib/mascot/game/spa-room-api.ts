@@ -1,4 +1,5 @@
-import { ApiError, apiGet, apiPost } from "@/lib/api-client";
+import { ApiError, apiDelete, apiGet, apiPost } from "@/lib/api-client";
+import { readCompanion, type AiPersona } from "@/lib/mascot/game/companion";
 import {
   isAlreadyInRoomCode,
   normalizeRoomCode,
@@ -33,7 +34,37 @@ export type SpaRoomRecord = {
   createdAt: string | null;
   /** ISO end. From ends_at, or created_at plus 8 days. */
   endsAt: string | null;
+  /** The room's AI companion. It is not counted in `memberCount`. */
+  aiBuddy: SpaAiBuddy | null;
 };
+
+export type SpaAiBuddy = {
+  nickname: string;
+  persona: string;
+  outfit: string;
+  hair: string;
+  accessory: string;
+};
+
+/** `ai_buddy`, or the `kind: "ai"` entry in `members`. */
+function readAiBuddy(row: Record<string, unknown>): SpaAiBuddy | null {
+  const members = Array.isArray(row.members) ? row.members : [];
+  for (const item of [row.ai_buddy, ...members]) {
+    if (!item || typeof item !== "object") continue;
+    const buddy = item as Record<string, unknown>;
+    const companion = readCompanion(buddy);
+    if (!companion.isBot) continue;
+    const text = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 64) : "");
+    return {
+      nickname: text(buddy.nickname),
+      persona: companion.persona ?? "",
+      outfit: text(buddy.outfit),
+      hair: text(buddy.hair),
+      accessory: text(buddy.accessory),
+    };
+  }
+  return null;
+}
 
 /** `{ success, data: { code, cap, member_count, joined, owner, invite_url } }`. */
 export function readSpaRoom(data: unknown): SpaRoomRecord | null {
@@ -72,6 +103,7 @@ export function readSpaRoom(data: unknown): SpaRoomRecord | null {
     name,
     createdAt,
     endsAt: end ? end.toISOString() : null,
+    aiBuddy: readAiBuddy(row),
   };
 }
 
@@ -89,6 +121,40 @@ export function spaProblemFromError(err: unknown): Exclude<SpaNotice, null> {
     return spaRoomProblem(err.status, err.code ?? null) ?? "offline";
   }
   return "offline";
+}
+
+const AI_BUDDY_CODES = [
+  "bad_persona",
+  "bad_code",
+  "invalid_body",
+  "not_a_member",
+  "room_not_found",
+  "ai_buddy_exists",
+  "room_full",
+  "room_ended",
+] as const;
+
+export type AiBuddyProblem = (typeof AI_BUDDY_CODES)[number] | "generic";
+
+export function aiBuddyProblem(err: unknown): AiBuddyProblem {
+  if (!(err instanceof ApiError)) return "generic";
+  return AI_BUDDY_CODES.find((code) => code === err.code) ?? "generic";
+}
+
+/** POST /api/v1/mascot/rooms/:code/ai-buddy. Members only, one buddy per room. */
+export async function addAiBuddy(code: string, persona: AiPersona): Promise<SpaRoomRecord> {
+  const data = await apiPost<unknown>(`${ROOMS}/${encodeURIComponent(code)}/ai-buddy`, { persona }, roomCall);
+  const room = readSpaRoom(data);
+  if (!room) throw new ApiError("api", { status: 502, code: "bad_message" });
+  return room;
+}
+
+/** DELETE /api/v1/mascot/rooms/:code/ai-buddy. Fine when there is no buddy. */
+export async function removeAiBuddy(code: string): Promise<SpaRoomRecord> {
+  const data = await apiDelete<unknown>(`${ROOMS}/${encodeURIComponent(code)}/ai-buddy`, roomCall);
+  const room = readSpaRoom(data);
+  if (!room) throw new ApiError("api", { status: 502, code: "bad_message" });
+  return room;
 }
 
 const MINE_KEY = "beda-spa-rooms";

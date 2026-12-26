@@ -153,7 +153,7 @@ describe("Hôm nay and nudge", () => {
     assert.deepEqual(readNudgedIds(storage, "DA7K2M", "2026-11-04"), []);
   });
 
-  it("reads cheer and poke with no text, and a nudge sentence", () => {
+  it("reads cheer and poke, a companion's speech line, and a nudge sentence", () => {
     const tick = parseRoomMessage(
       JSON.stringify({
         v: 1,
@@ -175,7 +175,7 @@ describe("Hôm nay and nudge", () => {
     assert.equal(tick.events[0]?.op, "cheer");
     assert.equal(tick.events[0]?.message, undefined);
     assert.equal(tick.events[1]?.op, "poke");
-    assert.equal(tick.events[1]?.message, undefined);
+    assert.equal(tick.events[1]?.message, "free text");
     assert.equal(tick.events[2]?.message, "Lan đang chờ bạn chăm da hôm nay đó 💕");
     assert.equal(tick.events[2]?.variant, 2);
   });

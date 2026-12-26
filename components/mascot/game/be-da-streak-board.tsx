@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 
 import { BedaStreakBoardSkeleton } from "@/components/mascot/game/beda-room-sheet-skeleton";
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
+import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
 import { lobbyNeutralView, sampleFriendView, SAMPLE_LOBBY_FRIENDS } from "@/lib/mascot/game/lobby";
-import { LOBBY_NICKNAME_PREFIX, type RegistrationNameSource } from "@/lib/mascot/game/lobby-live";
+import { LOBBY_NICKNAME_PREFIX, lobbyLook, type RegistrationNameSource } from "@/lib/mascot/game/lobby-live";
+import type { SpaAiBuddy } from "@/lib/mascot/game/spa-room-api";
 import {
   boardMedals,
   type BoardMedal,
@@ -28,6 +30,7 @@ export function StreakBoard({
   look,
   locale,
   loading = false,
+  aiBuddy = null,
   onClose,
 }: {
   rows: readonly SpaBoardRow[];
@@ -41,6 +44,8 @@ export function StreakBoard({
   look: GameLook;
   locale: string;
   loading?: boolean;
+  /** The room's AI companion. Listed under the members, never ranked. */
+  aiBuddy?: SpaAiBuddy | null;
   onClose: () => void;
 }) {
   const t = useTranslations("mascot");
@@ -106,6 +111,23 @@ export function StreakBoard({
             })}
           </ol>
         )}
+        {aiBuddy && !loading ? (
+          <div className="beda-board-buddy" data-testid="beda-board-buddy">
+            <span className="beda-board-av" aria-hidden>
+              <BeDaFigure
+                view={lobbyNeutralView()}
+                locale={locale}
+                dress={gameDress(lobbyLook(aiBuddy.outfit, aiBuddy.hair, aiBuddy.accessory))}
+                crowd
+                className="beda-board-av-fig"
+                imageLoading="lazy"
+              />
+            </span>
+            <b className="beda-board-name">{aiBuddy.nickname}</b>
+            <AiBadge />
+            <span className="beda-board-buddy-note">{t("game.aiBuddyCheering")}</span>
+          </div>
+        ) : null}
       </section>
     </div>
   );
@@ -167,7 +189,8 @@ function BoardFace({
   look: GameLook;
   locale: string;
 }) {
-  const guest = guests.find((item) => item.nickname === nickname && !item.sample) ?? guests.find((item) => item.nickname === nickname);
+  const members = guests.filter((item) => !item.isBot);
+  const guest = members.find((item) => item.nickname === nickname && !item.sample) ?? members.find((item) => item.nickname === nickname);
   const sample = guest?.sample ? SAMPLE_LOBBY_FRIENDS.find((friend) => friend.id === guest.id) : undefined;
   const base = mine ? player : sample ? sampleFriendView(sample) : lobbyNeutralView();
   const view = !mine && guest?.gender === "male" ? { ...base, gender: "male" as const } : base;

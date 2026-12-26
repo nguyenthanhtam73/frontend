@@ -36,7 +36,7 @@ function createNode(doc: unknown, nodeType: number, nodeName: string): MiniNode 
     parentNode: null,
     childNodes: [],
     textContent: "",
-    style: { setProperty() {} },
+    style: { setProperty() {}, getPropertyValue: () => "", removeProperty() {} },
     dataset: {},
     namespaceURI: "http://www.w3.org/1999/xhtml",
     get firstChild() {
@@ -54,6 +54,13 @@ function createNode(doc: unknown, nodeType: number, nodeName: string): MiniNode 
       this.childNodes.splice(at >= 0 ? at : this.childNodes.length, 0, child);
       child.parentNode = this;
       return child;
+    },
+    remove() {
+      (this.parentNode as MiniNode | null)?.childNodes.splice(
+        (this.parentNode as MiniNode).childNodes.indexOf(node),
+        1,
+      );
+      this.parentNode = null;
     },
     removeChild(child: MiniNode) {
       this.childNodes = this.childNodes.filter((item) => item !== child);

@@ -72,6 +72,7 @@ import {
 } from "@/lib/mascot/game/joystick-presence";
 import { ZERO_JOYSTICK_DRIVE } from "@/lib/mascot/game/virtual-joystick";
 import { lobbyFollowOnJoystick, lobbyFollowOnWalkTap } from "@/lib/mascot/game/lobby-camera";
+import { createFollowDriver, type FollowPoint } from "@/lib/mascot/game/lobby-follow";
 import { GAIT_FIGURE_PX, createGait, stepGait, type Gait } from "@/lib/mascot/game/gait";
 import { setGaitVars } from "@/lib/mascot/game/stride";
 
@@ -200,6 +201,10 @@ export function useLobbyMotion(input: {
   onWalk: (x: number, y: number, pace?: "walk" | "idle") => void;
   onEmptyTap?: () => void;
   stickRef?: React.RefObject<JoystickDrive>;
+  /** Where «Đi dạo cùng» wants the player now. Null when not following. */
+  getFollow?: () => FollowPoint | null;
+  /** A tap, drag, or joystick walk. It ends follow mode. */
+  onManualWalk?: () => void;
   /** The Pixi shell owns the lobby loop when this is false. */
   enabled?: boolean;
   /** Live lobby: wait for hello before booting the camera on the provisional spawn. */
@@ -210,6 +215,10 @@ export function useLobbyMotion(input: {
   const onWalk = useRef(input.onWalk);
   const onEmptyTap = useRef(input.onEmptyTap);
   const stickProp = useRef(input.stickRef);
+  const followProp = useRef(input.getFollow);
+  const manualProp = useRef(input.onManualWalk);
+  followProp.current = input.getFollow;
+  manualProp.current = input.onManualWalk;
   const spawnProp = useRef(input.spawnSettled !== false);
   youProp.current = input.you;
   actorsProp.current = input.actors;
@@ -345,9 +354,15 @@ export function useLobbyMotion(input: {
 
     let lastAim = 0;
     let queuedAim: { x: number; y: number } | null = null;
+    const follower = createFollowDriver();
+    const takeOver = () => {
+      follower.release();
+      manualProp.current?.();
+    };
     const aim = (clientX: number, clientY: number) => {
       const point = toLobby(clientX, clientY);
       if (!point) return;
+      takeOver();
       destAnchor = point;
       syncMoveDest(true);
       const now = performance.now();
@@ -425,6 +440,18 @@ export function useLobbyMotion(input: {
       const speed = lobbyWorldSpeed(size.worldW || 1, cam.scale);
       const stick = stickProp.current?.current ?? ZERO_JOYSTICK_DRIVE;
       const stickMove = stick.active && stick.magnitude > 0;
+      if (stickMove) takeOver();
+      else if (spawnProp.current) {
+        const order = follower.step(followProp.current?.() ?? null);
+        if (order.kind === "go") {
+          walker.goal = order.spot;
+          queuedAim = null;
+          destAnchor = null;
+          follow = true;
+        } else if (order.kind === "stop") {
+          walker.goal = null;
+        }
+      }
       if (stickMove) {
         if (lobbyFollowOnJoystick(true)) follow = true;
         walker.goal = null;
@@ -1301,7 +1328,7 @@ export function useSpaMotion(input: {
       const target = event.target as HTMLElement;
       dragged = false;
       fling = { x: 0, y: 0 };
-      if (target.closest(".beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet")) return;
+      if (target.closest(".beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-buddy, .beda-buddy-picker")) return;
       // A drag may start on a friend or a name. A tap there still selects them.
       const onPerson = target.closest(".beda-spa-hit, .beda-spa-label") != null;
       if (!onPerson && (target.closest("button, a") || !target.closest(".beda-spa-view"))) return;

@@ -28,12 +28,16 @@ export const GAME_CLIPS = ["accessory_flower_clip", "accessory_ribbon_bow"] as c
 export type GameOutfitId = (typeof GAME_OUTFITS)[number];
 export type GameHairId = (typeof GAME_HAIRS)[number];
 export type GameClipId = (typeof GAME_CLIPS)[number];
+
+/** Worn on the server's night look. Drawn over the hair, never offered as a closet clip. */
+export const GAME_HEADBAND = "accessory_pink_headband";
+export type GameHeadbandId = typeof GAME_HEADBAND;
 export type GamePose = "wave" | "cheer" | "poke";
 
 export type GameLook = {
   outfit: GameOutfitId;
   hair: GameHairId;
-  clip: GameClipId | TreeWearClipId | null;
+  clip: GameClipId | TreeWearClipId | GameHeadbandId | null;
 };
 
 /** Passed into the layer stack. Pose adds the matching sleeve art. */
@@ -44,6 +48,7 @@ export type GameDress = {
   pose?: GamePose | null;
   /** Tree gift clip. Drawn with the closet clip. Not a shop piece. */
   treeClipId?: string | null;
+  headbandId?: GameHeadbandId | null;
 };
 
 export const DEFAULT_GAME_LOOK: GameLook = {
@@ -75,6 +80,7 @@ export function gameDress(look: GameLook, pose?: GamePose | null): GameDress {
     hairId: look.hair,
     clipId: look.clip && isGameClip(look.clip) ? look.clip : null,
     treeClipId: treeClip,
+    headbandId: look.clip === GAME_HEADBAND ? GAME_HEADBAND : null,
     pose: pose ?? null,
   };
 }

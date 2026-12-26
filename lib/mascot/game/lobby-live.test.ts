@@ -165,7 +165,7 @@ describe("lobby nickname", () => {
 });
 
 describe("lobby crowd", () => {
-  it("keeps sample visitors until real people fill the hall", () => {
+  it("shows sample visitors only when the hall is not live", () => {
     const alone = lobbyActors({ live: false, people: [], selfId: null, hidden: new Set(), poses: {} });
     assert.equal(alone.length, LOBBY_SAMPLE_CAP);
     assert.equal(alone.length + 1 <= LOBBY_CAP, true);
@@ -182,11 +182,9 @@ describe("lobby crowd", () => {
       hidden: new Set(),
       poses: {},
     });
-    const real = few.filter((actor) => !actor.sample);
-    const samples = few.filter((actor) => actor.sample);
-    assert.equal(real.length, 11);
-    assert.equal(samples.length, LOBBY_SAMPLE_CAP);
-    assert.equal(real.length + samples.length + 1 <= LOBBY_CAP, true);
+    assert.equal(few.length, 11);
+    assert.equal(few.some((actor) => actor.sample), false);
+    assert.equal(few.length + 1 <= LOBBY_CAP, true);
 
     const packed = lobbyActors({
       live: true,
