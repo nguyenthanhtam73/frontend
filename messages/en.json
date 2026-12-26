@@ -3484,11 +3484,66 @@
   "mascot": {
     "name": "Bé Da",
     "homeAria": "Bé Da — open her room",
-    "diaryHello": "Bé Da is here!",
-    "routineBubble1": "Tap me ✨",
-    "routineBubble2": "How's your skin today?",
-    "routinePlayAria": "Tap to open Bé Da's room",
-    "routineDozingAria": "Bé Da is dozing. Tap to open the room",
+    "chip": {
+      "toggle": "Bé Da — see today",
+      "expand": "Show Bé Da again",
+      "collapse": "Tuck away",
+      "close": "Close",
+      "room": "Go to Bé Da's room →",
+      "today": "Today's skincare",
+      "morning": "Morning",
+      "evening": "Evening",
+      "count": "{done}/{total} steps",
+      "noSteps": "No steps yet",
+      "unknown": "Not known yet",
+      "mood": {
+        "happy": "Bé Da is happy",
+        "sparkle": "Bé Da is glowing",
+        "sleepy": "Bé Da is sleepy",
+        "hug": "Bé Da is glad you're back",
+        "care": "Bé Da is watching your skin",
+        "normal": "Bé Da is taking it easy"
+      },
+      "notice": {
+        "levelUp": "Bé Da just levelled up!",
+        "gift": "Coins are waiting in her room",
+        "steps": "{count, plural, one {# step left today} other {# steps left today}}"
+      },
+      "bubble": {
+        "dozing": "Zzz… give me a tap to wake me up",
+        "dozingPending": "Zzz… {count, plural, one {# step is} other {# steps are}} waiting for you",
+        "later": "Morning done! {count, plural, one {# step} other {# steps}} left for tonight",
+        "missedMorning": "Evening done. Let's remember the morning tomorrow",
+        "checkIn": {
+          "hello": "How's your skin today? Tell me",
+          "empty": "After your photo, let's set up your steps",
+          "morning": "Photo first, then {count, plural, one {# morning step} other {# morning steps}} together",
+          "evening": "Photo first, then {count, plural, one {# evening step} other {# evening steps}}",
+          "done": "All cared for. Now show me your skin"
+        },
+        "routine": {
+          "hello": "I'm here. Tick each step as you go",
+          "empty": "Shall we add a few care steps?",
+          "morning": "{count, plural, one {# morning step} other {# morning steps}} left, I'm with you",
+          "evening": "Just {count, plural, one {# evening step} other {# evening steps}} left, you've got this",
+          "done": "Everything done today. Well done!"
+        },
+        "progress": {
+          "hello": "Let's see how your skin has changed",
+          "empty": "A steady set of steps makes the next photo clearer",
+          "morning": "Do your {count, plural, one {# morning step} other {# morning steps}} for a better next photo",
+          "evening": "{count, plural, one {# evening step} other {# evening steps}} left. Steady care shows",
+          "done": "Care like this, and I can't wait for your next photo"
+        },
+        "other": {
+          "hello": "I'm here. Tap me to see today",
+          "empty": "Shall we set up your care steps?",
+          "morning": "{count, plural, one {# step} other {# steps}} left this morning, I'll wait",
+          "evening": "{count, plural, one {# step} other {# steps}} left tonight, I'll wait",
+          "done": "You've done all your care today!"
+        }
+      }
+    },
     "tap": "Bé Da reacts",
     "levelsLabel": "Skin levels",
     "improved": "Better",

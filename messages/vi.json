@@ -3484,11 +3484,66 @@
   "mascot": {
     "name": "Bé Da",
     "homeAria": "Bé Da — vào phòng",
-    "diaryHello": "Bé Da đây nè!",
-    "routineBubble1": "Chạm mình nè ✨",
-    "routineBubble2": "Hôm nay da sao rồi?",
-    "routinePlayAria": "Chạm để vào phòng Bé Da",
-    "routineDozingAria": "Bé Da đang ngủ. Chạm để vào phòng",
+    "chip": {
+      "toggle": "Bé Da — xem hôm nay",
+      "expand": "Mở lại Bé Da",
+      "collapse": "Thu gọn",
+      "close": "Đóng",
+      "room": "Vào phòng Bé Da →",
+      "today": "Chăm da hôm nay",
+      "morning": "Sáng",
+      "evening": "Tối",
+      "count": "{done}/{total} bước",
+      "noSteps": "Chưa có bước",
+      "unknown": "Chưa rõ",
+      "mood": {
+        "happy": "Bé Da đang vui",
+        "sparkle": "Bé Da đang rạng rỡ",
+        "sleepy": "Bé Da đang buồn ngủ",
+        "hug": "Bé Da mừng vì bạn về",
+        "care": "Bé Da đang để ý da bạn",
+        "normal": "Bé Da đang thong thả"
+      },
+      "notice": {
+        "levelUp": "Bé Da vừa lên cấp!",
+        "gift": "Có xu đang chờ bạn trong phòng",
+        "steps": "Còn {count} bước chưa làm hôm nay"
+      },
+      "bubble": {
+        "dozing": "Zzz… chạm nhẹ để gọi mình dậy nha",
+        "dozingPending": "Zzz… còn {count} bước đang chờ bạn đó",
+        "later": "Buổi sáng xong rồi! Tối mình còn {count} bước nha",
+        "missedMorning": "Buổi tối xong rồi, mai mình nhớ buổi sáng nha",
+        "checkIn": {
+          "hello": "Hôm nay da bạn thế nào? Kể mình nghe nha",
+          "empty": "Soi da xong mình cùng xếp lịch chăm da nha",
+          "morning": "Soi da rồi làm {count} bước sáng cùng mình nha",
+          "evening": "Soi da xong mình làm {count} bước tối nha",
+          "done": "Chăm da đủ rồi, cho mình xem da bạn nha"
+        },
+        "routine": {
+          "hello": "Mình ở đây, bạn làm tới đâu đánh dấu tới đó nha",
+          "empty": "Mình cùng xếp vài bước chăm da nhé?",
+          "morning": "Còn {count} bước sáng, mình làm cùng bạn nha",
+          "evening": "Còn {count} bước tối nữa thôi, cố lên nha",
+          "done": "Xong hết lịch hôm nay, bạn giỏi quá!"
+        },
+        "progress": {
+          "hello": "Mình cùng xem da bạn đổi ra sao nha",
+          "empty": "Có lịch chăm da đều, ảnh sau sẽ rõ hơn đó",
+          "morning": "Làm {count} bước sáng để ảnh sau đẹp hơn nha",
+          "evening": "Còn {count} bước tối, chăm đều da mới lên nha",
+          "done": "Chăm đều thế này, mình mong ảnh mới của bạn lắm"
+        },
+        "other": {
+          "hello": "Mình đây nè, chạm mình xem hôm nay nha",
+          "empty": "Bạn với mình xếp lịch chăm da nha?",
+          "morning": "Sáng nay còn {count} bước, mình chờ bạn nha",
+          "evening": "Tối nay còn {count} bước, mình chờ bạn nha",
+          "done": "Hôm nay bạn chăm da đủ rồi đó!"
+        }
+      }
+    },
     "tap": "Bé Da phản ứng",
     "levelsLabel": "Mức da",
     "improved": "Đỡ rồi",

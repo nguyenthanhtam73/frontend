@@ -374,11 +374,10 @@
 .be-da-flies-exit,
 .bd-breathe,
 .be-da-chip-bob,
-.be-da-chip-wave,
 .be-da-chip-zzz i,
-.be-da-diary-bubble,
-.be-da-routine-chip .bd-lids,
-.be-da-chip-bubbles span,
+.be-da-chip-body,
+.be-da-chip-sparks i,
+.be-da-popover,
 .bd-lids,
 .be-da-yawn,
 .be-da-jump,
@@ -387,11 +386,8 @@
     animation: none !important;
   }
 
-  .be-da-chip-bubbles span:first-child {
-    opacity: 1 !important;
-  }
-
-  .be-da-spark {
+  .be-da-spark,
+  .be-da-chip-sparks {
     opacity: 0 !important;
   }
 
@@ -399,7 +395,8 @@
     opacity: 0 !important;
   }
 
-  .be-da-diary-chip {
+  .be-da-diary-chip,
+  .be-da-diary-bubble {
     transition: none !important;
   }
 
@@ -475,17 +472,6 @@ img.be-da-flies-exit {
   pointer-events: none;
 }
 
-.be-da-routine-chip {
-  /* The page padding box is the viewport edge. Keep the frame, and any zzz
-     that sticks out of it, at least 12px inside the screen. */
-  right: max(12px, env(safe-area-inset-right));
-  width: 5.5rem;
-  border-radius: 1.35rem;
-  border: 1px solid #f6b8c8;
-  background: #fde8ec;
-  box-shadow: 0 10px 28px rgba(246, 184, 200, 0.38);
-}
-
 /* Floating diary Bé Da. Fixed overlay: she follows the scroll and adds no page space. */
 .be-da-diary-chip {
   position: fixed;
@@ -494,18 +480,10 @@ img.be-da-flies-exit {
   bottom: calc(5.75rem + 140px + env(safe-area-inset-bottom));
   z-index: 25;
   width: 8.25rem;
-  border: 0;
-  background: transparent;
-  padding: 1.85rem 0 0;
   line-height: 0;
   pointer-events: none;
   transform-origin: 100% 100%;
   transition: transform 320ms ease, opacity 320ms ease;
-}
-
-.be-da-diary-chip .bd-figure,
-.be-da-diary-chip .bd-figure img {
-  pointer-events: auto;
 }
 
 .be-da-diary-chip.is-scrolling {
@@ -518,59 +496,347 @@ img.be-da-flies-exit {
   pointer-events: none;
 }
 
-.be-da-diary-chip .be-da-chip-wave {
+.be-da-chip-toggle {
+  position: relative;
   display: block;
   width: 100%;
+  border: 0;
+  border-radius: 2rem;
+  background: transparent;
+  padding: 0;
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.be-da-diary-bubble {
+.be-da-chip-toggle:focus-visible,
+.be-da-chip-tab:focus-visible {
+  outline: 2px solid #e07a9a;
+  outline-offset: 2px;
+}
+
+/* A soft cushion under her feet, so she never floats on bare page. */
+.be-da-chip-pedestal {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: max-content;
-  max-width: 10.5rem;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  border: 1px solid #f6b8c8;
-  background: #fff8f3;
-  padding: 4px 10px;
-  color: #6b4450;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.3;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: be-da-diary-hello 7s ease forwards;
+  right: 6%;
+  bottom: -1%;
+  left: 6%;
+  height: 19%;
+  border: 1px solid rgba(233, 170, 160, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff1e2 30%, #ffe4e6 72%, #fbd5dc);
+  box-shadow: 0 7px 16px rgba(196, 124, 104, 0.28);
 }
 
-@keyframes be-da-diary-hello {
+.dark .be-da-chip-pedestal {
+  border-color: rgba(190, 222, 232, 0.2);
+  background: radial-gradient(closest-side, #3d5560 25%, #2c3f4a 70%, #243540);
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(150, 214, 222, 0.14);
+}
+
+.be-da-chip-body,
+.be-da-chip-bob {
+  position: relative;
+  display: block;
+  transform-origin: 50% 92%;
+}
+
+.be-da-chip-bob {
+  animation: be-da-chip-bob 5.2s ease-in-out infinite;
+}
+
+.be-da-diary-chip.is-dozing .be-da-chip-bob {
+  animation-duration: 7s;
+}
+
+@keyframes be-da-chip-bob {
   0%,
-  68% {
-    opacity: 1;
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.be-da-diary-chip.is-tapped .be-da-chip-body {
+  animation: be-da-chip-bounce 0.48s ease-out;
+}
+
+@keyframes be-da-chip-bounce {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-8px) scale(1.06);
   }
   100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* The sleepy art has its own still zzz. The floating one below replaces it here. */
+.be-da-diary-chip .bd-figure img[src*="/props/zzz.svg"] {
+  display: none;
+}
+
+.be-da-chip-zzz {
+  position: absolute;
+  top: 0;
+  left: 2%;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  color: #7c6bc4;
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.dark .be-da-chip-zzz {
+  color: #d5ccfa;
+}
+
+.be-da-chip-zzz i {
+  display: inline-block;
+  font-size: 12px;
+  font-style: normal;
+  animation: be-da-chip-zzz 3.2s ease-in-out infinite;
+}
+
+.be-da-chip-zzz i:nth-child(2) {
+  margin-bottom: 4px;
+  font-size: 15px;
+  animation-delay: 0.4s;
+}
+
+.be-da-chip-zzz i:nth-child(3) {
+  margin-bottom: 9px;
+  font-size: 18px;
+  animation-delay: 0.8s;
+}
+
+@keyframes be-da-chip-zzz {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+.be-da-chip-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.be-da-diary-chip.is-tapped .be-da-chip-sparks {
+  opacity: 1;
+}
+
+.be-da-chip-sparks i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ffd76a;
+}
+
+.be-da-diary-chip.is-tapped .be-da-chip-sparks i {
+  animation: be-da-chip-spark 0.48s ease-out forwards;
+}
+
+.be-da-chip-sparks i:nth-child(1) {
+  top: 14%;
+  left: 10%;
+}
+
+.be-da-chip-sparks i:nth-child(2) {
+  top: 8%;
+  right: 24%;
+  background: #f48fb1;
+}
+
+.be-da-chip-sparks i:nth-child(3) {
+  bottom: 34%;
+  left: 4%;
+  background: #7fd9c0;
+}
+
+.be-da-chip-sparks i:nth-child(4) {
+  right: 6%;
+  bottom: 42%;
+}
+
+@keyframes be-da-chip-spark {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4) translateY(-8px);
     opacity: 0;
   }
 }
 
-.be-da-diary-chip.is-dozing .be-da-chip-wave,
-.be-da-diary-chip.is-quiet .be-da-chip-wave,
+.be-da-chip-dot {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #e5487a;
+  box-shadow: 0 1px 4px rgba(120, 30, 60, 0.35);
+}
+
+.dark .be-da-chip-dot {
+  border-color: #1b2a33;
+  background: #ff6f9c;
+}
+
+/* Collapsed: a small tab on the screen edge. */
+.be-da-diary-chip.is-collapsed {
+  right: env(safe-area-inset-right);
+  width: auto;
+}
+
+.be-da-chip-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 2.75rem;
+  border: 1px solid #f6b8c8;
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: #fff4f0;
+  color: #b83b69;
+  box-shadow: 0 4px 12px rgba(196, 124, 104, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.be-da-chip-tab .be-da-chip-dot {
+  top: -4px;
+  right: auto;
+  left: -4px;
+}
+
+.dark .be-da-chip-tab {
+  border-color: rgba(255, 214, 228, 0.24);
+  background: #26353f;
+  color: #ffc6da;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Grows up and to the left of her, so it never leaves the right edge. */
+.be-da-diary-bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  width: max-content;
+  max-width: min(13rem, calc(100vw - 24px));
+  border: 1px solid #f6b8c8;
+  border-radius: 1rem;
+  background: #fff8f3;
+  padding: 6px 11px;
+  color: #6b4450;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 6px 16px rgba(196, 124, 104, 0.18);
+  pointer-events: none;
+  transition: opacity 280ms ease, translate 280ms ease;
+}
+
+.be-da-diary-bubble-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+
+.dark .be-da-diary-bubble {
+  border-color: rgba(255, 198, 218, 0.3);
+  background: #2b3a45;
+  color: #fbeaf1;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.be-da-diary-bubble[data-shown="false"],
+.be-da-diary-chip.is-scrolling .be-da-diary-bubble {
+  opacity: 0;
+  translate: 0 4px;
+}
+
+.be-da-diary-chip.is-quiet .be-da-chip-bob,
 .be-da-diary-chip.is-quiet .bd-breathe,
 .be-da-diary-chip.is-quiet .be-da-chip-zzz i {
   animation: none;
 }
 
 .be-da-diary-chip.is-paused .bd-breathe,
-.be-da-diary-chip.is-paused .be-da-chip-wave,
-.be-da-diary-chip.is-paused .be-da-chip-zzz i,
-.be-da-diary-chip.is-paused .be-da-diary-bubble {
+.be-da-diary-chip.is-paused .be-da-chip-bob,
+.be-da-diary-chip.is-paused .be-da-chip-zzz i {
   animation-play-state: paused;
+}
+
+.be-da-popover {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: 12px;
+  z-index: 40;
+  width: min(18rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #f6c9d5;
+  border-radius: 1.25rem;
+  background: #fffaf6;
+  padding: 0.75rem 0.875rem;
+  color: #4a2f38;
+  box-shadow: 0 16px 40px rgba(130, 70, 80, 0.22);
+  animation: be-da-popover-in 180ms ease-out;
+}
+
+.be-da-popover:focus {
+  outline: none;
+}
+
+.dark .be-da-popover {
+  border-color: rgba(255, 198, 218, 0.22);
+  background: #22303a;
+  color: #f6eef1;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes be-da-popover-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 
 @media (min-width: 1024px) {
   .be-da-diary-chip {
     width: 9.75rem;
-    padding-top: 2rem;
     /* 140px above the previous 1rem offset. At the 17px desktop root that is 157px when the safe area is empty. */
     bottom: calc(140px + max(1rem, env(safe-area-inset-bottom)));
   }
@@ -593,260 +859,43 @@ img.be-da-flies-exit {
     display: none;
   }
 
-  .be-da-diary-dock .be-da-diary-chip {
+  /* Collapsed, she is only the edge tab and takes no row. */
+  .be-da-diary-dock:has(> .is-collapsed) {
+    display: contents;
+  }
+
+  .be-da-diary-dock .be-da-diary-chip:not(.is-collapsed) {
     position: static;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
     width: 100%;
-    padding: 0;
     transform: none;
     opacity: 1;
-    pointer-events: auto;
   }
 
-  .be-da-diary-dock .be-da-diary-chip .be-da-chip-wave {
-    width: 4.5rem;
+  .be-da-diary-dock .be-da-chip-toggle {
+    width: 5rem;
     flex-shrink: 0;
-    /* A rotated sleeve's transparent box would otherwise widen the page. */
-    overflow: clip;
   }
 
+  /* A rotated sleeve's transparent box would otherwise widen the page. */
+  .be-da-diary-dock .be-da-chip-body {
+    overflow-x: clip;
+  }
+
+  .be-da-diary-dock .be-da-chip-dot {
+    top: 4%;
+    right: 4%;
+  }
+
+  /* In the page flow she covers nothing, so her line stays put. */
   .be-da-diary-dock .be-da-diary-bubble {
     position: static;
     min-width: 0;
-    max-width: none;
-    transform: none;
-    border-radius: 1rem;
-    text-align: left;
-    white-space: normal;
-    animation: none;
-  }
-}
-
-.be-da-chip-bob {
-  animation: be-da-chip-bob 3.4s ease-in-out infinite;
-}
-
-@keyframes be-da-chip-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.be-da-chip-wave {
-  transform-origin: 50% 90%;
-  animation: be-da-chip-wave 7.5s ease-in-out infinite;
-}
-
-@keyframes be-da-chip-wave {
-  0%,
-  70%,
-  100% {
-    transform: rotate(0deg);
-  }
-  76% {
-    transform: rotate(-8deg);
-  }
-  82% {
-    transform: rotate(7deg);
-  }
-  88% {
-    transform: rotate(-5deg);
-  }
-  94% {
-    transform: rotate(0deg);
-  }
-}
-
-.be-da-routine-chip .bd-lids {
-  animation: be-da-chip-blink 5.6s linear infinite;
-}
-
-@keyframes be-da-chip-blink {
-  0%,
-  90%,
-  100% {
-    opacity: 0;
-  }
-  93%,
-  96% {
     opacity: 1;
-  }
-}
-
-.be-da-routine-chip.is-dozing .be-da-chip-wave,
-.be-da-routine-chip.is-dozing .bd-lids {
-  animation: none;
-}
-
-.be-da-chip-bubbles {
-  position: absolute;
-  right: 0;
-  top: 4.85rem;
-  width: 8.5rem;
-  max-width: 8.5rem;
-  height: 2.6rem;
-}
-
-.be-da-chip-bubbles span {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 8.5rem;
-  max-width: 8.5rem;
-  border-radius: 999px;
-  border: 1px solid #f6b8c8;
-  background: #fff8f3;
-  padding: 4px 10px;
-  color: #6b4450;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
-  opacity: 0;
-  animation: be-da-chip-bubble 9s ease-in-out infinite;
-}
-
-.be-da-chip-bubbles span:nth-child(2) {
-  animation-delay: -4.5s;
-}
-
-@keyframes be-da-chip-bubble {
-  0%,
-  42% {
-    opacity: 1;
-  }
-  50%,
-  92% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.be-da-chip-zzz {
-  position: absolute;
-  top: 2px;
-  right: 10px;
-  color: #cfc6f2;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.be-da-chip-zzz i {
-  display: inline-block;
-  font-style: normal;
-  animation: be-da-chip-zzz 2.8s ease-in-out infinite;
-}
-
-.be-da-chip-zzz i:nth-child(2) {
-  animation-delay: 0.35s;
-  font-size: 15px;
-}
-
-.be-da-chip-zzz i:nth-child(3) {
-  animation-delay: 0.7s;
-  font-size: 17px;
-}
-
-@keyframes be-da-chip-zzz {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateY(-5px);
-    opacity: 1;
-  }
-}
-
-.be-da-chip-sparks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.be-da-routine-chip.is-tapped .be-da-chip-sparks {
-  opacity: 1;
-}
-
-.be-da-chip-sparks i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #bdebdd;
-  animation: be-da-chip-spark 0.48s ease-out forwards;
-}
-
-.be-da-chip-sparks i:nth-child(2) {
-  background: #ffe7a3;
-  top: 18%;
-  left: 8%;
-}
-
-.be-da-chip-sparks i:nth-child(3) {
-  background: #bdebdd;
-  top: 8%;
-  right: 18%;
-}
-
-.be-da-chip-sparks i:nth-child(1) {
-  background: #ffe7a3;
-  right: 10%;
-  bottom: 30%;
-}
-
-@keyframes be-da-chip-spark {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  to {
-    transform: scale(1.4) translateY(-8px);
-    opacity: 0;
-  }
-}
-
-.be-da-routine-chip.is-tapped .be-da-chip-wave {
-  animation: be-da-chip-bounce 0.48s ease-out;
-}
-
-@keyframes be-da-chip-bounce {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  40% {
-    transform: translateY(-8px) scale(1.06);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-[data-routine-page][data-be-da="on"] .routine-head {
-  min-height: 10.25rem;
-  padding-right: 9rem;
-}
-
-@media (min-width: 1024px) {
-  [data-routine-page][data-be-da="on"] .routine-head {
-    min-height: 0;
-    padding-right: 0;
+    translate: none;
   }
 }
 

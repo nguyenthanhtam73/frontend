@@ -11,6 +11,7 @@ import {
   resolveBeDaView,
   resolveMissedDays,
   type BeDaView,
+  type RoutineToday,
 } from "@/lib/mascot/model";
 import { mascotQueryHidesUI } from "@/lib/mascot/feature";
 import {
@@ -39,6 +40,8 @@ export function useBeDaView(): {
   genderKnown: boolean;
   /** True for a short beat after the server says `level_up`. */
   glowCelebrate: boolean;
+  /** Today's step counts from GET /me/mascot. Null until it answers. */
+  routineToday: RoutineToday | null;
 } {
   const locale = useLocale();
   const user = useAuthStore((s) => s.user);
@@ -99,6 +102,7 @@ export function useBeDaView(): {
     figureDeferred,
     genderKnown: !figureDeferred,
     glowCelebrate,
+    routineToday: query.data?.routineToday ?? null,
   };
 }
 

@@ -23,7 +23,7 @@ export function CheckInPageHero({
   const subtitle = neverCheckedIn ? t("d0PageSub") : t("pageSub");
 
   const title = (
-    <header className="diary-chip-head mb-3 max-w-2xl space-y-1 sm:mb-6 sm:space-y-2">
+    <header className="mb-3 max-w-2xl space-y-1 sm:mb-6 sm:space-y-2">
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:text-xs sm:tracking-[0.2em]">
         {t("sectionEyebrow")}
       </p>
