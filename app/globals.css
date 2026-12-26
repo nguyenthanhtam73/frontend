@@ -880,6 +880,11 @@ img.be-da-flies-exit {
     flex-shrink: 0;
   }
 
+  /* A rotated sleeve's transparent box would otherwise widen the page. */
+  .be-da-diary-dock .be-da-chip-body {
+    overflow-x: clip;
+  }
+
   .be-da-diary-dock .be-da-chip-dot {
     top: 4%;
     right: 4%;
