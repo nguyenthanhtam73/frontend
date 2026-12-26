@@ -7,8 +7,15 @@ import { applyGiftWear } from "@/lib/mascot/layers";
 import { bpsLabel, giftRateGroups, isCoinPrize, readOpen } from "@/lib/mascot/game/gift-box";
 import { giftSleeveSrc, giftSrc } from "@/lib/mascot/game/gift-wear";
 import { readRoomTree } from "@/lib/mascot/game/room-tree";
+import en from "@/messages/en.json";
+import vi from "@/messages/vi.json";
 
 describe("gift box", () => {
+  it("says before opening that the box can pay xu instead of an item", () => {
+    assert.equal(vi.mascot.game.gift.gotBody, "Mở ra xu (8–88 xu) hoặc 1 món đồ/phụ kiện Lá xanh");
+    assert.equal(en.mascot.game.gift.gotBody, "Opening it gives coins (8–88 xu) or 1 Leaf outfit or accessory.");
+  });
+
   it("turns weight_bps into a percent and does not invent a rate", () => {
     assert.equal(bpsLabel(2000, "vi"), "20");
     assert.equal(bpsLabel(479, "vi"), "4,79");
