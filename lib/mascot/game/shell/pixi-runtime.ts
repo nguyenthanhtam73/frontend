@@ -552,6 +552,14 @@ export async function startPixiShell(options: {
       viewport.x += dx;
       viewport.y += dy;
     },
+    focus(x, y) {
+      if (!lobby) return;
+      const size = worldSize("lobby", viewW, viewH);
+      const pad = lobbyPixiCameraPad(options.labels.current, viewW);
+      viewport.plugins.pause("follow");
+      holdLobbyFocus = false;
+      applyLobbyPixiViewportFocus(viewport, x, y, viewW, viewH, size.worldW, size.worldH, pad);
+    },
   };
   if (options.api) options.api.current = api;
 
@@ -925,6 +933,12 @@ export async function startPixiShell(options: {
       }
     }
     if (lobby && localSpawnAt < 0 && !localSpawnPending) spawnBurst.clear();
+    for (const mark of options.labels.current?.querySelectorAll<HTMLElement>("[data-pixi-mark]") ?? []) {
+      const left = `${Math.round(viewport.x + Number(mark.dataset.nx) * worldW * viewport.scale.x)}px`;
+      const top = `${Math.round(viewport.y + Number(mark.dataset.ny) * worldH * viewport.scale.y)}px`;
+      if (mark.style.left !== left) mark.style.left = left;
+      if (mark.style.top !== top) mark.style.top = top;
+    }
     for (const label of stackNameLabels(pendingLabels)) {
       const pos = `${Math.round(label.x)}:${Math.round(label.y)}:${label.w}`;
       if (labelPos.get(label.el) !== pos) {

@@ -3582,6 +3582,83 @@
     },
     "game": {
       "aiCompanion": "AI companion",
+      "exit": "Back to DaDiary",
+      "ai": {
+        "title": "AI activities",
+        "pill": "AI activities",
+        "pillNew": "AI activities, something new",
+        "close": "Close",
+        "loading": "Calling your AI friends…",
+        "loadFailed": "Today's activities did not load",
+        "retry": "Try again",
+        "xp": "+{points} friendship with {name}",
+        "levelUp": "{name} reached Level {level}!",
+        "tab": {
+          "quiz": "Skin quiz",
+          "lost": "Lost item",
+          "wash": "Face wash",
+          "friends": "AI friends"
+        },
+        "error": {
+          "already_answered": "You already answered today",
+          "session_expired": "That wash timed out, start again",
+          "session_not_found": "That wash is gone, start again",
+          "session_already_completed": "That wash is already done",
+          "too_early": "Wait {seconds} more seconds",
+          "generic": "That did not work, try again"
+        },
+        "quiz": {
+          "none": "No quiz today",
+          "right": "Correct answer",
+          "wrong": "Your pick",
+          "correct": "Spot on!",
+          "notQuite": "Almost!",
+          "tomorrow": "Come back tomorrow for a new one"
+        },
+        "lost": {
+          "none": "Nobody lost anything today",
+          "title": "{name} dropped {item}",
+          "find": "Find it",
+          "claim": "Pick up {item} for {name}",
+          "done": "You returned {item} to {name} today 💚",
+          "ok": "Lovely",
+          "marker": "Lost item: {item}"
+        },
+        "wash": {
+          "intro": "A gentle 60-second face wash with an AI friend, then +{coins} coins.",
+          "introDone": "Today's coins are yours already. Wash again for a cheer.",
+          "pick": "Pick a wash buddy",
+          "start": "Start a 60s wash",
+          "left": "{seconds} seconds left",
+          "seconds": "{seconds}s",
+          "wait": "Done (wait {seconds}s)",
+          "complete": "Done, fresh skin!",
+          "stop": "Stop",
+          "already": "Coins already collected today — squeaky clean!",
+          "again": "Wash again"
+        },
+        "book": {
+          "level": "Level {level}/{max}",
+          "progress": "Friendship with {name}",
+          "max": "Best friends",
+          "points": "{points}/{next} points",
+          "today": "Today {points}/{cap}",
+          "milestone": "Lv {level} · +{coins} coins",
+          "story": "Today's skin story"
+        },
+        "visitor": {
+          "greet": "Say hi to {name}"
+        },
+        "invite": {
+          "button": "Invite to room",
+          "aria": "Invite {name} to your room",
+          "inRoom": "Already in your room",
+          "full": "Room is full ({cap})",
+          "otherBuddy": "Room has {name}",
+          "open": "Open room",
+          "done": "{name} joined your shared room!"
+        }
+      },
       "pokeBot": "Tease",
       "followStart": "Stroll together",
       "followStop": "Stop strolling",

@@ -38,6 +38,9 @@ import {
   type QuestChestGrant,
 } from "@/lib/mascot/game/quest-chest";
 import { useLobbyPresence } from "@/components/mascot/game/use-lobby-presence";
+import { useAiActivities, type AiNotice } from "@/components/mascot/game/use-ai-activities";
+import { BeDaLobbyAiInvite } from "@/components/mascot/game/be-da-lobby-ai-invite";
+import { AI_PERSONA_NAMES, isAiPersona } from "@/lib/mascot/game/companion";
 import { useRoomShared } from "@/components/mascot/game/use-room-shared";
 import { useRoomTree } from "@/components/mascot/game/use-room-tree";
 import { useSpaRoom } from "@/components/mascot/game/use-spa-room";
@@ -118,6 +121,7 @@ import { routineTickBody, routineTodayQueryKey } from "@/lib/routine/today-query
 import type { RoutineDTO, RoutineStepDTO } from "@/lib/types/routine";
 
 import "@/components/mascot/game/be-da-game.css";
+import "@/components/mascot/game/be-da-ai.css";
 import "@/components/mascot/game/be-da-xu-shop.css";
 
 const EMPTY_OWNED: readonly string[] = [];
@@ -472,10 +476,25 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
 
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), toast.kind === "gift" ? 4200 : 2800);
+    const ms = toast.kind === "ai-invited" ? 6000 : toast.kind === "gift" || toast.kind === "ai-friend" ? 4200 : 2800;
+    const id = window.setTimeout(() => setToast(null), ms);
     return () => window.clearTimeout(id);
   }, [toast]);
 
+  const notifyAi = useCallback((notice: AiNotice) => {
+    setToast((current) => {
+      const gift = current && "kind" in current && current.kind === "gift";
+      // Friendship points must not wipe the xu a companion just gave.
+      return gift && notice.kind === "ai-friend" && !notice.leveledUp ? current : notice;
+    });
+    setBurst((n) => n + 1);
+    playGameTing(soundRef.current);
+  }, []);
+  const ai = useAiActivities({
+    enabled: !inSpa && hasAuth && mascotFeatureEnabled(user),
+    userId: user?.id,
+    notify: notifyAi,
+  });
   const presence = useLobbyPresence({
     active: tab === "lobby" && !inSpa,
     look: presented,
@@ -493,6 +512,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       setToast({ kind: "gift", name: gift.name, message: gift.message, coins: gift.coins });
       setBurst((n) => n + 1);
     },
+    onFriendship: ai.onFriendshipFrame,
     onEnterRoom: joinRoom,
   });
   const treeListen = useRef<(event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void>(() => undefined);
@@ -800,7 +820,25 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       giftTaken={!pendingChest && (claimedMorning || claimedEvening)}
       player={homeView}
       burst={burst}
-      homeHref={localePath(locale, "/check-in")}
+      homeHref={localePath(locale, "/dashboard")}
+      ai={mascotFeatureEnabled(user) ? ai : null}
+      lobbyFriendActions={(actor) => {
+        if (!actor.isBot || !actor.persona || !isAiPersona(actor.persona)) return null;
+        const persona = actor.persona;
+        return (
+          <BeDaLobbyAiInvite
+            key={actor.id}
+            persona={persona}
+            name={actor.nickname || AI_PERSONA_NAMES[persona]}
+            onInvited={(code) => {
+              rememberSpaRoom(localStorage, code);
+              setToast({ kind: "ai-invited", name: AI_PERSONA_NAMES[persona], code });
+              playGameTing(soundRef.current);
+            }}
+            onOpenRoom={joinRoom}
+          />
+        );
+      }}
       onTab={(next) => {
         if (inSpa) {
           leaveSpa(next);

@@ -1,7 +1,7 @@
 import { snapOutsideFountain } from "@/lib/mascot/game/walk";
 import { readCompanion, readSpeech, type CompanionFields } from "@/lib/mascot/game/companion";
 import {
-  GAME_HEADBAND,
+  isHeadband,
   isGameClip,
   isGameHair,
   isGameOutfit,
@@ -106,6 +106,19 @@ export type LobbyEvent = {
   message?: string;
 };
 
+/** Sent only to you when a lobby gesture moved your friendship with a companion. */
+export type LobbyFriendship = {
+  from: string;
+  name: string;
+  persona: string;
+  pointsAdded: number;
+  points: number;
+  level: number;
+  leveledUp: boolean;
+  milestoneCoinsAwarded: number;
+  balance: number | null;
+};
+
 /** Sent only to the person whose first companion gesture of the Vietnam day paid xu. */
 export type LobbyGift = {
   coins: number;
@@ -149,6 +162,7 @@ export type LobbyServerMessage =
   | { op: "invite_joined"; inviteId: string; roomCode: string }
   | { op: "invite_accepted" | "invite_declined"; inviteId: string; from: string; person: WirePerson }
   | ({ op: "ai_gift" } & LobbyGift)
+  | ({ op: "ai_friendship" } & LobbyFriendship)
   | { op: "bye" }
   | { op: "replaced" }
   | { op: "ignore" };
@@ -589,6 +603,24 @@ export function parseLobbyMessage(raw: string): LobbyServerMessage {
         message: readSpeech(row.message),
       };
     }
+    case "ai_friendship": {
+      const persona = text(row.persona);
+      const level = num(row.level);
+      if (!persona || level == null) return { op: "ignore" };
+      const balance = num(row.balance);
+      return {
+        op: "ai_friendship",
+        from: text(row.from),
+        name: text(row.name),
+        persona,
+        pointsAdded: Math.max(0, num(row.points_added) ?? 0),
+        points: Math.max(0, num(row.points) ?? 0),
+        level,
+        leveledUp: row.leveled_up === true,
+        milestoneCoinsAwarded: Math.max(0, num(row.milestone_coins_awarded) ?? 0),
+        balance: balance != null && balance >= 0 ? balance : null,
+      };
+    }
     case "bye":
       return { op: "bye" };
     case "replaced":
@@ -666,7 +698,7 @@ export function lobbyLook(outfit: string, hair: string, accessory: string): Game
     outfit: isGameOutfit(outfit) ? outfit : "outfit_pajamas",
     hair: isGameHair(hair) ? hair : "hair_sleep_buns",
     clip:
-      accessory && (isGameClip(accessory) || isTreeWearClip(accessory) || accessory === GAME_HEADBAND)
+      accessory && (isGameClip(accessory) || isTreeWearClip(accessory) || isHeadband(accessory))
         ? accessory
         : null,
   };

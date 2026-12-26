@@ -237,6 +237,10 @@ export function useLobbyMotion(input: {
       void factor;
     },
     recenter() {},
+    focus(x: number, y: number) {
+      void x;
+      void y;
+    },
   });
 
   useLayoutEffect(() => {
@@ -392,6 +396,18 @@ export function useLobbyMotion(input: {
     api.current.recenter = () => {
       follow = true;
       pull = true;
+    };
+    api.current.focus = (x, y) => {
+      follow = false;
+      pull = false;
+      const { w, h, worldW, worldH } = viewSize();
+      const pad = chromePad();
+      cam = {
+        ...cam,
+        x: pad.left + (w - pad.left - pad.right) * 0.5 - x * worldW * cam.scale,
+        y: pad.top + (h - pad.top - pad.bottom) * 0.46 - y * worldH * cam.scale,
+      };
+      applyCamera();
     };
 
     const tick = (now: number) => {
@@ -1328,7 +1344,7 @@ export function useSpaMotion(input: {
       const target = event.target as HTMLElement;
       dragged = false;
       fling = { x: 0, y: 0 };
-      if (target.closest(".beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-buddy, .beda-buddy-picker")) return;
+      if (target.closest(".beda-actions, .beda-zoom, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-bar, .beda-tree-spot, .beda-tree-sheet, .beda-spa-buddy, .beda-buddy-picker, .beda-exit")) return;
       // A drag may start on a friend or a name. A tap there still selects them.
       const onPerson = target.closest(".beda-spa-hit, .beda-spa-label") != null;
       if (!onPerson && (target.closest("button, a") || !target.closest(".beda-spa-view"))) return;

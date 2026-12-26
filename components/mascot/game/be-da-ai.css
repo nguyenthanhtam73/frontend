@@ -1,0 +1,1184 @@
+/* AI companion activities, lost item, room visitor, and the DaDiary exit. */
+
+.beda-back.beda-exit {
+  display: inline-flex;
+  width: auto;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  padding: 0 13px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.beda-exit-long {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .beda-exit-short {
+    display: none;
+  }
+
+  .beda-exit-long {
+    display: inline;
+  }
+}
+
+.beda-spa .beda-exit {
+  height: 44px;
+}
+
+/* The phone header is full, so the exit takes the row under it, facing the AI chip. */
+.beda-spa > .beda-spa-exit {
+  position: absolute;
+  z-index: 12;
+  top: calc(72px + env(safe-area-inset-top));
+  right: 8px;
+}
+
+.beda-spa:has(> .beda-spa-status) > .beda-spa-exit {
+  top: calc(120px + env(safe-area-inset-top));
+}
+
+.beda-spa-head > .beda-spa-exit-inline {
+  pointer-events: auto;
+}
+
+.beda-ai-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(#fff1f6, #ffe1ec);
+  padding: 0 14px 0 12px;
+  color: #8a2f55;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #e5a9be, 0 8px 18px rgba(60, 24, 36, 0.18);
+  cursor: pointer;
+}
+
+.beda-ai-pill:active {
+  translate: 0 2px;
+}
+
+.beda-ai-pill.is-lobby {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: calc(var(--beda-nav-reserve) + 16px);
+}
+
+.beda-lobby-chrome:has(> .beda-follow-chip) > .beda-ai-pill.is-lobby {
+  bottom: calc(var(--beda-nav-reserve) + 72px);
+}
+
+@media (min-width: 600px) {
+  .beda-lobby-chrome:has(> .beda-follow-chip) > .beda-ai-pill.is-lobby {
+    bottom: calc(var(--beda-nav-reserve) + 16px);
+  }
+}
+
+.beda-ai-pill > .beda-ai-dot {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+}
+
+.beda-ai-dot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #f0476b;
+}
+
+/* Under the door pill on phones, under the sound button from tablets up. */
+.beda-ai-pill.is-room {
+  position: absolute;
+  z-index: 60;
+  top: calc(118px + env(safe-area-inset-top));
+  right: 8px;
+  max-width: 128px;
+  padding: 0 10px 0 9px;
+  font-size: 12px;
+}
+
+.beda-game:has(.beda-intro-reset) .beda-ai-pill.is-room {
+  top: calc(164px + env(safe-area-inset-top));
+}
+
+@media (min-width: 600px) {
+  .beda-ai-pill.is-room,
+  .beda-game:has(.beda-intro-reset) .beda-ai-pill.is-room {
+    top: calc(64px + env(safe-area-inset-top));
+    right: 12px;
+    max-width: none;
+    padding: 0 14px 0 12px;
+    font-size: 13px;
+  }
+}
+
+/* Today's visitor stands left of Bé Da, below the furniture and above the nav. */
+.beda-visitor {
+  --visitor-figure: 112px;
+  position: absolute;
+  z-index: 46;
+  left: max(6px, calc(50% - 300px));
+  bottom: calc(var(--beda-nav-reserve) + 8px);
+  display: flex;
+  width: 128px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.beda-visitor-bubble {
+  position: relative;
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 4px;
+  border-radius: 16px;
+  background: #fff;
+  padding: 7px 9px;
+  color: #3c2a30;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 0 #f0c9d3, 0 8px 16px rgba(0, 0, 0, 0.08);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* The art has blank margins, so the box overlaps the bubble and name a little. */
+.beda-ai-body.beda-visitor-body {
+  width: var(--visitor-figure);
+  align-self: center;
+  margin: -8px 0 -4px;
+}
+
+.beda-visitor-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.96);
+  padding: 2px 8px;
+  color: #3c2a30;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.beda-visitor-greet {
+  min-height: 36px;
+  max-width: 100%;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #2f9e8f;
+  padding: 0 14px;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #1f6f64;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.beda-visitor-greet:active {
+  translate: 0 2px;
+}
+
+.beda-visitor-greet:disabled {
+  opacity: 0.65;
+}
+
+/* The one-time floor hint moves aside for the visitor. */
+.beda-visitor ~ .beda-floor-hint {
+  right: 8px;
+  left: auto;
+  max-width: calc(100% - 148px);
+  transform: none;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .beda-visitor {
+    --visitor-figure: 164px;
+    width: 176px;
+  }
+
+  .beda-visitor-bubble {
+    font-size: 13px;
+  }
+
+  .beda-visitor ~ .beda-floor-hint {
+    right: auto;
+    left: 50%;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-height: 720px) {
+  .beda-visitor {
+    --visitor-figure: 78px;
+    bottom: calc(var(--beda-nav-reserve) + 4px);
+  }
+
+  .beda-visitor-bubble {
+    -webkit-line-clamp: 2;
+    font-size: 11px;
+  }
+
+  .beda-visitor-greet {
+    min-height: 32px;
+  }
+}
+
+/* Lost item on the park map. */
+.beda-lost-marker {
+  position: absolute;
+  z-index: 1030;
+  width: 52px;
+  height: 56px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -100%);
+}
+
+.beda-lost-marker::before {
+  position: absolute;
+  bottom: -5px;
+  left: 4px;
+  width: 44px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 224, 138, 0.95), rgba(255, 224, 138, 0));
+  content: "";
+}
+
+.beda-lost-bob {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  animation: beda-lost-bob 1.7s ease-in-out infinite;
+}
+
+.beda-lost-bob img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 4px 4px rgba(60, 40, 20, 0.28));
+}
+
+.beda-lost-bob i {
+  position: absolute;
+  color: #ffb01f;
+  font-size: 13px;
+  font-style: normal;
+  text-shadow: 0 0 3px #fff;
+  animation: beda-lost-twinkle 1.4s ease-in-out infinite;
+}
+
+.beda-lost-bob i:nth-of-type(1) {
+  top: -2px;
+  right: -2px;
+}
+
+.beda-lost-bob i:nth-of-type(2) {
+  top: 14px;
+  left: -6px;
+  animation-delay: 0.45s;
+}
+
+.beda-lost-bob i:nth-of-type(3) {
+  right: -6px;
+  bottom: 6px;
+  font-size: 10px;
+  animation-delay: 0.9s;
+}
+
+.beda-lost-marker.is-found::after {
+  position: absolute;
+  inset: 0 -6px -2px;
+  border: 3px solid #ff8fab;
+  border-radius: 50%;
+  content: "";
+  animation: beda-lost-ring 1.2s ease-out infinite;
+}
+
+@keyframes beda-lost-bob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes beda-lost-twinkle {
+  50% {
+    opacity: 0.15;
+    scale: 0.6;
+  }
+}
+
+@keyframes beda-lost-ring {
+  from {
+    opacity: 1;
+    scale: 0.7;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+
+.beda-lost-card {
+  position: fixed;
+  z-index: 90;
+  bottom: calc(var(--beda-nav-reserve) + 12px);
+  left: 50%;
+  display: flex;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  background: #fffaf6;
+  padding: 14px 16px 16px;
+  color: #3c2a30;
+  text-align: center;
+  translate: -50% 0;
+  box-shadow: 0 6px 0 #e8c5cf, 0 16px 30px rgba(40, 24, 20, 0.2);
+}
+
+.beda-lost-card .beda-friend-card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.beda-lost-card p {
+  margin: 0;
+}
+
+.beda-lost-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.beda-lost-card-head img {
+  width: 52px;
+  height: 52px;
+}
+
+.beda-lost-card-head .beda-buddy-face {
+  width: 52px;
+}
+
+.beda-lost-card-done {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+/* Activity sheet. */
+.beda-ai-sheet {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) 8px calc(var(--beda-nav-reserve) + 8px);
+}
+
+.beda-ai-shade {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(30, 16, 22, 0.42);
+}
+
+.beda-ai-sheet > section {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  width: min(480px, 100%);
+  max-height: 100%;
+  flex-direction: column;
+  border-radius: 26px;
+  background: #fffaf6;
+  color: #3c2a30;
+  box-shadow: 0 16px 40px rgba(30, 16, 22, 0.3);
+}
+
+@media (min-width: 600px) {
+  .beda-ai-sheet {
+    align-items: center;
+  }
+
+  .beda-ai-sheet > section {
+    width: min(680px, 100%);
+  }
+}
+
+.beda-ai-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 4px 16px;
+}
+
+.beda-ai-sheet h2 {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.beda-ai-sheet header button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: #ffe4ea;
+  color: #8a3048;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.beda-ai-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 12px 8px;
+}
+
+.beda-ai-tabs button {
+  position: relative;
+  display: flex;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid #f6dde3;
+  border-radius: 16px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.beda-ai-tabs button[aria-selected="true"] {
+  border-color: #e3849f;
+  background: #ffe6ee;
+  color: #8a2f55;
+}
+
+.beda-ai-tabs .beda-ai-dot {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+}
+
+.beda-ai-body-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 14px 18px;
+}
+
+.beda-ai-body-scroll p {
+  margin: 0;
+}
+
+.beda-ai-empty {
+  padding: 28px 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.beda-ai-cta {
+  display: inline-flex;
+  min-height: 48px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#f37c9d, #e35d84);
+  padding: 8px 18px;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #b83f62;
+  cursor: pointer;
+}
+
+.beda-ai-cta:active:not(:disabled) {
+  translate: 0 2px;
+}
+
+.beda-ai-cta:disabled {
+  background: #d9cdd0;
+  box-shadow: 0 4px 0 #bbaeb2;
+  cursor: default;
+}
+
+.beda-ai-link {
+  min-height: 40px;
+  border: 0;
+  background: none;
+  padding: 0 12px;
+  color: #8a3048;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.beda-ai-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: #fff0bf;
+  padding: 4px 12px;
+  color: #7a4d00;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.beda-ai-reward.is-muted {
+  background: #e3f5ee;
+  color: #1d6b52;
+  font-size: 13px;
+  text-align: center;
+}
+
+.beda-ai-xp {
+  display: inline-flex;
+  border-radius: 999px;
+  background: #efe8ff;
+  padding: 4px 12px;
+  color: #5636a8;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.beda-ai-levelup {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fff0bf, #ffe1ec, #efe8ff);
+  padding: 10px;
+  color: #6b2a55;
+  font-weight: 900;
+  text-align: center;
+  animation: beda-ai-pop 360ms ease-out;
+}
+
+@keyframes beda-ai-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* Quiz. */
+.beda-ai-host {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.beda-ai-host .beda-buddy-face {
+  width: 58px;
+  flex: none;
+}
+
+.beda-ai-host-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.beda-ai-prompt {
+  margin-top: 4px !important;
+  border-radius: 4px 18px 18px 18px;
+  background: #ffeef3;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.beda-ai-options {
+  display: grid;
+  gap: 8px;
+}
+
+.beda-ai-options button {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 2px solid #f3d3dc;
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px 14px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 3px 0 #f0d9df;
+  cursor: pointer;
+}
+
+.beda-ai-options button:active:not(:disabled) {
+  translate: 0 2px;
+}
+
+.beda-ai-options button:disabled {
+  cursor: default;
+}
+
+.beda-ai-options button.is-right {
+  border-color: #4fab72;
+  background: #e5f7ea;
+  color: #1e5c38;
+}
+
+.beda-ai-options button.is-wrong {
+  border-color: #dd6b80;
+  background: #fdecee;
+  color: #8a2336;
+}
+
+.beda-ai-result {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  border-radius: 18px;
+  background: #f2fbf8;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.beda-ai-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.beda-ai-result small {
+  color: #6d7f79;
+  font-weight: 700;
+}
+
+/* Lost item tab. */
+.beda-ai-lost,
+.beda-ai-wash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.beda-ai-lost h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.beda-ai-lost-art {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 24px;
+  background: #eaf7e3;
+  padding: 14px 22px;
+}
+
+.beda-ai-lost-art img {
+  width: 76px;
+  height: 76px;
+}
+
+.beda-ai-lost-art .beda-buddy-face {
+  width: 76px;
+}
+
+.beda-ai-hint {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.beda-ai-done {
+  font-weight: 800;
+}
+
+/* Wash timer. */
+.beda-ai-intro {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.beda-ai-picker {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.beda-ai-picker button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 2px solid #f6d9e0;
+  border-radius: 18px;
+  background: #fff;
+  padding: 6px 2px 7px;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.beda-ai-picker button[aria-checked="true"] {
+  border-color: #9a78e8;
+  background: #f4efff;
+}
+
+.beda-ai-picker .beda-buddy-face {
+  width: 64px;
+}
+
+.beda-ai-ring {
+  position: relative;
+  width: 176px;
+  height: 176px;
+}
+
+.beda-ai-ring svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.beda-ai-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.beda-ai-ring-track {
+  stroke: #f7e1e8;
+}
+
+.beda-ai-ring-fill {
+  stroke: #46b8a4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 300ms linear;
+}
+
+.beda-ai-ring .beda-buddy-face {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  width: 124px;
+  max-width: none;
+}
+
+.beda-ai-ring strong {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  min-width: 52px;
+  border-radius: 999px;
+  background: #1f6f64;
+  padding: 3px 10px;
+  color: #fff;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  translate: -50% 0;
+}
+
+.beda-ai-coach {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 62px;
+  border-radius: 18px;
+  background: #eef9f6;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.beda-ai-wash.is-done .beda-buddy-face {
+  width: 112px;
+  max-width: none;
+}
+
+/* Friendship book. */
+.beda-ai-friends {
+  display: grid;
+  margin: 0;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .beda-ai-friends {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.beda-ai-friends > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid #f6dde3;
+  border-radius: 20px;
+  background: #fff;
+  padding: 10px;
+}
+
+.beda-ai-book-head {
+  display: flex;
+  gap: 10px;
+}
+
+.beda-ai-book-head > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.beda-ai-body {
+  position: relative;
+  display: block;
+  width: 72px;
+  flex: none;
+  align-self: flex-start;
+}
+
+.beda-ai-book-head .beda-ai-body {
+  border-radius: 18px;
+  background: linear-gradient(#eef7ff, #ffeef4);
+  padding: 2px 0;
+}
+
+.beda-ai-body > * {
+  width: 100%;
+}
+
+.beda-ai-level {
+  margin-top: 2px !important;
+  color: #8a3048;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.beda-ai-bar {
+  overflow: hidden;
+  height: 9px;
+  margin: 4px 0;
+  border-radius: 999px;
+  background: #f4e3e8;
+}
+
+.beda-ai-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffa8c0, #b99bf0);
+}
+
+.beda-ai-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  color: #7a5a62;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.beda-ai-milestones {
+  display: grid;
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.beda-ai-milestones li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: #f4eef0;
+  padding: 3px 6px;
+  color: #8c7a80;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.beda-ai-milestones li.is-unlocked {
+  background: #e3f5e8;
+  color: #1f6b3d;
+}
+
+.beda-ai-friends blockquote {
+  margin: 0;
+  border-radius: 6px 16px 16px 16px;
+  background: #fff5e6;
+  padding: 8px 12px;
+  color: #6a4a2a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.beda-ai-friends blockquote small {
+  display: block;
+  color: #a0642a;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* Toasts. */
+.beda-toast.is-friend,
+.beda-toast.is-invited {
+  white-space: normal;
+  width: max-content;
+  max-width: min(360px, calc(100% - 24px));
+}
+
+.beda-toast.is-friend > i {
+  font-style: normal;
+}
+
+.beda-toast.is-invited {
+  padding: 6px 6px 6px 16px;
+}
+
+.beda-toast.is-invited button {
+  min-height: 40px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #2f9e8f;
+  padding: 0 14px;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* «Đi dạo cùng» and «Mời vào phòng» side by side on a companion's card. */
+.beda-friend-card.beda-actions .beda-action-row.is-follow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-follow .beda-action.is-invite {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: linear-gradient(#8d78e0, #6f59c6);
+  padding: 4px 8px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal;
+  box-shadow: 0 4px 0 #4c3b93;
+}
+
+.beda-friend-card.beda-actions .beda-action-row.is-follow .beda-action.is-invite:disabled {
+  background: #ece6f6;
+  color: #5b4c80;
+  box-shadow: 0 3px 0 #d3cae6;
+  cursor: default;
+}
+
+.beda-friend-card .beda-action.is-invite .beda-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.beda-action-row.is-follow > .beda-ai-link,
+.beda-action-row.is-follow > .beda-buddy-error {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
+.beda-buddy-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Dark theme. */
+html.dark .beda-visitor-bubble,
+html.dark .beda-visitor-name {
+  background: #2b2226;
+  color: #fce8ee;
+}
+
+html.dark .beda-visitor-bubble {
+  box-shadow: 0 4px 0 #17110f, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+html.dark .beda-ai-pill {
+  border-color: #6b4a58;
+  background: linear-gradient(#3d2c35, #32242c);
+  color: #ffd9e6;
+  box-shadow: 0 4px 0 #1c1419;
+}
+
+html.dark .beda-ai-sheet > section,
+html.dark .beda-lost-card {
+  background: #2a2228;
+  color: #f5ebe8;
+}
+
+html.dark .beda-ai-sheet header button,
+html.dark .beda-ai-link {
+  color: #f5d4dc;
+}
+
+html.dark .beda-ai-sheet header button {
+  background: #4a3340;
+}
+
+html.dark .beda-ai-tabs button,
+html.dark .beda-ai-options button,
+html.dark .beda-ai-picker button,
+html.dark .beda-ai-friends > li {
+  border-color: #4a3a42;
+  background: #352b31;
+  color: #f5ebe8;
+  box-shadow: none;
+}
+
+html.dark .beda-ai-tabs button[aria-selected="true"] {
+  border-color: #c9718c;
+  background: #52323f;
+}
+
+html.dark .beda-ai-picker button[aria-checked="true"] {
+  border-color: #9a78e8;
+  background: #3f3263;
+}
+
+html.dark .beda-ai-options button.is-right {
+  border-color: #4fab72;
+  background: #24402f;
+  color: #c9f1d6;
+}
+
+html.dark .beda-ai-options button.is-wrong {
+  border-color: #dd6b80;
+  background: #4a2830;
+  color: #ffd2da;
+}
+
+html.dark .beda-ai-prompt,
+html.dark .beda-ai-result,
+html.dark .beda-ai-coach,
+html.dark .beda-ai-lost-art,
+html.dark .beda-ai-friends blockquote {
+  background: #3a3036;
+  color: #f5ebe8;
+}
+
+html.dark .beda-ai-friends blockquote small,
+html.dark .beda-ai-level {
+  color: #ffc7a0;
+}
+
+html.dark .beda-ai-points,
+html.dark .beda-ai-result small {
+  color: #c4a8b0;
+}
+
+html.dark .beda-ai-milestones li {
+  background: #3d353a;
+  color: #bfaeb4;
+}
+
+html.dark .beda-ai-milestones li.is-unlocked {
+  background: #24402f;
+  color: #b9ecc9;
+}
+
+html.dark .beda-friend-card.beda-actions .beda-action-row.is-follow .beda-action.is-invite:disabled {
+  background: #3b3450;
+  color: #d8ccf5;
+  box-shadow: 0 3px 0 #241f33;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beda-lost-bob,
+  .beda-lost-bob i,
+  .beda-lost-marker.is-found::after,
+  .beda-ai-levelup {
+    animation: none;
+  }
+}

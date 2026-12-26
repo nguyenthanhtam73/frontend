@@ -3582,6 +3582,83 @@
     },
     "game": {
       "aiCompanion": "Bạn đồng hành AI",
+      "exit": "Về DaDiary",
+      "ai": {
+        "title": "Hoạt động AI",
+        "pill": "Hoạt động AI",
+        "pillNew": "Hoạt động AI, có việc mới",
+        "close": "Đóng",
+        "loading": "Đang gọi bạn AI…",
+        "loadFailed": "Chưa tải được hoạt động hôm nay",
+        "retry": "Thử lại",
+        "xp": "+{points} thân thiết với {name}",
+        "levelUp": "{name} lên Cấp {level}!",
+        "tab": {
+          "quiz": "Đố da",
+          "lost": "Tìm đồ",
+          "wash": "Rửa mặt",
+          "friends": "Bạn AI"
+        },
+        "error": {
+          "already_answered": "Hôm nay bạn trả lời rồi nè",
+          "session_expired": "Phiên rửa mặt đã hết giờ, bắt đầu lại nha",
+          "session_not_found": "Không thấy phiên rửa mặt, bắt đầu lại nha",
+          "session_already_completed": "Phiên này đã hoàn thành rồi",
+          "too_early": "Chờ thêm {seconds} giây nữa nha",
+          "generic": "Chưa làm được, thử lại nha"
+        },
+        "quiz": {
+          "none": "Hôm nay chưa có câu đố",
+          "right": "Đáp án đúng",
+          "wrong": "Bạn đã chọn",
+          "correct": "Chính xác!",
+          "notQuite": "Gần đúng rồi!",
+          "tomorrow": "Mai quay lại trả lời câu mới nha"
+        },
+        "lost": {
+          "none": "Hôm nay chưa ai làm rơi đồ",
+          "title": "{name} làm rơi {item}",
+          "find": "Tìm đồ",
+          "claim": "Nhặt {item} trả cho {name}",
+          "done": "Đã trả {item} cho {name} hôm nay 💚",
+          "ok": "Tuyệt vời",
+          "marker": "Đồ rơi: {item}"
+        },
+        "wash": {
+          "intro": "Rửa mặt nhẹ nhàng 60 giây cùng một bạn AI, xong nhận +{coins} xu.",
+          "introDone": "Hôm nay đã nhận xu rồi, rửa thêm vẫn được bạn AI cổ vũ nha.",
+          "pick": "Chọn bạn rửa mặt cùng",
+          "start": "Bắt đầu rửa mặt 60s",
+          "left": "Còn {seconds} giây",
+          "seconds": "{seconds}s",
+          "wait": "Xong rồi (chờ {seconds}s)",
+          "complete": "Xong rồi, da sạch!",
+          "stop": "Dừng lại",
+          "already": "Đã nhận xu hôm nay — da sạch tinh tươm!",
+          "again": "Rửa lần nữa"
+        },
+        "book": {
+          "level": "Cấp {level}/{max}",
+          "progress": "Độ thân thiết với {name}",
+          "max": "Thân thiết tối đa",
+          "points": "{points}/{next} điểm",
+          "today": "Hôm nay {points}/{cap}",
+          "milestone": "Cấp {level} · +{coins} xu",
+          "story": "Tâm sự da hôm nay"
+        },
+        "visitor": {
+          "greet": "Chào {name}"
+        },
+        "invite": {
+          "button": "Mời vào phòng",
+          "aria": "Mời {name} vào phòng",
+          "inRoom": "Đã ở trong phòng",
+          "full": "Phòng đã đủ {cap} người",
+          "otherBuddy": "Phòng đã có {name}",
+          "open": "Mở phòng",
+          "done": "Đã rủ {name} vào phòng chung!"
+        }
+      },
       "pokeBot": "Chọc ghẹo",
       "followStart": "Đi dạo cùng",
       "followStop": "Dừng đi dạo",

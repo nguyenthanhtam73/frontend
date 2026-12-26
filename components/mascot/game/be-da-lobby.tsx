@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 
@@ -10,6 +10,7 @@ import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/g
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
 import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
+import { BeDaLostMarker } from "@/components/mascot/game/be-da-lost-item";
 import { BeDaFriendCard, type FriendCardAction } from "@/components/mascot/game/be-da-friend-card";
 import { BeDaSpeechLayer, anchorFromArt } from "@/components/mascot/game/be-da-speech-layer";
 import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
@@ -17,6 +18,7 @@ import { LobbyInviteButton, LobbyInviteStack } from "@/components/mascot/game/be
 import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import { GameIcon } from "@/components/mascot/game/icons";
 import { gameDress, type GameLook } from "@/lib/mascot/game/look";
+import type { AiLostItem } from "@/lib/mascot/game/ai-activities-api";
 import {
   SAMPLE_LOBBY_FRIENDS,
   lobbyNeutralView,
@@ -50,6 +52,14 @@ function actorMotion(pose: GamePose | null, walking: boolean): "idle" | "walk" |
   if (pose === "wave" || pose === "cheer" || pose === "poke") return "wave";
   return "idle";
 }
+
+/** Today's lost item on the map, while it is still unclaimed. */
+export type LobbyLost = {
+  item: AiLostItem;
+  /** Bumps when the player asks to be shown where it is. */
+  focus: number;
+  onOpen: () => void;
+};
 
 function actorArt(actor: LobbyActor): string[] {
   const sample = SAMPLE_LOBBY_FRIENDS.find((friend) => friend.id === actor.id);
@@ -124,6 +134,9 @@ export function BeDaLobby({
   hideYouFigure = false,
   loaderGender = player.gender,
   bubbles = NO_BUBBLES,
+  lost = null,
+  friendActions,
+  children,
 }: {
   sky: SkyPeriod;
   player: BeDaView;
@@ -160,6 +173,11 @@ export function BeDaLobby({
   invites?: LobbyInvitePanel | null;
   /** AI companions' speech bubbles, keyed by session id. */
   bubbles?: SpeechBubbles;
+  lost?: LobbyLost | null;
+  /** More actions on a companion's card, under «Đi dạo cùng». */
+  friendActions?: (actor: LobbyActor) => ReactNode;
+  /** Extra controls above the canvas. */
+  children?: ReactNode;
 }) {
   const tLobby = useTranslations("mascot");
   const frameRef = useRef<HTMLDivElement>(null);
@@ -287,6 +305,14 @@ export function BeDaLobby({
     if (pixi) return;
     motion.current.recenter();
   }, [hall, pixi]);
+
+  const lostFocus = lost?.focus ?? 0;
+  const seenFocus = useRef(0);
+  useEffect(() => {
+    if (!lost || lostFocus === seenFocus.current || (pixi && !framed)) return;
+    seenFocus.current = lostFocus;
+    motion.current.focus(lost.item.x, lost.item.y);
+  }, [lost, lostFocus, pixi, framed, motion]);
 
   snapRef.current = {
     scene: "lobby",
@@ -540,6 +566,7 @@ export function BeDaLobby({
             spawning={spawnPulse.has(actor.id)}
           />
         ))}
+        {lost ? <BeDaLostMarker item={lost.item} highlight={lost.focus > 0} onOpen={lost.onOpen} /> : null}
         <div
           className={
             spawnPulse.has(youSpawnKey)
@@ -743,6 +770,7 @@ export function BeDaLobby({
                     <GameIcon name="pin" />
                     {tLobby(follow.followId === selected.id ? "game.followStop" : "game.followStart")}
                   </button>
+                  {friendActions?.(selected)}
                 </div>
               ) : invites && live && !selected.sample && isSessionId(selected.id) ? (
                 <LobbyInviteButton
@@ -786,6 +814,7 @@ export function BeDaLobby({
         {showHint && !editing && !invites?.incoming && !invites?.notice ? (
           <div className="beda-drag-hint">{dragLabel}</div>
         ) : null}
+        {children}
         <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
       </div>
     </div>
@@ -812,7 +841,8 @@ function FriendButton({
   onSelect: (id: string) => void;
 }) {
   const sample = SAMPLE_LOBBY_FRIENDS.find((friend) => friend.id === actor.id);
-  const view = actor.sample && sample ? sampleFriendView(sample) : lobbyNeutralView();
+  const base = actor.sample && sample ? sampleFriendView(sample) : lobbyNeutralView();
+  const view = actor.gender === "male" ? { ...base, gender: "male" as const } : base;
   const pose: GamePose | null = actor.pose;
   const dress = gameDress(actor.look, pose);
   return (

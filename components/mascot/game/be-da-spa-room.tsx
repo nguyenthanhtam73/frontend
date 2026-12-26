@@ -17,6 +17,8 @@ import { useSpaMotion } from "@/components/mascot/game/use-lobby-motion";
 import { ZERO_JOYSTICK_DRIVE, type JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { BeDaGameOpening } from "@/components/mascot/game/be-da-game-opening";
 import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
+import { DaDiaryExit } from "@/components/mascot/game/be-da-exit";
+import { localePath } from "@/lib/mascot/game/path";
 import { BeDaAiBuddy } from "@/components/mascot/game/be-da-ai-buddy";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { BeDaSpeechLayer, anchorFromArt } from "@/components/mascot/game/be-da-speech-layer";
@@ -351,7 +353,7 @@ export function BeDaSpaRoom({
 
   function onBackground(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-menu, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade, .beda-spa-buddy, .beda-buddy-picker")) return;
+    if (target.closest("button, a, input, .beda-actions, .beda-joystick, .beda-invite-card, .beda-spa-head, .beda-room-lock, .beda-room-sheet, .beda-room-bar, .beda-room-menu, .beda-room-dock, .beda-tree-spot, .beda-tree-chip, .beda-tree-sheet, .beda-tree-card, .beda-tree-shade, .beda-spa-buddy, .beda-buddy-picker, .beda-exit")) return;
     onSelect("");
   }
 
@@ -429,11 +431,13 @@ export function BeDaSpaRoom({
       messageKey="game.spaEnteringWarm"
     />
   );
+  const exitHref = localePath(locale, "/dashboard");
   if (entryPhase === "loading" || entryPhase === "error") {
     return (
       <>
         {loading}
         <div className="beda-spa" data-testid="beda-spa">
+          <DaDiaryExit href={exitHref} className="beda-spa-exit" />
           <div className="beda-room-entry">
             {entryPhase === "error" ? (
               <>
@@ -705,6 +709,7 @@ export function BeDaSpaRoom({
         <button type="button" className="beda-spa-back" data-testid="beda-spa-leave" aria-label={t("game.back")} onClick={onLeave}>
           <LeaveArrow />
         </button>
+        {compact ? null : <DaDiaryExit href={exitHref} className="beda-spa-exit-inline" />}
         <div className="beda-spa-titlecard" data-testid="beda-spa-title">
           <strong>{roomTitle}</strong>
           <span className="beda-spa-meta" data-testid="beda-spa-meta">
@@ -741,6 +746,7 @@ export function BeDaSpaRoom({
         ) : null}
       </header>
 
+      {compact ? <DaDiaryExit href={exitHref} className="beda-spa-exit" /> : null}
       {compact ? null : muteButton}
 
       {room.onAddBuddy && room.onRemoveBuddy && room.aiBuddy !== undefined && !lock ? (
