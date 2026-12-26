@@ -32,6 +32,8 @@ export type IncomingInvite = {
   totalMs: number;
   replying: boolean;
   replyDeadline: number;
+  /** The server seated us. The card stays on "joining" until the lobby is left. */
+  joined?: boolean;
 };
 
 export type InviteNoticeKind =
@@ -230,7 +232,7 @@ function unaddressedError(
   if (!UNADDRESSED_CODES.has(code)) return state;
   const sending = Object.entries(state.outgoing).find(([, item]) => item.phase === "sending");
   if (sending) return refusedInvite(state, sending[0], code, retryAfterMs, now);
-  const replying = state.incoming.find((item) => item.replying);
+  const replying = state.incoming.find((item) => item.replying && !item.joined);
   if (replying) {
     return withNotice(patchIncoming(state, replying.inviteId, { replying: false }), "reply_retry", now);
   }
@@ -268,8 +270,14 @@ export function applyInviteMessage(
       };
       return { state: { ...state, incoming: [...others, invite].slice(-INVITE_QUEUE_CAP) } };
     }
-    case "invite_joined":
-      return { state: emptyInvites(), enterRoom: message.roomCode };
+    case "invite_joined": {
+      const card = state.incoming.find((item) => item.inviteId === message.inviteId);
+      if (card?.joined) return { state };
+      const held = card
+        ? [{ ...card, replying: true, joined: true, replyDeadline: now + INVITE_REQUEST_TIMEOUT_MS }]
+        : [];
+      return { state: { ...emptyInvites(), incoming: held }, enterRoom: message.roomCode };
+    }
     case "invite_accepted":
       return {
         state: withNotice(withOutgoing(state, message.from, null), "accepted", now, {
@@ -318,10 +326,13 @@ export function expireInvites(state: InviteState, now: number): InviteState {
   for (const item of state.incoming) {
     if (item.replying) {
       if (item.replyDeadline > now) continue;
-      next =
-        item.expiresAt <= now
-          ? withNotice(withoutIncoming(next, item.inviteId), "reply_expired", now)
-          : withNotice(patchIncoming(next, item.inviteId, { replying: false }), "reply_retry", now);
+      if (item.joined) {
+        next = withoutIncoming(next, item.inviteId);
+      } else if (item.expiresAt <= now) {
+        next = withNotice(withoutIncoming(next, item.inviteId), "reply_expired", now);
+      } else {
+        next = withNotice(patchIncoming(next, item.inviteId, { replying: false }), "reply_retry", now);
+      }
     } else if (item.expiresAt <= now) {
       next = withoutIncoming(next, item.inviteId);
     }

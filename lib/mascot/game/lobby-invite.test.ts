@@ -229,13 +229,15 @@ describe("receiving an invite", () => {
     assert.equal(answerInvite(first.state, "i1", "accept", NOW).send, false);
     assert.equal(answerInvite(first.state, "i1", "decline", NOW).send, false);
 
-    const joined = applyInviteMessage(
-      first.state,
-      wire({ op: "invite_joined", invite_id: "i1", room_code: "DA7K2M" }),
-      NOW,
-    );
+    const message = wire({ op: "invite_joined", invite_id: "i1", room_code: "DA7K2M" });
+    const joined = applyInviteMessage(first.state, message, NOW);
     assert.equal(joined.enterRoom, "DA7K2M");
-    assert.deepEqual(joined.state, emptyInvites());
+    assert.equal(joined.state.incoming[0]?.joined, true);
+    assert.equal(applyInviteMessage(joined.state, message, NOW).enterRoom, undefined);
+    assert.equal(apply(joined.state, wire({ op: "error", code: "rate_limited" })), joined.state);
+    const gone = expireInvites(joined.state, NOW + INVITE_REQUEST_TIMEOUT_MS);
+    assert.deepEqual(gone.incoming, []);
+    assert.equal(gone.notice, null);
   });
 
   it("closes the card at once on decline", () => {

@@ -264,7 +264,7 @@ describe("inviting from the Shared Lobby", () => {
 
 describe("being invited", () => {
   it("shows the card, accepts once, and enters the room on invite_joined", async () => {
-    const { host, socket, entered } = await join();
+    const { host, socket, entered, render } = await join();
     await showCard(socket, host);
     assert.match(textOfTestId(host, "beda-invite-received"), /Mochi rủ bạn vào phòng chung/);
     assert.match(textOfTestId(host, "beda-invite-received"), /còn 60s/);
@@ -282,8 +282,12 @@ describe("being invited", () => {
     assert.deepEqual(entered, []);
 
     socket.receive({ op: "invite_joined", invite_id: "inv1", room_code: "DA7K2M" });
-    await settle(() => !has(host, "beda-invite-received"));
+    await settle(() => entered.length > 0);
     assert.deepEqual(entered, ["DA7K2M"]);
+    // Still "joining" while the route changes, then gone once the lobby is left.
+    assert.equal(prop(host, "beda-invite-accept", "disabled"), true);
+    render(false);
+    await settle(() => !has(host, "beda-invite-received"));
     assert.equal(has(host, "beda-invite-received"), false);
   });
 
