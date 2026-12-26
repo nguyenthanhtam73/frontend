@@ -17,6 +17,7 @@ import {
   CHIP_LEVEL_UP_KEY,
   chestWaiting,
   chipBubble,
+  chipClearance,
   chipMood,
   chipNotice,
   chipProgress,
@@ -59,6 +60,11 @@ function fieldFocused(): boolean {
   return !!active.closest("input, textarea, select, [contenteditable='true']");
 }
 
+/** The save bar and the update toast, while they are fixed to the viewport. */
+function bottomObstacles(): HTMLElement[] {
+  return Array.from(document.querySelectorAll?.<HTMLElement>("[data-bottom-chrome], [data-bottom-banner]") ?? []);
+}
+
 function sheetOpen(): boolean {
   // Only a real modal covers the page. The install hint is a non-modal dialog
   // and must not hide Bé Da.
@@ -98,6 +104,7 @@ export function BeDaDiaryChip() {
   const [tapped, setTapped] = useState(false);
   const [bubbleShown, setBubbleShown] = useState(true);
   const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
+  const [clearance, setClearance] = useState(0);
   const chipRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
@@ -173,6 +180,37 @@ export function BeDaDiaryChip() {
       observer.disconnect();
     };
   }, [off]);
+
+  useEffect(() => {
+    if (off) return;
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure());
+    function measure() {
+      const obstacles = bottomObstacles().flatMap((element) => {
+        sizes?.observe(element);
+        const style = window.getComputedStyle(element);
+        if (style.position !== "fixed") return [];
+        const { left, right } = element.getBoundingClientRect();
+        return [{ left, right, bottom: parseFloat(style.bottom) || 0, height: element.offsetHeight }];
+      });
+      const width = document.documentElement?.clientWidth ?? 0;
+      const own = chipRef.current?.offsetWidth ?? 0;
+      setClearance(chipClearance(obstacles, { left: width - own - 12, right: width }));
+    }
+    measure();
+    const changes = new MutationObserver(measure);
+    changes.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-save-stuck"],
+    });
+    window.addEventListener("resize", measure);
+    return () => {
+      changes.disconnect();
+      sizes?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [off, collapsed]);
 
   useEffect(() => {
     if (off) return;
@@ -261,7 +299,7 @@ export function BeDaDiaryChip() {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place);
     };
-  }, [open, openedNotice, line]);
+  }, [open, openedNotice, line, clearance]);
 
   useEffect(() => {
     if (open) popoverRef.current?.focus({ preventScroll: true });
@@ -311,6 +349,7 @@ export function BeDaDiaryChip() {
         data-quiet={quiet ? "true" : "false"}
         data-scrolling={scrolling ? "true" : "false"}
         data-collapsed={collapsed ? "true" : "false"}
+        style={{ "--be-da-clearance": `${clearance}px` } as CSSProperties}
         aria-hidden={quiet ? true : undefined}
         className={[
           "be-da-diary-chip",

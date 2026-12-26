@@ -1,6 +1,6 @@
 /**
  * Pure rules for the floating diary Bé Da: what she says, when the dot shows,
- * the collapsed preference, and where the mini popover sits.
+ * the collapsed preference, and where she and the mini popover sit.
  */
 
 import type { RoutineToday } from "@/lib/mascot/model";
@@ -174,4 +174,23 @@ export function placePopover(
   const below = anchor.bottom + POPOVER_GAP;
   if (above < POPOVER_MARGIN && below <= maxTop) return { side: "below", left, top: below };
   return { side: "above", left, top: clamp(above, maxTop) };
+}
+
+/** A bar or toast pinned near the bottom edge, from its CSS `bottom` and layout height. */
+export type BottomObstacle = { left: number; right: number; bottom: number; height: number };
+
+/**
+ * How far above the bottom edge her corner is taken. Only what reaches into her
+ * column counts. Zero leaves her in the corner.
+ */
+export function chipClearance(
+  obstacles: readonly BottomObstacle[],
+  column: { left: number; right: number },
+): number {
+  let clearance = 0;
+  for (const { left, right, bottom, height } of obstacles) {
+    if (height <= 0 || right <= column.left || left >= column.right) continue;
+    clearance = Math.max(clearance, bottom + height);
+  }
+  return Math.ceil(clearance);
 }

@@ -262,10 +262,8 @@
   "pwa": {
     "dialogLabel": "Install DaDiary",
     "title": "Install DaDiary on your home screen",
-    "description": "Open faster, works offline — like a tiny skincare app of your own.",
     "install": "Install",
     "installing": "Installing…",
-    "later": "Not now",
     "dismiss": "Dismiss",
     "updateDialogLabel": "A new DaDiary version is available",
     "updateTitle": "New version available",
@@ -287,9 +285,7 @@
   },
   "iosInstall": {
     "bannerTitle": "Install DaDiary on your home screen to use it like an app",
-    "bannerDescription": "Tap Share → Add to Home Screen",
-    "guideCta": "How to install",
-    "gotIt": "Close",
+    "guideCta": "Show me",
     "dismiss": "Dismiss",
     "dialogLabel": "How to install DaDiary on iPhone",
     "guideTitle": "Install DaDiary on iPhone / iPad",

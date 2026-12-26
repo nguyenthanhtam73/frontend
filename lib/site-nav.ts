@@ -76,22 +76,36 @@ export function isMarketingPath(pathname: string) {
   );
 }
 
+/** A tab's edges, measured from the start of the strip's scroll content. */
+export type NavTab = { left: number; right: number };
+
+export type NavStrip = {
+  tabs: readonly NavTab[];
+  width: number;
+  maxScroll: number;
+  /** Width of the chevron that covers an edge with more tabs behind it. */
+  inset: number;
+};
+
 /**
- * How far to scroll a horizontal strip so `item` sits fully inside `container`.
- * Positive moves content left (increase scrollLeft). Zero when it already fits.
- * If the item is wider than the padded strip, the start edge is pinned in view.
+ * Scroll position that shows the active tab. It starts on a tab boundary, so a
+ * label is not cut in half next to the leading chevron.
  */
-export function revealScrollDelta(
-  container: { left: number; right: number },
-  item: { left: number; right: number },
-  pad = 12,
-): number {
-  const overflowLeft = container.left + pad - item.left;
-  const overflowRight = item.right - (container.right - pad);
-  if (overflowLeft > 0.5 && overflowRight > 0.5) return -overflowLeft;
-  if (overflowLeft > 0.5) return -overflowLeft;
-  if (overflowRight > 0.5) return overflowRight;
-  return 0;
+export function navStripScrollLeft({ tabs, width, maxScroll, inset }: NavStrip, active: number): number {
+  const target = tabs[active];
+  if (!target || maxScroll <= 0 || target.right <= width - inset) return 0;
+  const first = tabs.findIndex((tab) => tab.left - inset >= target.right + inset - width);
+  const start = first >= 0 && first <= active ? tabs[first] : target;
+  return Math.min(maxScroll, Math.max(0, start.left - inset));
+}
+
+/** Which edges hide more tabs, and which tabs an edge would slice. */
+export function navStripEdges({ tabs, width, maxScroll, inset }: NavStrip, scrollLeft: number) {
+  const before = scrollLeft > 1;
+  const after = scrollLeft < maxScroll - 1;
+  const from = scrollLeft + (before ? inset : 0) - 1;
+  const to = scrollLeft + width - (after ? inset : 0) + 1;
+  return { before, after, clipped: tabs.map((tab) => tab.left < from || tab.right > to) };
 }
 
 /** Routes with a sticky/fixed bar at the bottom of the phone viewport. */

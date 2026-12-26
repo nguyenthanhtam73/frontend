@@ -179,6 +179,21 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     });
   }
 
+  for (const [position, clearance] of [
+    ["fixed", "108px"],
+    ["sticky", "0px"],
+  ] as const) {
+    it(`leaves ${clearance} under her for a ${position} save bar`, async () => {
+      const saveBar = { offsetHeight: 108, getBoundingClientRect: () => ({ left: 0, right: 390 }) };
+      Object.assign(document, { querySelectorAll: () => [saveBar] });
+      Object.assign(document.documentElement, { clientWidth: 390 });
+      Object.assign(globalThis, { getComputedStyle: () => ({ position, bottom: "0px" }) });
+      await mount("/routine");
+      const style = () => prop("be-da-diary-chip", "style") as Record<string, string>;
+      await until(() => style()["--be-da-clearance"] === clearance, `clearance ${clearance}`);
+    });
+  }
+
   it("reads the editor's cache on /routine instead of asking again", async () => {
     await mount("/routine");
     client.setQueryData(routineTodayQueryKey, done(server.routine, ["morning"]));

@@ -6,6 +6,7 @@ import {
   CHIP_COLLAPSED_KEY,
   chestWaiting,
   chipBubble,
+  chipClearance,
   chipMood,
   chipNotice,
   chipProgress,
@@ -178,5 +179,22 @@ describe("diary chip popover placement", () => {
   it("stays on screen on a short landscape phone", () => {
     const viewport = { width: 600, height: 380 };
     inside(placePopover({ left: 456, right: 588, top: 0, bottom: 150 }, size, viewport), viewport);
+  });
+});
+
+describe("diary chip clearance over pinned bottom chrome", () => {
+  const corner = { left: 290, right: 390 };
+  const saveBar = { left: 0, right: 390, bottom: 0, height: 108 };
+
+  it("rests in the corner when nothing is pinned under it", () => {
+    assert.equal(chipClearance([], corner), 0);
+    assert.equal(chipClearance([{ ...saveBar, height: 0 }], corner), 0);
+    assert.equal(chipClearance([{ left: 16, right: 290, bottom: 128, height: 90 }], corner), 0);
+  });
+
+  it("rises to the top of the tallest thing in its column", () => {
+    const toast = { left: 0, right: 390, bottom: 12, height: 140.4 };
+    assert.equal(chipClearance([saveBar], corner), 108);
+    assert.equal(chipClearance([saveBar, toast], corner), 153);
   });
 });

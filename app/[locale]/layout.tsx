@@ -106,10 +106,10 @@ export default async function LocaleLayout({ children, params }: Props) {
             <SiteHeader />
             <AndroidBetaBanner />
             <ActivationCheckInBanner />
+            <PwaRegister />
             <HashScroll />
             <main className="flex min-w-0 max-w-full flex-1 flex-col">{children}</main>
             <SiteFooter />
-            <PwaRegister />
           </AppProviders>
         </NextIntlClientProvider>
         <Analytics />

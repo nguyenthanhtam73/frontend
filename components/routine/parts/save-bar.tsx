@@ -63,6 +63,7 @@ export function SaveBar({
   return (
     <div
       data-testid="routine-save-bar"
+      data-bottom-chrome
       data-save-stuck={stickyDesktop ? "true" : undefined}
       className={cn(
         "z-20 flex min-w-0 flex-col gap-2 border-t bg-background px-4 py-2.5",
