@@ -91,22 +91,19 @@ export function OnboardingReview({ data, onDeleted }: OnboardingReviewProps) {
     return formatter.dateTime(d, { dateStyle: "long", timeStyle: "short" });
   })();
 
-  const skinTypeLabel = data.skinType
-    ? t(`skinType.${data.skinType}` as `skinType.dry`)
-    : "—";
-  const undertoneLabel = data.undertone
-    ? t(`undertone.${data.undertone}` as `undertone.cool`)
-    : "—";
-  const skinTypeNote = data.skinType
-    ? tReview(`skinTypeNote.${data.skinType}` as `skinTypeNote.dry`)
-    : undefined;
-  const undertoneNote = data.undertone
-    ? tReview(`undertoneNote.${data.undertone}` as `undertoneNote.warm`)
-    : undefined;
-  const goalLabel = data.goal ? t(`goal.${data.goal}` as `goal.glow`) : "—";
+  // Saved profiles can hold free text where an enum id is expected.
+  const enumLabel = (key: string, raw: string) =>
+    t.has(key as "goal.glow") ? t(key as "goal.glow") : raw;
+  const enumNote = (key: string) =>
+    tReview.has(key as "skinTypeNote.dry") ? tReview(key as "skinTypeNote.dry") : undefined;
+  const skinTypeLabel = data.skinType ? enumLabel(`skinType.${data.skinType}`, data.skinType) : "—";
+  const undertoneLabel = data.undertone ? enumLabel(`undertone.${data.undertone}`, data.undertone) : "—";
+  const skinTypeNote = data.skinType ? enumNote(`skinTypeNote.${data.skinType}`) : undefined;
+  const undertoneNote = data.undertone ? enumNote(`undertoneNote.${data.undertone}`) : undefined;
+  const goalLabel = data.goal ? enumLabel(`goal.${data.goal}`, data.goal) : "—";
   const skillLabel =
     data.skillLevel && data.skillLevel !== "unspecified"
-      ? t(`skill.${data.skillLevel as "beginner"}.short`)
+      ? enumLabel(`skill.${data.skillLevel}.short`, data.skillLevel)
       : "—";
   const concernLabels = dedupeConcernLabels(
     dedupeConcernIds(data.concerns).map((id) =>
@@ -466,7 +463,7 @@ function ReviewHighlightCard({
           {label}
         </p>
       </div>
-      <p className="text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
+      <p className="break-words text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
         {value}
       </p>
     </div>
