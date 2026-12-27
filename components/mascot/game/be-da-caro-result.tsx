@@ -59,8 +59,8 @@ export function CaroResultOverlay({
           ) : null}
         </div>
         <div className="beda-caro-duel">
-          <Contender name={t("game.caro.match.you")} look={me} expression={myFace} />
-          <Contender name={opponent.nickname} look={theirs} expression={theirFace} />
+          <CaroContender name={t("game.caro.match.you")} look={me} expression={myFace} />
+          <CaroContender name={opponent.nickname} look={theirs} expression={theirFace} />
         </div>
         {outcome === "draw" ? <p className="beda-caro-result-line">{t("game.caro.result.drawLine")}</p> : null}
         {outcome === "void" ? <p className="beda-caro-result-line">{t("game.caro.result.voidLine")}</p> : null}
@@ -115,7 +115,11 @@ export function CaroResultOverlay({
           )
         ) : null}
         <button type="button" className="beda-caro-cta" data-testid="beda-caro-rematch" onClick={onRematch}>
-          {outcome === "loss" ? t("game.caro.result.revenge") : t("game.caro.result.again")}
+          {opponent.isGuest
+            ? t("game.caro.invite.again")
+            : outcome === "loss"
+              ? t("game.caro.result.revenge")
+              : t("game.caro.result.again")}
         </button>
         <div className="beda-caro-result-links">
           <button type="button" data-testid="beda-caro-view-board" onClick={onBoard}>
@@ -130,7 +134,7 @@ export function CaroResultOverlay({
   );
 }
 
-function Contender({
+export function CaroContender({
   name,
   look,
   expression,

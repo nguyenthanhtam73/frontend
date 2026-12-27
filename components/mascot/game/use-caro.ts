@@ -39,6 +39,7 @@ import {
   type CompanionGender,
 } from "@/lib/mascot/game/companion";
 import { syncGiftBalance } from "@/lib/mascot/game/companion-gift";
+import { useCaroInvite } from "@/components/mascot/game/use-caro-invite";
 import { lobbyLook } from "@/lib/mascot/game/lobby-live";
 import { DEFAULT_GAME_LOOK, type GameLook } from "@/lib/mascot/game/look";
 
@@ -48,7 +49,7 @@ export type CaroOpponentCard = CaroAppearance &
   ({ kind: "bot"; persona: AiPersona; name: string } | { kind: "player"; id: string; name: string });
 
 export type CaroNotice =
-  | { kind: "declined" | "expired" | "cancelled" | "left"; name: string }
+  | { kind: "declined" | "expired" | "cancelled" | "left" | "inviteCanceled"; name: string }
   | { kind: "reward"; xu: number }
   | { kind: "problem"; problem: CaroProblem };
 
@@ -274,6 +275,32 @@ export function useCaro(options: {
     [commit, queryClient],
   );
 
+  const openMatch = useCallback(
+    (next: CaroMatch) => {
+      changeSeq.current += 1;
+      commit((prev) => ({ ...prev, sheet: null, problem: null, notice: null }));
+      applyMatch(next, true);
+    },
+    [applyMatch, commit],
+  );
+  const noteProblem = useCallback((problem: CaroProblem) => note({ kind: "problem", problem }), [note]);
+  const invite = useCaroInvite({ enabled, live, onMatch: openMatch, onProblem: noteProblem });
+  const { share: shareLink, cancel: cancelLink, receive: receiveInvite } = invite;
+
+  /** «Mời bạn đánh 1 ván», from the challenge sheet or after a guest match. */
+  const inviteFriend = useCallback(async () => {
+    try {
+      if (await shareLink()) commit((prev) => ({ ...prev, sheet: null, problem: null }));
+    } catch (error) {
+      const problem = caroProblem(error);
+      commit((prev) => (prev.sheet ? { ...prev, problem } : { ...prev, notice: { kind: "problem", problem } }));
+    }
+  }, [commit, shareLink]);
+
+  const cancelInvite = useCallback(async () => {
+    if (await cancelLink()) note({ kind: "inviteCanceled", name: "" });
+  }, [cancelLink, note]);
+
   const refetchMatch = useCallback(
     async (matchId: string, opened = false) => {
       try {
@@ -425,6 +452,10 @@ export function useCaro(options: {
         applyMatch(event.match, event.op === "caro_match_start");
         return;
       }
+      if ("invite" in event) {
+        receiveInvite(event);
+        return;
+      }
       const { challenge } = event;
       if (event.op === "caro_challenge") {
         looksRef.current.set(challenge.from.id, personAppearance(challenge.from));
@@ -449,7 +480,7 @@ export function useCaro(options: {
         };
       });
     },
-    [applyMatch, commit],
+    [applyMatch, commit, receiveInvite],
   );
 
   const open = useCallback(
@@ -706,13 +737,18 @@ export function useCaro(options: {
       open(botCard(opponent.persona, look, opponent.nickname), current.stake);
       return;
     }
+    if (opponent.isGuest) {
+      dismiss();
+      void inviteFriend();
+      return;
+    }
     if (!opponent.id) {
       note({ kind: "left", name: opponent.nickname });
       return;
     }
     dismiss();
     open({ kind: "player", id: opponent.id, name: opponent.nickname, ...look }, current.stake);
-  }, [appearance, dismiss, note, open]);
+  }, [appearance, dismiss, inviteFriend, note, open]);
 
   return {
     ...state,
@@ -729,7 +765,11 @@ export function useCaro(options: {
       state.match?.mode === "pvp" ||
       state.outgoing != null ||
       state.incoming.length > 0 ||
-      state.sheet?.opponent.kind === "player",
+      state.sheet?.opponent.kind === "player" ||
+      invite.keepSocket,
+    invite,
+    inviteFriend,
+    cancelInvite,
     refresh,
     onEvent,
     open,

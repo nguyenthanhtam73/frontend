@@ -77,7 +77,7 @@
 
 /* ---------- card palette (Popup Bé Da v2) ---------- */
 
-:is(.beda-caro-scrim, .beda-caro-ranks-scrim, .beda-caro-result-scrim) {
+:is(.beda-caro-scrim, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .caro-guest) {
   --caro-ink: #14302e;
   --caro-muted: #4b6b67;
   --caro-backdrop: rgba(10, 38, 35, 0.44);
@@ -343,6 +343,132 @@
     transform: translateY(40px);
     opacity: 0;
   }
+}
+
+/* ---------- friend invite link ---------- */
+
+.beda-caro .beda-caro-invite-open {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--caro-surface-line);
+  border-radius: 999px;
+  background: var(--caro-mint-soft);
+  color: var(--caro-mint-ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.beda-caro .beda-caro-invite-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--caro-close-line);
+  border-radius: 50%;
+  background: var(--caro-close-bg);
+  color: var(--caro-close-ink);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.beda-caro-invite-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.beda-caro-invite-hero > span {
+  display: flex;
+  gap: 6px;
+}
+
+.beda-caro-invite-hero .beda-caro-piece {
+  width: 34px;
+  height: 34px;
+}
+
+.beda-caro .beda-caro-invite-url {
+  overflow-wrap: anywhere;
+  border: 1.5px dashed var(--caro-surface-line);
+  border-radius: 16px;
+  background: var(--caro-card);
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.beda-caro .beda-caro-invite-wait {
+  color: var(--caro-mint-ink);
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.beda-caro .beda-caro-invite-quiet {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--caro-muted);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.beda-caro-invite-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.beda-caro-invite-confirm > span {
+  width: 100%;
+}
+
+.beda-caro .beda-caro-invite-confirm button {
+  min-height: 40px;
+  border: 1px solid var(--caro-secondary-line);
+  border-radius: 999px;
+  background: var(--caro-secondary-bg);
+  padding: 0 18px;
+  color: var(--caro-secondary-ink);
+  font-weight: 900;
+}
+
+.beda-caro .beda-caro-invite-confirm button.is-danger {
+  border-color: #d9604f;
+  background: #d9604f;
+  color: #fff;
+}
+
+.beda-caro-invite-badge {
+  flex: none;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.beda-caro .beda-caro-banner.is-invite button.is-accept {
+  border-color: transparent;
+  background: var(--caro-cta-bg, linear-gradient(135deg, #2f9a8e 0%, #0f766e 100%));
+  color: var(--caro-cta-ink, #fff);
 }
 
 /* ---------- incoming banner, pills, toast ---------- */
@@ -2020,7 +2146,7 @@ button.beda-caro-cell {
 
 /* ---------- dark ---------- */
 
-html.dark :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast) {
+html.dark :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast, .caro-guest) {
   --caro-ink: #eaf6f4;
   --caro-muted: #a6c9c5;
   --caro-backdrop: rgba(3, 10, 11, 0.62);
@@ -2068,7 +2194,7 @@ html.dark .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-quest {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not(.light) :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast) {
+  html:not(.light) :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast, .caro-guest) {
     --caro-ink: #eaf6f4;
     --caro-muted: #a6c9c5;
     --caro-backdrop: rgba(3, 10, 11, 0.62);
