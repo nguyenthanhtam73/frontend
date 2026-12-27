@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { BeDaChipPopover } from "@/components/mascot/be-da-chip-popover";
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
@@ -13,7 +13,6 @@ import { getAccessToken } from "@/lib/auth-token";
 import { useBeDaView } from "@/lib/hooks/use-mascot";
 import { useStreak } from "@/lib/hooks/use-streak";
 import {
-  CHIP_COLLAPSED_KEY,
   CHIP_LEVEL_UP_KEY,
   chestWaiting,
   chipBubble,
@@ -23,11 +22,11 @@ import {
   chipProgress,
   chipRoute,
   coversAny,
+  dayCount,
   pendingSteps,
   placePopover,
-  readChipCollapsed,
-  writeChipCollapsed,
   type ChipNotice,
+  type PopoverPlacement,
 } from "@/lib/mascot/diary-chip";
 import { bubbleColour, bubbleFrameStyle } from "@/lib/mascot/game/bubble-colour";
 import {
@@ -70,20 +69,24 @@ function bottomObstacles(): HTMLElement[] {
 
 function sheetOpen(): boolean {
   // Only a real modal covers the page. The install hint is a non-modal dialog
-  // and must not hide Bé Da.
-  return !!document.querySelector("[role='dialog'][aria-modal='true'], [role='alertdialog']");
+  // and must not hide Bé Da. Her own popup is not a reason to hide her either.
+  return !!document.querySelector(
+    "[role='dialog'][aria-modal='true']:not([data-testid='be-da-chip-popover']), [role='alertdialog']",
+  );
 }
 
 /**
- * Floating Bé Da for the skin diary. She is fixed to the corner, so the
- * header lays out as if she were not there, and she steps aside for a modal.
- * She waits until the intro is seen: the invite card introduces her first.
- * Tapping her opens a small popover with today's progress.
+ * Floating Bé Da. She is fixed to the corner, so the header lays out as if she
+ * were not there, and she steps aside for a modal. She waits until the intro is
+ * seen: the invite card introduces her first. Tapping her opens a popup with
+ * today's progress and the ways into her room.
  */
 export function BeDaDiaryChip() {
   const t = useTranslations("mascot");
   const locale = useLocale();
-  const route = chipRoute(usePathname());
+  const pathname = usePathname();
+  const route = chipRoute(pathname);
+  const queryClient = useQueryClient();
   const { view, hidden, introDue, routineToday } = useBeDaView();
   const off = hidden || introDue;
   const streak = useStreak();
@@ -97,7 +100,6 @@ export function BeDaDiaryChip() {
   const closetAdmin = user?.is_admin === true;
   const [look, setLook] = useState<GameLook>(DEFAULT_GAME_LOOK);
   const [claimed, setClaimed] = useState<{ morning: boolean; evening: boolean } | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
   const [levelUpPending, setLevelUpPending] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -106,17 +108,17 @@ export function BeDaDiaryChip() {
   const [openedNotice, setOpenedNotice] = useState<ChipNotice | null>(null);
   const [tapped, setTapped] = useState(false);
   const [bubbleShown, setBubbleShown] = useState(true);
-  const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
+  const [placement, setPlacement] = useState<PopoverPlacement | null>(null);
   const [clearance, setClearance] = useState(0);
   const [crowded, setCrowded] = useState(false);
   const bubbleRef = useRef<HTMLSpanElement>(null);
   const chipRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const expandRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const bubbleTimer = useRef(0);
   const tapTimer = useRef(0);
-  const focusNext = useRef<"toggle" | "expand" | null>(null);
+  const focusToggle = useRef(false);
+  const lastPathname = useRef(pathname);
   const id = useId();
   const popoverId = `${id}-popover`;
   const bubbleId = `${id}-bubble`;
@@ -129,23 +131,29 @@ export function BeDaDiaryChip() {
     queryFn: () => apiGet<RoutineDTO>("/api/v1/routines", { toastOnError: false }),
     enabled: !off && route !== "routine" && (!!user || !!getAccessToken()),
     staleTime: 5 * 60_000,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
     retry: false,
   });
   const progress = chipProgress(todayQuery.data, routineToday);
   const notice = chipNotice({ progress, chest: chestWaiting(progress, claimed), levelUp: levelUpPending });
   const bubble = chipBubble({ route, progress, dozing, morningOpen: sessionOpen("morning") });
   const line = loiText ?? t(bubble.key, { count: bubble.count });
+  const day = dayCount(progress);
+  const allDone = !!day && day.done === day.total;
+  const popupLine = room.useServerLine
+    ? room.serverLine
+    : room.lineKey === "normal" && day?.done === 0
+      ? t("chip.ask")
+      : t(`lines.${room.lineKey}`);
 
   useEffect(() => {
     const read = () => {
       setLook(storedLook(closetAdmin));
       setClaimed(chestClaimedSessions(localStorage, routineDayKey()));
-      setCollapsed(readChipCollapsed(localStorage));
     };
     read();
     const onStore = (event: StorageEvent) => {
-      if (event.key != null && event.key !== GAME_LOOK_KEY && event.key !== CHIP_COLLAPSED_KEY) return;
+      if (event.key != null && event.key !== GAME_LOOK_KEY) return;
       read();
     };
     const onHide = () => setPaused(document.hidden);
@@ -158,7 +166,15 @@ export function BeDaDiaryChip() {
       window.removeEventListener("storage", onStore);
       document.removeEventListener("visibilitychange", onHide);
     };
-  }, [closetAdmin]);
+  }, [closetAdmin, pathname]);
+
+  // She outlives page changes, so close the popup and refresh stale steps here.
+  useEffect(() => {
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
+    setOpen(false);
+    void queryClient.refetchQueries({ queryKey: routineTodayQueryKey, type: "active", stale: true });
+  }, [pathname, queryClient]);
 
   // `useBeDaView` acknowledges a level-up at once, so remember it until she is opened.
   const levelUpKey = `${CHIP_LEVEL_UP_KEY}:${user?.id ?? ""}`;
@@ -215,10 +231,10 @@ export function BeDaDiaryChip() {
       sizes?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [off, collapsed]);
+  }, [off]);
 
   useEffect(() => {
-    if (off || open || collapsed) return;
+    if (off || open) return;
     const check = () => {
       const box = bubbleRef.current?.getBoundingClientRect?.();
       if (!box) return;
@@ -240,7 +256,7 @@ export function BeDaDiaryChip() {
       window.removeEventListener("resize", check);
       window.removeEventListener("scroll", check);
     };
-  }, [off, open, collapsed, line, clearance, scrolling]);
+  }, [off, open, line, clearance, scrolling]);
 
   useEffect(() => {
     if (off) return;
@@ -273,74 +289,84 @@ export function BeDaDiaryChip() {
   }, []);
 
   useEffect(() => {
-    if (off || open || collapsed) return;
+    if (off || open) return;
     peekBubble();
     return () => window.clearTimeout(bubbleTimer.current);
-  }, [off, open, collapsed, route, line, peekBubble]);
+  }, [off, open, route, line, peekBubble]);
 
   useEffect(() => {
-    if (off || open || collapsed || !notice) return;
+    if (off || open || !notice) return;
     const reminder = window.setInterval(peekBubble, BUBBLE_REMINDER_MS);
     return () => window.clearInterval(reminder);
-  }, [off, open, collapsed, notice, peekBubble]);
+  }, [off, open, notice, peekBubble]);
 
   useEffect(() => () => window.clearTimeout(tapTimer.current), []);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      focusNext.current = "toggle";
-      setOpen(false);
-    };
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (popoverRef.current?.contains(target) || chipRef.current?.contains(target)) return;
-      setOpen(false);
+      if (event.key === "Escape") {
+        focusToggle.current = true;
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = Array.from(popoverRef.current?.querySelectorAll?.<HTMLElement>("a[href], button") ?? []);
+      const first = items[0];
+      const last = items.at(-1);
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const inside = !!popoverRef.current?.contains(active) && active !== popoverRef.current;
+      if (inside && active !== (event.shiftKey ? first : last)) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
     };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   useLayoutEffect(() => {
     if (!open) {
-      setPopoverStyle({});
+      setPlacement(null);
       return;
     }
     const place = () => {
       const anchor = toggleRef.current;
       const popover = popoverRef.current;
       if (!anchor?.getBoundingClientRect || !popover) return;
-      const { top, left } = placePopover(
-        anchor.getBoundingClientRect(),
-        { width: popover.offsetWidth, height: popover.offsetHeight },
-        { width: document.documentElement.clientWidth, height: window.innerHeight },
+      // The body scrolls on short screens, so add back what it hides.
+      const body = popover.querySelector?.<HTMLElement>(".be-da-popup-body");
+      const hiddenHeight = body ? body.scrollHeight - body.clientHeight : 0;
+      setPlacement(
+        placePopover(
+          anchor.getBoundingClientRect(),
+          { width: popover.offsetWidth, height: popover.offsetHeight + hiddenHeight },
+          {
+            width: document.documentElement.clientWidth,
+            height: document.documentElement.clientHeight || window.innerHeight,
+          },
+        ),
       );
-      setPopoverStyle({ top, left, right: "auto", bottom: "auto" });
     };
     place();
+    // She may still be growing back from her scrolling size.
+    const settled = window.setTimeout(place, 350);
     window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, { passive: true });
     return () => {
+      window.clearTimeout(settled);
       window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place);
     };
-  }, [open, openedNotice, line, clearance]);
+  }, [open, openedNotice, popupLine, progress?.morning.total, progress?.evening.total, clearance]);
 
   useEffect(() => {
     if (open) popoverRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
-    if (!focusNext.current) return;
-    const target = focusNext.current === "toggle" ? toggleRef.current : expandRef.current;
-    focusNext.current = null;
-    target?.focus({ preventScroll: true });
-  }, [open, collapsed]);
+    if (open || !focusToggle.current) return;
+    focusToggle.current = false;
+    toggleRef.current?.focus({ preventScroll: true });
+  }, [open]);
 
   if (off) return null;
 
@@ -350,7 +376,7 @@ export function BeDaDiaryChip() {
     window.clearTimeout(tapTimer.current);
     tapTimer.current = window.setTimeout(() => setTapped(false), TAP_MS);
     if (open) {
-      setOpen(false);
+      close();
       return;
     }
     setOpenedNotice(notice);
@@ -361,15 +387,13 @@ export function BeDaDiaryChip() {
     }
   }
 
-  function setFolded(next: boolean) {
-    writeChipCollapsed(localStorage, next);
-    focusNext.current = next ? "expand" : "toggle";
+  function close() {
+    focusToggle.current = true;
     setOpen(false);
-    setCollapsed(next);
   }
 
   const noticeText = notice ? t(`chip.notice.${notice}`, { count: pendingSteps(progress) }) : "";
-  const dot = notice ? <span className="be-da-chip-dot" data-testid="be-da-chip-dot" data-notice={notice} aria-hidden /> : null;
+  const figure = <BeDaFigure view={room} locale={locale} dress={gameDress(look)} className="w-full" />;
 
   return (
     <>
@@ -378,102 +402,106 @@ export function BeDaDiaryChip() {
         data-testid="be-da-diary-chip"
         data-quiet={quiet ? "true" : "false"}
         data-scrolling={scrolling ? "true" : "false"}
-        data-collapsed={collapsed ? "true" : "false"}
         style={{ "--be-da-clearance": `${clearance}px` } as CSSProperties}
         aria-hidden={quiet ? true : undefined}
         className={[
           "be-da-diary-chip",
-          collapsed ? "is-collapsed" : "",
+          open ? "is-open" : "",
           quiet ? "is-quiet" : "",
           dozing ? "is-dozing" : "",
           paused ? "is-paused" : "",
-          scrolling && !open && !collapsed ? "is-scrolling" : "",
+          scrolling && !open ? "is-scrolling" : "",
           tapped ? "is-tapped" : "",
         ].filter(Boolean).join(" ")}
       >
-        {collapsed ? (
-          <button
-            ref={expandRef}
-            type="button"
-            data-testid="be-da-chip-expand"
-            className="be-da-chip-tab"
-            aria-label={notice ? `${t("chip.expand")}. ${noticeText}` : t("chip.expand")}
-            tabIndex={quiet ? -1 : 0}
-            onClick={() => setFolded(false)}
+        {open ? null : (
+          <span
+            ref={bubbleRef}
+            id={bubbleId}
+            className="be-da-diary-bubble"
+            data-testid="be-da-chip-bubble"
+            data-shown={bubbleShown && !crowded ? "true" : "false"}
+            data-bubble={bubbleColour(room.loadout.bubble)?.id}
+            style={bubbleFrameStyle(room.loadout.bubble)}
           >
-            <Sparkles className="size-4" aria-hidden />
-            {dot}
-          </button>
-        ) : (
-          <>
-            {open ? null : (
-              <span
-                ref={bubbleRef}
-                id={bubbleId}
-                className="be-da-diary-bubble"
-                data-testid="be-da-chip-bubble"
-                data-shown={bubbleShown && !crowded ? "true" : "false"}
-                data-bubble={bubbleColour(room.loadout.bubble)?.id}
-                style={bubbleFrameStyle(room.loadout.bubble)}
-              >
-                <span className="be-da-diary-bubble-text">{line}</span>
-              </span>
-            )}
-            <button
-              ref={toggleRef}
-              type="button"
-              data-testid="be-da-chip-toggle"
-              className="be-da-chip-toggle"
-              aria-label={notice ? `${t("chip.toggle")}. ${noticeText}` : t("chip.toggle")}
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              aria-controls={open ? popoverId : undefined}
-              aria-describedby={open ? undefined : bubbleId}
-              tabIndex={quiet ? -1 : 0}
-              onClick={toggle}
-              onPointerEnter={peekBubble}
-              onFocus={peekBubble}
-            >
-              <span className="be-da-chip-pedestal" aria-hidden />
-              <span className="be-da-chip-body">
-                <span className="be-da-chip-bob">
-                  <BeDaFigure view={room} locale={locale} dress={gameDress(look)} className="w-full" />
-                </span>
-              </span>
-              {dozing ? (
-                <span className="be-da-chip-zzz" data-testid="be-da-chip-zzz" aria-hidden>
-                  <i>z</i>
-                  <i>z</i>
-                  <i>Z</i>
-                </span>
-              ) : null}
-              <span className="be-da-chip-sparks" aria-hidden>
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              {dot}
-            </button>
-          </>
+            <span className="be-da-diary-bubble-text">{line}</span>
+          </span>
         )}
+        <button
+          ref={toggleRef}
+          type="button"
+          data-testid="be-da-chip-toggle"
+          className="be-da-chip-toggle"
+          aria-label={[t("chip.toggle"), day ? t("chip.count", day) : "", noticeText].filter(Boolean).join(". ")}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? popoverId : undefined}
+          aria-describedby={open ? undefined : bubbleId}
+          tabIndex={quiet ? -1 : 0}
+          onClick={toggle}
+          onPointerEnter={peekBubble}
+          onFocus={peekBubble}
+        >
+          <span className="be-da-chip-pedestal" aria-hidden />
+          <span className="be-da-chip-body">
+            <span className="be-da-chip-bob">{figure}</span>
+          </span>
+          {dozing ? (
+            <span className="be-da-chip-zzz" data-testid="be-da-chip-zzz" aria-hidden>
+              <i>z</i>
+              <i>z</i>
+              <i>Z</i>
+            </span>
+          ) : null}
+          <span className="be-da-chip-sparks" aria-hidden>
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          {day ? (
+            <span
+              className="be-da-chip-badge"
+              data-testid="be-da-chip-badge"
+              data-done={allDone ? "true" : "false"}
+              data-notice={notice ?? undefined}
+              aria-hidden
+            >
+              {allDone ? <Check className="size-3.5" strokeWidth={3.5} /> : `${day.done}/${day.total}`}
+              {/* The count already says steps are left. A dot marks the news it cannot. */}
+              {notice === "gift" || notice === "levelUp" ? (
+                <span className="be-da-chip-dot" data-testid="be-da-chip-dot" data-notice={notice} />
+              ) : null}
+            </span>
+          ) : null}
+        </button>
       </div>
-      {open && !collapsed ? (
+      {open ? (
         <BeDaChipPopover
           ref={popoverRef}
           id={popoverId}
+          avatar={<span className="be-da-popup-avatar-figure">{figure}</span>}
           mood={chipMood(room.mood)}
-          line={room.useServerLine ? room.serverLine : t(`lines.${room.lineKey}`)}
+          line={popupLine}
           notice={openedNotice}
           progress={progress}
-          style={popoverStyle}
-          onClose={() => {
-            focusNext.current = "toggle";
-            setOpen(false);
-          }}
-          onCollapse={() => setFolded(true)}
+          side={placement?.side ?? null}
+          style={popupStyle(placement)}
+          onClose={close}
+          onNavigate={() => setOpen(false)}
         />
       ) : null}
     </>
   );
+}
+
+function popupStyle(placement: PopoverPlacement | null): CSSProperties {
+  if (!placement) return {};
+  const { left, maxHeight } = placement;
+  const base = { left, right: "auto", "--be-da-popup-max": `${maxHeight}px` };
+  return (
+    placement.side === "above"
+      ? { ...base, bottom: placement.bottom, "--be-da-tail": `${placement.tail}px` }
+      : { ...base, top: placement.top, bottom: "auto" }
+  ) as CSSProperties;
 }

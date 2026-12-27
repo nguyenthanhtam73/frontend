@@ -4,9 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { CHIP_COLLAPSED_KEY } from "@/lib/mascot/diary-chip";
 import { resetLoiSession } from "@/lib/mascot/loi-noi";
 import { routineTodayQueryKey } from "@/lib/routine/today-query";
 import { useAuthStore, type AuthUser } from "@/lib/stores/auth-store";
@@ -90,6 +90,11 @@ async function mount(pathname: string) {
   const { BeDaDiaryChip } = await import("@/components/mascot/be-da-diary-chip");
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   root = createRoot(host as unknown as HTMLElement);
+  render(pathname, BeDaDiaryChip);
+  await settle(() => has("be-da-diary-chip"));
+}
+
+function render(pathname: string, BeDaDiaryChip: () => ReactNode) {
   root.render(
     <AppRouterContext.Provider value={router}>
       <PathnameContext.Provider value={pathname}>
@@ -101,7 +106,12 @@ async function mount(pathname: string) {
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,
   );
-  await settle(() => has("be-da-diary-chip"));
+}
+
+async function goTo(pathname: string) {
+  const { BeDaDiaryChip } = await import("@/components/mascot/be-da-diary-chip");
+  render(pathname, BeDaDiaryChip);
+  await settle();
 }
 
 function unmount() {
@@ -165,16 +175,16 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
   });
 
   for (const [path, line] of [
-    ["/check-in", chip.bubble.checkIn.morning],
     ["/routine", chip.bubble.routine.morning],
     ["/progress", chip.bubble.progress.morning],
     ["/cabinet", chip.bubble.other.morning],
+    ["/settings", chip.bubble.other.morning],
   ] as const) {
     it(`${path} speaks about its own page and today's morning steps`, async () => {
       await mount(path);
       if (path === "/routine") client.setQueryData(routineTodayQueryKey, server.routine);
       await says(count(line, 2));
-      assert.equal(prop("be-da-chip-dot", "data-notice"), "steps");
+      assert.equal(prop("be-da-chip-badge", "data-notice"), "steps");
       assert.equal(prop("be-da-chip-bubble", "data-shown"), "true");
     });
   }
@@ -208,8 +218,8 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
           selector.startsWith("main ") ? [{ getBoundingClientRect: () => box(top) }] : [],
       });
       Object.assign(globalThis, { getComputedStyle: () => ({ position: "static" }) });
-      await mount("/check-in");
-      await says(count(chip.bubble.checkIn.morning, 2));
+      await mount("/cabinet");
+      await says(count(chip.bubble.other.morning, 2));
       await until(() => prop("be-da-chip-bubble", "data-shown") === shown, `data-shown ${shown}`);
     });
   }
@@ -223,10 +233,17 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     assert.equal(server.requests.includes("GET /api/v1/routines"), false);
   });
 
-  it("asks for today once elsewhere", async () => {
-    await mount("/check-in");
-    await says(count(chip.bubble.checkIn.morning, 2));
-    assert.equal(server.requests.filter((request) => request === "GET /api/v1/routines").length, 1);
+  it("asks for today once elsewhere, and again after a page change once it is stale", async () => {
+    const asked = () => server.requests.filter((request) => request === "GET /api/v1/routines").length;
+    await mount("/cabinet");
+    await says(count(chip.bubble.other.morning, 2));
+    assert.equal(asked(), 1);
+
+    await goTo("/settings");
+    assert.equal(asked(), 1);
+    mock.timers.tick(6 * 60_000);
+    await goTo("/wardrobe");
+    await until(() => asked() === 2, "a second request");
   });
 
   it("dozes with floating zzz and says who is waiting", async () => {
@@ -237,26 +254,40 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     assert.match(String(prop("be-da-diary-chip", "className")), /is-dozing/);
   });
 
-  it("has no dot once everything is done and claimed", async () => {
+  it("shows the day's count above her, without a dot while only steps are left", async () => {
+    server.routine = done(savedRoutine(), ["evening"]);
+    localStorage.setItem("beda-game-chest-evening", "2026-12-26");
+    await mount("/cabinet");
+    await until(() => has("be-da-chip-badge"), "badge");
+    assert.equal(text("be-da-chip-badge"), "1/3");
+    assert.equal(prop("be-da-chip-badge", "data-done"), "false");
+    assert.equal(prop("be-da-chip-badge", "data-notice"), "steps");
+    assert.equal(has("be-da-chip-dot"), false);
+    assert.match(String(prop("be-da-chip-toggle", "aria-label")), /1\/3 bước/);
+  });
+
+  it("switches the badge to a tick once everything is done and claimed", async () => {
     server.routine = done();
     localStorage.setItem("beda-game-chest-morning", "2026-12-26");
     localStorage.setItem("beda-game-chest-evening", "2026-12-26");
-    await mount("/check-in");
-    await says(chip.bubble.checkIn.done);
+    await mount("/cabinet");
+    await says(chip.bubble.other.done);
+    assert.equal(prop("be-da-chip-badge", "data-done"), "true");
+    assert.equal(text("be-da-chip-badge"), "");
     assert.equal(has("be-da-chip-dot"), false);
     assert.equal(has("be-da-chip-zzz"), false);
   });
 
   it("marks xu waiting for a finished session with a closed chest", async () => {
     server.routine = done();
-    await mount("/check-in");
+    await mount("/cabinet");
     await until(() => prop("be-da-chip-dot", "data-notice") === "gift", "gift dot");
     assert.match(String(prop("be-da-chip-toggle", "aria-label")), new RegExp(chip.notice.gift));
   });
 
   it("keeps a level-up dot until she is opened", async () => {
     server.levelUp = true;
-    await mount("/check-in");
+    await mount("/progress");
     await until(() => prop("be-da-chip-dot", "data-notice") === "levelUp", "level-up dot");
     await until(() => server.requests.includes("POST /api/v1/me/mascot/glow/seen"), "glow seen");
     await settle();
@@ -264,39 +295,62 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     click(host, "be-da-chip-toggle");
     await settle(() => has("be-da-chip-popover"));
     assert.equal(prop("be-da-chip-notice", "data-notice"), "levelUp");
-    await settle(() => prop("be-da-chip-dot", "data-notice") === "steps");
-    assert.equal(prop("be-da-chip-dot", "data-notice"), "steps");
+    await settle(() => !has("be-da-chip-dot"));
+    assert.equal(has("be-da-chip-dot"), false);
   });
 
-  it("opens a popover with mood, progress and the way to her room", async () => {
+  it("opens a popup with status, progress, both sessions and the ways into her room", async () => {
     server.routine = done(savedRoutine(), ["morning"]);
-    await mount("/check-in");
+    localStorage.setItem("beda-game-chest-morning", "2026-12-26");
+    await mount("/cabinet");
     await says(count(chip.bubble.later, 1));
     assert.equal(prop("be-da-chip-toggle", "aria-expanded"), false);
+    assert.equal(has("be-da-popup-backdrop"), false);
     click(host, "be-da-chip-toggle");
     await settle(() => has("be-da-chip-popover"));
 
     assert.equal(prop("be-da-chip-toggle", "aria-expanded"), true);
+    assert.match(String(prop("be-da-diary-chip", "className")), /is-open/);
     assert.match(String(prop("be-da-diary-chip", "className")), /is-tapped/);
     assert.equal(has("be-da-chip-bubble"), false);
+    assert.equal(has("be-da-popup-backdrop"), true);
+    assert.equal(has("be-da-popup-avatar"), true);
     assert.match(text("be-da-chip-popover"), new RegExp(chip.mood.happy));
+    assert.equal(text("be-da-chip-notice"), count(chip.notice.steps, 1));
+    assert.equal(text("be-da-popup-line"), messages.mascot.lines.happy);
+    assert.equal(text("be-da-chip-total"), "2/3 bước");
+    assert.equal(prop("be-da-popup-progress", "data-done"), 2);
+    assert.equal(prop("be-da-popup-progress", "data-total"), 3);
     assert.match(text("be-da-chip-morning"), /2\/2 bước/);
     assert.match(text("be-da-chip-evening"), /0\/1 bước/);
+    assert.equal(prop("be-da-chip-morning", "href"), "/routine#routine-morning");
+    assert.equal(prop("be-da-chip-evening", "href"), "/routine#routine-evening");
     assert.equal(prop("be-da-chip-room", "href"), "/be-da");
-    assert.equal(text("be-da-chip-room"), "Vào phòng Bé Da →");
-    assert.equal(text("be-da-chip-collapse"), "Thu gọn");
+    assert.equal(text("be-da-chip-room"), chip.room);
+    assert.equal(prop("be-da-chip-lobby", "href"), "/be-da?tab=lobby");
+    assert.equal(text("be-da-chip-lobby"), chip.lobby);
+    assert.doesNotMatch(text("be-da-chip-popover"), /Thu gọn/);
   });
 
-  it("closes on a second tap, the close button, Escape and an outside press", async () => {
-    await mount("/check-in");
+  it("asks about today in the popup while nothing is ticked", async () => {
+    server.mood = "normal";
+    await mount("/cabinet");
+    await says(count(chip.bubble.other.morning, 2));
+    click(host, "be-da-chip-toggle");
+    await until(() => text("be-da-popup-line") === chip.ask, "the question");
+  });
+
+  it("closes on a second tap, the close button, Escape, the backdrop and a page change", async () => {
+    await mount("/cabinet");
     const open = async () => {
       click(host, "be-da-chip-toggle");
-      await until(() => has("be-da-chip-popover"), "popover");
+      await until(() => has("be-da-chip-popover"), "popup");
       await until(() => !!listeners.get("keydown")?.size, "key listener");
     };
     const closed = async () => {
-      await until(() => !has("be-da-chip-popover"), "popover to close");
-      await says(count(chip.bubble.checkIn.morning, 2));
+      await until(() => !has("be-da-chip-popover"), "popup to close");
+      await says(count(chip.bubble.other.morning, 2));
+      assert.equal(has("be-da-popup-backdrop"), false);
     };
 
     await open();
@@ -315,39 +369,11 @@ describe("floating diary Bé Da", { concurrency: false }, () => {
     await closed();
 
     await open();
-    const popover = node("be-da-chip-popover")!;
-    popover.contains = (target: unknown) => target === popover;
-    fire("pointerdown", { target: popover });
-    await settle();
-    assert.equal(has("be-da-chip-popover"), true);
-    fire("pointerdown", { target: {} });
+    click(host, "be-da-popup-backdrop");
     await closed();
-  });
 
-  it("stays collapsed across pages until expanded again", async () => {
-    await mount("/routine");
-    client.setQueryData(routineTodayQueryKey, server.routine);
-    click(host, "be-da-chip-toggle");
-    await settle(() => has("be-da-chip-collapse"));
-    click(host, "be-da-chip-collapse");
-    await settle(() => has("be-da-chip-expand"));
-
-    assert.equal(localStorage.getItem(CHIP_COLLAPSED_KEY), "1");
-    assert.equal(has("be-da-chip-popover"), false);
-    assert.equal(has("be-da-chip-bubble"), false);
-    assert.equal(has("be-da-chip-toggle"), false);
-    assert.equal(prop("be-da-diary-chip", "data-collapsed"), "true");
-
-    unmount();
-    await mount("/progress");
-    await until(() => has("be-da-chip-dot"), "dot on the tab");
-    assert.equal(has("be-da-chip-expand"), true);
-    assert.equal(has("be-da-chip-toggle"), false);
-    assert.match(String(prop("be-da-chip-expand", "aria-label")), new RegExp(chip.expand));
-
-    click(host, "be-da-chip-expand");
-    await settle(() => has("be-da-chip-toggle"));
-    assert.equal(localStorage.getItem(CHIP_COLLAPSED_KEY), null);
-    assert.equal(has("be-da-chip-expand"), false);
+    await open();
+    await goTo("/settings");
+    await closed();
   });
 });

@@ -1,20 +1,29 @@
 /**
- * Pure rules for the floating diary Bé Da: what she says, when the dot shows,
- * the collapsed preference, and where she and the mini popover sit.
+ * Pure rules for the floating Bé Da: where she shows, what she says, her
+ * progress badge, and where she and her popup sit.
  */
 
 import type { RoutineToday } from "@/lib/mascot/model";
 import { sessionComplete } from "@/lib/routine/session-window";
 import type { RoutineDTO, RoutineStepDTO } from "@/lib/types/routine";
 
-export const CHIP_COLLAPSED_KEY = "beda-diary-chip-collapsed";
 export const CHIP_LEVEL_UP_KEY = "beda-diary-chip-levelup";
 
-export type ChipRoute = "checkIn" | "routine" | "progress" | "other";
+/**
+ * Her own room (`be-da`, and the app WebView under `goc-binh-yen`), the skin
+ * check capture screen, onboarding, auth, and the `dev` screenshot routes.
+ */
+const HIDDEN_ROOTS = new Set(["be-da", "goc-binh-yen", "check-in", "onboarding", "login", "register", "dev"]);
+
+/** `pathname` without the locale prefix, as `usePathname` from next-intl gives it. */
+export function hidesFloatingBeDa(pathname: string | null | undefined): boolean {
+  return HIDDEN_ROOTS.has((pathname ?? "").split("/").filter(Boolean)[0] ?? "");
+}
+
+export type ChipRoute = "routine" | "progress" | "other";
 
 export function chipRoute(pathname: string | null | undefined): ChipRoute {
   const first = (pathname ?? "").split("/").filter(Boolean)[0];
-  if (first === "check-in") return "checkIn";
   if (first === "routine") return "routine";
   if (first === "progress") return "progress";
   return "other";
@@ -51,6 +60,13 @@ export function pendingSteps(progress: ChipProgress | null): number {
   if (!progress) return 0;
   const left = (session: SessionCount) => Math.max(0, session.total - session.done);
   return left(progress.morning) + left(progress.evening);
+}
+
+/** Both sessions together. Null when unknown or when there are no steps to count. */
+export function dayCount(progress: ChipProgress | null): SessionCount | null {
+  if (!progress) return null;
+  const total = progress.morning.total + progress.evening.total;
+  return total > 0 ? { done: total - pendingSteps(progress), total } : null;
 }
 
 function finished(session: SessionCount): boolean {
@@ -90,7 +106,7 @@ export type ChipBubbleKey =
 
 /** Every key `chipBubble` can return, for the message test. */
 export const CHIP_BUBBLE_KEYS: readonly ChipBubbleKey[] = [
-  ...(["checkIn", "routine", "progress", "other"] as const).flatMap((route) =>
+  ...(["routine", "progress", "other"] as const).flatMap((route) =>
     ROUTE_STATES.map((state): ChipBubbleKey => `chip.bubble.${route}.${state}`),
   ),
   ...SHARED_STATES.map((state): ChipBubbleKey => `chip.bubble.${state}`),
@@ -131,49 +147,45 @@ export function chipMood(mood: string): ChipMood {
   return "normal";
 }
 
-export function readChipCollapsed(storage: Pick<Storage, "getItem">): boolean {
-  try {
-    return storage.getItem(CHIP_COLLAPSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function writeChipCollapsed(storage: Pick<Storage, "setItem" | "removeItem">, collapsed: boolean): void {
-  try {
-    if (collapsed) storage.setItem(CHIP_COLLAPSED_KEY, "1");
-    else storage.removeItem(CHIP_COLLAPSED_KEY);
-  } catch {
-    /* storage blocked or full: the choice lasts for this page only */
-  }
-}
-
 export type Box = { top: number; left: number; right: number; bottom: number };
 export type Size = { width: number; height: number };
-export type PopoverSide = "left" | "above" | "below";
 
-const POPOVER_GAP = 8;
+/** Room for the speech tail between the popup and her badge. */
+const POPOVER_GAP = 14;
 const POPOVER_MARGIN = 12;
-/** Below this width the popover stacks over her instead of sitting beside her. */
-const BESIDE_MIN_WIDTH = 640;
+/** A shorter slot above her is not worth scrolling in. */
+const MIN_ABOVE_HEIGHT = 320;
+/** Keeps the tail off the 26px rounded corners. */
+const TAIL_INSET = 36;
 
-export function placePopover(
-  anchor: Box,
-  size: Size,
-  viewport: Size,
-): { top: number; left: number; side: PopoverSide } {
-  const clamp = (value: number, max: number) => Math.max(POPOVER_MARGIN, Math.min(value, max));
-  const maxLeft = viewport.width - size.width - POPOVER_MARGIN;
-  const maxTop = viewport.height - size.height - POPOVER_MARGIN;
-  const beside = anchor.left - POPOVER_GAP - size.width;
-  if (viewport.width >= BESIDE_MIN_WIDTH && beside >= POPOVER_MARGIN) {
-    return { side: "left", left: beside, top: clamp(anchor.bottom - size.height, maxTop) };
+export type PopoverPlacement = {
+  left: number;
+  maxHeight: number;
+} & (
+  | { side: "above"; bottom: number; tail: number }
+  | { side: "left" | "cover"; top: number }
+);
+
+/**
+ * Above her with a tail pointing down. On a short screen she gets the popup
+ * beside her, or over her when there is no room beside her either.
+ */
+export function placePopover(anchor: Box, size: Size, viewport: Size): PopoverPlacement {
+  const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+  const left = clamp(anchor.right - size.width, POPOVER_MARGIN, viewport.width - size.width - POPOVER_MARGIN);
+  const full = viewport.height - POPOVER_MARGIN * 2;
+  const above = anchor.top - POPOVER_GAP - POPOVER_MARGIN;
+  if (above >= Math.min(size.height, MIN_ABOVE_HEIGHT)) {
+    const tail = clamp((anchor.left + anchor.right) / 2 - left, TAIL_INSET, size.width - TAIL_INSET);
+    return { side: "above", left, bottom: viewport.height - anchor.top + POPOVER_GAP, maxHeight: above, tail };
   }
-  const left = clamp(anchor.right - size.width, maxLeft);
-  const above = anchor.top - POPOVER_GAP - size.height;
-  const below = anchor.bottom + POPOVER_GAP;
-  if (above < POPOVER_MARGIN && below <= maxTop) return { side: "below", left, top: below };
-  return { side: "above", left, top: clamp(above, maxTop) };
+  const beside = anchor.left - POPOVER_GAP - size.width;
+  if (beside >= POPOVER_MARGIN) {
+    const height = Math.min(size.height, full);
+    const top = clamp(anchor.bottom - height, POPOVER_MARGIN, viewport.height - POPOVER_MARGIN - height);
+    return { side: "left", left: beside, top, maxHeight: full };
+  }
+  return { side: "cover", left, top: POPOVER_MARGIN, maxHeight: full };
 }
 
 /** A bar or toast pinned near the bottom edge, from its CSS `bottom` and layout height. */

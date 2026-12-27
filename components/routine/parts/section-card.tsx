@@ -9,7 +9,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -162,9 +162,17 @@ export function SectionCard({
 
   const ticksClosed = tickPhase !== "open";
 
+  // The editor mounts after its data loads, too late for a `#routine-…` link to find it.
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.location?.hash === `#routine-${section}`) cardRef.current?.scrollIntoView?.({ block: "start" });
+  }, [section]);
+
   return (
     <Card
-      className={cn("transition-shadow hover:shadow-md", ticksClosed && "opacity-60")}
+      ref={cardRef}
+      id={`routine-${section}`}
+      className={cn("scroll-mt-32 transition-shadow hover:shadow-md lg:scroll-mt-40", ticksClosed && "opacity-60")}
       data-testid={`routine-section-${section}`}
       data-session-phase={tickPhase}
     >
