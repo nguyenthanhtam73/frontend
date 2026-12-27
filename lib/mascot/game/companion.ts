@@ -11,12 +11,12 @@ export type AiPersona = (typeof AI_PERSONAS)[number];
 
 /** Persona names are proper nouns, the same in both locales. */
 export const AI_PERSONA_NAMES: Record<AiPersona, string> = {
-  be_may: "Bé Mây",
-  be_gio: "Bé Gió",
-  be_cam: "Bé Cam",
-  be_mam: "Bé Mầm",
-  be_tra: "Bé Trà",
-  be_suong: "Bé Sương",
+  be_may: "Minh Anh",
+  be_gio: "Gia Huy",
+  be_cam: "Chii",
+  be_mam: "Bin",
+  be_tra: "Thảo Vy",
+  be_suong: "NaNa",
 };
 
 /** Picker portraits only. In the room the server's current outfit is drawn. */

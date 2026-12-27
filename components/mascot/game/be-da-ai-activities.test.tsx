@@ -70,7 +70,7 @@ const quizOpen = {
   day: "2026-12-26",
   question_id: "q1",
   host_persona: "be_cam",
-  host_name: "Bé Cam",
+  host_name: "Chii",
   prompt: "Bôi lại kem chống nắng khi nào?",
   options: [
     { id: "a", label: "Mỗi 2 giờ" },
@@ -113,7 +113,7 @@ const summary = (over: Record<string, unknown> = {}) => ({
     item_id: "pocket_mirror",
     item_name: "gương nhỏ",
     owner_persona: "be_tra",
-    owner_name: "Bé Trà",
+    owner_name: "Thảo Vy",
     hint: "Gần ghế đá.",
     x: 0.58,
     y: 0.7,
@@ -124,7 +124,7 @@ const summary = (over: Record<string, unknown> = {}) => ({
   room_visitor: {
     day: "2026-12-26",
     persona: "be_gio",
-    name: "Bé Gió",
+    name: "Gia Huy",
     gender: "male",
     look: { outfit: "outfit_boy_tee", hair: "hair_boy_short", accessory: "" },
     level: 2,
@@ -248,7 +248,7 @@ describe("the daily quiz", () => {
     assert.match(textOf(host, "beda-quiz-reward"), /\+3 xu/);
     assert.match(textOf(host, "beda-quiz-result"), /Kem yếu dần theo giờ\./);
     assert.match(textOf(host, "beda-ai-xp"), /\+10/);
-    assert.match(textOf(host, "beda-ai-levelup"), /Bé Cam.*3.*\+15 xu/);
+    assert.match(textOf(host, "beda-ai-levelup"), /Chii.*3.*\+15 xu/);
     for (const i of [0, 1, 2]) assert.equal(prop(host, `beda-quiz-option-${i}`, "disabled"), true);
     assert.deepEqual(client.getQueryData(XU_SHOP_QUERY_KEY), { balance: 103 });
   });
@@ -341,7 +341,7 @@ describe("the lost item on the map", () => {
       "POST ai-activities/lost-item/claim": () =>
         ok({
           item_name: "gương nhỏ",
-          owner_name: "Bé Trà",
+          owner_name: "Thảo Vy",
           coins_awarded: 5,
           coin_balance: 105,
           already_claimed: false,
@@ -358,12 +358,12 @@ describe("the lost item on the map", () => {
       stopPropagation() {},
     });
     await until(() => has(host, "beda-lost-claim"));
-    assert.equal(textOf(host, "beda-lost-claim"), "Nhặt gương nhỏ trả cho Bé Trà");
+    assert.equal(textOf(host, "beda-lost-claim"), "Nhặt gương nhỏ trả cho Thảo Vy");
     click(host, "beda-lost-claim");
     await until(() => has(host, "beda-lost-card-done"));
     assert.equal(has(host, "beda-lost-marker"), false);
     assert.match(textOf(host, "beda-ai-xp"), /\+10/);
-    assert.deepEqual(notices, [{ kind: "gift", name: "Bé Trà", message: "Cảm ơn bạn nha!", coins: 5 }]);
+    assert.deepEqual(notices, [{ kind: "gift", name: "Thảo Vy", message: "Cảm ơn bạn nha!", coins: 5 }]);
   });
 
   it("offers «Tìm đồ» in the sheet with the hint", async () => {
@@ -380,7 +380,7 @@ describe("the lost item on the map", () => {
 const session = (over: Record<string, unknown> = {}) => ({
   session_id: "wash-1",
   persona: "be_gio",
-  persona_name: "Bé Gió",
+  persona_name: "Gia Huy",
   target_seconds: 2,
   min_seconds: 1,
   daily_reward_claimed: false,
@@ -411,7 +411,7 @@ describe("the 60 second face wash", () => {
     await startWash(host);
     assert.equal(prop(host, "beda-wash-complete", "disabled"), true);
     assert.equal(textOf(host, "beda-wash-left"), "60s");
-    assert.match(textOf(host, "beda-wash-coach"), /Bé Gió: Làm ướt mặt nhé\./);
+    assert.match(textOf(host, "beda-wash-coach"), /Gia Huy: Làm ướt mặt nhé\./);
   });
 
   it("completes, pays +5 xu, and moves the coach on", async () => {
@@ -535,7 +535,7 @@ describe("the friendship book", () => {
     client.setQueryData(XU_SHOP_QUERY_KEY, { balance: 100 });
     ai.onFriendshipFrame({
       from: "maymaymaymay",
-      name: "Bé Mây",
+      name: "Minh Anh",
       persona: "be_may",
       pointsAdded: 2,
       points: 82,
@@ -547,7 +547,7 @@ describe("the friendship book", () => {
     await until(() => /Cấp 3\/5/.test(textOf(host, "beda-book-be_may")));
     assert.match(textOf(host, "beda-book-be_may"), /82\/160.*12\/30/);
     assert.deepEqual(client.getQueryData(XU_SHOP_QUERY_KEY), { balance: 115 });
-    assert.deepEqual(notices, [{ kind: "ai-friend", name: "Bé Mây", points: 2, level: 3, leveledUp: true, coins: 15 }]);
+    assert.deepEqual(notices, [{ kind: "ai-friend", name: "Minh Anh", points: 2, level: 3, leveledUp: true, coins: 15 }]);
   });
 });
 
@@ -587,12 +587,12 @@ describe("the room visitor", () => {
     client.setQueryData(XU_SHOP_QUERY_KEY, { balance: 100 });
     assert.equal(prop(host, "beda-visitor", "data-gender"), "male");
     assert.equal(textOf(host, "beda-visitor-bubble"), "Tớ ghé chơi nè!");
-    assert.equal(textOf(host, "beda-visitor-greet"), "Chào Bé Gió");
+    assert.equal(textOf(host, "beda-visitor-greet"), "Chào Gia Huy");
     click(host, "beda-visitor-greet");
     await until(() => textOf(host, "beda-visitor-bubble") === "Hihi, vui quá!");
     assert.equal(has(host, "beda-visitor-greet"), false);
     assert.deepEqual(client.getQueryData(XU_SHOP_QUERY_KEY), { balance: 115 });
-    assert.deepEqual(notices, [{ kind: "ai-friend", name: "Bé Gió", points: 5, level: 3, leveledUp: true, coins: 15 }]);
+    assert.deepEqual(notices, [{ kind: "ai-friend", name: "Gia Huy", points: 5, level: 3, leveledUp: true, coins: 15 }]);
   });
 });
 
@@ -704,7 +704,7 @@ const invited: string[] = [];
 const invite = () => (
   <BeDaLobbyAiInvite
     persona="be_gio"
-    name="Bé Gió"
+    name="Gia Huy"
     onInvited={(code) => invited.push(code)}
     onOpenRoom={(code) => went.push(code)}
   />
@@ -744,7 +744,7 @@ describe("«Mời vào phòng»", () => {
   it("names a different buddy already in the room and can open it", async () => {
     const host = await ready([room(2, "be_may")], room(2, "be_may"));
     assert.equal(prop(host, "beda-friend-invite-room", "data-state"), "other");
-    assert.match(textOf(host, "beda-friend-invite-room"), /Bé Mây/);
+    assert.match(textOf(host, "beda-friend-invite-room"), /Minh Anh/);
     click(host, "beda-friend-open-room");
     assert.deepEqual(went, [CODE]);
   });
@@ -778,7 +778,7 @@ describe("«Mời vào phòng»", () => {
   it("sits beside «Đi dạo cùng» on the lobby menu, and the toast opens the room", () => {
     const actor = {
       id: "giyoxxxxxxxx",
-      nickname: "Bé Gió",
+      nickname: "Gia Huy",
       x: 0.4,
       y: 0.6,
       facing: "right" as const,
@@ -795,14 +795,14 @@ describe("«Mời vào phòng»", () => {
         actors: [actor] as never,
         selectedFriendId: actor.id,
         lobbyFriendActions: () => invite(),
-        toast: { kind: "ai-invited", name: "Bé Gió", code: CODE },
+        toast: { kind: "ai-invited", name: "Gia Huy", code: CODE },
         onJoinRoom: () => undefined,
       }),
     );
     for (const id of ["wave", "heart", "cheer", "poke", "outfit", "follow", "invite-room"]) {
       assert.ok(html.includes(`data-testid="beda-friend-${id}"`), id);
     }
-    assert.match(html, /Đã rủ Bé Gió vào phòng chung!/);
+    assert.match(html, /Đã rủ Gia Huy vào phòng chung!/);
     assert.match(html, /data-testid="beda-toast-open-room"[^>]*>Mở phòng</);
   });
 });

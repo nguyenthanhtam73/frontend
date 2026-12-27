@@ -62,7 +62,7 @@ const companion = (persona: string, level = 1) => ({
 
 const friendship = {
   persona: "be_gio",
-  name: "Bé Gió",
+  name: "Gia Huy",
   level: 3,
   points: 82,
   points_added: 10,
@@ -83,7 +83,7 @@ const summaryBody = {
     day: "2026-12-26",
     question_id: "q1",
     host_persona: "be_cam",
-    host_name: "Bé Cam",
+    host_name: "Chii",
     prompt: "SPF?",
     options: [{ id: "a", label: "30" }, { id: "b", label: "0" }],
     answered: false,
@@ -93,7 +93,7 @@ const summaryBody = {
     item_id: "lip_balm",
     item_name: "son dưỡng",
     owner_persona: "be_mam",
-    owner_name: "Bé Mầm",
+    owner_name: "Bin",
     hint: "gần đài phun nước",
     x: 0.4,
     y: 0.6,
@@ -102,7 +102,7 @@ const summaryBody = {
   room_visitor: {
     day: "2026-12-26",
     persona: "be_gio",
-    name: "Bé Gió",
+    name: "Gia Huy",
     gender: "male",
     look: { outfit: "outfit_boy_tee", hair: "hair_boy_short", accessory: "accessory_blue_headband" },
     level: 2,
@@ -141,7 +141,7 @@ describe("AI activities payloads", () => {
     const before = readAiSummary(summaryBody)!.companions;
     const after = applyFriendship(before, {
       persona: "be_gio",
-      name: "Bé Gió",
+      name: "Gia Huy",
       level: 5,
       points: 300,
       pointsAdded: 10,
@@ -165,12 +165,12 @@ describe("AI activities payloads", () => {
     const answered = await answerQuiz(1);
     assert.equal(answered.coinsAwarded, 3);
     assert.equal(answered.friendship?.milestoneCoinsAwarded, 15);
-    reply = ok({ coins_awarded: 5, coin_balance: 136, already_claimed: false, reply_message: "cảm ơn", owner_name: "Bé Mầm" });
+    reply = ok({ coins_awarded: 5, coin_balance: 136, already_claimed: false, reply_message: "cảm ơn", owner_name: "Bin" });
     await claimLostItem();
     reply = ok({
       session_id: "s1",
       persona: "be_suong",
-      persona_name: "Bé Sương",
+      persona_name: "NaNa",
       target_seconds: 60,
       min_seconds: 55,
       coaching_lines: [{ at_second: 20, text: "b" }, { at_second: 0, text: "a" }],
@@ -209,7 +209,7 @@ describe("AI activities payloads", () => {
 });
 
 describe("the six companions and the male art", () => {
-  it("has Bé Gió and Bé Mầm as the two boys", () => {
+  it("has Gia Huy and Bin as the two boys", () => {
     assert.deepEqual([...AI_PERSONAS], ["be_may", "be_gio", "be_cam", "be_mam", "be_tra", "be_suong"]);
     assert.deepEqual(
       AI_PERSONAS.filter((persona) => AI_PERSONA_GENDERS[persona] === "male"),
@@ -269,7 +269,7 @@ describe("the lobby's ai_friendship frame", () => {
         channel: "lobby",
         op: "ai_friendship",
         from: "maymaymaymay",
-        name: "Bé Mây",
+        name: "Minh Anh",
         persona: "be_may",
         points_added: 2,
         points: 30,
@@ -283,7 +283,7 @@ describe("the lobby's ai_friendship frame", () => {
     assert.deepEqual(frame, {
       op: "ai_friendship",
       from: "maymaymaymay",
-      name: "Bé Mây",
+      name: "Minh Anh",
       persona: "be_may",
       pointsAdded: 2,
       points: 30,
