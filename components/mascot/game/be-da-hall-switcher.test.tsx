@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, it } from "node:test";
 
+import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { BeDaHallChip, BeDaHallPicker } from "@/components/mascot/game/be-da-hall-switcher";
+import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
+import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import en from "../../../messages/en.json";
 import vi from "../../../messages/vi.json";
 
@@ -50,6 +54,46 @@ function renderChip(showCount?: boolean, locale: "vi" | "en" = "vi") {
   );
 }
 
+function renderRoom(showHallHeadcount: boolean, locale: "vi" | "en" = "vi") {
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : vi} timeZone="Asia/Ho_Chi_Minh">
+        <BeDaGameView
+          locale={locale}
+          tab="care"
+          sky="morning"
+          coinsLabel="1.250"
+          streakLabel="7"
+          soundOn={false}
+          quests={[]}
+          bubbleKind="washed"
+          chestOpen={false}
+          friendCount={18}
+          selectedFriendId="keo-deo"
+          toast={null}
+          wavingId={null}
+          look={DEFAULT_GAME_LOOK}
+          wornIds={[]}
+          hearts={0}
+          streakKept
+          giftTaken={false}
+          player={resolveBeDaView({ snapshot: defaultSnapshot(), missedDays: 0, sessionHappy: false, locale })}
+          burst={0}
+          homeHref="/check-in"
+          showHallHeadcount={showHallHeadcount}
+          onTab={() => undefined}
+          onToggleSound={() => undefined}
+          onSelectFriend={() => undefined}
+          onFriendAction={() => undefined}
+          onClaim={() => undefined}
+          onLook={() => true}
+        />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+  return html.match(/<button[^>]*data-testid="beda-playing-pill"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
+}
+
 const HEADCOUNT = /\d+\s*\/\s*\d+/;
 const text = (html: string) => html.replace(/<[^>]*>/g, " ");
 
@@ -84,6 +128,22 @@ describe("BeDa hall headcount", () => {
     assert.match(html, /beda-hall-row-count">12(<!-- -->)?\/(<!-- -->)?28</);
     assert.match(html, /beda-hall-row-fill/);
     assert.match(renderPicker({ showCount: true, notice: { kind: "lobby_full", cap: 28 } }), /28\/28 rồi/);
+  });
+});
+
+describe("BeDa room door pill", () => {
+  it("names only the lobby for a regular player", () => {
+    for (const [locale, label] of [["vi", "Sảnh chung"], ["en", "Lobby"]] as const) {
+      const pill = renderRoom(false, locale);
+      assert.match(pill, new RegExp(`<strong>${label}</strong>`));
+      assert.doesNotMatch(text(pill), /\d|người đang chơi|playing/);
+      assert.doesNotMatch(pill, /aria-label="[^"]*\d/);
+    }
+  });
+
+  it("keeps the headcount for an admin", () => {
+    assert.match(renderRoom(true), /18 người đang chơi/);
+    assert.match(renderRoom(true, "en"), /18 people playing/);
   });
 });
 
