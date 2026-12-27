@@ -82,7 +82,8 @@ export function useCaroInvite(options: {
         : prev.guest?.code === next.code
           ? null
           : prev.guest;
-      return { ...prev, link: next, guest };
+      // The banner is the next step, so the share sheet gets out of its way.
+      return { ...prev, link: next, guest, shareOpen: guest ? false : prev.shareOpen };
     });
   }, [commit]);
 
@@ -116,6 +117,7 @@ export function useCaroInvite(options: {
       commit((prev) => ({ ...prev, pending: "create" }));
       await sync();
       commit((prev) => ({ ...prev, pending: null }));
+      if (stateRef.current.guest) return true;
       if (caroInviteOpen(stateRef.current.link)) {
         commit((prev) => ({ ...prev, shareOpen: true }));
         return true;
@@ -192,6 +194,7 @@ export function useCaroInvite(options: {
               ? { ...mine, status: "active", matchMode: "pvp", guestName, matchId, waitingForInviter: true }
               : prev.link,
             guest: { code, matchId, guestName, expiresAt },
+            shareOpen: false,
           };
         }
         return {

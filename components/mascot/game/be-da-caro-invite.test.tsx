@@ -241,15 +241,38 @@ describe("«Mời bạn đánh 1 ván» for the inviter", () => {
     assert.equal(requests("POST", `${LINK}/accept`).length, 1);
     assert.equal(has(host, "beda-caro-invite-guest"), false);
     assert.equal(has(host, "beda-caro-invite"), false);
+
+    // A guest has no account to challenge again, so the rematch is a new link.
+    caro.onEvent(
+      readCaroEvent({
+        op: "caro_match_end",
+        match: caroMatchWire({
+          match_id: "g1",
+          mode: "pvp",
+          you: "o",
+          status: "finished",
+          winner: "o",
+          players: {
+            x: { seat: "x", kind: "human", you: false, nickname: "Mai", is_guest: true },
+            o: { seat: "o", kind: "human", you: true, nickname: "Lan" },
+          },
+        }),
+      })!,
+    );
+    await until(() => has(host, "beda-caro-rematch"), "result");
+    assert.equal(textOf(host, "beda-caro-rematch"), "Mời đánh ván nữa");
+    click(host, "beda-caro-rematch");
+    await until(() => has(host, "beda-caro-invite"), "new link");
+    assert.equal(requests("POST", "/invites").length, 2);
   });
 
   it("drops the banner on caro_invite_closed or «Để sau»", async () => {
     const host = await shared();
     caro.onEvent(socket("caro_invite_join"));
     await until(() => has(host, "beda-caro-invite-guest"), "banner");
+    assert.equal(has(host, "beda-caro-invite"), false, "the share sheet gives way to the banner");
     caro.onEvent(socket("caro_invite_closed"));
     await until(() => !has(host, "beda-caro-invite-guest"), "dismissed");
-    assert.ok(has(host, "beda-caro-invite-used"));
 
     caro.onEvent(socket("caro_invite_join", { match_id: "g2" }));
     await until(() => has(host, "beda-caro-invite-guest"), "banner again");
@@ -275,6 +298,8 @@ describe("«Mời bạn đánh 1 ván» for the inviter", () => {
     await until(() => has(host, "beda-caro-invite-open"), "sheet");
     click(host, "beda-caro-invite-open");
     await until(() => has(host, "beda-caro-invite-guest"), "banner from re-read");
+    await settle();
+    assert.equal(requests("POST", "/invites").length, 1, "no second link while a guest waits");
   });
 });
 
