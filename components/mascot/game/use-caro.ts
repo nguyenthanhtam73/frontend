@@ -19,6 +19,7 @@ import {
 import {
   acceptCaroChallenge,
   cancelCaroChallenge,
+  claimCaroDailyQuest,
   createCaroChallenge,
   createCaroMatch,
   declineCaroChallenge,
@@ -47,6 +48,7 @@ export type CaroOpponentCard = CaroAppearance &
 
 export type CaroNotice =
   | { kind: "declined" | "expired" | "cancelled" | "left"; name: string }
+  | { kind: "reward"; xu: number }
   | { kind: "problem"; problem: CaroProblem };
 
 export type CaroState = {
@@ -61,6 +63,8 @@ export type CaroState = {
   notice: CaroNotice | null;
   pending: "challenge" | "accept" | "forfeit" | null;
   pendingCell: CaroPoint | null;
+  claimingQuest: boolean;
+  leaderboardOpen: boolean;
 };
 
 const EMPTY: CaroState = {
@@ -74,6 +78,8 @@ const EMPTY: CaroState = {
   notice: null,
   pending: null,
   pendingCell: null,
+  claimingQuest: false,
+  leaderboardOpen: false,
 };
 
 const NOTICE_MS = 4500;
@@ -147,6 +153,9 @@ export function useCaro(options: {
   const refreshSeq = useRef(0);
   /** Bumped by every socket frame and action, so a slow `/status` cannot undo them. */
   const changeSeq = useRef(0);
+  /** Bumped around a quest claim, so a `/status` sent before it cannot bring the old xu back. */
+  const questSeq = useRef(0);
+  const claimRef = useRef(false);
   const dismissedRef = useRef(new Set<string>());
   const settledRef = useRef(new Set<string>());
   const looksRef = useRef(new Map<string, CaroAppearance>());
@@ -197,6 +206,17 @@ export function useCaro(options: {
                   dailyWinXu: result.dailyWinXu,
                   hasCaroCrown: result.hasCaroCrown,
                   bossBonusClaimedToday: current.status.bossBonusClaimedToday || result.bossFirstWinBonus > 0,
+                  dailyQuest:
+                    result.dailyQuestReady && current.status.dailyQuest
+                      ? {
+                          ...current.status.dailyQuest,
+                          winsToday: Math.max(1, current.status.dailyQuest.winsToday),
+                          completed: true,
+                          claimed: false,
+                          canClaim: true,
+                          claimedAt: null,
+                        }
+                      : current.status.dailyQuest,
                 },
               }
             : current,
@@ -241,6 +261,7 @@ export function useCaro(options: {
     if (!enabledRef.current) return;
     const seq = ++refreshSeq.current;
     const changes = changeSeq.current;
+    const quests = questSeq.current;
     let status: CaroStatus;
     try {
       status = await getCaroStatus();
@@ -255,9 +276,10 @@ export function useCaro(options: {
     statusFailedRef.current = false;
     const untouched = changes === changeSeq.current;
     for (const challenge of status.incoming) looksRef.current.set(challenge.from.id, personAppearance(challenge.from));
+    const claimed = quests !== questSeq.current ? stateRef.current.status : null;
     commit((prev) => ({
       ...prev,
-      status,
+      status: claimed ? { ...status, balanceXu: claimed.balanceXu, dailyQuest: claimed.dailyQuest } : status,
       ...(untouched ? { incoming: status.incoming, outgoing: status.outgoing[0] ?? null } : {}),
     }));
     if (status.activeMatch) {
@@ -285,6 +307,12 @@ export function useCaro(options: {
     syncHold(stateRef.current);
     void refresh();
   }, [enabled, commit, refresh, syncHold]);
+
+  // A finished match moves the daily quest, the streak, and the weekly rank.
+  const settledMatchId = state.match?.result ? state.match.matchId : null;
+  useEffect(() => {
+    if (settledMatchId) void refresh();
+  }, [settledMatchId, refresh]);
 
   const wasLive = useRef(false);
   useEffect(() => {
@@ -541,6 +569,80 @@ export function useCaro(options: {
 
   const minimize = useCallback((value: boolean) => commit((prev) => ({ ...prev, minimized: value })), [commit]);
 
+  const claimQuest = useCallback(async () => {
+    if (claimRef.current) return;
+    claimRef.current = true;
+    questSeq.current += 1;
+    commit((prev) => ({ ...prev, claimingQuest: true }));
+    try {
+      const claim = await claimCaroDailyQuest();
+      questSeq.current += 1;
+      syncGiftBalance(queryClient, claim.balanceXu);
+      commit((prev) => ({
+        ...prev,
+        claimingQuest: false,
+        status: prev.status && { ...prev.status, balanceXu: claim.balanceXu, dailyQuest: claim.dailyQuest },
+        notice: { kind: "reward", xu: claim.rewardXu },
+      }));
+    } catch (error) {
+      const problem = caroProblem(error);
+      commit((prev) => {
+        const quest = prev.status?.dailyQuest;
+        return {
+          ...prev,
+          claimingQuest: false,
+          notice: { kind: "problem", problem },
+          status:
+            problem.code === "daily_quest_already_claimed" && prev.status && quest
+              ? { ...prev.status, dailyQuest: { ...quest, completed: true, claimed: true, canClaim: false } }
+              : prev.status,
+        };
+      });
+      void refresh();
+    } finally {
+      claimRef.current = false;
+    }
+  }, [commit, queryClient, refresh]);
+
+  const showLeaderboard = useCallback(
+    (leaderboardOpen: boolean) => {
+      commit((prev) => ({ ...prev, leaderboardOpen }));
+      if (leaderboardOpen) void refresh();
+    },
+    [commit, refresh],
+  );
+
+  /** A 0 xu challenge back, for when you cannot cover the stake you were sent. */
+  const counterCasual = useCallback(
+    async (challenge: CaroChallenge) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      changeSeq.current += 1;
+      commit((prev) => ({
+        ...prev,
+        pending: "challenge",
+        notice: null,
+        incoming: prev.incoming.filter((item) => item.challengeId !== challenge.challengeId),
+      }));
+      try {
+        await declineCaroChallenge(challenge.challengeId).catch(() => undefined);
+        const sent = await createCaroChallenge(challenge.from.id, 0);
+        changeSeq.current += 1;
+        commit((prev) => ({
+          ...prev,
+          pending: null,
+          outgoing: prev.match?.status === "active" ? prev.outgoing : sent,
+        }));
+      } catch (error) {
+        commit((prev) => ({ ...prev, pending: null, notice: { kind: "problem", problem: caroProblem(error) } }));
+        void refresh();
+      } finally {
+        busyRef.current = false;
+      }
+    },
+    [commit, refresh],
+  );
+
   /** `already_in_match` names the unfinished board. Bring it back. */
   const resume = useCallback(
     async (matchId: string) => {
@@ -609,6 +711,9 @@ export function useCaro(options: {
     resume,
     rematch,
     appearance,
+    claimQuest,
+    showLeaderboard,
+    counterCasual,
   };
 }
 

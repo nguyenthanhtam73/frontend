@@ -3582,7 +3582,6 @@
         "casual": "Just for fun · 0 xu",
         "seconds": "{seconds}s",
         "crown": "Beat the Caro Boss today",
-        "earnCta": "Do today's skincare quests",
         "casualCta": "Switch to 0 xu",
         "resumeCta": "Back to the match",
         "sheet": {
@@ -3614,7 +3613,7 @@
           "left": "{name} has left the lobby."
         },
         "error": {
-          "insufficient_xu": "You have {balance} xu and this match needs {required} xu. Check your skin or finish today's routine to earn more!",
+          "insufficient_xu": "Not enough xu! Do your skincare or check in today to earn more and win it back.",
           "opponent_insufficient_xu": "They don't have enough xu for this stake. Try a lower one or 0 xu.",
           "daily_win_cap": "You've already won {won}/{cap} xu today. 0 xu matches are still open.",
           "opponent_daily_win_cap": "They've hit today's win cap. A 0 xu match still works.",
@@ -3635,7 +3634,9 @@
           "challenge_cooldown": "You just challenged them. Wait {seconds}s.",
           "challenge_rate_limited": "Too many challenges. Wait {seconds}s.",
           "offline": "The connection is shaky. Please try again.",
-          "unknown": "That didn't work. Please try again shortly."
+          "unknown": "That didn't work. Please try again shortly.",
+          "daily_quest_not_ready": "No win yet today. Win a match, then claim your xu.",
+          "daily_quest_already_claimed": "You already claimed today's quest xu."
         },
         "match": {
           "title": "Bé Da Caro",
@@ -3713,6 +3714,54 @@
           "pouty": "Hmph, I let you win!",
           "shocked": "Hold on, how did I lose so fast?!",
           "fiery_rematch": "One more round, right now!"
+        },
+        "earn": {
+          "balance": "You have {balance} xu and this match needs {required} xu.",
+          "balanceOnly": "You have {balance} xu.",
+          "routine": "Morning & night skincare →",
+          "checkIn": "Check in today →",
+          "casual": "Play for fun (0 xu)",
+          "counter": "Challenge back for 0 xu"
+        },
+        "quest": {
+          "title": "Daily caro quest",
+          "goal": "🎯 Win {target} caro match today → +{xu} xu",
+          "progress": "{done}/{target}",
+          "claim": "Claim +{xu} xu",
+          "claiming": "Claiming…",
+          "claimed": "✓ Claimed +{xu} xu today",
+          "resultClaim": "🎁 Daily quest done · Claim +{xu} xu",
+          "toast": "+{xu} xu in your wallet!",
+          "hint": "Tap someone in the lobby, then pick “Solo Caro”.",
+          "hudProgress": "🎯 {done}/{target}",
+          "hudClaim": "🎁 +{xu} xu",
+          "hudDone": "✓ Quest"
+        },
+        "ranks": {
+          "button": "Weekly top",
+          "open": "Weekly top",
+          "title": "Weekly Caro leaderboard",
+          "reset": "Resets Monday 00:00 Vietnam time",
+          "leftDays": "{days, plural, one {# day left} other {# days left}}",
+          "leftHours": "{hours, plural, one {# hour left} other {# hours left}}",
+          "close": "Close leaderboard",
+          "loading": "Loading the leaderboard…",
+          "error": "Couldn't load the leaderboard.",
+          "retry": "Try again",
+          "empty": "No wins yet this week. Be the first!",
+          "wins": "{wins, plural, one {# win} other {# wins}}",
+          "best": "Best streak {best}",
+          "rankAria": "Rank {rank}",
+          "you": "You",
+          "meTitle": "Your rank",
+          "unranked": "Unranked — win 1 match to get on the board!",
+          "meWins": "Wins this week",
+          "meStreak": "Current streak",
+          "meBest": "Best streak"
+        },
+        "badge": {
+          "top": "Weekly caro top {rank}",
+          "streak": "{streak} wins in a row"
         }
       },
       "aiCompanion": "AI companion",
