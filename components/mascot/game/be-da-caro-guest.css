@@ -1,0 +1,314 @@
+/* /caro/invite/[code]: one full screen for a friend with no account. Card colors
+   come from the caro palette in be-da-caro.css, for both themes. */
+
+body:has(.caro-guest) :is(
+  [data-site-header],
+  [data-site-footer],
+  [data-activation-banner],
+  [data-install-strip],
+  [data-testid="android-beta-banner"]
+) {
+  display: none;
+}
+
+.beda-caro.caro-guest {
+  --caro-cell: clamp(28px, calc((100vw - 40px) / 10), 36px);
+  --caro-page: radial-gradient(circle at 50% -10%, #ffffff 0, rgba(255, 255, 255, 0) 55%), #e9f6f3;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--caro-page);
+  color: var(--caro-ink);
+}
+
+html.dark .beda-caro.caro-guest {
+  --caro-page: radial-gradient(circle at 50% -10%, rgba(94, 234, 212, 0.18) 0, rgba(94, 234, 212, 0) 55%), #102327;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .beda-caro.caro-guest {
+    --caro-page: radial-gradient(circle at 50% -10%, rgba(94, 234, 212, 0.18) 0, rgba(94, 234, 212, 0) 55%), #102327;
+  }
+}
+
+.caro-guest-column {
+  display: flex;
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 6px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.caro-guest-brand {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.caro-guest-brand span {
+  color: var(--caro-muted);
+  font-size: 13px;
+}
+
+.caro-guest-loading {
+  margin: auto !important;
+  color: var(--caro-muted);
+  font-weight: 800;
+}
+
+.caro-guest-card {
+  display: flex;
+  box-sizing: border-box;
+  width: min(420px, calc(100% - 12px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  overflow: hidden;
+  margin: auto 0;
+  border: 1.5px solid var(--caro-surface-line);
+  border-radius: 28px;
+  background: var(--caro-surface);
+  padding: 0 18px 18px;
+  box-shadow: var(--caro-surface-shadow);
+  text-align: center;
+}
+
+.caro-guest-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -18px;
+  border-bottom: 1px solid var(--caro-head-line);
+  background: var(--caro-head-bg);
+  padding: 18px 18px 14px;
+}
+
+.caro-guest h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.caro-guest-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.caro-guest-hero .beda-caro-piece {
+  width: 38px;
+  height: 38px;
+}
+
+.caro-guest .caro-guest-hero .beda-caro-avatar {
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--caro-ring);
+}
+
+.caro-guest .caro-guest-hero .beda-caro-avatar > .bd-figure {
+  width: 154px;
+  margin-top: -26px;
+}
+
+.caro-guest-badge {
+  align-self: center;
+  border: 1px solid var(--caro-surface-line);
+  border-radius: 999px;
+  background: var(--caro-mint-soft);
+  padding: 5px 14px;
+  color: var(--caro-mint-ink);
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.caro-guest-text {
+  color: var(--caro-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.caro-guest-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--caro-line);
+  border-radius: 999px;
+  background: var(--caro-card);
+  padding: 0 18px;
+  color: var(--caro-ink);
+  text-align: center;
+  /* 16px stops iOS from zooming into the field. */
+  font-size: 16px;
+  font-weight: 800;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.caro-guest-input::placeholder {
+  color: var(--caro-muted);
+  font-weight: 700;
+}
+
+.caro-guest-input:focus-visible {
+  outline: 3px solid var(--caro-accent-soft);
+  outline-offset: 2px;
+}
+
+.caro-guest .caro-guest-link-cta {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--caro-cta-bg);
+  box-shadow: var(--caro-cta-shadow);
+  padding: 4px 16px;
+  color: var(--caro-cta-ink);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.caro-guest-wait {
+  position: relative;
+  display: grid;
+  width: 128px;
+  height: 128px;
+  align-self: center;
+  place-items: center;
+}
+
+.caro-guest .caro-guest-wait .beda-caro-avatar {
+  width: 96px;
+  height: 96px;
+}
+
+.caro-guest .caro-guest-wait .beda-caro-avatar > .bd-figure {
+  width: 154px;
+  margin-top: -26px;
+}
+
+.caro-guest-wait-ring {
+  position: absolute;
+  inset: 4px;
+  border: 5px solid var(--caro-line);
+  border-top-color: var(--caro-accent-soft);
+  border-radius: 50%;
+  animation: beda-caro-spin 1.1s linear infinite;
+}
+
+.caro-guest-wait strong {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--caro-cta-bg);
+  color: var(--caro-cta-ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.caro-guest-table {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.caro-guest .beda-caro-ring-track {
+  stroke: var(--caro-line);
+}
+
+.caro-guest .beda-caro-ring-time {
+  stroke: var(--caro-accent-soft);
+}
+
+.caro-guest .beda-caro-seat.is-urgent .beda-caro-ring-time {
+  stroke: #f18c7e;
+}
+
+.caro-guest-versus {
+  align-self: center;
+  border-radius: 999px;
+  background: var(--caro-card);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.caro-guest .beda-caro-quiet {
+  color: var(--caro-muted) !important;
+}
+
+.caro-guest .beda-caro-confirm button:not(.is-danger) {
+  color: #4a3326;
+}
+
+.caro-guest .caro-guest-show {
+  width: min(320px, 100%);
+}
+
+.caro-guest-result-scrim {
+  z-index: 70 !important;
+}
+
+.caro-guest-result-scrim .beda-caro-face {
+  max-width: 112px;
+}
+
+.caro-guest-convert {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px solid var(--caro-surface-line);
+  border-radius: 22px;
+  background: var(--caro-card);
+  padding: 12px;
+}
+
+.caro-guest-convert-title {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.caro-guest .caro-guest-login {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  color: var(--caro-accent);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caro-guest-wait-ring {
+    animation: none;
+  }
+}
