@@ -181,7 +181,7 @@ export function BeDaLobby({
   lost?: LobbyLost | null;
   /** More actions on a companion's card, under «Đi dạo cùng». */
   friendActions?: (actor: LobbyActor) => ReactNode;
-  /** «Thách đấu góp xu» on an opponent's card. */
+  /** «Solo cờ caro» on an opponent's card. */
   onChallenge?: (target: CaroTarget) => void;
   /** You hold today's Boss crown. */
   youCrown?: boolean;

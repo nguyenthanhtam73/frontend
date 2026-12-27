@@ -3582,7 +3582,7 @@
     },
     "game": {
       "caro": {
-        "action": "Thách đấu góp xu",
+        "action": "Solo cờ caro",
         "stake": "{xu} xu",
         "pot": "Hũ {xu} xu",
         "casual": "Ván vui · 0 xu",
@@ -3592,7 +3592,7 @@
         "casualCta": "Chuyển sang 0 xu",
         "resumeCta": "Tiếp tục ván",
         "sheet": {
-          "title": "Thách đấu góp xu",
+          "title": "Solo cờ caro",
           "idle": "Đang rảnh",
           "balance": "Xu của bạn: {xu}",
           "today": "Hôm nay thắng {won}/{cap} xu",

@@ -3582,7 +3582,7 @@
     },
     "game": {
       "caro": {
-        "action": "Xu challenge",
+        "action": "Solo Caro",
         "stake": "{xu} xu",
         "pot": "Pot {xu} xu",
         "casual": "Just for fun · 0 xu",
@@ -3592,7 +3592,7 @@
         "casualCta": "Switch to 0 xu",
         "resumeCta": "Back to the match",
         "sheet": {
-          "title": "Xu challenge",
+          "title": "Solo Caro",
           "idle": "Free now",
           "balance": "Your xu: {xu}",
           "today": "Won today {won}/{cap} xu",

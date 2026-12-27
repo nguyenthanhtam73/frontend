@@ -395,7 +395,7 @@ export function BeDaGameView({
   /** Quiz, lost item, wash timer, friendship book, and today's visitor. */
   ai?: AiActivities | null;
   lobbyFriendActions?: (actor: LobbyActor) => ReactNode;
-  /** «Thách đấu góp xu» from a lobby or room card. */
+  /** «Solo cờ caro» from a lobby or room card. */
   onCaroChallenge?: (target: CaroTarget) => void;
   /** You hold today's Boss crown. */
   youCaroCrown?: boolean;
