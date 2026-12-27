@@ -188,7 +188,7 @@ export function BeDaSpaRoom({
   room: SpaRoomState;
   onSelect: (id: string) => void;
   onAction: (kind: "wave" | "heart" | "outfit" | "cheer" | "poke") => void;
-  /** «Thách đấu góp xu» on a guest's card. */
+  /** «Solo cờ caro» on a guest's card. */
   onChallenge?: (target: CaroTarget) => void;
   onLeave: () => void;
   onLobby: () => void;

@@ -516,7 +516,7 @@ describe("the shared lobby", () => {
   }
 
   it("offers the challenge on live players and companions", () => {
-    assert.match(markup({}), /data-testid="beda-caro-challenge"[^>]*>.*Thách đấu góp xu/);
+    assert.match(markup({}), /data-testid="beda-caro-challenge"[^>]*>.*Solo cờ caro/);
     assert.match(markup({ isBot: true, persona: "be_may" }), /data-testid="beda-caro-challenge"/);
     assert.doesNotMatch(markup({ sample: true }), /data-testid="beda-caro-challenge"/);
   });
