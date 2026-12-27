@@ -2,11 +2,16 @@
 
 import { apiDelete, apiGet, apiPost } from "@/lib/api-client";
 import {
+  CARO_LEADERBOARD_LIMIT,
   readCaroChallenge,
+  readCaroLeaderboard,
   readCaroMatch,
+  readCaroQuestClaim,
   readCaroStatus,
   type CaroChallenge,
+  type CaroLeaderboard,
   type CaroMatch,
+  type CaroQuestClaim,
   type CaroStatus,
 } from "@/lib/mascot/game/caro";
 
@@ -58,4 +63,16 @@ export async function declineCaroChallenge(challengeId: string): Promise<void> {
 
 export async function cancelCaroChallenge(challengeId: string): Promise<void> {
   await apiDelete(`${CARO}/challenges/${id(challengeId)}`, call);
+}
+
+export async function claimCaroDailyQuest(): Promise<CaroQuestClaim> {
+  const claim = readCaroQuestClaim(await apiPost(`${CARO}/daily-quest/claim`, undefined, call));
+  if (!claim) throw new Error("bad caro quest claim");
+  return claim;
+}
+
+export async function getCaroLeaderboard(limit = CARO_LEADERBOARD_LIMIT): Promise<CaroLeaderboard> {
+  const board = readCaroLeaderboard(await apiGet(`${CARO}/leaderboard?limit=${limit}`, call));
+  if (!board) throw new Error("bad caro leaderboard");
+  return board;
 }

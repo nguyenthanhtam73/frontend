@@ -1,5 +1,12 @@
 import { snapOutsideFountain } from "@/lib/mascot/game/walk";
-import { isCaroOp, readCaroEvent, type CaroEvent } from "@/lib/mascot/game/caro";
+import {
+  CARO_STREAK_MIN,
+  caroWeeklyRank,
+  isCaroOp,
+  readCaroEvent,
+  type CaroEvent,
+  type CaroWeeklyRank,
+} from "@/lib/mascot/game/caro";
 import { readCompanion, readSpeech, type CompanionFields } from "@/lib/mascot/game/companion";
 import {
   isHeadband,
@@ -73,6 +80,10 @@ export type WirePerson = CompanionFields & {
   gender?: "male";
   /** Won the hidden Caro Boss today. Lobby only. */
   hasCaroCrown?: true;
+  /** Weekly caro Top 3. Lobby only; an upsert without it takes the crown away. */
+  caroWeeklyRank?: CaroWeeklyRank;
+  /** Caro wins in a row, sent from 3 up. Lobby only. */
+  caroWinStreak?: number;
   x: number;
   y: number;
   facing: LobbyFacing;
@@ -432,6 +443,15 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+function readCaroBadges(row: Record<string, unknown>): Pick<WirePerson, "caroWeeklyRank" | "caroWinStreak"> {
+  const rank = caroWeeklyRank(row.caro_weekly_rank);
+  const streak = num(row.caro_win_streak);
+  return {
+    ...(rank ? { caroWeeklyRank: rank } : {}),
+    ...(streak != null && streak >= CARO_STREAK_MIN ? { caroWinStreak: Math.floor(streak) } : {}),
+  };
+}
+
 function readPerson(value: unknown): WirePerson | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
@@ -451,6 +471,7 @@ function readPerson(value: unknown): WirePerson | null {
     accessory: typeof row.accessory === "string" ? row.accessory : "",
     ...(row.gender === "male" ? { gender: "male" as const } : {}),
     ...(row.has_caro_crown === true ? { hasCaroCrown: true as const } : {}),
+    ...readCaroBadges(row),
     x: feet.x,
     y: feet.y,
     facing,
@@ -736,6 +757,8 @@ export type LobbyActor = {
   isBot?: true;
   persona?: string;
   hasCaroCrown?: true;
+  caroWeeklyRank?: CaroWeeklyRank;
+  caroWinStreak?: number;
 };
 
 /**
@@ -770,6 +793,8 @@ export function lobbyActors(input: {
         ...(person.gender === "male" ? { gender: "male" as const } : {}),
         ...(person.isBot ? { isBot: true as const, persona: person.persona } : {}),
         ...(person.hasCaroCrown ? { hasCaroCrown: true as const } : {}),
+        ...(person.caroWeeklyRank ? { caroWeeklyRank: person.caroWeeklyRank } : {}),
+        ...(person.caroWinStreak ? { caroWinStreak: person.caroWinStreak } : {}),
       });
     }
     return real;

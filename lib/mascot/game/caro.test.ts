@@ -11,7 +11,14 @@ import {
   viewerOutcome,
 } from "@/lib/mascot/game/caro";
 import { setCaroHold } from "@/lib/mascot/game/caro-hold";
-import { lobbyActors, parseLobbyMessage, type WirePerson } from "@/lib/mascot/game/lobby-live";
+import {
+  applyLobbyMessage,
+  emptyHall,
+  lobbyActors,
+  parseLobbyMessage,
+  type HallSnapshot,
+  type WirePerson,
+} from "@/lib/mascot/game/lobby-live";
 import { LobbyConnection } from "@/lib/mascot/game/lobby-socket";
 import { parseRoomMessage } from "@/lib/mascot/game/spa-room";
 import { caroChallengeWire, caroMatchWire, caroStatusWire } from "@/test/caro-fixtures";
@@ -195,6 +202,46 @@ describe("caro frames on the lobby and room sockets", () => {
       actors.map((actor) => actor.hasCaroCrown ?? false),
       [true, false],
     );
+  });
+});
+
+describe("weekly caro badges on presence", () => {
+  const person = (extra: Record<string, unknown> = {}) => ({
+    id: "abcdefghjkmn",
+    nickname: "Lan",
+    x: 0.3,
+    y: 0.6,
+    ...extra,
+  });
+  const read = (frame: Record<string, unknown>) =>
+    parseLobbyMessage(JSON.stringify({ v: 1, channel: "lobby", lobby: 1, ...frame }));
+  const drawn = (hall: HallSnapshot) => {
+    const [actor] = lobbyActors({ live: true, people: hall.people, selfId: null, hidden: new Set(), poses: {} });
+    return [actor?.caroWeeklyRank, actor?.caroWinStreak];
+  };
+
+  it("sets them, and an upsert without them takes them off", () => {
+    let hall = applyLobbyMessage(
+      emptyHall(),
+      read({ op: "hello", session_id: "zzzzzzzzzzzz", people: [person({ caro_weekly_rank: 1, caro_win_streak: 5 })] }),
+    );
+    assert.deepEqual(drawn(hall), [1, 5]);
+    hall = applyLobbyMessage(hall, read({ op: "tick", upserts: [person({ caro_weekly_rank: 3 })] }));
+    assert.deepEqual(drawn(hall), [3, undefined]);
+    hall = applyLobbyMessage(hall, read({ op: "tick", upserts: [person({ caro_win_streak: 4 })] }));
+    assert.deepEqual(drawn(hall), [undefined, 4]);
+    hall = applyLobbyMessage(hall, read({ op: "tick", upserts: [person()] }));
+    assert.deepEqual(drawn(hall), [undefined, undefined]);
+    assert.equal("caroWeeklyRank" in hall.people[0]!, false);
+    assert.equal("caroWinStreak" in hall.people[0]!, false);
+  });
+
+  it("ignores ranks outside the Top 3 and streaks under 3", () => {
+    const hall = applyLobbyMessage(
+      emptyHall(),
+      read({ op: "hello", session_id: "zzzzzzzzzzzz", people: [person({ caro_weekly_rank: 4, caro_win_streak: 2 })] }),
+    );
+    assert.deepEqual(drawn(hall), [undefined, undefined]);
   });
 });
 
