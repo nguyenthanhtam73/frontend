@@ -12,12 +12,13 @@ import {
   type WalkGrid,
 } from "@/lib/mascot/game/lobby-walk";
 import {
+  FIGURE_FEET,
   ROOM_SPAWN,
   ROOM_WALK_MASK,
   ROOM_WORLD,
-  blockRoomRect,
   roomPropCovers,
   roomSortIndex,
+  roomVisitorLayer,
   roomWalkGrid,
   sealRoomSides,
   roomWanderGoal,
@@ -52,14 +53,12 @@ function cloneGrid(grid: WalkGrid): WalkGrid {
  * route, and arrow keys (no on-screen pad) do the same walk while held.
  * While `asleep` she stays put instead of wandering off. `reach` keeps wide
  * stage art (door, sign, mirror) inside the room; see `roomStageReach`.
- * A `guest` standing on the floor closes off the left side up to their art.
  */
 export function useRoomWalk(
   enabled: boolean,
   hold: boolean,
   asleep = false,
   reach: { left: number; right: number } | null = null,
-  guest = false,
 ) {
   const frameRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -229,6 +228,11 @@ export function useRoomWalk(
         const z = item.classList.contains("beda-shelf") ? layer + 1 : layer;
         item.style.zIndex = String(z);
       }
+      const visitor = frame.querySelector<HTMLElement>(".beda-visitor");
+      const body = visitor?.querySelector<HTMLElement>(".beda-visitor-body")?.getBoundingClientRect();
+      if (visitor && body) {
+        visitor.style.setProperty("--visitor-z", String(roomVisitorLayer(feet, body.top + body.height * FIGURE_FEET)));
+      }
     };
 
     const applySeal = () => {
@@ -243,11 +247,6 @@ export function useRoomWalk(
       const span = reachRef.current;
       const figure = heroRef.current?.offsetWidth ?? 0;
       if (span && figure > 0 && scene.width >= 1) sealRoomSides(grid, scene.width, figure, span);
-      const visitor = frame.querySelector<HTMLElement>(".beda-visitor");
-      if (visitor && figure > 0 && scene.width >= 1) {
-        const edge = visitor.getBoundingClientRect().right - scene.left + figure * 0.32;
-        blockRoomRect(grid, { x0: 0, y0: 0, x1: Math.min(0.6, edge / scene.width), y1: 1.01 });
-      }
       if (!isWalkable(grid, travel.x, travel.y)) {
         const stand = nearestWalkable(grid, travel.x, travel.y);
         travel = { ...createTravel(stand), face: travel.face, faceTo: travel.faceTo };
@@ -473,7 +472,7 @@ export function useRoomWalk(
 
   useEffect(() => {
     resealRef.current?.();
-  }, [reach?.left, reach?.right, guest]);
+  }, [reach?.left, reach?.right]);
 
   return { frameRef, heroRef };
 }

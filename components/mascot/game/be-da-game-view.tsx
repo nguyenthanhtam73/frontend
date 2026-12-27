@@ -1197,7 +1197,6 @@ function Room({
     hideCards || !showHero,
     waiting,
     roomStageReach(stage),
-    Boolean(visitor),
   );
   const stageLine = stage == null ? null : player.useServerLine ? player.serverLine : t(`lines.${player.lineKey}`);
   const [floorHint, setFloorHint] = useState(false);

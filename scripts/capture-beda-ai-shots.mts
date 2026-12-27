@@ -439,6 +439,9 @@ async function main() {
       await shoot(page, out, `activities_timer_${label}${suffix}`);
       await context.close();
     }
+  }
+
+  for (const label of ["390x844", "820x1180", "1440x900"] as const) {
     if (want(`private_room_${label}`)) {
       const { context, page } = await openGame(browser, "/be-da", { ...SIZES[label], dark });
       await page.getByTestId("beda-visitor").waitFor();
