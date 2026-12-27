@@ -64,16 +64,47 @@
   min-height: 48px;
   border: 0;
   border-radius: 999px;
-  background: #2fa687;
-  box-shadow: 0 4px 0 #1f7a62;
-  color: #fff !important;
+  background: var(--caro-cta-bg, linear-gradient(135deg, #2f9a8e 0%, #0f766e 100%));
+  box-shadow: var(--caro-cta-shadow, 0 10px 22px rgba(15, 118, 110, 0.3));
+  color: var(--caro-cta-ink, #fff) !important;
   font-size: 16px !important;
   font-weight: 900 !important;
 }
 
 .beda-caro-cta:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #1f7a62;
+  transform: translateY(2px);
+}
+
+/* ---------- card palette (Popup Bé Da v2) ---------- */
+
+:is(.beda-caro-scrim, .beda-caro-ranks-scrim, .beda-caro-result-scrim) {
+  --caro-ink: #14302e;
+  --caro-muted: #4b6b67;
+  --caro-backdrop: rgba(10, 38, 35, 0.44);
+  --caro-surface: #ffffff;
+  --caro-surface-line: rgba(15, 118, 110, 0.28);
+  --caro-surface-shadow: 0 22px 48px rgba(13, 52, 48, 0.24), 0 4px 12px rgba(13, 52, 48, 0.12);
+  --caro-head-bg: linear-gradient(135deg, #f2faf8 0%, #e0f5f0 100%);
+  --caro-head-line: #c9e6e0;
+  --caro-paper: #ffffff;
+  --caro-card: #f2faf8;
+  --caro-line: #c9e6e0;
+  --caro-panel-shadow: none;
+  --caro-ring: #ffffff;
+  --caro-accent: #0f766e;
+  --caro-accent-soft: #14b8a6;
+  --caro-cta-bg: linear-gradient(135deg, #2f9a8e 0%, #0f766e 100%);
+  --caro-cta-ink: #ffffff;
+  --caro-cta-shadow: 0 10px 22px rgba(15, 118, 110, 0.3);
+  --caro-secondary-bg: #ffffff;
+  --caro-secondary-line: #b9dfd8;
+  --caro-secondary-ink: #0f766e;
+  --caro-close-bg: #ffffff;
+  --caro-close-line: #c9e6e0;
+  --caro-close-ink: #14302e;
+  --caro-mint-soft: #e3f6f2;
+  --caro-mint-ink: #0f766e;
+  --caro-accent-ink: #b4433a;
 }
 
 /* ---------- challenge sheet ---------- */
@@ -85,24 +116,43 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  color: var(--caro-ink, #4a3326);
-  background: rgba(58, 36, 24, 0.42);
+  color: var(--caro-ink);
+  background: var(--caro-backdrop);
 }
 
 .beda-caro-sheet {
   display: flex;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
   width: min(440px, 100%);
   max-height: 92dvh;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  border: 1.5px solid var(--caro-surface-line);
+  border-bottom: 0;
   border-radius: 28px 28px 0 0;
-  background: var(--caro-paper, #fff9ee);
-  padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -10px 30px rgba(58, 36, 24, 0.22);
+  background: var(--caro-surface);
+  padding: 0 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--caro-surface-shadow);
   animation: beda-caro-up 240ms ease-out;
+}
+
+.beda-caro-sheet > * {
+  flex-shrink: 0;
+}
+
+.beda-caro-sheet-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -18px;
+  border-bottom: 1px solid var(--caro-head-line);
+  background: var(--caro-head-bg);
+  padding: 10px 18px 16px;
 }
 
 @media (min-width: 720px) and (min-height: 720px) {
@@ -111,7 +161,16 @@
   }
 
   .beda-caro-sheet {
+    width: min(468px, calc(100% - 48px));
+    gap: 16px;
+    border-bottom: 1.5px solid var(--caro-surface-line);
     border-radius: 28px;
+    padding: 0 26px 18px;
+  }
+
+  .beda-caro-sheet-head {
+    margin: 0 -26px;
+    padding: 12px 26px 18px;
   }
 }
 
@@ -140,8 +199,8 @@
 .beda-caro-sheet-who .beda-caro-avatar {
   width: 72px;
   height: 72px;
-  border: 3px solid #fff;
-  box-shadow: 0 4px 12px rgba(122, 82, 48, 0.2);
+  border: 3px solid var(--caro-ring);
+  box-shadow: 0 4px 12px rgba(6, 43, 40, 0.24);
 }
 
 .beda-caro-sheet-who .beda-caro-avatar > .bd-figure {
@@ -158,7 +217,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #2f8a6e;
+  color: var(--caro-mint-ink, #0f766e);
   font-size: 13px;
   font-weight: 800;
 }
@@ -184,9 +243,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--caro-line, #f0dfbe);
+  border: 1px solid var(--caro-line);
   border-radius: 999px;
-  background: var(--caro-card, #fff);
+  background: var(--caro-card);
+  box-shadow: var(--caro-panel-shadow);
   padding: 6px 12px;
 }
 
@@ -203,9 +263,10 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 2px solid var(--caro-line, #efdcb8);
+  border: 1.5px solid var(--caro-line);
   border-radius: 20px;
-  background: var(--caro-card, #fff);
+  background: var(--caro-card);
+  box-shadow: var(--caro-panel-shadow);
   font-size: 14px !important;
   font-weight: 900 !important;
 }
@@ -216,10 +277,10 @@
 }
 
 .beda-caro-stake.is-on {
-  border-color: #2fa687;
-  background: #2fa687;
-  color: #fff !important;
-  box-shadow: 0 4px 0 #1f7a62;
+  border-color: transparent;
+  background: var(--caro-cta-bg);
+  color: var(--caro-cta-ink) !important;
+  box-shadow: var(--caro-cta-shadow);
 }
 
 .beda-caro-pot-line {
@@ -267,13 +328,14 @@
   font-weight: 900;
 }
 
-.beda-caro-later {
-  min-height: 40px;
-  border: 0;
-  background: transparent;
-  color: var(--caro-muted, #8a7163) !important;
-  font-size: 14px !important;
-  font-weight: 800 !important;
+.beda-caro .beda-caro-later {
+  min-height: 44px;
+  border: 1px solid var(--caro-secondary-line);
+  border-radius: 999px;
+  background: var(--caro-secondary-bg);
+  color: var(--caro-secondary-ink);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 @keyframes beda-caro-up {
@@ -297,7 +359,7 @@
   box-sizing: border-box;
   width: min(420px, calc(100vw - 20px));
   gap: 12px;
-  border: 2px solid #bfe3cc;
+  border: 2px solid var(--caro-surface-line, #bfe3cc);
   border-radius: 22px;
   background: var(--caro-paper, #fff9ee);
   color: var(--caro-ink, #4a3326);
@@ -1031,7 +1093,7 @@ button.beda-caro-cell {
   display: flex;
   overflow-y: auto;
   padding: 16px 12px;
-  background: rgba(58, 36, 24, 0.55);
+  background: var(--caro-backdrop);
   /* Lets the winning line be seen before the card covers it. */
   animation: beda-caro-fade 300ms ease-out 900ms both;
 }
@@ -1044,12 +1106,22 @@ button.beda-caro-cell {
   align-items: center;
   gap: 8px;
   margin: auto;
+  border: 1.5px solid var(--caro-surface-line);
   border-radius: 28px;
-  background: #fff9ee;
-  padding: 18px 16px 12px;
-  box-shadow: 0 18px 40px rgba(30, 16, 8, 0.4);
-  color: #4a3326;
+  background: var(--caro-surface);
+  padding: 0 18px 14px;
+  box-shadow: var(--caro-surface-shadow);
+  color: var(--caro-ink);
   text-align: center;
+}
+
+.beda-caro-result-head {
+  align-self: stretch;
+  margin: 0 -18px 4px;
+  border-bottom: 1px solid var(--caro-head-line);
+  border-radius: 27px 27px 0 0;
+  background: var(--caro-head-bg);
+  padding: 16px 18px 12px;
 }
 
 .beda-caro-screen.is-boss .beda-caro-result {
@@ -1063,7 +1135,7 @@ button.beda-caro-cell {
 
 .beda-caro-result-reason,
 .beda-caro-result-line {
-  color: #7a6255;
+  color: var(--caro-muted);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1088,9 +1160,9 @@ button.beda-caro-cell {
 .beda-caro-duel blockquote {
   position: relative;
   margin: 0 0 4px;
-  border: 2px solid #e6d4b8;
+  border: 1.5px solid var(--caro-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--caro-card);
   padding: 6px 10px;
   font-size: 12.5px;
   font-weight: 900;
@@ -1104,9 +1176,9 @@ button.beda-caro-cell {
   left: 50%;
   width: 10px;
   height: 10px;
-  border-right: 2px solid #e6d4b8;
-  border-bottom: 2px solid #e6d4b8;
-  background: #fff;
+  border-right: 1.5px solid var(--caro-line);
+  border-bottom: 1.5px solid var(--caro-line);
+  background: var(--caro-card);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -1137,7 +1209,7 @@ button.beda-caro-cell {
 }
 
 .beda-caro-payout span {
-  color: #7a6255;
+  color: var(--caro-muted);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1150,9 +1222,14 @@ button.beda-caro-cell {
   border-radius: 18px;
   background: linear-gradient(#fff4cf, #ffe7a6);
   padding: 8px 12px;
+  color: #4a3326;
   font-size: 13px;
   font-weight: 900;
   text-align: left;
+}
+
+.beda-caro-bonus .beda-caro-small {
+  color: #7a5210;
 }
 
 .beda-caro-bonus svg {
@@ -1167,14 +1244,17 @@ button.beda-caro-cell {
 
 .beda-caro-result-links {
   display: flex;
-  gap: 18px;
+  align-self: stretch;
+  gap: 10px;
 }
 
-.beda-caro-result-links button {
-  min-height: 36px;
-  border: 0;
-  background: transparent;
-  color: #8a7163;
+.beda-caro .beda-caro-result-links button {
+  min-height: 40px;
+  flex: 1;
+  border: 1px solid var(--caro-secondary-line);
+  border-radius: 999px;
+  background: var(--caro-secondary-bg);
+  color: var(--caro-secondary-ink);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1337,7 +1417,7 @@ button.beda-caro-cell {
   white-space: nowrap;
   align-items: center;
   justify-content: center;
-  border: 2px solid #e2685a;
+  border: 2px solid var(--caro-secondary-line, #e2685a);
   border-radius: 999px;
   padding: 6px 8px;
   color: var(--caro-accent-ink, #b4433a);
@@ -1347,9 +1427,9 @@ button.beda-caro-cell {
 
 .beda-caro-earn-actions a.is-primary {
   border-color: transparent;
-  background: #d95c4e;
-  box-shadow: 0 3px 0 #a93d32;
-  color: #fff;
+  background: var(--caro-cta-bg, #d95c4e);
+  box-shadow: var(--caro-cta-shadow, 0 3px 0 #a93d32);
+  color: var(--caro-cta-ink, #fff);
 }
 
 .beda-caro-earn-actions a:focus-visible {
@@ -1376,10 +1456,11 @@ button.beda-caro-cell {
   align-items: center;
   gap: 10px;
   margin: 0;
-  border: 2px solid var(--caro-line, #efdcb8);
+  border: 1.5px solid var(--caro-line, #efdcb8);
   border-radius: 18px;
   background: var(--caro-card, #fff);
-  padding: 10px 12px;
+  box-shadow: var(--caro-panel-shadow, none);
+  padding: 12px 14px;
   text-align: left;
 }
 
@@ -1395,7 +1476,7 @@ button.beda-caro-cell {
 
 .beda-caro-quest.is-done {
   justify-content: center;
-  border-color: #9fdcc4;
+  border-color: var(--caro-line, #9fdcc4);
   background: var(--caro-mint-soft, #e9f9f1);
   color: var(--caro-mint-ink, #1f7a5c);
   font-size: 13px;
@@ -1445,7 +1526,7 @@ button.beda-caro-cell {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #2fa687;
+  background: var(--caro-accent-soft, #2fa687);
 }
 
 .beda-caro button.beda-caro-claim {
@@ -1488,19 +1569,16 @@ button.beda-caro-cell {
 
 /* ---------- weekly leaderboard ---------- */
 
-.beda-caro-sheet {
-  position: relative;
-}
-
 .beda-caro .beda-caro-sheet-ranks {
   position: absolute;
   top: 16px;
-  right: 14px;
-  min-height: 32px;
-  border: 2px solid var(--caro-line, #efdcb8);
+  right: 12px;
+  min-height: 34px;
+  border: 1px solid var(--caro-secondary-line);
   border-radius: 999px;
-  background: var(--caro-card, #fff);
-  padding: 0 10px;
+  background: var(--caro-secondary-bg);
+  color: var(--caro-secondary-ink);
+  padding: 0 11px;
   font-size: 12px;
   font-weight: 900;
 }
@@ -1512,22 +1590,36 @@ button.beda-caro-cell {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(58, 36, 24, 0.42);
-  color: var(--caro-ink, #4a3326);
+  background: var(--caro-backdrop);
+  color: var(--caro-ink);
 }
 
 .beda-caro-ranks {
   display: flex;
+  overflow: hidden;
   box-sizing: border-box;
   width: min(440px, 100%);
   max-height: 92dvh;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  border: 1.5px solid var(--caro-surface-line);
+  border-bottom: 0;
   border-radius: 28px 28px 0 0;
-  background: var(--caro-paper, #fff9ee);
-  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -10px 30px rgba(58, 36, 24, 0.22);
+  background: var(--caro-surface);
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--caro-surface-shadow);
   animation: beda-caro-up 240ms ease-out;
+}
+
+.beda-caro-ranks-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 -16px;
+  border-bottom: 1px solid var(--caro-head-line);
+  background: var(--caro-head-bg);
+  padding: 16px 16px 14px;
 }
 
 @media (min-width: 720px) and (min-height: 720px) {
@@ -1536,14 +1628,16 @@ button.beda-caro-cell {
   }
 
   .beda-caro-ranks {
+    width: min(468px, calc(100% - 48px));
+    border-bottom: 1.5px solid var(--caro-surface-line);
     border-radius: 28px;
+    padding: 0 22px 22px;
   }
-}
 
-.beda-caro-ranks-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  .beda-caro-ranks-head {
+    margin: 0 -22px;
+    padding: 20px 22px 18px;
+  }
 }
 
 .beda-caro-ranks-head > div {
@@ -1564,7 +1658,7 @@ button.beda-caro-cell {
 }
 
 .beda-caro-ranks-left {
-  color: var(--caro-mint-ink, #1f7a5c);
+  color: var(--caro-mint-ink);
   font-size: 12px;
   font-weight: 900;
 }
@@ -1575,9 +1669,10 @@ button.beda-caro-cell {
   height: 40px;
   flex: none;
   place-items: center;
-  border: 2px solid var(--caro-line, #e6d4b8);
+  border: 1px solid var(--caro-close-line);
   border-radius: 50%;
-  background: var(--caro-card, #fff);
+  background: var(--caro-close-bg);
+  color: var(--caro-close-ink);
   font-size: 22px;
   font-weight: 900;
 }
@@ -1599,15 +1694,16 @@ button.beda-caro-cell {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 2px solid var(--caro-line, #f0dfbe);
+  border: 1px solid var(--caro-line);
   border-radius: 16px;
-  background: var(--caro-card, #fff);
-  padding: 7px 10px;
+  background: var(--caro-card);
+  box-shadow: var(--caro-panel-shadow);
+  padding: 9px 12px;
 }
 
 .beda-caro-ranks-list li.is-you {
-  border-color: #2fa687;
-  background: var(--caro-mint-soft, #e4f7ee);
+  border-color: var(--caro-accent);
+  background: var(--caro-mint-soft);
 }
 
 .beda-caro-ranks-place {
@@ -1647,16 +1743,16 @@ button.beda-caro-cell {
 .beda-caro-ranks-name em {
   flex: none;
   border-radius: 999px;
-  background: #2fa687;
+  background: var(--caro-cta-bg);
   padding: 0 7px;
-  color: #fff;
+  color: var(--caro-cta-ink);
   font-size: 10px;
   font-style: normal;
   font-weight: 900;
 }
 
 .beda-caro-ranks-best {
-  color: var(--caro-muted, #7a6255);
+  color: var(--caro-muted);
   font-size: 11px;
   font-weight: 700;
 }
@@ -1664,7 +1760,7 @@ button.beda-caro-cell {
 .beda-caro-ranks-streak {
   flex: none;
   border-radius: 999px;
-  background: var(--caro-warm, #fff0e0);
+  background: var(--caro-warm, #fff1e4);
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 900;
@@ -1679,10 +1775,11 @@ button.beda-caro-cell {
 
 .beda-caro-ranks-me {
   flex: none;
-  border: 2px solid #2fa687;
+  border: 1.5px solid var(--caro-accent);
   border-radius: 18px;
-  background: var(--caro-mint-soft, #e4f7ee);
-  padding: 10px 12px;
+  background: var(--caro-card);
+  box-shadow: var(--caro-panel-shadow);
+  padding: 12px 14px;
 }
 
 .beda-caro-ranks-me-title {
@@ -1708,7 +1805,7 @@ button.beda-caro-cell {
 }
 
 .beda-caro-ranks-me dt {
-  color: var(--caro-muted, #7a6255);
+  color: var(--caro-muted);
   font-size: 11px;
   font-weight: 800;
 }
@@ -1735,9 +1832,9 @@ button.beda-caro-cell {
   min-height: 40px;
   border: 0;
   border-radius: 999px;
-  background: #2fa687;
+  background: var(--caro-cta-bg);
   padding: 0 20px;
-  color: #fff;
+  color: var(--caro-cta-ink);
   font-weight: 900;
 }
 
@@ -1750,7 +1847,7 @@ button.beda-caro-cell {
 .beda-caro-ranks-skeleton > span[aria-hidden] {
   height: 46px;
   border-radius: 16px;
-  background: var(--caro-line, #f0dfbe);
+  background: var(--caro-line);
   animation: beda-caro-shimmer 900ms ease-in-out infinite alternate;
 }
 
@@ -1793,43 +1890,41 @@ button.beda-caro-cell {
   font-weight: 900;
 }
 
+.beda-spa-entry .beda-caro-hud > button {
+  min-height: 40px;
+}
+
+.beda-spa-entry .beda-caro-hud > button.beda-caro-hud-quest {
+  border: 1.5px solid #e9a93c;
+  background: #fff8e6;
+  box-shadow:
+    0 3px 0 #c98b22,
+    0 8px 18px rgba(46, 30, 0, 0.24);
+  padding-inline: 14px;
+  color: #6b3f00;
+  font-weight: 900;
+}
+
 .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-claim {
-  background: linear-gradient(#ffdc73, #ffbd36);
-  box-shadow: 0 3px 0 #c78a12;
-  color: #573800;
+  border: 1.5px solid #fff3bd;
+  background: linear-gradient(180deg, #ffe270 0%, #ffb627 100%);
+  padding-inline: 14px;
+  color: #4a2e00;
+  font-weight: 900;
+  animation: beda-caro-attention 1.6s ease-in-out infinite;
+  box-shadow:
+    0 3px 0 #b9780a,
+    0 0 0 3px rgba(255, 193, 40, 0.34),
+    0 0 14px 2px rgba(255, 193, 40, 0.55);
 }
 
-.beda-caro-hud-pop {
-  position: absolute;
-  z-index: 3;
-  top: calc(100% + 8px);
-  left: 0;
-  box-sizing: border-box;
-  width: min(280px, calc(100vw - 24px));
-  border-radius: 20px;
-  background: var(--caro-paper, #fff9ee);
-  padding: 8px;
-  box-shadow: 0 12px 28px rgba(20, 10, 20, 0.28);
-  color: var(--caro-ink, #4a3326);
-}
-
-.beda-spa-entry .beda-caro-hud-pop p {
-  flex-basis: auto;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-}
-
-.beda-spa-entry .beda-caro-hud-pop > p {
-  padding: 8px 4px 2px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.beda-spa-entry .beda-caro-hud-pop .beda-caro-quest-kicker {
-  color: var(--caro-muted, #7a6255);
+@keyframes beda-caro-attention {
+  50% {
+    box-shadow:
+      0 3px 0 #b9780a,
+      0 0 0 5px rgba(255, 193, 40, 0.42),
+      0 0 24px 7px rgba(255, 193, 40, 0.72);
+  }
 }
 
 /* ---------- weekly crown and win streak ---------- */
@@ -1917,53 +2012,108 @@ button.beda-caro-cell {
 
 /* ---------- dark ---------- */
 
-html.dark :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-hud-pop, .beda-caro-toast) {
-  --caro-ink: #f6ebe4;
-  --caro-muted: #c8b3ac;
-  --caro-paper: #2b2027;
-  --caro-card: #3a2c35;
-  --caro-line: #58434f;
-  --caro-warm: #47302a;
-  --caro-warm-line: #8a5a45;
-  --caro-gold-soft: #463719;
-  --caro-mint-soft: #1d3b33;
-  --caro-mint-ink: #8fe3c4;
-  --caro-accent-ink: #ffb3a8;
+html.dark :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast) {
+  --caro-ink: #eaf6f4;
+  --caro-muted: #a6c9c5;
+  --caro-backdrop: rgba(3, 10, 11, 0.62);
+  --caro-surface: linear-gradient(180deg, #1e4147 0%, #183439 100%);
+  --caro-surface-line: rgba(94, 234, 212, 0.44);
+  --caro-surface-shadow: 0 22px 48px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(94, 234, 212, 0.14);
+  --caro-head-bg: linear-gradient(135deg, rgba(255, 214, 190, 0.1) 0%, rgba(94, 234, 212, 0.16) 55%, rgba(94, 234, 212, 0.06) 100%);
+  --caro-head-line: rgba(94, 234, 212, 0.22);
+  --caro-paper: #183439;
+  --caro-card: #234a50;
+  --caro-line: rgba(126, 214, 200, 0.3);
+  --caro-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --caro-ring: rgba(94, 234, 212, 0.55);
+  --caro-accent: #6ee0d0;
+  --caro-accent-soft: #6ee0d0;
+  --caro-cta-bg: linear-gradient(135deg, #8fdccf 0%, #5fbfb2 100%);
+  --caro-cta-ink: #062b28;
+  --caro-cta-shadow: 0 10px 24px rgba(94, 191, 178, 0.34);
+  --caro-secondary-bg: rgba(255, 255, 255, 0.06);
+  --caro-secondary-line: rgba(126, 214, 200, 0.34);
+  --caro-secondary-ink: #c9efe8;
+  --caro-close-bg: rgba(255, 255, 255, 0.1);
+  --caro-close-line: rgba(255, 255, 255, 0.16);
+  --caro-close-ink: #e3f3f0;
+  --caro-warm: #33484a;
+  --caro-warm-line: rgba(255, 190, 140, 0.55);
+  --caro-gold-soft: rgba(255, 205, 90, 0.14);
+  --caro-mint-soft: #27555b;
+  --caro-mint-ink: #9ff0e0;
+  --caro-accent-ink: #ffc2b8;
+}
+
+html.dark .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-ranks {
+  background: #183439;
+  box-shadow: 0 3px 0 #0c1d21, 0 0 0 1.5px rgba(94, 234, 212, 0.44);
+  color: #c9efe8;
+}
+
+html.dark .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-quest {
+  border-color: #f2c45a;
+  background: #183439;
+  box-shadow:
+    0 3px 0 #0c1d21,
+    0 8px 18px rgba(0, 0, 0, 0.4);
+  color: #ffe6ac;
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not(.light) :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-hud-pop, .beda-caro-toast) {
-    --caro-ink: #f6ebe4;
-    --caro-muted: #c8b3ac;
-    --caro-paper: #2b2027;
-    --caro-card: #3a2c35;
-    --caro-line: #58434f;
-    --caro-warm: #47302a;
-    --caro-warm-line: #8a5a45;
-    --caro-gold-soft: #463719;
-    --caro-mint-soft: #1d3b33;
-    --caro-mint-ink: #8fe3c4;
-    --caro-accent-ink: #ffb3a8;
+  html:not(.light) :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda-caro-result-scrim, .beda-caro-toast) {
+    --caro-ink: #eaf6f4;
+    --caro-muted: #a6c9c5;
+    --caro-backdrop: rgba(3, 10, 11, 0.62);
+    --caro-surface: linear-gradient(180deg, #1e4147 0%, #183439 100%);
+    --caro-surface-line: rgba(94, 234, 212, 0.44);
+    --caro-surface-shadow: 0 22px 48px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(94, 234, 212, 0.14);
+    --caro-head-bg: linear-gradient(135deg, rgba(255, 214, 190, 0.1) 0%, rgba(94, 234, 212, 0.16) 55%, rgba(94, 234, 212, 0.06) 100%);
+    --caro-head-line: rgba(94, 234, 212, 0.22);
+    --caro-paper: #183439;
+    --caro-card: #234a50;
+    --caro-line: rgba(126, 214, 200, 0.3);
+    --caro-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --caro-ring: rgba(94, 234, 212, 0.55);
+    --caro-accent: #6ee0d0;
+    --caro-accent-soft: #6ee0d0;
+    --caro-cta-bg: linear-gradient(135deg, #8fdccf 0%, #5fbfb2 100%);
+    --caro-cta-ink: #062b28;
+    --caro-cta-shadow: 0 10px 24px rgba(94, 191, 178, 0.34);
+    --caro-secondary-bg: rgba(255, 255, 255, 0.06);
+    --caro-secondary-line: rgba(126, 214, 200, 0.34);
+    --caro-secondary-ink: #c9efe8;
+    --caro-close-bg: rgba(255, 255, 255, 0.1);
+    --caro-close-line: rgba(255, 255, 255, 0.16);
+    --caro-close-ink: #e3f3f0;
+    --caro-warm: #33484a;
+    --caro-warm-line: rgba(255, 190, 140, 0.55);
+    --caro-gold-soft: rgba(255, 205, 90, 0.14);
+    --caro-mint-soft: #27555b;
+    --caro-mint-ink: #9ff0e0;
+    --caro-accent-ink: #ffc2b8;
   }
-}
 
-html.dark .beda-spa-entry .beda-caro-hud > button:not(.beda-caro-hud-claim) {
-  background: #2b2027;
-  box-shadow: 0 3px 0 #140d12;
-  color: #a8ecd8;
-}
+  html:not(.light) .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-ranks {
+    background: #183439;
+    box-shadow: 0 3px 0 #0c1d21, 0 0 0 1.5px rgba(94, 234, 212, 0.44);
+    color: #c9efe8;
+  }
 
-@media (prefers-color-scheme: dark) {
-  html:not(.light) .beda-spa-entry .beda-caro-hud > button:not(.beda-caro-hud-claim) {
-    background: #2b2027;
-    box-shadow: 0 3px 0 #140d12;
-    color: #a8ecd8;
+  html:not(.light) .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-quest {
+    border-color: #f2c45a;
+    background: #183439;
+    box-shadow:
+      0 3px 0 #0c1d21,
+      0 8px 18px rgba(0, 0, 0, 0.4);
+    color: #ffe6ac;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .beda-caro-ranks,
-  .beda-caro-ranks-skeleton > span[aria-hidden] {
+  .beda-caro-ranks-skeleton > span[aria-hidden],
+  .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-claim {
     animation: none;
   }
 }

@@ -141,7 +141,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   const inSpa = roomCode != null;
   const today = routineDayKey();
   const user = useAuthStore((s) => s.user);
-  const closetAdmin = user?.is_admin === true;
+  const isAdmin = user?.is_admin === true;
+  const closetAdmin = isAdmin;
   const hasAuth = !!user || !!getAccessToken();
   const { view: homeView, figureDeferred, genderKnown } = useBeDaView();
   const view = useMemo(() => gameRoomView(homeView), [homeView]);
@@ -521,6 +522,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     enabled: hasAuth && mascotFeatureEnabled(user),
     live: caroLive,
     findAppearance: findCaroAppearance,
+    isAdmin,
   });
   const forwardCaro = caro.onEvent;
   const onCaroEvent = useCallback(
@@ -656,6 +658,8 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     const card = targetCard(target);
     if (card) caro.open(card);
   }
+
+  const lobbyBuddy = presence.actors.find((actor) => actor.isBot && isAiPersona(actor.persona));
 
   function joinRoom(next: string) {
     rememberSpaRoom(localStorage, next);
@@ -872,7 +876,12 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       youCaroCrown={caro.status?.hasCaroCrown ?? false}
       youCaroRank={caroWeeklyRank(caro.status?.weekly?.rank)}
       youCaroStreak={caro.status?.weekly?.currentStreak ?? null}
-      caroHud={caro.enabled && !inSpa ? <CaroLobbyHud caro={caro} /> : null}
+      showHallHeadcount={isAdmin}
+      caroHud={
+        caro.enabled && !inSpa ? (
+          <CaroLobbyHud caro={caro} opponent={lobbyBuddy ? targetCard(lobbyBuddy) : null} />
+        ) : null
+      }
       lobbyFriendActions={(actor) => {
         if (!actor.isBot || !actor.persona || !isAiPersona(actor.persona)) return null;
         const persona = actor.persona;

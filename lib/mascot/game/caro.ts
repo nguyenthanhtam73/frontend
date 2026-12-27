@@ -81,6 +81,13 @@ export type CaroWeekly = {
   badge: CaroBadge;
 };
 
+/** Flip to `true` to open «BXH tuần» to everyone again. */
+export const CARO_LEADERBOARD_PUBLIC = false;
+
+export function canShowCaroLeaderboard(isAdmin: boolean): boolean {
+  return CARO_LEADERBOARD_PUBLIC || isAdmin;
+}
+
 export type CaroLeaderboardRow = {
   /** 0 is unranked. */
   rank: number;

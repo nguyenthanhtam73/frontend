@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import type { CaroController } from "@/components/mascot/game/use-caro";
+import { botCard, type CaroController, type CaroOpponentCard } from "@/components/mascot/game/use-caro";
 import type { CaroDailyQuest } from "@/lib/mascot/game/caro";
 
 /** «Thắng 1 ván caro hôm nay»: progress, claim, or done. */
@@ -50,11 +49,12 @@ export function CaroQuestCard({
   );
 }
 
-/** The weekly board and today's quest, on the Shared Lobby's action bar. */
-export function CaroLobbyHud({ caro }: { caro: CaroController }) {
+/** Today's quest and, for those who may see it, the weekly board, on the Shared Lobby's action bar. */
+export function CaroLobbyHud({ caro, opponent }: { caro: CaroController; opponent?: CaroOpponentCard | null }) {
   const t = useTranslations("mascot");
-  const [open, setOpen] = useState(false);
   const quest = caro.status?.dailyQuest ?? null;
+  const openQuest = quest && !quest.claimed ? quest : null;
+  if (!openQuest && !caro.canShowLeaderboard) return null;
   const weekly = caro.status?.weekly ?? null;
   const pill = weekly
     ? weekly.currentStreak > 0
@@ -63,58 +63,44 @@ export function CaroLobbyHud({ caro }: { caro: CaroController }) {
         ? `#${weekly.rank}`
         : null
     : null;
-  const claimable = quest != null && quest.canClaim && !quest.claimed;
   return (
     <div className="beda-caro-hud" data-testid="beda-caro-hud">
-      <button
-        type="button"
-        className="beda-caro-hud-ranks"
-        data-testid="beda-caro-ranks-open"
-        aria-haspopup="dialog"
-        onClick={() => {
-          setOpen(false);
-          caro.showLeaderboard(true);
-        }}
-      >
-        <span aria-hidden>🏆</span> {t("game.caro.ranks.button")}
-        {pill ? (
-          <span className="beda-caro-hud-pill" data-testid="beda-caro-hud-pill">
-            {pill}
-          </span>
-        ) : null}
-      </button>
-      {claimable ? (
+      {caro.canShowLeaderboard ? (
+        <button
+          type="button"
+          className="beda-caro-hud-ranks"
+          data-testid="beda-caro-ranks-open"
+          aria-haspopup="dialog"
+          onClick={() => caro.showLeaderboard(true)}
+        >
+          <span aria-hidden>🏆</span> {t("game.caro.ranks.button")}
+          {pill ? (
+            <span className="beda-caro-hud-pill" data-testid="beda-caro-hud-pill">
+              {pill}
+            </span>
+          ) : null}
+        </button>
+      ) : null}
+      {openQuest?.canClaim ? (
         <button
           type="button"
           className="beda-caro-hud-claim"
           data-testid="beda-caro-hud-claim"
-          aria-label={t("game.caro.quest.claim", { xu: quest.rewardXu })}
           disabled={caro.claimingQuest}
           onClick={() => void caro.claimQuest()}
         >
-          {caro.claimingQuest ? t("game.caro.quest.claiming") : t("game.caro.quest.hudClaim", { xu: quest.rewardXu })}
+          {caro.claimingQuest ? t("game.caro.quest.claiming") : t("game.caro.quest.hudClaim", { xu: openQuest.rewardXu })}
         </button>
-      ) : quest ? (
+      ) : openQuest ? (
         <button
           type="button"
+          className="beda-caro-hud-quest"
           data-testid="beda-caro-hud-quest"
-          aria-expanded={open}
-          aria-label={t("game.caro.quest.title")}
-          onClick={() => {
-            setOpen((value) => !value);
-            if (!open) void caro.refresh();
-          }}
+          aria-haspopup="dialog"
+          onClick={() => caro.open(opponent ?? botCard("be_may"))}
         >
-          {quest.claimed
-            ? t("game.caro.quest.hudDone")
-            : t("game.caro.quest.hudProgress", { done: Math.min(quest.winsToday, quest.targetWins), target: quest.targetWins })}
+          {t("game.caro.quest.hudGoal", { target: openQuest.targetWins, xu: openQuest.rewardXu })}
         </button>
-      ) : null}
-      {open && quest && !claimable ? (
-        <div className="beda-caro-hud-pop" data-testid="beda-caro-hud-pop">
-          <CaroQuestCard quest={quest} claiming={caro.claimingQuest} onClaim={() => void caro.claimQuest()} />
-          {quest.claimed ? null : <p>{t("game.caro.quest.hint")}</p>}
-        </div>
       ) : null}
     </div>
   );

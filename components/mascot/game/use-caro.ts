@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import {
   CARO_STAKES,
+  canShowCaroLeaderboard,
   caroOpponent,
   caroProblem,
   newerCaroMatch,
@@ -160,8 +161,11 @@ export function useCaro(options: {
   live: boolean;
   /** Draws an opponent we only know by lobby id, such as after a restore. */
   findAppearance?: (lobbyId: string) => CaroAppearance | null;
+  /** is_admin from GET /me. */
+  isAdmin?: boolean;
 }) {
   const { enabled, live, findAppearance } = options;
+  const canShowLeaderboard = canShowCaroLeaderboard(options.isAdmin === true);
   const queryClient = useQueryClient();
   const [state, setState] = useState<CaroState>(EMPTY);
   const stateRef = useRef<CaroState>(EMPTY);
@@ -634,10 +638,11 @@ export function useCaro(options: {
 
   const showLeaderboard = useCallback(
     (leaderboardOpen: boolean) => {
+      if (leaderboardOpen && !canShowLeaderboard) return;
       commit((prev) => ({ ...prev, leaderboardOpen }));
       if (leaderboardOpen) void refresh();
     },
-    [commit, refresh],
+    [canShowLeaderboard, commit, refresh],
   );
 
   /** A 0 xu challenge back, for when you cannot cover the stake you were sent. */
@@ -712,6 +717,8 @@ export function useCaro(options: {
   return {
     ...state,
     enabled,
+    canShowLeaderboard,
+    leaderboardOpen: state.leaderboardOpen && canShowLeaderboard,
     /**
      * Keep the socket off the lobby tab too: a live board and an answer to our
      * challenge arrive on it, and leaving the hall cancels a waiting challenge,

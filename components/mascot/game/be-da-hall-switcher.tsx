@@ -21,6 +21,7 @@ export function BeDaHallChip({
   disabled,
   switching,
   expanded,
+  showCount = false,
   onOpen,
 }: {
   hall: number;
@@ -30,12 +31,14 @@ export function BeDaHallChip({
   disabled?: boolean;
   switching?: boolean;
   expanded?: boolean;
+  /** Admins only: add «count/cap» to the hall name. */
+  showCount?: boolean;
   onOpen: () => void;
 }) {
   const t = useTranslations("mascot");
-  const text =
-    label ??
-    t("game.hallCompact", { lobby: hall, count, cap });
+  const text = showCount
+    ? (label ?? t("game.hallCompact", { lobby: hall, count, cap }))
+    : t("game.hallNumber", { lobby: hall });
   return (
     <button
       type="button"
@@ -62,6 +65,7 @@ export function BeDaHallPicker({
   switching,
   switchBlocked,
   notice,
+  showCount = false,
   onClose,
   onPickHall,
   onLeastFull,
@@ -73,6 +77,8 @@ export function BeDaHallPicker({
   switching: boolean;
   switchBlocked: boolean;
   notice: HallNotice | null;
+  /** Admins only: headcounts and fill bars. */
+  showCount?: boolean;
   onClose: () => void;
   onPickHall: (lobby: number) => void;
   onLeastFull: () => void;
@@ -99,7 +105,9 @@ export function BeDaHallPicker({
       : notice.kind === "cooldown"
         ? t("game.hallCooldown", { seconds: notice.seconds ?? 1 })
         : notice.kind === "lobby_full"
-          ? t("game.hallLobbyFull", { cap: notice.cap ?? 28 })
+          ? showCount
+            ? t("game.hallLobbyFull", { cap: notice.cap ?? 28 })
+            : t("game.hallLobbyFullPlain")
           : t("game.hallClosed");
 
   return (
@@ -164,11 +172,13 @@ export function BeDaHallPicker({
                 >
                   <span className="beda-hall-row-main">
                     <span className="beda-hall-row-title">{t("game.hallNumber", { lobby: row.lobby })}</span>
-                    <span className="beda-hall-row-count">{row.count}/{row.cap}</span>
+                    {showCount ? <span className="beda-hall-row-count">{row.count}/{row.cap}</span> : null}
                   </span>
-                  <span className="beda-hall-row-bar" aria-hidden>
-                    <span className="beda-hall-row-fill" style={{ width: `${Math.round(fill * 100)}%` }} />
-                  </span>
+                  {showCount ? (
+                    <span className="beda-hall-row-bar" aria-hidden>
+                      <span className="beda-hall-row-fill" style={{ width: `${Math.round(fill * 100)}%` }} />
+                    </span>
+                  ) : null}
                   <span className="beda-hall-row-meta">
                     {here ? <span className="beda-hall-badge is-here">{t("game.hallHere")}</span> : null}
                     {row.has_friend ? (
