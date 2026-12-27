@@ -34,6 +34,8 @@ export type CaroPlayer = {
   persona?: string;
   /** A human's lobby id, the target of a rematch challenge. Empty once they left. */
   id?: string;
+  /** A friend-invite player without an account. */
+  isGuest?: true;
   consecutiveTimeouts: number;
 };
 
@@ -187,12 +189,25 @@ export const CARO_CHALLENGE_OPS = [
 ] as const;
 export const CARO_MATCH_OPS = ["caro_match_start", "caro_move", "caro_match_end"] as const;
 
+/** Sent to an inviter when a guest is waiting on their link, or stopped waiting. */
+export const CARO_INVITE_OPS = ["caro_invite_join", "caro_invite_closed"] as const;
+
 export type CaroChallengeOp = (typeof CARO_CHALLENGE_OPS)[number];
 export type CaroMatchOp = (typeof CARO_MATCH_OPS)[number];
+export type CaroInviteOp = (typeof CARO_INVITE_OPS)[number];
+
+export type CaroInviteNotice = {
+  code: string;
+  matchId: string;
+  guestName: string;
+  /** On this device's clock. */
+  expiresAt: number;
+};
 
 export type CaroEvent =
   | { op: CaroChallengeOp; challenge: CaroChallenge }
-  | { op: CaroMatchOp; match: CaroMatch };
+  | { op: CaroMatchOp; match: CaroMatch }
+  | { op: CaroInviteOp; invite: CaroInviteNotice };
 
 type Row = Record<string, unknown>;
 
@@ -241,6 +256,7 @@ function readPlayer(value: unknown, seat: CaroStone): CaroPlayer {
     nickname: text(row.nickname, 40),
     ...(persona ? { persona } : {}),
     ...(id ? { id } : {}),
+    ...(row.is_guest === true ? { isGuest: true as const } : {}),
     consecutiveTimeouts: int(row.consecutive_timeouts),
   };
 }
@@ -453,10 +469,23 @@ export function readCaroStatus(value: unknown, now = Date.now()): CaroStatus | n
   };
 }
 
+function readInviteNotice(value: unknown, now: number): CaroInviteNotice | null {
+  const row = record(value);
+  if (!row) return null;
+  const code = text(row.code, 32);
+  if (!code) return null;
+  return {
+    code,
+    matchId: text(row.match_id),
+    guestName: text(row.guest_name, 40),
+    expiresAt: now + Math.max(0, int(row.expires_in_ms)),
+  };
+}
+
 export function isCaroOp(op: unknown): op is CaroEvent["op"] {
   return (
     typeof op === "string" &&
-    ((CARO_CHALLENGE_OPS as readonly string[]).includes(op) || (CARO_MATCH_OPS as readonly string[]).includes(op))
+    [CARO_CHALLENGE_OPS, CARO_MATCH_OPS, CARO_INVITE_OPS].some((ops) => (ops as readonly string[]).includes(op))
   );
 }
 
@@ -467,6 +496,10 @@ export function readCaroEvent(row: Row, now = Date.now()): CaroEvent | null {
   if ((CARO_MATCH_OPS as readonly string[]).includes(op)) {
     const match = readCaroMatch(row.match, now);
     return match ? { op: op as CaroMatchOp, match } : null;
+  }
+  if ((CARO_INVITE_OPS as readonly string[]).includes(op)) {
+    const invite = readInviteNotice(row.invite, now);
+    return invite ? { op: op as CaroInviteOp, invite } : null;
   }
   const challenge = readCaroChallenge(row.challenge, now);
   return challenge ? { op: op as CaroChallengeOp, challenge } : null;
@@ -495,6 +528,14 @@ export const CARO_ERROR_CODES = [
   "challenge_rate_limited",
   "daily_quest_not_ready",
   "daily_quest_already_claimed",
+  "invite_not_found",
+  "invite_expired",
+  "invite_canceled",
+  "invite_already_used",
+  "invite_own",
+  "invite_guest_gone",
+  "invite_not_joined",
+  "rate_limited",
 ] as const;
 
 export type CaroErrorCode = (typeof CARO_ERROR_CODES)[number] | "offline" | "unknown";
