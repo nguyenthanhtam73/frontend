@@ -60,7 +60,7 @@ let buddyReply: () => Response;
 let roomBuddy = false;
 
 const cam = {
-  nickname: "Bé Cam",
+  nickname: "Chii",
   care_streak: 0,
   kind: "ai",
   is_bot: true,
@@ -134,7 +134,7 @@ const person = (id: string, nickname: string, x: number) => ({
   facing: "right",
   action: "idle",
 });
-const may = { ...person(MAY, "Bé Mây", 0.4), is_bot: true, kind: "ai", persona: "be_may" };
+const may = { ...person(MAY, "Minh Anh", 0.4), is_bot: true, kind: "ai", persona: "be_may" };
 const mochi = person(MOCHI, "Mochi", 0.7);
 
 const hello = (lobby = 1, people: object[] = [may, mochi]) => ({
@@ -296,7 +296,7 @@ describe("AI companions in the Shared Lobby", () => {
     assert.equal(shell.getFollow?.(), null);
 
     await follow(host);
-    assert.match(textsOf(host, "beda-follow-chip")[0] ?? "", /Đang dạo cùng Bé Mây/);
+    assert.match(textsOf(host, "beda-follow-chip")[0] ?? "", /Đang dạo cùng Minh Anh/);
     const spot = shell.getFollow?.();
     assert.ok(spot && Math.abs(spot.x - 0.4) < 0.15, "a short step from the companion");
 
@@ -378,10 +378,10 @@ describe("what an AI companion says", () => {
       coins: 5,
       balance: 125,
       from: MAY,
-      name: "Bé Mây",
+      name: "Minh Anh",
       persona: "be_may",
       vn_date: "2026-12-26",
-      message: "Bé Mây tặng bạn 5 xu nè!",
+      message: "Minh Anh tặng bạn 5 xu nè!",
     });
     socket.receive({
       op: "tick",
@@ -395,7 +395,7 @@ describe("what an AI companion says", () => {
     assert.equal(replies, 1);
     assert.deepEqual(
       gifts.map((gift) => [gift.coins, gift.balance, gift.message]),
-      [[5, 125, "Bé Mây tặng bạn 5 xu nè!"]],
+      [[5, 125, "Minh Anh tặng bạn 5 xu nè!"]],
     );
 
     await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -464,10 +464,10 @@ describe("the AI buddy in a shared room", () => {
     click(host, "beda-buddy-be_cam");
     await until(() => has(host, "beda-buddy-chip"));
     assert.deepEqual(calls, [`POST /api/v1/mascot/rooms/${CODE}/ai-buddy {"persona":"be_cam"}`]);
-    assert.match(textsOf(host, "beda-buddy-chip")[0] ?? "", /Bé Cam.*AI.*Mời bạn AI về/);
+    assert.match(textsOf(host, "beda-buddy-chip")[0] ?? "", /Chii.*AI.*Mời bạn AI về/);
     assert.equal(has(host, "beda-buddy-picker"), false);
 
-    const bot = { ...person(MAY, "Bé Cam", 0.6), is_bot: true, kind: "ai", persona: "be_cam" };
+    const bot = { ...person(MAY, "Chii", 0.6), is_bot: true, kind: "ai", persona: "be_cam" };
     socket.receive({ op: "tick", upserts: [bot], left: [], events: [] }, "room");
     await until(() => spa.guests.some((guest) => guest.isBot));
     assert.equal(spa.count, 1, "the buddy is not a member");
@@ -513,7 +513,7 @@ describe("the AI buddy in a shared room", () => {
 
   it("shows a buddy the room already has", async () => {
     const { host } = await joinRoom(true);
-    assert.match(textsOf(host, "beda-buddy-chip")[0] ?? "", /Bé Cam/);
+    assert.match(textsOf(host, "beda-buddy-chip")[0] ?? "", /Chii/);
     assert.equal(has(host, "beda-buddy-invite"), false);
   });
 });
@@ -543,7 +543,7 @@ const page = (node: ReactNode) =>
   );
 
 const buddy = {
-  nickname: "Bé Mây",
+  nickname: "Minh Anh",
   persona: "be_may",
   outfit: "outfit_pajamas",
   hair: "hair_sleep_buns",
@@ -563,7 +563,7 @@ function spaPage(selectedId: string, hasBuddy: boolean) {
         code: CODE,
         count: 2,
         cap: 8,
-        guests: [guest(MOCHI, "Mochi", 0.3), ...(hasBuddy ? [guest(MAY, "Bé Mây", 0.7, true)] : [])],
+        guests: [guest(MOCHI, "Mochi", 0.3), ...(hasBuddy ? [guest(MAY, "Minh Anh", 0.7, true)] : [])],
         notice: null,
         aiBuddy: hasBuddy ? buddy : null,
         onAddBuddy: async () => null,
@@ -612,7 +612,7 @@ describe("the daily gift toast", () => {
         chestOpen={false}
         friendCount={0}
         selectedFriendId=""
-        toast={{ kind: "gift", name: "Bé Mây", message: "Bé Mây tặng bạn 5 xu nè!", coins: 5 }}
+        toast={{ kind: "gift", name: "Minh Anh", message: "Minh Anh tặng bạn 5 xu nè!", coins: 5 }}
         wavingId={null}
         look={DEFAULT_GAME_LOOK}
         wornIds={[]}
@@ -631,7 +631,7 @@ describe("the daily gift toast", () => {
       />,
     );
     assert.match(html, /class="beda-toast is-gift"/);
-    assert.match(html, /Bé Mây tặng bạn 5 xu nè!/);
+    assert.match(html, /Minh Anh tặng bạn 5 xu nè!/);
     assert.match(html, /<b class="beda-toast-xu">\+5 xu<\/b>/);
   });
 });

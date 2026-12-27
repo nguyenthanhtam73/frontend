@@ -14,17 +14,17 @@ const CODE = "DA7K2M";
 
 const look = (outfit: string, hair: string, accessory = "") => ({ outfit, hair, accessory });
 const COMPANIONS = [
-  ["be_may", "Bé Mây", "female", look("outfit_ao_len", "hair_sleep_buns", "accessory_flower_clip"), 4, 196, 280, 12,
+  ["be_may", "Minh Anh", "female", look("outfit_ao_len", "hair_sleep_buns", "accessory_flower_clip"), 4, 196, 280, 12,
     "Sáng nay mình thử xịt khoáng trước kem chống nắng, da căng mướt cả buổi luôn á!"],
-  ["be_gio", "Bé Gió", "male", look("outfit_boy_tee", "hair_boy_short"), 2, 46, 80, 10,
+  ["be_gio", "Gia Huy", "male", look("outfit_boy_tee", "hair_boy_short"), 2, 46, 80, 10,
     "Mình vừa đá bóng về, rửa mặt ngay để mồ hôi không làm bí da. Bạn nhớ rửa nha!"],
-  ["be_cam", "Bé Cam", "female", look("outfit_hoodie", "hair_high_pony", "accessory_ribbon_bow"), 3, 98, 160, 5,
+  ["be_cam", "Chii", "female", look("outfit_hoodie", "hair_high_pony", "accessory_ribbon_bow"), 3, 98, 160, 5,
     "Hôm nay mình bôi lại kem chống nắng lúc 2 giờ chiều. Nhỏ mà có võ!"],
-  ["be_mam", "Bé Mầm", "male", look("outfit_boy_hoodie", "hair_boy_parted"), 1, 20, 30, 20,
+  ["be_mam", "Bin", "male", look("outfit_boy_hoodie", "hair_boy_parted"), 1, 20, 30, 20,
     "Tối qua mình ngủ sớm, sáng ra da đỡ xỉn hẳn. Ngủ đủ cũng là skincare đó."],
-  ["be_tra", "Bé Trà", "female", look("outfit_ao_thun_yem", "hair_short_bob", "accessory_flower_clip"), 5, 300, null, 30,
+  ["be_tra", "Thảo Vy", "female", look("outfit_ao_thun_yem", "hair_short_bob", "accessory_flower_clip"), 5, 300, null, 30,
     "Mình uống đủ nước và đắp mặt nạ trà xanh. Cảm ơn bạn đã đồng hành nha!"],
-  ["be_suong", "Bé Sương", "female", look("outfit_ao_dai", "hair_twin_tails", "accessory_ribbon_bow"), 1, 0, 30, 0,
+  ["be_suong", "NaNa", "female", look("outfit_ao_dai", "hair_twin_tails", "accessory_ribbon_bow"), 1, 0, 30, 0,
     "Mình đang tập thói quen tẩy trang kỹ mỗi tối, hơi lười nhưng đáng lắm."],
 ] as const;
 
@@ -81,7 +81,7 @@ function summary(state: ReturnType<typeof mockState>) {
       item_id: "sunscreen_tube",
       item_name: "tuýp kem chống nắng",
       owner_persona: "be_gio",
-      owner_name: "Bé Gió",
+      owner_name: "Gia Huy",
       hint: "Gió bảo nghỉ chân gần đài phun nước, phía bãi cỏ bên phải.",
       x: 0.565,
       y: 0.63,
@@ -92,7 +92,7 @@ function summary(state: ReturnType<typeof mockState>) {
     room_visitor: {
       day: "2026-12-26",
       persona: "be_gio",
-      name: "Bé Gió",
+      name: "Gia Huy",
       gender: "male",
       look: look("outfit_boy_tee", "hair_boy_short"),
       level: 2,
@@ -108,7 +108,7 @@ function quiz(state: ReturnType<typeof mockState>) {
     day: "2026-12-26",
     question_id: "spf-reapply",
     host_persona: "be_cam",
-    host_name: "Bé Cam",
+    host_name: "Chii",
     prompt: "Ở ngoài trời, bao lâu nên bôi lại kem chống nắng một lần?",
     options: [
       { id: "a", label: "Mỗi 2 giờ" },
@@ -177,7 +177,7 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
       return answer(route, {
         ...quiz(state),
         coin_balance: 138,
-        friendship: friendship("be_cam", "Bé Cam", 10),
+        friendship: friendship("be_cam", "Chii", 10),
       });
     }
     if (p.endsWith("/lost-item/claim")) {
@@ -188,7 +188,7 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
         coin_balance: 133,
         already_claimed: false,
         reply_message: "Ôi cảm ơn bạn! Tớ tưởng mất luôn rồi.",
-        friendship: friendship("be_gio", "Bé Gió", 10),
+        friendship: friendship("be_gio", "Gia Huy", 10),
       });
     }
     if (p.endsWith("/wash-timer/start")) {
@@ -196,7 +196,7 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
       return answer(route, {
         session_id: "wash-1",
         persona,
-        persona_name: companions.find((item) => item.persona === persona)?.name ?? "Bé Mây",
+        persona_name: companions.find((item) => item.persona === persona)?.name ?? "Minh Anh",
         target_seconds: 60,
         min_seconds: 55,
         daily_reward_claimed: state.washDone,
@@ -218,7 +218,7 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
         coin_balance: 143,
         daily_reward_claimed: true,
         reply_message: "Da sạch tinh rồi nè, giỏi quá!",
-        friendship: friendship("be_gio", "Bé Gió", 10),
+        friendship: friendship("be_gio", "Gia Huy", 10),
       });
     }
     if (p.endsWith("/room-visitor/greet")) {
@@ -228,7 +228,7 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
         already_greeted: false,
         coins_awarded: 0,
         coin_balance: 128,
-        friendship: friendship("be_gio", "Bé Gió", 5),
+        friendship: friendship("be_gio", "Gia Huy", 5),
       });
     }
     if (p === "/api/v1/mascot/rooms/mine") return answer(route, { rooms: opts.hasRoom ? [roomRecord(state)] : [] });
@@ -252,10 +252,10 @@ async function mockApi(context: BrowserContext, state: ReturnType<typeof mockSta
 /** Lobby session ids allow no i, l, o, 0 or 1. */
 const session = (id: string) => id.replace(/[ilo]/g, "y").padEnd(12, "x").slice(0, 12);
 export const LOBBY_BOTS = [
-  ["be_may", "Bé Mây", "female", look("outfit_ao_len", "hair_sleep_buns", "accessory_flower_clip"), 0.39, 0.56],
-  ["be_gio", "Bé Gió", "male", look("outfit_boy_tee", "hair_boy_short"), 0.61, 0.555],
-  ["be_cam", "Bé Cam", "female", look("outfit_hoodie", "hair_high_pony", "accessory_ribbon_bow"), 0.405, 0.455],
-  ["be_mam", "Bé Mầm", "male", look("outfit_boy_hoodie", "hair_boy_parted"), 0.6, 0.455],
+  ["be_may", "Minh Anh", "female", look("outfit_ao_len", "hair_sleep_buns", "accessory_flower_clip"), 0.39, 0.56],
+  ["be_gio", "Gia Huy", "male", look("outfit_boy_tee", "hair_boy_short"), 0.61, 0.555],
+  ["be_cam", "Chii", "female", look("outfit_hoodie", "hair_high_pony", "accessory_ribbon_bow"), 0.405, 0.455],
+  ["be_mam", "Bin", "male", look("outfit_boy_hoodie", "hair_boy_parted"), 0.6, 0.455],
 ] as const;
 export const botSession = (persona: string) => session(persona.replace("be_", ""));
 
@@ -296,7 +296,7 @@ async function mockSockets(context: BrowserContext, state: ReturnType<typeof moc
       };
       if (room) {
         const gio = state.roomAi ?? {
-          nickname: "Bé Gió",
+          nickname: "Gia Huy",
           is_bot: true,
           kind: "ai",
           persona: "be_gio",

@@ -35,7 +35,7 @@ const person = (id: string, nickname: string) => ({
   facing: "right",
   action: "idle",
 });
-const bot = { ...person(MAY, "Bé Mây"), is_bot: true, kind: "ai", persona: "be_may" };
+const bot = { ...person(MAY, "Minh Anh"), is_bot: true, kind: "ai", persona: "be_may" };
 const human = person(MOCHI, "Mochi");
 
 const lobbyFrame = (body: object) => parseLobbyMessage(JSON.stringify({ v: 1, channel: "lobby", ...body }));
@@ -60,7 +60,7 @@ describe("AI residents on the lobby socket", () => {
     assert.deepEqual(
       actors.map((actor) => [actor.nickname, actor.isBot ?? false, actor.persona ?? ""]),
       [
-        ["Bé Mây", true, "be_may"],
+        ["Minh Anh", true, "be_may"],
         ["Mochi", false, ""],
       ],
     );
@@ -113,20 +113,20 @@ describe("AI residents on the lobby socket", () => {
       coins: 5,
       balance: 125,
       from: MAY,
-      name: "Bé Mây",
+      name: "Minh Anh",
       persona: "be_may",
       vn_date: "2026-12-26",
-      message: "Bé Mây tặng bạn 5 xu nè!",
+      message: "Minh Anh tặng bạn 5 xu nè!",
     });
     assert.deepEqual(gift, {
       op: "ai_gift",
       coins: 5,
       balance: 125,
       from: MAY,
-      name: "Bé Mây",
+      name: "Minh Anh",
       persona: "be_may",
       vnDate: "2026-12-26",
-      message: "Bé Mây tặng bạn 5 xu nè!",
+      message: "Minh Anh tặng bạn 5 xu nè!",
     });
     assert.equal(lobbyFrame({ op: "ai_gift", coins: 0 }).op, "ignore");
   });
@@ -170,7 +170,7 @@ describe("an AI buddy on the room channel", () => {
     members: [
       { nickname: "Bạn", care_streak: 3 },
       {
-        nickname: "Bé Cam",
+        nickname: "Chii",
         care_streak: 0,
         kind: "ai",
         is_bot: true,
@@ -185,7 +185,7 @@ describe("an AI buddy on the room channel", () => {
   it("reads ai_buddy or the ai member, without changing member_count", () => {
     const room = readSpaRoom(roomBody);
     assert.equal(room?.memberCount, 2);
-    assert.equal(room?.aiBuddy?.nickname, "Bé Cam");
+    assert.equal(room?.aiBuddy?.nickname, "Chii");
     assert.equal(room?.aiBuddy?.persona, "be_cam");
     assert.equal(readSpaRoom({ ...roomBody, members: [roomBody.members[0]] })?.aiBuddy, null);
   });
