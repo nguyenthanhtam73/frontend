@@ -527,7 +527,9 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   const forwardCaro = caro.onEvent;
   const onCaroEvent = useCallback(
     (event: CaroEvent) => {
-      if (event.op === "caro_match_start" || event.op === "caro_challenge") playGameTing(soundRef.current);
+      if (event.op === "caro_match_start" || event.op === "caro_challenge" || event.op === "caro_invite_join") {
+        playGameTing(soundRef.current);
+      }
       forwardCaro(event);
     },
     [forwardCaro],

@@ -3607,6 +3607,7 @@
           "cancel": "Cancel"
         },
         "notice": {
+          "inviteCanceled": "Invite link canceled.",
           "declined": "{name} passed this time.",
           "expired": "Your challenge to {name} expired.",
           "cancelled": "The challenge was cancelled.",
@@ -3636,7 +3637,91 @@
           "offline": "The connection is shaky. Please try again.",
           "unknown": "That didn't work. Please try again shortly.",
           "daily_quest_not_ready": "No win yet today. Win a match, then claim your xu.",
-          "daily_quest_already_claimed": "You already claimed today's quest xu."
+          "daily_quest_already_claimed": "You already claimed today's quest xu.",
+          "invite_not_found": "We couldn't find this invite link.",
+          "invite_expired": "This invite link has expired.",
+          "invite_canceled": "This invite link was canceled.",
+          "invite_already_used": "This invite link has already been used.",
+          "invite_own": "This is your own link. Send it to a friend to play.",
+          "invite_guest_gone": "Your friend left or is already playing Bé Da.",
+          "invite_not_joined": "Nobody has opened this link yet.",
+          "rate_limited": "You're going a bit fast. Wait a moment and try again."
+        },
+        "invite": {
+          "action": "Invite a friend to 1 game",
+          "creating": "Creating the link…",
+          "close": "Close",
+          "lead": "Send a friend the link. They open it and play one game with you.",
+          "share": "Share via Zalo / Messenger",
+          "copy": "Copy link",
+          "copied": "Copied ✓",
+          "linkCopied": "Link copied!",
+          "copyFailed": "Couldn't copy. Press and hold the link above to copy it.",
+          "shareTitle": "Play one game of Caro with me",
+          "shareText": "Play one game of Caro with me on DaDiary! No account needed.",
+          "note": "Friendly 0 xu game · Friends open the link and play, no account needed · Valid 24 hours",
+          "waiting": "Stay here: Bé Da tells you as soon as your friend opens it.",
+          "cancel": "Cancel invite link",
+          "cancelAsk": "Cancel this link? Your friend won't be able to join.",
+          "cancelYes": "Cancel link",
+          "cancelNo": "Keep it",
+          "used": "Someone already opened this link. Make a new one to invite again.",
+          "renew": "Make a new link",
+          "again": "Invite to another game",
+          "joined": "{name} just opened your invite to a game!",
+          "someone": "Your friend",
+          "accept": "Play now",
+          "later": "Later",
+          "brand": "Bé Da Caro",
+          "metaTitle": "You're invited to a game of Caro",
+          "metaDescription": "Play one game of Caro with Bé Da. Open the link and play: 0 xu, no account needed.",
+          "loading": "Opening your invite…",
+          "offlineTitle": "Couldn't connect",
+          "retry": "Try again",
+          "friend": "Your friend",
+          "headline": "{name} invites you to a game of Caro!",
+          "badge": "0 xu · No account needed",
+          "pitch": "Five in a row wins. You move first, playing X.",
+          "namePlaceholder": "Your name (optional)",
+          "join": "Play now",
+          "joining": "Joining…",
+          "calling": "Calling {name} to the table…",
+          "callingLine": "If they don't make it in time, Bé Da plays you right away.",
+          "playBot": "Play Bé Da now",
+          "bot": "Bé Da",
+          "vsBot": "Friendly game against Bé Da",
+          "vsFriend": "Playing live against {name}",
+          "reconnecting": "Shaky connection, reconnecting…",
+          "ownTitle": "This is your invite link",
+          "ownLine": "Send it to a friend, then open the Shared Lobby to catch them when they join.",
+          "ownCta": "Open Bé Da",
+          "explore": "Explore DaDiary",
+          "convertTitle": "Enjoyed that game?",
+          "convertLine": "Make a free account to get your own Bé Da and collect xu.",
+          "register": "Sign up for your Bé Da & save xu",
+          "login": "Already have an account? Log in",
+          "dead": {
+            "not_found": {
+              "title": "Invite not found",
+              "line": "The link may be missing a few characters. Ask your friend to send it again."
+            },
+            "expired": {
+              "title": "This invite has expired",
+              "line": "Links work for 24 hours. Ask your friend for a new one."
+            },
+            "canceled": {
+              "title": "This invite was canceled",
+              "line": "Your friend closed this link."
+            },
+            "used": {
+              "title": "This invite was already used",
+              "line": "Each link is good for one game. Ask your friend for a new one."
+            },
+            "session": {
+              "title": "Your game session ended",
+              "line": "This game can't be reopened on this device."
+            }
+          }
         },
         "match": {
           "title": "Bé Da Caro",

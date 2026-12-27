@@ -3607,6 +3607,7 @@
           "cancel": "Hủy"
         },
         "notice": {
+          "inviteCanceled": "Đã huỷ link mời.",
           "declined": "{name} từ chối rồi, hẹn lần sau nhé.",
           "expired": "Lời thách đấu tới {name} đã hết hạn.",
           "cancelled": "Lời thách đấu đã được hủy.",
@@ -3636,7 +3637,91 @@
           "offline": "Mạng đang chập chờn. Bạn thử lại nhé.",
           "unknown": "Chưa làm được. Bạn thử lại sau chút nhé.",
           "daily_quest_not_ready": "Bạn chưa thắng ván nào hôm nay, thắng 1 ván rồi quay lại nhận xu nhé.",
-          "daily_quest_already_claimed": "Hôm nay bạn đã nhận xu nhiệm vụ rồi."
+          "daily_quest_already_claimed": "Hôm nay bạn đã nhận xu nhiệm vụ rồi.",
+          "invite_not_found": "Không tìm thấy link mời này.",
+          "invite_expired": "Link mời đã hết hạn.",
+          "invite_canceled": "Link mời đã bị huỷ.",
+          "invite_already_used": "Link mời này đã được dùng rồi.",
+          "invite_own": "Đây là link của bạn. Gửi cho bạn bè để cùng chơi nhé.",
+          "invite_guest_gone": "Bạn ấy đã rời đi hoặc đang đánh với Bé Da rồi.",
+          "invite_not_joined": "Chưa có ai mở link này.",
+          "rate_limited": "Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé."
+        },
+        "invite": {
+          "action": "Mời bạn đánh 1 ván",
+          "creating": "Đang tạo link…",
+          "close": "Đóng",
+          "lead": "Gửi link cho bạn bè, mở là đánh luôn một ván với bạn.",
+          "share": "Chia sẻ qua Zalo / Messenger",
+          "copy": "Sao chép link",
+          "copied": "Đã sao chép ✓",
+          "linkCopied": "Đã sao chép link!",
+          "copyFailed": "Không sao chép được. Nhấn giữ link ở trên để chép nhé.",
+          "shareTitle": "Mời bạn đánh 1 ván Cờ Caro",
+          "shareText": "Vào đánh với mình 1 ván Cờ Caro trên DaDiary nhé! Không cần tài khoản đâu.",
+          "note": "Ván giao hữu 0 xu · Bạn bè mở link là đánh ngay, không cần tài khoản · Hạn 24 giờ",
+          "waiting": "Cứ ở lại đây: bạn ấy mở link là Bé Da báo bạn ngay.",
+          "cancel": "Huỷ link mời",
+          "cancelAsk": "Huỷ link này? Bạn bè sẽ không vào được nữa.",
+          "cancelYes": "Huỷ link",
+          "cancelNo": "Giữ lại",
+          "used": "Link này đã có người mở. Tạo link mới để mời tiếp nhé.",
+          "renew": "Tạo link mới",
+          "again": "Mời đánh ván nữa",
+          "joined": "{name} vừa mở link mời đánh 1 ván!",
+          "someone": "Bạn của bạn",
+          "accept": "Vào đánh ngay",
+          "later": "Để sau",
+          "brand": "Cờ Caro Bé Da",
+          "metaTitle": "Mời bạn đánh 1 ván Cờ Caro",
+          "metaDescription": "Bạn được mời đánh 1 ván Cờ Caro với Bé Da. Mở link là chơi ngay, 0 xu, không cần tài khoản.",
+          "loading": "Đang mở lời mời…",
+          "offlineTitle": "Chưa kết nối được",
+          "retry": "Thử lại",
+          "friend": "Bạn của bạn",
+          "headline": "{name} mời bạn đánh 1 ván Cờ Caro!",
+          "badge": "0 xu · Không cần tài khoản",
+          "pitch": "Xếp đủ 5 quân liên tiếp là thắng. Bạn đi trước, quân X.",
+          "namePlaceholder": "Tên của bạn (tuỳ chọn)",
+          "join": "Vào đánh ngay",
+          "joining": "Đang vào bàn…",
+          "calling": "Đang gọi {name} vào bàn...",
+          "callingLine": "Hết giờ chờ thì Bé Da đánh với bạn ngay.",
+          "playBot": "Đánh ngay với Bé Da",
+          "bot": "Bé Da",
+          "vsBot": "Đang đánh giao hữu với Bé Da",
+          "vsFriend": "Đang đánh trực tiếp với {name}",
+          "reconnecting": "Mạng chập chờn, đang nối lại…",
+          "ownTitle": "Đây là link mời của bạn",
+          "ownLine": "Gửi link này cho bạn bè, rồi mở Sảnh chung để nhận khi bạn ấy vào.",
+          "ownCta": "Mở Bé Da",
+          "explore": "Khám phá DaDiary",
+          "convertTitle": "Thích ván vừa rồi?",
+          "convertLine": "Tạo tài khoản miễn phí để có Bé Da của riêng bạn và tích xu.",
+          "register": "Đăng ký nhận Bé Da & lưu xu",
+          "login": "Đã có tài khoản? Đăng nhập",
+          "dead": {
+            "not_found": {
+              "title": "Không tìm thấy lời mời",
+              "line": "Link có thể bị thiếu ký tự. Nhờ bạn ấy gửi lại nhé."
+            },
+            "expired": {
+              "title": "Lời mời đã hết hạn",
+              "line": "Link chỉ dùng được trong 24 giờ. Nhờ bạn ấy gửi link mới nhé."
+            },
+            "canceled": {
+              "title": "Lời mời đã bị huỷ",
+              "line": "Người mời đã đóng link này."
+            },
+            "used": {
+              "title": "Lời mời đã được dùng",
+              "line": "Mỗi link chỉ cho 1 ván. Nhờ bạn ấy gửi link mới nhé."
+            },
+            "session": {
+              "title": "Phiên chơi đã hết",
+              "line": "Ván này không mở lại được trên thiết bị này nữa."
+            }
+          }
         },
         "match": {
           "title": "Cờ Caro Bé Da",

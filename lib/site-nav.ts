@@ -55,7 +55,7 @@ export function isAuthEntryPath(pathname: string) {
  */
 export function hidesPwaInstallBanner(pathname: string) {
   const p = appPath(pathname);
-  return hidesFunnelMarketingNav(pathname) || p === "/pricing";
+  return hidesFunnelMarketingNav(pathname) || p === "/pricing" || p.startsWith("/caro/invite/");
 }
 
 /** Marketing surfaces where guests see the short funnel nav. */

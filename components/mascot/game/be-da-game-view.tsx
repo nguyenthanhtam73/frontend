@@ -576,7 +576,8 @@ export function BeDaGameView({
     nickname: defaultLobbyNickname(() => 0.48211),
   };
   const shownHallCount = hallCount ?? lobbyPeople.length + 1;
-  const doorCountLabel = t("game.doorCount", { count: friendCount });
+  // How many people are online is for admins only. Everyone else sees where the door goes.
+  const doorLabel = showHallHeadcount ? t("game.doorCount", { count: friendCount }) : t("game.lobby");
   const [awake, setAwake] = useState(false);
   useEffect(() => {
     if (awake) return;
@@ -898,7 +899,7 @@ export function BeDaGameView({
           <div className="beda-hud-room">
             <button type="button" className="beda-door" data-testid="beda-playing-pill" onClick={() => onTab("lobby")}>
               <GameIcon name="door" />
-              <strong>{doorCountLabel}</strong>
+              <strong>{doorLabel}</strong>
             </button>
             {introResetAdmin && !inRoomSheetOpen ? <BeDaIntroReset onDone={onIntroReset} /> : null}
           </div>

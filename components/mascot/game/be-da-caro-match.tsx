@@ -159,7 +159,7 @@ export function CaroMatchScreen({
         ) : null}
 
         <div className="beda-caro-players">
-          <Seat
+          <CaroSeat
             name={t("game.caro.match.you")}
             stone={match.you}
             turn={myTurn}
@@ -168,7 +168,7 @@ export function CaroMatchScreen({
             bubble={mine ? t(`game.caro.chat.${mine}`) : null}
           >
             <CaroAvatar locale={locale} gender={me.gender} look={me.look} />
-          </Seat>
+          </CaroSeat>
           <div className="beda-caro-jar" data-testid="beda-caro-jar">
             <svg viewBox="0 0 48 52" aria-hidden>
               <path d="M12 12 H36 V16 Q45 20 45 32 Q45 50 24 50 Q3 50 3 32 Q3 20 12 16 Z" fill="#E6F6FB" stroke="#8FB9C9" strokeWidth="2" />
@@ -187,7 +187,7 @@ export function CaroMatchScreen({
               {match.pot > 0 ? t("game.caro.pot", { xu: match.pot }) : t("game.caro.casual")}
             </span>
           </div>
-          <Seat
+          <CaroSeat
             name={opponent.nickname}
             stone={match.you === "x" ? "o" : "x"}
             turn={active && !myTurn}
@@ -197,7 +197,7 @@ export function CaroMatchScreen({
             boss={boss}
           >
             <CaroAvatar locale={locale} gender={theirs.gender} look={theirs.look} />
-          </Seat>
+          </CaroSeat>
         </div>
 
         <p className="beda-caro-status" role="status" data-testid="beda-caro-status">
@@ -286,7 +286,7 @@ export function CaroMatchScreen({
   );
 }
 
-function Seat({
+export function CaroSeat({
   name,
   stone,
   turn,

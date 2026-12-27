@@ -133,3 +133,47 @@ export function caroLeaderboardWire(patch: Row = {}): Row {
     ...patch,
   };
 }
+
+export function caroInviteWire(patch: Row = {}): Row {
+  return {
+    code: "Ab3dEf6hIj9k",
+    status: "waiting",
+    inviter_name: "Lan",
+    inviter_online: true,
+    inviter_mascot: { outfit: "outfit_pajamas", hair: "hair_sleep_buns", accessory: "" },
+    expires_at: "2099-01-01T00:00:00Z",
+    match_mode: null,
+    share_path: "/caro/invite/Ab3dEf6hIj9k",
+    inviter: { id: "abcdefghjkmn", display_name: "Lan" },
+    match_id: null,
+    waiting_for_inviter: false,
+    ...patch,
+  };
+}
+
+/** The public view: a link without its owner's fields. */
+export function caroInvitePreviewWire(patch: Row = {}): Row {
+  const full = caroInviteWire(patch);
+  for (const key of ["share_path", "inviter", "match_id", "waiting_for_inviter", "guest_name"]) delete full[key];
+  return full;
+}
+
+export function caroGuestMatchWire(patch: Row & { stones?: Record<string, "x" | "o"> } = {}): Row {
+  return {
+    ...caroMatchWire({
+      match_id: "g1",
+      players: {
+        x: { seat: "x", kind: "human", you: true, nickname: "Mai", is_guest: true, consecutive_timeouts: 0 },
+        o: { seat: "o", kind: "human", you: false, nickname: "Lan", consecutive_timeouts: 0 },
+      },
+      mode: "pvp",
+      ...patch,
+    }),
+    code: "Ab3dEf6hIj9k",
+    invite_status: patch.status === "finished" || patch.status === "void" ? "completed" : "active",
+    waiting_for_inviter: patch.status === "waiting",
+    is_bot_fallback: patch.is_bot_fallback === true,
+    inviter_name: "Lan",
+    guest_name: "Mai",
+  };
+}

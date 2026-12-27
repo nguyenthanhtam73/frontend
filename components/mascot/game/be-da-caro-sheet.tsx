@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { CaroInviteButton } from "@/components/mascot/game/be-da-caro-invite-link";
 import { CaroEarnBanner, CaroProblemNotice } from "@/components/mascot/game/be-da-caro-notice";
 import { CaroAvatar, CoinIcon } from "@/components/mascot/game/be-da-caro-parts";
 import { CaroQuestCard } from "@/components/mascot/game/be-da-caro-quest";
@@ -124,6 +125,10 @@ export function CaroChallengeSheet({ caro, locale }: { caro: CaroController; loc
         >
           {sending ? t("game.caro.sheet.sending") : t("game.caro.sheet.submit")}
         </button>
+        <CaroInviteButton
+          busy={caro.invite.pending === "create"}
+          onClick={() => void caro.inviteFriend()}
+        />
         <button type="button" className="beda-caro-later" data-testid="beda-caro-later" onClick={caro.closeSheet}>
           {t("game.caro.sheet.later")}
         </button>
