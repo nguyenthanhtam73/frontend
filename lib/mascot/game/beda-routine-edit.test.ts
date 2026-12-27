@@ -63,9 +63,9 @@ describe("beda-routine-edit", () => {
     assert.equal(del.ok, true);
     const lone = deleteEditStep(cloneStepsForEdit([PRIOR.morning[0]!]), "m1", []);
     assert.equal(lone.ok, false);
-    assert.equal(canDeleteEditStep([PRIOR.morning[0]!], []), false);
-    assert.equal(canDeleteEditStep(PRIOR.morning, []), true);
-    assert.equal(canDeleteEditStep(PRIOR.morning, PRIOR.evening), true);
+    assert.equal(canDeleteEditStep(cloneStepsForEdit([PRIOR.morning[0]!]), []), false);
+    assert.equal(canDeleteEditStep(cloneStepsForEdit(PRIOR.morning), []), true);
+    assert.equal(canDeleteEditStep(cloneStepsForEdit(PRIOR.morning), PRIOR.evening), true);
   });
 
   it("enforces max steps per session", () => {

@@ -29,7 +29,7 @@ import {
 
 describe("lobby walk", () => {
   it("eases to a point and does not overshoot", () => {
-    let walker = { ...createWalker({ x: 0.2, y: 0.6 }), goal: { x: 0.7, y: 0.62 } };
+    let walker: Walker = { ...createWalker({ x: 0.2, y: 0.6 }), goal: { x: 0.7, y: 0.62 } };
     let peak = 0;
     for (let i = 0; i < 180; i += 1) {
       walker = stepWalker(walker, 1 / 60, LOBBY_FOUNTAIN, LOBBY_BOUNDS, false);
@@ -67,7 +67,7 @@ describe("lobby walk", () => {
     const worldPx = 507;
     const speed = lobbyWorldSpeed(worldPx, 1);
     assert.ok(Math.abs(speed * worldPx - 90) < 0.5);
-    let early = { ...createWalker({ x: 0.1, y: 0.5 }), goal: { x: 0.9, y: 0.5 } };
+    let early: Walker = { ...createWalker({ x: 0.1, y: 0.5 }), goal: { x: 0.9, y: 0.5 } };
     for (let i = 0; i < 8; i += 1) early = stepWalker(early, 1 / 60, null, LOBBY_BOUNDS, false, speed, true);
     const earlyRate = (early.x - 0.1) / (8 / 60);
     let later = early;
@@ -178,7 +178,7 @@ describe("spa floor", () => {
   });
 
   it("clamps a walk into that floor", () => {
-    let walker = { ...createWalker({ x: 0.5, y: 0.6 }), goal: { x: 0.01, y: 0.95 } };
+    let walker: Walker = { ...createWalker({ x: 0.5, y: 0.6 }), goal: { x: 0.01, y: 0.95 } };
     for (let i = 0; i < 240; i += 1) walker = stepWalker(walker, 1 / 60, null, SPA_BOUNDS, false);
     assert.ok(walker.x >= SPA_BOUNDS.minX - 0.001 && walker.x <= SPA_BOUNDS.maxX + 0.001);
     assert.ok(walker.y >= SPA_BOUNDS.minY - 0.001 && walker.y <= SPA_BOUNDS.maxY + 0.001);

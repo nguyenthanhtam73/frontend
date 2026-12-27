@@ -11,8 +11,8 @@ describe("applyWardrobeProductInsight", () => {
     const queryClient = new QueryClient();
     const list: WardrobeListDTO = {
       products: [
-        { id: "p1", name: "A", insight: null } as WardrobeProductDTO,
-        { id: "p2", name: "B", insight: null } as WardrobeProductDTO,
+        { id: "p1", name: "A", insight: null } as unknown as WardrobeProductDTO,
+        { id: "p2", name: "B", insight: null } as unknown as WardrobeProductDTO,
       ],
     };
     queryClient.setQueryData(wardrobeQueryKey, list);

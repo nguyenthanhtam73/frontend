@@ -94,7 +94,7 @@ const hello = (lobby = 1) => ({
 });
 
 let panel: LobbyInvitePanel;
-let switchHall: (lobby: number) => boolean;
+let switchHall: (lobby: number) => void;
 
 function Harness({ active, entered, created }: { active: boolean; entered: string[]; created: string[] }) {
   const presence = useLobbyPresence({
@@ -373,7 +373,7 @@ describe("the lobby tap menu", () => {
     id: MOCHI,
     nickname: "Mochi",
     look: DEFAULT_GAME_LOOK,
-    gender: "female",
+    walking: false,
     x: 0.3,
     y: 0.6,
     facing: "right",
@@ -395,7 +395,7 @@ describe("the lobby tap menu", () => {
     return renderToStaticMarkup(
       <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
         <BeDaLobby
-          sky="day"
+          sky="morning"
           locale="vi"
           player={resolveBeDaView({ snapshot: defaultSnapshot(), missedDays: 0, sessionHappy: true, locale: "vi" })}
           dragLabel="Kéo để đi"

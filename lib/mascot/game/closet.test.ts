@@ -44,7 +44,7 @@ const GIFT_OWNED: OwnedMascotItem[] = [
 /** Every non-boy shop row, the way the catalog lists owned pieces. */
 const SHOP: ShopClosetItem[] = Object.entries(ART)
   .filter(([id, row]) => !id.endsWith("_boy") && row.layer !== undefined)
-  .map(([id, row]) => ({ id, name: id, layer: shopSlot(id, row.layer!), artId: id, kind: "single" }));
+  .map(([id, row]) => ({ id, name: id, layer: shopSlot(id, row.layer!), artId: id, kind: "accessory" as const }));
 
 function shopSlot(id: string, src: string): string {
   if (id === "acc_bao_tay_ren") return "gloves";

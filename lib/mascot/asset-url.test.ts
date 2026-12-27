@@ -131,7 +131,7 @@ describe("mascot asset urls", () => {
     ]);
     for (const url of found) {
       const params = new URL(url, "https://dadiary.vn").searchParams;
-      const fileDigest = url.includes("cucumber_cheeks")
+      const fileDigest: string = url.includes("cucumber_cheeks")
         ? cheekDigest
         : url.includes("landscape@2x")
           ? land2Digest

@@ -185,7 +185,7 @@ describe("reportPaywallView", () => {
     } as Storage;
     const originalFetch = globalThis.fetch;
     const urls: string[] = [];
-    g.window = { dataLayer: [], __dadiaryFunnel: [] } as unknown as typeof g.window;
+    (g as { window?: unknown }).window = { dataLayer: [], __dadiaryFunnel: [] } as unknown as typeof g.window;
     g.sessionStorage = store;
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       urls.push(String(input));
@@ -262,10 +262,10 @@ describe("trackRegisterConversion", () => {
     const session = memoryStorage(seed?.session);
     const ttq: unknown[][] = [];
     const fbq: unknown[][] = [];
-    process.env.NODE_ENV = "production";
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
     g.localStorage = local.store;
     g.sessionStorage = session.store;
-    g.window = {
+    (g as { window?: unknown }).window = {
       location: { hostname: "dadiary.vn", pathname: "/register" },
       localStorage: local.store,
       sessionStorage: session.store,
@@ -281,7 +281,7 @@ describe("trackRegisterConversion", () => {
     try {
       run({ ttq, fbq, local: local.mem, session: session.mem });
     } finally {
-      process.env.NODE_ENV = prevEnv;
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
       g.window = prevWindow;
       g.localStorage = prevLocal;
       g.sessionStorage = prevSession;
@@ -400,10 +400,10 @@ describe("trackRegisterConversion", () => {
       },
     } as unknown as Storage;
     const ttq: unknown[][] = [];
-    process.env.NODE_ENV = "production";
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
     g.localStorage = throwing;
     g.sessionStorage = throwing;
-    g.window = {
+    (g as { window?: unknown }).window = {
       location: { hostname: "dadiary.vn" },
       ttq: {
         track: (...args: unknown[]) => {
@@ -425,7 +425,7 @@ describe("trackRegisterConversion", () => {
         "register_user_blocked",
       );
     } finally {
-      process.env.NODE_ENV = prevEnv;
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
       g.window = prevWindow;
       g.localStorage = prevLocal;
       g.sessionStorage = prevSession;
