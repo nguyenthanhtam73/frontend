@@ -1,9 +1,11 @@
 "use client";
 
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 
 import { CaroIncomingBanner, CaroOutgoingPill, CaroToast } from "@/components/mascot/game/be-da-caro-invites";
 import { CaroMatchScreen } from "@/components/mascot/game/be-da-caro-match";
+import { CaroLeaderboardModal } from "@/components/mascot/game/be-da-caro-ranks";
 import { CaroChallengeSheet } from "@/components/mascot/game/be-da-caro-sheet";
 import type { CaroAppearance, CaroController } from "@/components/mascot/game/use-caro";
 import { caroOpponent } from "@/lib/mascot/game/caro";
@@ -13,14 +15,14 @@ export function CaroLayer({
   caro,
   me,
   locale,
-  onEarnXu,
 }: {
   caro: CaroController;
   me: CaroAppearance;
   locale: string;
-  onEarnXu: () => void;
 }) {
   const t = useTranslations("mascot");
+  const { showLeaderboard } = caro;
+  const closeLeaderboard = useCallback(() => showLeaderboard(false), [showLeaderboard]);
   if (!caro.enabled) return null;
   const match = caro.match;
   const showBoard = match != null && !caro.minimized;
@@ -35,12 +37,13 @@ export function CaroLayer({
           {t("game.caro.match.resume", { name: caroOpponent(match).nickname })}
         </button>
       ) : null}
-      <CaroChallengeSheet caro={caro} locale={locale} onEarnXu={onEarnXu} />
+      <CaroChallengeSheet caro={caro} locale={locale} />
       {caro.outgoing && !showBoard ? <CaroOutgoingPill caro={caro} challenge={caro.outgoing} /> : null}
       {challenge ? (
         <CaroIncomingBanner key={challenge.challengeId} caro={caro} challenge={challenge} locale={locale} />
       ) : null}
-      {caro.notice ? <CaroToast caro={caro} notice={caro.notice} onEarnXu={onEarnXu} /> : null}
+      {caro.leaderboardOpen ? <CaroLeaderboardModal onClose={closeLeaderboard} /> : null}
+      {caro.notice ? <CaroToast caro={caro} notice={caro.notice} /> : null}
     </div>
   );
 }

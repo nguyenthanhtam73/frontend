@@ -805,7 +805,7 @@ export async function startPixiShell(options: {
         grid && !isWalkable(grid, sprite.x, sprite.y) ? { ...sprite, ...snappedStand(sprite.id, grid, sprite.x, sprite.y) } : sprite,
       );
     const remotes = stepRemotes(book, others, now, worldW, worldH, reduced, snap.lobbyHall);
-    const pendingLabels: { el: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
+    const pendingLabels: { el: HTMLElement; x: number; y: number; w: number; h: number; head: number }[] = [];
     const night =
       document.documentElement.classList.contains("dark") || document.documentElement.style.colorScheme === "dark";
     for (const sprite of snap.sprites) {
@@ -916,6 +916,8 @@ export async function startPixiShell(options: {
         }
         pendingLabels.push({
           el: label,
+          head:
+            viewport.y + (worldY - (height * (RIG_SOLE_Y - HAIR_TOP_Y)) / RIG_VIEW.h) * viewport.scale.y,
           x: viewport.x + worldX * viewport.scale.x,
           y: viewport.y + (worldY + height * (1 - RIG_SOLE_Y / RIG_VIEW.h)) * viewport.scale.y + NAME_GAP_PX,
           w: size.w,
@@ -931,11 +933,14 @@ export async function startPixiShell(options: {
       if (mark.style.top !== top) mark.style.top = top;
     }
     for (const label of stackNameLabels(pendingLabels)) {
-      const pos = `${Math.round(label.x)}:${Math.round(label.y)}:${label.w}`;
+      // How far the hair sits above the label, for badges worn overhead.
+      const lift = Math.round(label.y - label.head);
+      const pos = `${Math.round(label.x)}:${Math.round(label.y)}:${label.w}:${lift}`;
       if (labelPos.get(label.el) !== pos) {
         labelPos.set(label.el, pos);
         label.el.style.left = `${Math.round(label.x)}px`;
         label.el.style.top = `${Math.round(label.y)}px`;
+        label.el.style.setProperty("--beda-head-lift", `${lift}px`);
       }
     }
   };

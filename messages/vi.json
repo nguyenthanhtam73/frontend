@@ -3582,7 +3582,6 @@
         "casual": "Ván vui · 0 xu",
         "seconds": "{seconds}s",
         "crown": "Đã hạ Trùm Caro hôm nay",
-        "earnCta": "Làm nhiệm vụ chăm da hôm nay",
         "casualCta": "Chuyển sang 0 xu",
         "resumeCta": "Tiếp tục ván",
         "sheet": {
@@ -3614,7 +3613,7 @@
           "left": "{name} đã rời sảnh rồi."
         },
         "error": {
-          "insufficient_xu": "Bạn đang có {balance} xu, ván này cần {required} xu. Soi da hoặc làm chu trình hôm nay để nhận thêm xu nhé!",
+          "insufficient_xu": "Thiếu xu rồi! Chăm da hoặc check-in hôm nay để nhận thêm xu quay lại gỡ nhé.",
           "opponent_insufficient_xu": "Bạn ấy chưa đủ xu cho mức này. Thử mức thấp hơn hoặc 0 xu nhé.",
           "daily_win_cap": "Hôm nay bạn đã thắng {won}/{cap} xu rồi. Ván vui 0 xu vẫn chơi thoải mái nhé.",
           "opponent_daily_win_cap": "Bạn ấy hôm nay đã thắng đủ xu rồi. Ván vui 0 xu vẫn chơi được nhé.",
@@ -3635,7 +3634,9 @@
           "challenge_cooldown": "Bạn vừa thách bạn này. Đợi {seconds}s nữa nhé.",
           "challenge_rate_limited": "Bạn thách đấu hơi nhanh. Đợi {seconds}s nữa nhé.",
           "offline": "Mạng đang chập chờn. Bạn thử lại nhé.",
-          "unknown": "Chưa làm được. Bạn thử lại sau chút nhé."
+          "unknown": "Chưa làm được. Bạn thử lại sau chút nhé.",
+          "daily_quest_not_ready": "Bạn chưa thắng ván nào hôm nay, thắng 1 ván rồi quay lại nhận xu nhé.",
+          "daily_quest_already_claimed": "Hôm nay bạn đã nhận xu nhiệm vụ rồi."
         },
         "match": {
           "title": "Cờ Caro Bé Da",
@@ -3713,6 +3714,54 @@
           "pouty": "Hứ, nhường thôi á!",
           "shocked": "Khoan, sao thua lẹ vậy?!",
           "fiery_rematch": "Làm lại ván nữa coi!"
+        },
+        "earn": {
+          "balance": "Bạn đang có {balance} xu, ván này cần {required} xu.",
+          "balanceOnly": "Bạn đang có {balance} xu.",
+          "routine": "Chăm da sáng tối →",
+          "checkIn": "Check-in hôm nay →",
+          "casual": "Chơi vui (0 xu)",
+          "counter": "Rủ lại ván vui 0 xu"
+        },
+        "quest": {
+          "title": "Nhiệm vụ cờ caro mỗi ngày",
+          "goal": "🎯 Thắng {target} ván caro hôm nay → +{xu} xu",
+          "progress": "{done}/{target}",
+          "claim": "Nhận +{xu} xu",
+          "claiming": "Đang nhận…",
+          "claimed": "✓ Đã nhận +{xu} xu hôm nay",
+          "resultClaim": "🎁 Hoàn thành nhiệm vụ ngày · Nhận +{xu} xu",
+          "toast": "+{xu} xu vào ví!",
+          "hint": "Bấm vào một bạn trong sảnh rồi chọn «Solo cờ caro».",
+          "hudProgress": "🎯 {done}/{target}",
+          "hudClaim": "🎁 +{xu} xu",
+          "hudDone": "✓ Nhiệm vụ"
+        },
+        "ranks": {
+          "button": "BXH tuần",
+          "open": "BXH tuần",
+          "title": "Bảng xếp hạng Caro tuần",
+          "reset": "Làm mới Thứ Hai 00:00 giờ VN",
+          "leftDays": "Còn {days} ngày",
+          "leftHours": "Còn {hours} giờ",
+          "close": "Đóng bảng xếp hạng",
+          "loading": "Đang tải bảng xếp hạng…",
+          "error": "Chưa tải được bảng xếp hạng.",
+          "retry": "Thử lại",
+          "empty": "Tuần này chưa ai thắng. Mở hàng ngay nào!",
+          "wins": "{wins} thắng",
+          "best": "Chuỗi tốt nhất {best}",
+          "rankAria": "Hạng {rank}",
+          "you": "Bạn",
+          "meTitle": "Hạng của bạn",
+          "unranked": "Chưa xếp hạng — thắng 1 ván để lên bảng!",
+          "meWins": "Thắng tuần",
+          "meStreak": "Chuỗi hiện tại",
+          "meBest": "Chuỗi tốt nhất"
+        },
+        "badge": {
+          "top": "Top {rank} cờ caro tuần",
+          "streak": "Đang thắng {streak} ván liên tiếp"
         }
       },
       "aiCompanion": "Bạn đồng hành AI",

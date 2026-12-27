@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { CaroProblemNotice } from "@/components/mascot/game/be-da-caro-notice";
+import { CaroEarnBanner, CaroProblemNotice } from "@/components/mascot/game/be-da-caro-notice";
 import { CaroAvatar, CoinIcon, useCountdown } from "@/components/mascot/game/be-da-caro-parts";
 import { personAppearance, type CaroController, type CaroNotice } from "@/components/mascot/game/use-caro";
 import { CARO_CHALLENGE_TTL_MS, type CaroChallenge } from "@/lib/mascot/game/caro";
@@ -21,6 +21,8 @@ export function CaroIncomingBanner({
   const left = useCountdown(challenge.expiresAt);
   const seconds = Math.ceil(left / 1000);
   const look = personAppearance(challenge.from);
+  const balance = caro.status?.balanceXu;
+  const short = balance != null && challenge.stake > balance;
   return (
     <div className="beda-caro-banner" role="alertdialog" data-testid="beda-caro-incoming">
       <CaroAvatar locale={locale} gender={look.gender} look={look.look} />
@@ -33,12 +35,20 @@ export function CaroIncomingBanner({
             : t("game.caro.casual")}
           <span data-testid="beda-caro-incoming-seconds">{t("game.caro.seconds", { seconds })}</span>
         </p>
+        {short ? (
+          <CaroEarnBanner
+            balanceXu={balance}
+            requiredXu={challenge.stake}
+            onCasual={challenge.from.id ? () => void caro.counterCasual(challenge) : undefined}
+            casualLabel={t("game.caro.earn.counter")}
+          />
+        ) : null}
         <div className="beda-caro-banner-actions">
           <button
             type="button"
             className="is-accept"
             data-testid="beda-caro-accept"
-            disabled={caro.pending === "accept"}
+            disabled={caro.pending === "accept" || short}
             onClick={() => void caro.accept(challenge)}
           >
             {t("game.caro.incoming.accept")}
@@ -68,24 +78,22 @@ export function CaroOutgoingPill({ caro, challenge }: { caro: CaroController; ch
   );
 }
 
-export function CaroToast({
-  caro,
-  notice,
-  onEarnXu,
-}: {
-  caro: CaroController;
-  notice: CaroNotice;
-  onEarnXu: () => void;
-}) {
+export function CaroToast({ caro, notice }: { caro: CaroController; notice: CaroNotice }) {
   const t = useTranslations("mascot");
   if (notice.kind === "problem") {
     return (
       <div className="beda-caro-toast" data-testid="beda-caro-toast">
-        <CaroProblemNotice
-          problem={notice.problem}
-          onEarnXu={onEarnXu}
-          onResume={(matchId) => void caro.resume(matchId)}
-        />
+        <CaroProblemNotice problem={notice.problem} onResume={(matchId) => void caro.resume(matchId)} />
+      </div>
+    );
+  }
+  if (notice.kind === "reward") {
+    return (
+      <div className="beda-caro-toast is-reward" role="status" data-testid="beda-caro-toast">
+        <p>
+          <CoinIcon />
+          {t("game.caro.quest.toast", { xu: notice.xu })}
+        </p>
       </div>
     );
   }

@@ -22,12 +22,15 @@ export function BeDaFriendCard({
   onClose,
   onAction,
   extraActions,
+  badges,
   bot = false,
 }: {
   nickname: string;
   onClose: () => void;
   onAction: (kind: FriendCardAction) => void;
   extraActions?: ReactNode;
+  /** Weekly crown and streak, under the name. */
+  badges?: ReactNode;
   /** An AI companion: badge, five gestures. */
   bot?: boolean;
 }) {
@@ -62,6 +65,7 @@ export function BeDaFriendCard({
           ×
         </button>
       </div>
+      {badges}
       {bot ? (
         <div className="beda-action-row is-bot" data-testid="beda-bot-actions">
           {BOT_ACTIONS.map((action) => (

@@ -2,20 +2,13 @@
 
 import { useTranslations } from "next-intl";
 
-import { CaroProblemNotice } from "@/components/mascot/game/be-da-caro-notice";
+import { CaroEarnBanner, CaroProblemNotice } from "@/components/mascot/game/be-da-caro-notice";
 import { CaroAvatar, CoinIcon } from "@/components/mascot/game/be-da-caro-parts";
+import { CaroQuestCard } from "@/components/mascot/game/be-da-caro-quest";
 import type { CaroController } from "@/components/mascot/game/use-caro";
 import { CARO_DAILY_WIN_CAP, CARO_OPPONENT_DAILY_LIMIT, CARO_STAKES, type CaroProblem } from "@/lib/mascot/game/caro";
 
-export function CaroChallengeSheet({
-  caro,
-  locale,
-  onEarnXu,
-}: {
-  caro: CaroController;
-  locale: string;
-  onEarnXu: () => void;
-}) {
+export function CaroChallengeSheet({ caro, locale }: { caro: CaroController; locale: string }) {
   const t = useTranslations("mascot");
   const sheet = caro.sheet;
   if (!sheet) return null;
@@ -39,6 +32,11 @@ export function CaroChallengeSheet({
   }
   const problem = caro.problem ?? blocked;
   const sending = caro.pending === "challenge";
+  const paid = stakes.filter((value) => value > 0);
+  // With nothing to stake, offer the way to earn before anything is tapped.
+  const broke = status != null && paid.length > 0 && status.balanceXu < Math.min(...paid);
+  const casual = stake > 0 ? () => caro.setStake(0) : undefined;
+  const quest = status?.dailyQuest ?? null;
 
   return (
     <div className="beda-caro-scrim" data-testid="beda-caro-sheet-scrim" onClick={caro.closeSheet}>
@@ -52,6 +50,15 @@ export function CaroChallengeSheet({
       >
         <span className="beda-caro-grip" aria-hidden />
         <p className="beda-caro-sheet-title">{t("game.caro.sheet.title")}</p>
+        <button
+          type="button"
+          className="beda-caro-sheet-ranks"
+          data-testid="beda-caro-sheet-ranks"
+          aria-haspopup="dialog"
+          onClick={() => caro.showLeaderboard(true)}
+        >
+          <span aria-hidden>🏆</span> {t("game.caro.ranks.open")}
+        </button>
         <div className="beda-caro-sheet-who">
           <CaroAvatar locale={locale} gender={opponent.gender} look={opponent.look} />
           <div>
@@ -59,6 +66,9 @@ export function CaroChallengeSheet({
             <p className="beda-caro-idle">{t("game.caro.sheet.idle")}</p>
           </div>
         </div>
+        {quest ? (
+          <CaroQuestCard quest={quest} claiming={caro.claimingQuest} onClaim={() => void caro.claimQuest()} />
+        ) : null}
         <div className="beda-caro-wallet">
           <span data-testid="beda-caro-balance">
             <CoinIcon />
@@ -76,6 +86,7 @@ export function CaroChallengeSheet({
               role="radio"
               aria-checked={value === stake}
               className={value === stake ? "beda-caro-stake is-on" : "beda-caro-stake"}
+              data-short={status != null && value > status.balanceXu ? "true" : undefined}
               data-testid={`beda-caro-stake-${value}`}
               onClick={() => caro.setStake(value)}
             >
@@ -94,13 +105,11 @@ export function CaroChallengeSheet({
         {problem ? (
           <CaroProblemNotice
             problem={problem}
-            onEarnXu={() => {
-              caro.closeSheet();
-              onEarnXu();
-            }}
-            onCasual={() => caro.setStake(0)}
+            onCasual={problem.code === "insufficient_xu" ? casual : () => caro.setStake(0)}
             onResume={(matchId) => void caro.resume(matchId)}
           />
+        ) : broke ? (
+          <CaroEarnBanner balanceXu={status.balanceXu} onCasual={casual} />
         ) : null}
         <button
           type="button"

@@ -96,3 +96,40 @@ export function caroStatusWire(patch: Row = {}): Row {
     ...patch,
   };
 }
+
+export function caroQuestWire(patch: Row = {}): Row {
+  return {
+    day_vn: "2026-12-27",
+    target_wins: 1,
+    wins_today: 0,
+    reward_xu: 10,
+    completed: false,
+    claimed: false,
+    can_claim: false,
+    claimed_at: null,
+    ...patch,
+  };
+}
+
+export function caroRankRowWire(rank: number, displayName: string, patch: Row = {}): Row {
+  return {
+    rank,
+    display_name: displayName,
+    wins: 3,
+    current_streak: 0,
+    best_streak: 2,
+    is_you: false,
+    badge: rank >= 1 && rank <= 3 ? `top${rank}` : "",
+    ...patch,
+  };
+}
+
+export function caroLeaderboardWire(patch: Row = {}): Row {
+  return {
+    week_key: "2026-12-21",
+    resets_at: "2026-12-28T00:00:00+07:00",
+    top: [],
+    me: caroRankRowWire(0, "Bạn", { wins: 0, best_streak: 0, is_you: true }),
+    ...patch,
+  };
+}

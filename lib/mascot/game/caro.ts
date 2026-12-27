@@ -11,6 +11,10 @@ export const CARO_STAKES: readonly number[] = [0, 5, 10, 20];
 export const CARO_DAILY_WIN_CAP = 60;
 export const CARO_OPPONENT_DAILY_LIMIT = 3;
 export const CARO_BOSS_BONUS_XU = 5;
+export const CARO_QUEST_REWARD_XU = 10;
+/** The server sends a streak badge from this many wins in a row. */
+export const CARO_STREAK_MIN = 3;
+export const CARO_LEADERBOARD_LIMIT = 10;
 
 export const CARO_WINNER_EXPRESSIONS = ["smug_eyebrow", "yawn_bored", "dismiss_sunglasses"] as const;
 export const CARO_LOSER_EXPRESSIONS = ["pouty", "shocked", "fiery_rematch"] as const;
@@ -45,6 +49,60 @@ export type CaroResult = {
   dailyWinCap: number;
   capped: boolean;
   hasCaroCrown: boolean;
+  /** Set only on the first win of the VN day while the daily quest is unclaimed. */
+  dailyQuestReady: boolean;
+};
+
+export type CaroDailyQuest = {
+  dayVn: string;
+  targetWins: number;
+  /** Can pass `targetWins`. */
+  winsToday: number;
+  rewardXu: number;
+  completed: boolean;
+  claimed: boolean;
+  canClaim: boolean;
+  claimedAt: string | null;
+};
+
+export type CaroBadge = "top1" | "top2" | "top3" | "streak" | "";
+
+export type CaroWeeklyRank = 1 | 2 | 3;
+
+export type CaroWeekly = {
+  /** Monday of the week in Asia/Ho_Chi_Minh, `YYYY-MM-DD`. */
+  weekKey: string;
+  resetsAt: string;
+  wins: number;
+  currentStreak: number;
+  bestStreak: number;
+  /** 0 is unranked. */
+  rank: number;
+  badge: CaroBadge;
+};
+
+export type CaroLeaderboardRow = {
+  /** 0 is unranked. */
+  rank: number;
+  displayName: string;
+  wins: number;
+  currentStreak: number;
+  bestStreak: number;
+  isYou: boolean;
+  badge: CaroBadge;
+};
+
+export type CaroLeaderboard = {
+  weekKey: string;
+  resetsAt: string;
+  top: CaroLeaderboardRow[];
+  me: CaroLeaderboardRow;
+};
+
+export type CaroQuestClaim = {
+  rewardXu: number;
+  balanceXu: number;
+  dailyQuest: CaroDailyQuest;
 };
 
 export type CaroEndReason = "five_in_row" | "draw" | "timeout" | "forfeit" | "left" | "void" | "";
@@ -107,6 +165,8 @@ export type CaroStatus = {
   hasCaroCrown: boolean;
   bossFirstWinBonus: number;
   bossBonusClaimedToday: boolean;
+  dailyQuest: CaroDailyQuest | null;
+  weekly: CaroWeekly | null;
   activeMatch: CaroMatch | null;
   incoming: CaroChallenge[];
   outgoing: CaroChallenge[];
@@ -193,7 +253,81 @@ function readResult(value: unknown): CaroResult | null {
     dailyWinCap: int(row.daily_win_cap, CARO_DAILY_WIN_CAP),
     capped: row.capped === true,
     hasCaroCrown: row.has_caro_crown === true,
+    dailyQuestReady: row.daily_quest_ready === true,
   };
+}
+
+export function readCaroDailyQuest(value: unknown): CaroDailyQuest | null {
+  const row = record(value);
+  if (!row) return null;
+  return {
+    dayVn: text(row.day_vn, 10),
+    targetWins: Math.max(1, int(row.target_wins, 1)),
+    winsToday: Math.max(0, int(row.wins_today)),
+    rewardXu: int(row.reward_xu),
+    completed: row.completed === true,
+    claimed: row.claimed === true,
+    canClaim: row.can_claim === true,
+    claimedAt: typeof row.claimed_at === "string" ? row.claimed_at : null,
+  };
+}
+
+function readBadge(value: unknown): CaroBadge {
+  return value === "top1" || value === "top2" || value === "top3" || value === "streak" ? value : "";
+}
+
+export function readCaroWeekly(value: unknown): CaroWeekly | null {
+  const row = record(value);
+  if (!row) return null;
+  return {
+    weekKey: text(row.week_key, 10),
+    resetsAt: text(row.resets_at, 40),
+    wins: int(row.wins),
+    currentStreak: int(row.current_streak),
+    bestStreak: int(row.best_streak),
+    rank: int(row.rank),
+    badge: readBadge(row.badge),
+  };
+}
+
+function readLeaderboardRow(value: unknown): CaroLeaderboardRow | null {
+  const row = record(value);
+  if (!row) return null;
+  return {
+    rank: int(row.rank),
+    displayName: text(row.display_name, 40),
+    wins: int(row.wins),
+    currentStreak: int(row.current_streak),
+    bestStreak: int(row.best_streak),
+    isYou: row.is_you === true,
+    badge: readBadge(row.badge),
+  };
+}
+
+export function readCaroLeaderboard(value: unknown): CaroLeaderboard | null {
+  const row = record(value);
+  if (!row || !Array.isArray(row.top)) return null;
+  const me = readLeaderboardRow(row.me);
+  if (!me) return null;
+  return {
+    weekKey: text(row.week_key, 10),
+    resetsAt: text(row.resets_at, 40),
+    top: row.top.map(readLeaderboardRow).filter((item): item is CaroLeaderboardRow => item != null),
+    me,
+  };
+}
+
+export function readCaroQuestClaim(value: unknown): CaroQuestClaim | null {
+  const row = record(value);
+  if (!row || row.claimed !== true || typeof row.balance_xu !== "number") return null;
+  const dailyQuest = readCaroDailyQuest(row.daily_quest);
+  if (!dailyQuest) return null;
+  return { rewardXu: int(row.reward_xu), balanceXu: int(row.balance_xu), dailyQuest };
+}
+
+/** A weekly rank that earns a crown over Bé Da. */
+export function caroWeeklyRank(value: unknown): CaroWeeklyRank | null {
+  return value === 1 || value === 2 || value === 3 ? value : null;
 }
 
 function readExpressions(value: unknown): CaroMatch["expressions"] {
@@ -304,6 +438,8 @@ export function readCaroStatus(value: unknown, now = Date.now()): CaroStatus | n
     hasCaroCrown: row.has_caro_crown === true,
     bossFirstWinBonus: int(row.boss_first_win_bonus, CARO_BOSS_BONUS_XU),
     bossBonusClaimedToday: row.boss_bonus_claimed_today === true,
+    dailyQuest: readCaroDailyQuest(row.daily_quest),
+    weekly: readCaroWeekly(row.weekly),
     activeMatch: readCaroMatch(row.active_match, now),
     incoming: readChallenges(row.incoming_challenges, now),
     outgoing: readChallenges(row.outgoing_challenges, now),
@@ -350,6 +486,8 @@ export const CARO_ERROR_CODES = [
   "challenge_pending",
   "challenge_cooldown",
   "challenge_rate_limited",
+  "daily_quest_not_ready",
+  "daily_quest_already_claimed",
 ] as const;
 
 export type CaroErrorCode = (typeof CARO_ERROR_CODES)[number] | "offline" | "unknown";

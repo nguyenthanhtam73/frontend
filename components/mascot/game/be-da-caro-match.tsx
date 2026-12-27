@@ -273,6 +273,10 @@ export function CaroMatchScreen({
           match={match}
           me={me}
           theirs={theirs}
+          quest={caro.status?.dailyQuest ?? null}
+          balanceXu={caro.status?.balanceXu ?? null}
+          claiming={caro.claimingQuest}
+          onClaim={() => void caro.claimQuest()}
           onRematch={caro.rematch}
           onClose={caro.dismiss}
           onBoard={() => setResultHidden(true)}

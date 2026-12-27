@@ -17,6 +17,7 @@ import { SeedBagLoader } from "@/components/mascot/game/be-da-seed-bag";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
 import type { CaroTarget } from "@/components/mascot/game/use-caro";
+import type { CaroWeeklyRank } from "@/lib/mascot/game/caro";
 import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
@@ -242,7 +243,9 @@ export function BeDaGameView({
   lobbyFriendActions,
   onCaroChallenge,
   youCaroCrown = false,
-  missionRequest = 0,
+  youCaroRank = null,
+  youCaroStreak = null,
+  caroHud = null,
 }: {
   locale: string;
   tab: GameTab;
@@ -399,8 +402,10 @@ export function BeDaGameView({
   onCaroChallenge?: (target: CaroTarget) => void;
   /** You hold today's Boss crown. */
   youCaroCrown?: boolean;
-  /** Each new number opens the quest sheet, as the «Nhiệm vụ» tab does. */
-  missionRequest?: number;
+  youCaroRank?: CaroWeeklyRank | null;
+  youCaroStreak?: number | null;
+  /** Weekly caro board and daily quest on the lobby's action bar. */
+  caroHud?: ReactNode;
 }) {
   const t = useTranslations("mascot");
   const sessionNote = (section: "morning" | "evening") => {
@@ -492,11 +497,6 @@ export function BeDaGameView({
     onTab("quests");
     setMissionSheet(true);
   };
-  const openMissionsRef = useRef(openMissions);
-  openMissionsRef.current = openMissions;
-  useEffect(() => {
-    if (missionRequest > 0) openMissionsRef.current();
-  }, [missionRequest]);
 
   useEffect(() => {
     setDraft(equippedGameLook(look, { admin: closetAdmin, ownedIds: new Set(ownedClipIds) }));
@@ -680,6 +680,9 @@ export function BeDaGameView({
           friendActions={lobbyFriendActions}
           onChallenge={onCaroChallenge}
           youCrown={youCaroCrown}
+          youCaroRank={youCaroRank}
+          youCaroStreak={youCaroStreak}
+          caroHud={caroHud}
         >
           {ai && !selectedFriendId && !lostCard ? (
             <BeDaActivitiesPill summary={ai.summary} onOpen={() => setActivity({})} className="is-lobby" />

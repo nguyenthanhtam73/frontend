@@ -27,9 +27,11 @@ import {
   type LobbySpot,
 } from "@/lib/mascot/game/lobby";
 import { isSessionId, type LobbyActor } from "@/lib/mascot/game/lobby-live";
+import { CaroWinnerBadges } from "@/components/mascot/game/be-da-caro-badges";
 import { CaroChallengeButton, CaroCrownBadge } from "@/components/mascot/game/be-da-caro-parts";
 import type { CaroTarget } from "@/components/mascot/game/use-caro";
 import { isAiPersona } from "@/lib/mascot/game/companion";
+import type { CaroWeeklyRank } from "@/lib/mascot/game/caro";
 import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import type { ShellSnapshot } from "@/lib/game/core/types";
 import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
@@ -141,6 +143,9 @@ export function BeDaLobby({
   friendActions,
   onChallenge,
   youCrown = false,
+  youCaroRank = null,
+  youCaroStreak = null,
+  caroHud = null,
   children,
 }: {
   sky: SkyPeriod;
@@ -185,6 +190,11 @@ export function BeDaLobby({
   onChallenge?: (target: CaroTarget) => void;
   /** You hold today's Boss crown. */
   youCrown?: boolean;
+  /** Your own weekly Top 3 and win streak, worn like everyone else's. */
+  youCaroRank?: CaroWeeklyRank | null;
+  youCaroStreak?: number | null;
+  /** Weekly caro board and daily quest, under the room buttons. */
+  caroHud?: ReactNode;
   /** Extra controls above the canvas. */
   children?: ReactNode;
 }) {
@@ -621,6 +631,7 @@ export function BeDaLobby({
               {youCrown ? <CaroCrownBadge /> : null}
             </span>
           </button>
+          <CaroWinnerBadges rank={youCaroRank} streak={youCaroStreak} />
         </div>
       </div>
       <div className="beda-lobby-chrome">
@@ -709,6 +720,7 @@ export function BeDaLobby({
           {createProblem ? <SpaProblemLine notice={createProblem} /> : null}
             </>
           )}
+          {caroHud}
         </div>
         {hallFull && nextHall != null ? (
           <div className="beda-switch" data-testid="beda-hall-switch">
@@ -758,6 +770,11 @@ export function BeDaLobby({
           <BeDaFriendCard
             nickname={selected.nickname}
             bot={selected.isBot}
+            badges={
+              selected.caroWeeklyRank || selected.caroWinStreak ? (
+                <CaroWinnerBadges rank={selected.caroWeeklyRank} streak={selected.caroWinStreak} placement="card" />
+              ) : null
+            }
             onClose={() => onSelect("")}
             onAction={onAction}
             extraActions={challengeExtra(
@@ -907,6 +924,7 @@ function FriendButton({
           {actor.isBot ? <AiBadge /> : null}
         </span>
       </button>
+      <CaroWinnerBadges rank={actor.caroWeeklyRank} streak={actor.caroWinStreak} />
     </div>
   );
 }
