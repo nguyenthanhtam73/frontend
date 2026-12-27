@@ -8,6 +8,7 @@ import {
   starterAfterOnboardingComplete,
 } from "@/lib/mascot/game/beda-routine-create";
 import type { SkinProfileResponse } from "@/lib/types/profile";
+import type { StarterRoutineDTO } from "@/lib/types/starter-routine";
 import type { RoutineDTO } from "@/lib/types/routine";
 
 const SAVED_ROUTINE: RoutineDTO = {
@@ -31,7 +32,7 @@ describe("beda-routine-create", () => {
     const profile = {
       id: "p1",
       skin_type: "dry",
-    } as SkinProfileResponse;
+    } as unknown as SkinProfileResponse;
     assert.equal(profileReadyForRoutineCreate(profile), true);
   });
 
@@ -39,14 +40,14 @@ describe("beda-routine-create", () => {
     const profile = {
       id: "p1",
       onboarding_snapshot: { skin_type: "combo" },
-    } as SkinProfileResponse;
+    } as unknown as SkinProfileResponse;
     assert.equal(profileReadyForRoutineCreate(profile), true);
     assert.equal(profileReadyForRoutineCreate(null), false);
   });
 
   it("builds default starter when complete is pending with empty starter payload", () => {
     const starter = starterAfterOnboardingComplete(
-      { starterRoutine: { morning: [], evening: [] } },
+      { starterRoutine: { morning: [], evening: [] } as unknown as StarterRoutineDTO },
       { skinType: "oily", concerns: ["acne"] },
       "vi",
     );
@@ -60,7 +61,7 @@ describe("beda-routine-create", () => {
         getAccessToken: () => "token",
         postOnboardingComplete: async () => ({
           profileId: "p1",
-          starterRoutine: { morning: [], evening: [] },
+          starterRoutine: { morning: [], evening: [] } as unknown as StarterRoutineDTO,
           starterRoutinePending: true,
         }),
         persistRoutineFromStarter: async (starter) => {
@@ -89,16 +90,16 @@ describe("beda-routine-create", () => {
         getAccessToken: () => "token",
         postOnboardingComplete: async () => ({
           profileId: "p1",
-          starterRoutine: { morning: ["A"], evening: ["B"] },
+          starterRoutine: { morning: ["A"], evening: ["B"] } as unknown as StarterRoutineDTO,
           starterRoutinePending: true,
         }),
         persistRoutineFromStarter: async () => null,
-        apiPost: async () => null,
+        apiPost: async <T,>() => null as T,
       },
       {
         locale: "vi",
         profile: null,
-        quickPick: { skinType: "dry", concerns: ["wrinkles"] },
+        quickPick: { skinType: "dry", concerns: ["dryness"] },
       },
     );
     assert.equal(result.ok, false);

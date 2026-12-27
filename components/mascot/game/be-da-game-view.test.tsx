@@ -809,7 +809,7 @@ describe("Bé Da game screen", () => {
     assert.equal(sceneZ, 1);
     // Props step to 36/48; the cosmetic shelf bumps +1 so it stays tappable over the mirror.
     assert.match(walk, /roomPropCovers\(feet, base\) \? 48 : 36/);
-    assert.match(walk, /beda-shelf.*layer \+ 1/s);
+    assert.match(walk, /beda-shelf[\s\S]*layer \+ 1/);
     assert.match(walk, /beda-progress-frame/);
     assert.ok(49 > sceneZ);
     const roomOverlays = [

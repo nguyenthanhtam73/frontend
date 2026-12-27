@@ -11,7 +11,7 @@ import {
   memoryCharCountVisible,
   memoryMonthlyDigestVisible,
   memoryPromptChipVisible,
-} from "./me-memory-view.tsx";
+} from "./me-memory-view";
 
 function collectStrings(value: unknown, path: string, out: { path: string; text: string }[]) {
   if (typeof value === "string") {

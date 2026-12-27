@@ -1,3 +1,4 @@
+import { caroHoldsSeat } from "@/lib/mascot/game/caro-hold";
 import { LobbyOutbox, lobbySocketUrl, reconnectDelayMs } from "@/lib/mascot/game/lobby-live";
 import type { LobbySocketLike } from "@/lib/mascot/game/lobby-socket";
 import {
@@ -73,7 +74,8 @@ export class RoomConnection {
   stop(): void {
     this.intentional = true;
     this.clearTimers();
-    this.sendLeave();
+    // A room `leave` forfeits a live caro match, so a screen change must not send it.
+    if (!caroHoldsSeat()) this.sendLeave();
     const ws = this.ws;
     this.ws = null;
     try {

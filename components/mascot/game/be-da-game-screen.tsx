@@ -38,6 +38,10 @@ import {
   type QuestChestGrant,
 } from "@/lib/mascot/game/quest-chest";
 import { useLobbyPresence } from "@/components/mascot/game/use-lobby-presence";
+import { CaroLayer } from "@/components/mascot/game/be-da-caro-layer";
+import { targetCard, useCaro, type CaroTarget } from "@/components/mascot/game/use-caro";
+import type { CaroEvent } from "@/lib/mascot/game/caro";
+import type { LobbyActor } from "@/lib/mascot/game/lobby-live";
 import { useAiActivities, type AiNotice } from "@/components/mascot/game/use-ai-activities";
 import { BeDaLobbyAiInvite } from "@/components/mascot/game/be-da-lobby-ai-invite";
 import { AI_PERSONA_NAMES, isAiPersona } from "@/lib/mascot/game/companion";
@@ -123,8 +127,11 @@ import type { RoutineDTO, RoutineStepDTO } from "@/lib/types/routine";
 import "@/components/mascot/game/be-da-game.css";
 import "@/components/mascot/game/be-da-ai.css";
 import "@/components/mascot/game/be-da-xu-shop.css";
+import "@/components/mascot/game/be-da-caro.css";
 
 const EMPTY_OWNED: readonly string[] = [];
+/** Set by a room screen so the lobby route opens the quest sheet on arrival. */
+const OPEN_MISSIONS_KEY = "beda-open-missions";
 
 export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }) {
   const locale = useLocale();
@@ -456,6 +463,14 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     }
     if (saved !== "lobby" && saved !== "care" && saved !== "wardrobe" && saved !== "quests") return;
     setTab(saved);
+    try {
+      if (sessionStorage.getItem(OPEN_MISSIONS_KEY) === "1") {
+        sessionStorage.removeItem(OPEN_MISSIONS_KEY);
+        setMissionRequest((n) => n + 1);
+      }
+    } catch {
+      /* storage unavailable */
+    }
     const id = window.setTimeout(() => {
       try {
         sessionStorage.removeItem(SPA_TAB_KEY);
@@ -495,8 +510,30 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     userId: user?.id,
     notify: notifyAi,
   });
+  const [caroLive, setCaroLive] = useState(false);
+  const [missionRequest, setMissionRequest] = useState(0);
+  const actorsRef = useRef<readonly LobbyActor[]>([]);
+  const findCaroAppearance = useCallback((lobbyId: string) => {
+    const actor = actorsRef.current.find((item) => item.id === lobbyId);
+    if (!actor) return null;
+    return { gender: actor.gender === "male" ? ("male" as const) : ("female" as const), look: actor.look };
+  }, []);
+  const caro = useCaro({
+    enabled: hasAuth && mascotFeatureEnabled(user),
+    live: caroLive,
+    findAppearance: findCaroAppearance,
+  });
+  const forwardCaro = caro.onEvent;
+  const onCaroEvent = useCallback(
+    (event: CaroEvent) => {
+      if (event.op === "caro_match_start" || event.op === "caro_challenge") playGameTing(soundRef.current);
+      forwardCaro(event);
+    },
+    [forwardCaro],
+  );
   const presence = useLobbyPresence({
-    active: tab === "lobby" && !inSpa,
+    active: (tab === "lobby" || caro.keepSocket) && !inSpa,
+    onCaro: onCaroEvent,
     look: presented,
     gender: genderKnown ? view.gender : undefined,
     genderReady: genderKnown,
@@ -539,7 +576,11 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       playGameTing(soundRef.current);
     },
     onBotReply: () => playGameTing(soundRef.current),
+    onCaro: onCaroEvent,
   });
+  actorsRef.current = presence.actors;
+  const socketLive = inSpa ? spaRoom.live : presence.live;
+  useEffect(() => setCaroLive(socketLive), [socketLive]);
   const together = useRoomShared(code, code != null && spaRoom.entry === "room", user?.id ?? null);
   const tree = useRoomTree(
     code,
@@ -609,6 +650,24 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       /* the route change still leaves the room */
     }
     router.push("/be-da");
+  }
+
+  function challengeCaro(target: CaroTarget) {
+    const card = targetCard(target);
+    if (card) caro.open(card);
+  }
+
+  function earnXu() {
+    if (inSpa) {
+      try {
+        sessionStorage.setItem(OPEN_MISSIONS_KEY, "1");
+      } catch {
+        /* the quest tab still opens */
+      }
+      leaveSpa("quests");
+      return;
+    }
+    setMissionRequest((n) => n + 1);
   }
 
   function joinRoom(next: string) {
@@ -822,6 +881,9 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
       burst={burst}
       homeHref={localePath(locale, "/dashboard")}
       ai={mascotFeatureEnabled(user) ? ai : null}
+      onCaroChallenge={caro.enabled ? challengeCaro : undefined}
+      youCaroCrown={caro.status?.hasCaroCrown ?? false}
+      missionRequest={missionRequest}
       lobbyFriendActions={(actor) => {
         if (!actor.isBot || !actor.persona || !isAiPersona(actor.persona)) return null;
         const persona = actor.persona;
@@ -948,6 +1010,12 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         pushLoiEvent("mac_do_moi");
         return true;
       }}
+    />
+    <CaroLayer
+      caro={caro}
+      me={{ gender: view.gender === "male" ? "male" : "female", look: presented }}
+      locale={locale}
+      onEarnXu={earnXu}
     />
     <BeDaGameOpening testId="beda-mascot-bridge" open={figureDeferred} gender={null} portal topmost />
     </>

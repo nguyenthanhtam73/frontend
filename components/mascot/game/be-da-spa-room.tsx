@@ -23,7 +23,10 @@ import { BeDaAiBuddy } from "@/components/mascot/game/be-da-ai-buddy";
 import { BeDaFriendCard } from "@/components/mascot/game/be-da-friend-card";
 import { BeDaSpeechLayer, anchorFromArt } from "@/components/mascot/game/be-da-speech-layer";
 import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
-import type { AiPersona } from "@/lib/mascot/game/companion";
+import { isAiPersona, type AiPersona } from "@/lib/mascot/game/companion";
+import { CaroChallengeButton } from "@/components/mascot/game/be-da-caro-parts";
+import type { CaroTarget } from "@/components/mascot/game/use-caro";
+import { isSessionId } from "@/lib/mascot/game/lobby-live";
 import type { AiBuddyProblem, SpaAiBuddy } from "@/lib/mascot/game/spa-room-api";
 import { GameIcon } from "@/components/mascot/game/icons";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
@@ -152,6 +155,7 @@ export function BeDaSpaRoom({
   room,
   onSelect,
   onAction,
+  onChallenge,
   onLeave,
   onToggleSound,
   onWalk,
@@ -184,6 +188,8 @@ export function BeDaSpaRoom({
   room: SpaRoomState;
   onSelect: (id: string) => void;
   onAction: (kind: "wave" | "heart" | "outfit" | "cheer" | "poke") => void;
+  /** «Thách đấu góp xu» on a guest's card. */
+  onChallenge?: (target: CaroTarget) => void;
   onLeave: () => void;
   onLobby: () => void;
   onToggleSound: () => void;
@@ -528,7 +534,26 @@ export function BeDaSpaRoom({
           onClose={() => onSelect("")}
           onAction={onAction}
           extraActions={
-            selectedGuest.isBot ? undefined : (
+            <>
+            {onChallenge &&
+            (selectedGuest.isBot
+              ? isAiPersona(selectedGuest.persona)
+              : !selectedGuest.sample && isSessionId(selectedGuest.id)) ? (
+              <CaroChallengeButton
+                onClick={() => {
+                  onChallenge({
+                    id: selectedGuest.id,
+                    nickname: selectedGuest.nickname,
+                    isBot: selectedGuest.isBot,
+                    persona: selectedGuest.persona,
+                    gender: selectedGuest.gender,
+                    look: { outfit: selectedGuest.outfit, hair: selectedGuest.hair, clip: selectedGuest.clip },
+                  });
+                  onSelect("");
+                }}
+              />
+            ) : null}
+            {selectedGuest.isBot ? null : (
             <div className="beda-action-row is-gesture">
               <button type="button" className="beda-action is-cheer" data-testid="beda-cheer" onClick={() => onAction("cheer")}>
                 {t("game.cheer")}
@@ -537,7 +562,8 @@ export function BeDaSpaRoom({
                 {t("game.poke")}
               </button>
             </div>
-            )
+            )}
+            </>
           }
         />
       ) : null}

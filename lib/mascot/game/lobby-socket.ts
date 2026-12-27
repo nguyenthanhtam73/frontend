@@ -1,3 +1,4 @@
+import { caroHoldsSeat } from "@/lib/mascot/game/caro-hold";
 import {
   encodeLobbyFrame,
   parseLobbyMessage,
@@ -62,11 +63,14 @@ export class LobbyConnection {
     this.open();
   }
 
-  /** Tell the server we left, then stop. No reconnect. */
+  /**
+   * Stop with no reconnect. Tells the server we left, unless a caro match is
+   * live: `leave` would forfeit it.
+   */
   stop(): void {
     this.intentional = true;
     this.clearTimers();
-    this.sendLeave();
+    if (!caroHoldsSeat()) this.sendLeave();
     const ws = this.ws;
     this.ws = null;
     try {

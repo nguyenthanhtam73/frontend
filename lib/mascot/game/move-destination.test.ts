@@ -48,7 +48,7 @@ function mockClassList() {
     remove(name: string) {
       items.delete(name);
     },
-    has(name: string) {
+    contains(name: string) {
       return items.has(name);
     },
   };
@@ -97,12 +97,12 @@ describe("move destination marker", () => {
     assert.equal(parts.root.style.top, normToPercent(point).top);
     paintDomMoveDest(parts, point, { reduced: false, rippleKey: 1 });
     assert.equal(parts.ripple.dataset.key, "1");
-    assert.equal(parts.ripple.classList.has("is-on"), true);
+    assert.equal(parts.ripple.classList.contains("is-on"), true);
     paintDomMoveDest(parts, point, { reduced: false, rippleKey: 2 });
     assert.equal(parts.ripple.dataset.key, "2");
     paintDomMoveDest(parts, null, { reduced: false });
     assert.equal(parts.root.hidden, true);
-    assert.equal(parts.ripple.classList.has("is-on"), false);
+    assert.equal(parts.ripple.classList.contains("is-on"), false);
   });
 
   it("respects reduced motion on the DOM marker", () => {
@@ -123,8 +123,8 @@ describe("move destination marker", () => {
   });
 
   it("stays non-blocking and below overlays in CSS", () => {
-    assert.match(css, /\.beda-move-dest\s*\{[^}]*pointer-events:\s*none/s);
-    assert.match(css, /\.beda-move-dest__ring[^}]*pointer-events:\s*none/s);
+    assert.match(css, /\.beda-move-dest\s*\{[^}]*pointer-events:\s*none/);
+    assert.match(css, /\.beda-move-dest__ring[^}]*pointer-events:\s*none/);
     const markerZ = zIndex(block(css, ".beda-move-dest"));
     const sheetZ = zIndex(block(css, ".beda-sheet"));
     const navZ = zIndex(block(css, ".beda-nav"));

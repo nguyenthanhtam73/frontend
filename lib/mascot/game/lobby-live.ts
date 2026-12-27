@@ -1,4 +1,5 @@
 import { snapOutsideFountain } from "@/lib/mascot/game/walk";
+import { isCaroOp, readCaroEvent, type CaroEvent } from "@/lib/mascot/game/caro";
 import { readCompanion, readSpeech, type CompanionFields } from "@/lib/mascot/game/companion";
 import {
   isHeadband,
@@ -70,6 +71,8 @@ export type WirePerson = CompanionFields & {
   accessory: string;
   /** "male" uses the drawn boy hair and pajamas. Missing means the drawn female art. */
   gender?: "male";
+  /** Won the hidden Caro Boss today. Lobby only. */
+  hasCaroCrown?: true;
   x: number;
   y: number;
   facing: LobbyFacing;
@@ -131,6 +134,7 @@ export type LobbyGift = {
 };
 
 export type LobbyServerMessage =
+  | { op: "caro"; event: CaroEvent }
   | {
       op: "hello";
       sessionId: string;
@@ -446,6 +450,7 @@ function readPerson(value: unknown): WirePerson | null {
     hair: typeof row.hair === "string" ? row.hair : "",
     accessory: typeof row.accessory === "string" ? row.accessory : "",
     ...(row.gender === "male" ? { gender: "male" as const } : {}),
+    ...(row.has_caro_crown === true ? { hasCaroCrown: true as const } : {}),
     x: feet.x,
     y: feet.y,
     facing,
@@ -516,6 +521,10 @@ export function parseLobbyMessage(raw: string): LobbyServerMessage {
   }
   if (!json || typeof json !== "object") return { op: "ignore" };
   const row = json as Record<string, unknown>;
+  if (isCaroOp(row.op)) {
+    const event = readCaroEvent(row);
+    return event ? { op: "caro", event } : { op: "ignore" };
+  }
   switch (row.op) {
     case "hello": {
       const sessionId = typeof row.session_id === "string" ? row.session_id : "";
@@ -726,6 +735,7 @@ export type LobbyActor = {
   /** AI companion. Never a real person. */
   isBot?: true;
   persona?: string;
+  hasCaroCrown?: true;
 };
 
 /**
@@ -759,6 +769,7 @@ export function lobbyActors(input: {
         sample: false,
         ...(person.gender === "male" ? { gender: "male" as const } : {}),
         ...(person.isBot ? { isBot: true as const, persona: person.persona } : {}),
+        ...(person.hasCaroCrown ? { hasCaroCrown: true as const } : {}),
       });
     }
     return real;

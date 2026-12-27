@@ -3,14 +3,13 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { mascotAssetPath } from "@/lib/mascot/asset-url";
-import { applyGear } from "@/lib/mascot/game/closet";
+import { applyGear, type GearPatch } from "@/lib/mascot/game/closet";
 import type { GameDress } from "@/lib/mascot/game/look";
 import { mascotStack } from "@/lib/mascot/layers";
 import {
   defaultSnapshot,
   resolveBeDaView,
   type BeDaGender,
-  type MascotLoadout,
 } from "@/lib/mascot/model";
 
 const OUT = "/mascot/outfits";
@@ -27,7 +26,7 @@ const BOTTOMS = gift("bottom");
 
 function stack(
   gender: BeDaGender,
-  wear: Partial<MascotLoadout>,
+  wear: GearPatch,
   { dress = null, crowd = false, missedDays = 0 }: { dress?: GameDress | null; crowd?: boolean; missedDays?: number } = {},
 ) {
   const view = resolveBeDaView({

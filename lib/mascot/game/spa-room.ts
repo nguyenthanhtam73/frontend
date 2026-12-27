@@ -13,6 +13,7 @@ import {
   type WirePerson,
 } from "@/lib/mascot/game/lobby-live";
 import { readCompanion, readSpeech } from "@/lib/mascot/game/companion";
+import { isCaroOp, readCaroEvent, type CaroEvent } from "@/lib/mascot/game/caro";
 import { SPA_BOUNDS, SPA_PHONE_BOUNDS, clamp, clampCamera, clampPoint, type Bounds, type Camera } from "@/lib/mascot/game/walk";
 
 /**
@@ -583,6 +584,7 @@ export type RoomEvent = {
 };
 
 export type RoomServerMessage =
+  | { op: "caro"; event: CaroEvent }
   | { op: "hello"; sessionId: string; code: string; count: number; cap: number; people: WirePerson[] }
   | { op: "room"; code: string; count: number; cap: number; people: WirePerson[] }
   | { op: "tick"; count: number; cap: number; upserts: WirePerson[]; left: string[]; events: RoomEvent[] }
@@ -1358,6 +1360,10 @@ export function parseRoomMessage(raw: string): RoomServerMessage {
   if (!json || typeof json !== "object") return { op: "ignore" };
   const row = json as Record<string, unknown>;
   if (typeof row.channel === "string" && row.channel !== "room") return { op: "ignore" };
+  if (isCaroOp(row.op)) {
+    const event = readCaroEvent(row);
+    return event ? { op: "caro", event } : { op: "ignore" };
+  }
   const code = typeof row.code === "string" ? normalizeRoomCode(row.code) ?? "" : "";
   switch (row.op) {
     case "hello":

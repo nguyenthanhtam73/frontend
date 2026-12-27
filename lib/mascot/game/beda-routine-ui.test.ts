@@ -26,7 +26,7 @@ describe("beda-routine-ui", () => {
         { id: "b", title: "B", completed: false },
       ],
       evening: [],
-    } as RoutineDTO;
+    } as unknown as RoutineDTO;
     assert.equal(routineHasSteps(routine), true);
     assert.deepEqual(sessionProgress(routine.morning), { done: 1, total: 2 });
   });

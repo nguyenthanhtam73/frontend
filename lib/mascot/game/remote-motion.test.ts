@@ -203,7 +203,6 @@ describe("remote actor across tick, hello, and reconnect", () => {
   const tick = (x: number): LobbyServerMessage => ({
     op: "tick",
     lobby: 2,
-    cap: 28,
     counts: [],
     upserts: [person(x)],
     left: [],

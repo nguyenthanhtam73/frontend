@@ -3581,6 +3581,146 @@
       "itemExpired": "Chăm da tiếp để lấy lại nha"
     },
     "game": {
+      "caro": {
+        "action": "Thách đấu góp xu",
+        "stake": "{xu} xu",
+        "pot": "Hũ {xu} xu",
+        "casual": "Ván vui · 0 xu",
+        "seconds": "{seconds}s",
+        "crown": "Đã hạ Trùm Caro hôm nay",
+        "earnCta": "Làm nhiệm vụ chăm da hôm nay",
+        "casualCta": "Chuyển sang 0 xu",
+        "resumeCta": "Tiếp tục ván",
+        "sheet": {
+          "title": "Thách đấu góp xu",
+          "idle": "Đang rảnh",
+          "balance": "Xu của bạn: {xu}",
+          "today": "Hôm nay thắng {won}/{cap} xu",
+          "stakeGroup": "Chọn mức góp",
+          "rule": "Thắng lấy hũ · Hòa hoàn xu",
+          "paidToday": "Hôm nay đã đấu {played}/{limit} ván góp xu với bạn này",
+          "submit": "Thách đấu",
+          "sending": "Đang gửi…",
+          "later": "Để sau"
+        },
+        "incoming": {
+          "title": "{name} thách đấu bạn",
+          "paid": "Hũ {pot} xu · bạn góp {stake} xu",
+          "accept": "Chấp nhận",
+          "decline": "Từ chối"
+        },
+        "outgoing": {
+          "wait": "Đang chờ {name} nhận kèo · {seconds}s",
+          "cancel": "Hủy"
+        },
+        "notice": {
+          "declined": "{name} từ chối rồi, hẹn lần sau nhé.",
+          "expired": "Lời thách đấu tới {name} đã hết hạn.",
+          "cancelled": "Lời thách đấu đã được hủy.",
+          "left": "{name} đã rời sảnh rồi."
+        },
+        "error": {
+          "insufficient_xu": "Bạn đang có {balance} xu, ván này cần {required} xu. Soi da hoặc làm chu trình hôm nay để nhận thêm xu nhé!",
+          "opponent_insufficient_xu": "Bạn ấy chưa đủ xu cho mức này. Thử mức thấp hơn hoặc 0 xu nhé.",
+          "daily_win_cap": "Hôm nay bạn đã thắng {won}/{cap} xu rồi. Ván vui 0 xu vẫn chơi thoải mái nhé.",
+          "opponent_daily_win_cap": "Bạn ấy hôm nay đã thắng đủ xu rồi. Ván vui 0 xu vẫn chơi được nhé.",
+          "opponent_daily_limit": "Hôm nay hai bạn đã đấu đủ {limit} ván góp xu. Đấu ván vui 0 xu nhé!",
+          "already_in_match": "Bạn đang có một ván chưa xong.",
+          "opponent_busy": "Bạn ấy đang bận một ván khác. Chờ chút rồi thách lại nhé.",
+          "not_in_lobby": "Cả hai cần đang ở sảnh hoặc cùng phòng bạn bè. Bạn thử lại sau chút nhé.",
+          "match_not_found": "Không tìm thấy ván này nữa.",
+          "match_over": "Ván này đã kết thúc.",
+          "not_your_turn": "Chưa tới lượt bạn.",
+          "turn_expired": "Hết giờ lượt này rồi.",
+          "cell_taken": "Ô này đã có quân.",
+          "unknown_target": "Không còn thấy bạn này nữa.",
+          "unknown_persona": "Bé Da này chưa sẵn sàng đấu.",
+          "cannot_challenge_bot": "Bé Da này là trợ lý, bạn bấm chơi ngay nhé.",
+          "challenge_not_found": "Lời thách đấu đã hết hạn.",
+          "challenge_pending": "Bạn đang chờ trả lời một lời thách đấu khác.",
+          "challenge_cooldown": "Bạn vừa thách bạn này. Đợi {seconds}s nữa nhé.",
+          "challenge_rate_limited": "Bạn thách đấu hơi nhanh. Đợi {seconds}s nữa nhé.",
+          "offline": "Mạng đang chập chờn. Bạn thử lại nhé.",
+          "unknown": "Chưa làm được. Bạn thử lại sau chút nhé."
+        },
+        "match": {
+          "title": "Cờ Caro Bé Da",
+          "minimize": "Thu nhỏ bàn cờ",
+          "resume": "Ván caro với {name} · Tiếp tục",
+          "you": "Bạn",
+          "turnYou": "Lượt của bạn · {seconds}s",
+          "turnOther": "Lượt của {name} · {seconds}s",
+          "thinking": "{name} đang nghĩ…",
+          "over": "Ván đã kết thúc",
+          "warning": "Bạn vừa quá giờ 1 lần, hệ thống đã đi giúp. Quá giờ lần nữa là thua nhé!",
+          "cell": "Hàng {row}, cột {col}: {stone}",
+          "empty": "trống",
+          "twoTap": "Chạm 2 lần để đặt quân",
+          "forfeit": "Xin thua",
+          "forfeitAsk": "Xin thua ván này?",
+          "forfeitAskPaid": "Xin thua ván này? Bạn sẽ mất {xu} xu đã góp.",
+          "keepPlaying": "Chơi tiếp"
+        },
+        "rules": {
+          "open": "Luật chơi",
+          "title": "Luật chơi nhanh",
+          "five": "5 quân liên tiếp (ngang, dọc hoặc chéo) là thắng.",
+          "clock": "Mỗi lượt 20 giây.",
+          "timeout": "Quá giờ 1 lần: cảnh báo và hệ thống tự đi giúp. Quá giờ 2 lượt liên tiếp hoặc thoát giữa ván: xử thua.",
+          "xu": "Hai bên góp bằng nhau vào hũ: thắng lấy hũ, hòa hoàn xu. Thắng tối đa 60 xu mỗi ngày.",
+          "close": "Đã hiểu"
+        },
+        "chat": {
+          "nice": "Hay quá!",
+          "cry": "Huhu",
+          "again": "Đánh lại nha"
+        },
+        "reply": {
+          "nice": "Hihi, cảm ơn nha!",
+          "cry": "Thương ghê, cố lên nè!",
+          "again": "Ok, đánh tiếp liền!"
+        },
+        "boss": {
+          "flash": "◆ TRÙM ẨN DANH ◆",
+          "bonus": "👑 Bạn vừa hạ Trùm Caro ẩn danh! +{xu} xu thưởng thêm",
+          "crownNote": "Vương miện của bạn ở sảnh chung đến hết ngày hôm nay."
+        },
+        "result": {
+          "win": "Bạn thắng rồi!",
+          "loss": "Thua mất rồi…",
+          "draw": "Hòa nhau!",
+          "void": "Ván bị hủy",
+          "drawLine": "Ngang tài ngang sức, ván sau phân thắng bại nhé.",
+          "voidLine": "Ván đã hủy, xu góp được hoàn lại.",
+          "settling": "Đang tính xu…",
+          "gain": "+{xu} xu",
+          "loss_xu": "-{xu} xu",
+          "even": "Xu không đổi",
+          "balance": "Số dư {xu} xu",
+          "capped": "Đã chạm trần {cap} xu mỗi ngày nên xu thắng được giới hạn.",
+          "again": "Đánh lại",
+          "revenge": "Đánh phục thù",
+          "board": "Xem bàn cờ",
+          "show": "Xem kết quả",
+          "close": "Đóng"
+        },
+        "reason": {
+          "five_in_row": "5 quân liên tiếp",
+          "draw": "Kín bàn",
+          "timeout": "Quá giờ 2 lượt liên tiếp",
+          "forfeit": "Xin thua",
+          "left": "Rời ván",
+          "void": "Ván hủy"
+        },
+        "quote": {
+          "smug_eyebrow": "Ủa, đánh thiệt chưa vậy?",
+          "yawn_bored": "Buồn ngủ quá, hết ván rồi hả?",
+          "dismiss_sunglasses": "Nhẹ nhàng quá, về luyện thêm nha~",
+          "pouty": "Hứ, nhường thôi á!",
+          "shocked": "Khoan, sao thua lẹ vậy?!",
+          "fiery_rematch": "Làm lại ván nữa coi!"
+        }
+      },
       "aiCompanion": "Bạn đồng hành AI",
       "exit": "Về DaDiary",
       "ai": {

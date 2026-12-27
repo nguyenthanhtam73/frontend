@@ -121,8 +121,8 @@ describe("tiktok pixel gate", () => {
     const g = globalThis as typeof globalThis & { window?: unknown };
     const prevWindow = g.window;
     const calls: unknown[][] = [];
-    process.env.NODE_ENV = "production";
-    g.window = {
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+    (g as { window?: unknown }).window = {
       location: { hostname: "dadiary.vn" },
       ttq: {
         track: (...args: unknown[]) => {
@@ -148,7 +148,7 @@ describe("tiktok pixel gate", () => {
         ["PageView"],
       ]);
     } finally {
-      process.env.NODE_ENV = prevEnv;
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
       g.window = prevWindow;
     }
   });
