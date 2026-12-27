@@ -481,8 +481,17 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
     return () => window.clearTimeout(id);
   }, [roomCode]);
 
+  // `/be-da?tab=lobby` asks for the Shared Lobby, so a waiting chest must not pull her away.
+  const askedLobby = useRef(false);
   useEffect(() => {
-    if (!ready || !pendingChest || roomCode) return;
+    if (roomCode || new URLSearchParams(window.location.search).get("tab") !== "lobby") return;
+    askedLobby.current = true;
+    setTab("lobby");
+    setChestDismissed(true);
+  }, [roomCode]);
+
+  useEffect(() => {
+    if (!ready || !pendingChest || roomCode || askedLobby.current) return;
     if (autoChest.current === pendingChest) return;
     autoChest.current = pendingChest;
     setChestDismissed(false);
@@ -602,6 +611,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
 
   function onTab(next: GameTab) {
     feedback();
+    askedLobby.current = false;
     if (next === "quests") {
       setChestDismissed(true);
       setTab("quests");

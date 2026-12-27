@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 
 import {
   CHIP_BUBBLE_KEYS,
-  CHIP_COLLAPSED_KEY,
   chestWaiting,
   chipBubble,
   chipClearance,
@@ -12,11 +11,12 @@ import {
   chipProgress,
   chipRoute,
   coversAny,
+  dayCount,
+  hidesFloatingBeDa,
   pendingSteps,
   placePopover,
-  readChipCollapsed,
-  writeChipCollapsed,
   type ChipProgress,
+  type PopoverPlacement,
 } from "@/lib/mascot/diary-chip";
 import en from "../../messages/en.json";
 import vi from "../../messages/vi.json";
@@ -28,9 +28,42 @@ const progress = (am: number, amTotal: number, pm: number, pmTotal: number): Chi
 
 const step = (id: string, completed = false) => ({ id, title: id, completed });
 
+describe("where the floating Bé Da shows", () => {
+  it("stays off her room, the skin check camera, onboarding, auth, and dev screens", () => {
+    for (const path of [
+      "/be-da",
+      "/be-da/phong/DA7K2M",
+      "/goc-binh-yen/game",
+      "/goc-binh-yen/gioi-thieu",
+      "/check-in",
+      "/onboarding",
+      "/onboarding/coach-welcome",
+      "/login",
+      "/register",
+      "/dev/phong",
+    ]) {
+      assert.equal(hidesFloatingBeDa(path), true, path);
+    }
+  });
+
+  it("shows on the signed-in app pages", () => {
+    for (const path of [
+      "/routine",
+      "/progress",
+      "/cabinet",
+      "/wardrobe",
+      "/settings",
+      "/me/memory",
+      "/feedback",
+      "/admin/users",
+    ]) {
+      assert.equal(hidesFloatingBeDa(path), false, path);
+    }
+  });
+});
+
 describe("diary chip route and progress", () => {
   it("maps the diary pages and falls back for the rest", () => {
-    assert.equal(chipRoute("/check-in"), "checkIn");
     assert.equal(chipRoute("/routine"), "routine");
     assert.equal(chipRoute("/progress"), "progress");
     assert.equal(chipRoute("/cabinet"), "other");
@@ -50,13 +83,20 @@ describe("diary chip route and progress", () => {
     assert.equal(chipProgress({}, null), null);
     assert.deepEqual(chipProgress({ morning: [], evening: [] }, null), progress(0, 0, 0, 0));
   });
+
+  it("adds both sessions up for the badge", () => {
+    assert.deepEqual(dayCount(progress(1, 4, 0, 2)), { done: 1, total: 6 });
+    assert.deepEqual(dayCount(progress(4, 4, 2, 2)), { done: 6, total: 6 });
+    assert.equal(dayCount(progress(0, 0, 0, 0)), null);
+    assert.equal(dayCount(null), null);
+  });
 });
 
 describe("diary chip speech", () => {
-  const say = (route: "checkIn" | "routine" | "progress", p: ChipProgress | null, morningOpen = true, dozing = false) =>
+  const say = (route: "routine" | "progress" | "other", p: ChipProgress | null, morningOpen = true, dozing = false) =>
     chipBubble({ route, progress: p, dozing, morningOpen });
 
-  for (const route of ["checkIn", "routine", "progress"] as const) {
+  for (const route of ["routine", "progress", "other"] as const) {
     it(`${route} follows the morning and evening steps`, () => {
       assert.deepEqual(say(route, null), { key: `chip.bubble.${route}.hello`, count: 0 });
       assert.deepEqual(say(route, progress(0, 0, 0, 0)), { key: `chip.bubble.${route}.empty`, count: 0 });
@@ -121,65 +161,62 @@ describe("diary chip notification dot", () => {
   });
 });
 
-describe("diary chip collapsed preference", () => {
-  it("round-trips and survives blocked storage", () => {
-    const values = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => void values.set(key, value),
-      removeItem: (key: string) => void values.delete(key),
-    };
-    assert.equal(readChipCollapsed(storage), false);
-    writeChipCollapsed(storage, true);
-    assert.equal(values.get(CHIP_COLLAPSED_KEY), "1");
-    assert.equal(readChipCollapsed(storage), true);
-    writeChipCollapsed(storage, false);
-    assert.equal(values.has(CHIP_COLLAPSED_KEY), false);
-
-    const blocked = () => {
-      throw new Error("blocked");
-    };
-    assert.equal(readChipCollapsed({ getItem: blocked }), false);
-    assert.doesNotThrow(() => writeChipCollapsed({ setItem: blocked, removeItem: blocked }, true));
-  });
-});
-
 describe("diary chip popover placement", () => {
-  const size = { width: 288, height: 340 };
-  const inside = (at: { top: number; left: number }, viewport: { width: number; height: number }) => {
-    assert.ok(at.left >= 12 && at.left + size.width <= viewport.width - 12, `left ${at.left}`);
-    assert.ok(at.top >= 12 && at.top + size.height <= viewport.height - 12, `top ${at.top}`);
+  const size = { width: 336, height: 440 };
+  const dock = (viewport: { width: number; height: number }, width: number, height: number, lift = 12) => ({
+    left: viewport.width - 12 - width,
+    right: viewport.width - 12,
+    top: viewport.height - lift - height,
+    bottom: viewport.height - lift,
+  });
+  const above = (at: PopoverPlacement) => {
+    assert.equal(at.side, "above");
+    return at as Extract<PopoverPlacement, { side: "above" }>;
   };
 
-  it("stacks above her on a phone", () => {
-    const viewport = { width: 390, height: 844 };
-    const at = placePopover({ left: 246, right: 378, top: 462, bottom: 612 }, size, viewport);
-    assert.equal(at.side, "above");
-    inside(at, viewport);
-  });
-
-  it("sits beside her on iPad and desktop", () => {
-    for (const [viewport, anchor] of [
-      [{ width: 820, height: 1180 }, { left: 668, right: 808, top: 790, bottom: 948 }],
-      [{ width: 1280, height: 800 }, { left: 1102, right: 1268, top: 455, bottom: 643 }],
+  it("sits above her with the tail over her on phones and desktop", () => {
+    for (const [viewport, width, height] of [
+      [{ width: 390, height: 844 }, 88, 122],
+      [{ width: 1280, height: 900 }, 156, 199],
     ] as const) {
-      const at = placePopover(anchor, size, viewport);
-      assert.equal(at.side, "left");
-      assert.ok(at.left + size.width < anchor.left);
-      inside(at, viewport);
+      const anchor = dock(viewport, width, height);
+      const at = above(placePopover(anchor, size, viewport));
+      assert.equal(at.left + size.width, anchor.right);
+      assert.equal(at.bottom, viewport.height - anchor.top + 14);
+      assert.equal(at.left + at.tail, (anchor.left + anchor.right) / 2);
+      assert.ok(viewport.height - at.bottom - size.height >= 12);
     }
   });
 
-  it("drops below her when she sits high in the page", () => {
+  it("follows her up when a bottom bar lifts her", () => {
     const viewport = { width: 390, height: 844 };
-    const at = placePopover({ left: 298, right: 378, top: 120, bottom: 211 }, size, viewport);
-    assert.equal(at.side, "below");
-    inside(at, viewport);
+    const at = above(placePopover(dock(viewport, 88, 122, 120), size, viewport));
+    assert.equal(at.bottom, 120 + 122 + 14);
+    assert.equal(at.maxHeight, viewport.height - 120 - 122 - 14 - 12);
   });
 
-  it("stays on screen on a short landscape phone", () => {
-    const viewport = { width: 600, height: 380 };
-    inside(placePopover({ left: 456, right: 588, top: 0, bottom: 150 }, size, viewport), viewport);
+  it("scrolls above her when most of it fits", () => {
+    const viewport = { width: 390, height: 560 };
+    const at = above(placePopover(dock(viewport, 88, 122), size, viewport));
+    assert.equal(at.maxHeight, 560 - 12 - 122 - 14 - 12);
+  });
+
+  it("moves beside her on a short landscape screen", () => {
+    const viewport = { width: 844, height: 390 };
+    const anchor = dock(viewport, 88, 122);
+    const at = placePopover(anchor, size, viewport);
+    assert.equal(at.side, "left");
+    assert.ok(at.left + size.width < anchor.left);
+    assert.equal(at.maxHeight, 390 - 24);
+    assert.ok(at.side === "left" && at.top === 12);
+  });
+
+  it("covers her when there is no room above or beside", () => {
+    const viewport = { width: 390, height: 380 };
+    const at = placePopover(dock(viewport, 88, 122), size, viewport);
+    assert.equal(at.side, "cover");
+    assert.ok(at.left >= 12 && at.left + size.width <= 390 - 12);
+    assert.equal(at.maxHeight, 380 - 24);
   });
 });
 

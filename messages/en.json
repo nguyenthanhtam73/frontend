@@ -3482,10 +3482,11 @@
     "homeAria": "Bé Da — open her room",
     "chip": {
       "toggle": "Bé Da — see today",
-      "expand": "Show Bé Da again",
-      "collapse": "Tuck away",
       "close": "Close",
       "room": "Go to Bé Da's room →",
+      "lobby": "Shared Lobby · Solo Caro",
+      "ask": "Done your skincare today?",
+      "allDone": "All of today's steps are done",
       "today": "Today's skincare",
       "morning": "Morning",
       "evening": "Evening",
@@ -3510,13 +3511,6 @@
         "dozingPending": "Zzz… {count, plural, one {# step is} other {# steps are}} waiting for you",
         "later": "Morning done! {count, plural, one {# step} other {# steps}} left for tonight",
         "missedMorning": "Evening done. Let's remember the morning tomorrow",
-        "checkIn": {
-          "hello": "How's your skin today? Tell me",
-          "empty": "After your photo, let's set up your steps",
-          "morning": "Photo first, then {count, plural, one {# morning step} other {# morning steps}} together",
-          "evening": "Photo first, then {count, plural, one {# evening step} other {# evening steps}}",
-          "done": "All cared for. Now show me your skin"
-        },
         "routine": {
           "hello": "I'm here. Tick each step as you go",
           "empty": "Shall we add a few care steps?",

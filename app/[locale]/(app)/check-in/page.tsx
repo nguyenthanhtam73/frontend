@@ -10,7 +10,6 @@ import { CheckInFirstVisit } from "@/components/activation/check-in-first-visit"
 import { CheckInFormSkeleton } from "@/components/check-in/check-in-form-skeleton";
 import { CheckInPageHero } from "@/components/check-in/check-in-page-hero";
 import { BeDaIntroNudge } from "@/components/mascot/intro/be-da-intro-nudge";
-import { BeDaHomeSlot } from "@/components/mascot/be-da-slots";
 import { CheckInPageView } from "@/components/check-in/check-in-page-view";
 import { OfflineNotice } from "@/components/site/offline-notice";
 
@@ -49,10 +48,6 @@ export default async function CheckInPage({ params }: Props) {
         {/* Context stays on the page, under the photo / skip actions, so
             banners and step tiles cannot push those two controls below the fold. */}
         <div className="space-y-4 sm:space-y-6">
-          {/* On phones Bé Da takes this row instead of floating, so she cannot cover text or buttons. */}
-          <div className="be-da-diary-dock">
-            <BeDaHomeSlot />
-          </div>
           <CheckInPageHero part="details" />
           <ActivationStreakCard hideCheckInCta />
           <ActivationPushCta surface="check_in_page" onlyIfNeverCheckedIn />

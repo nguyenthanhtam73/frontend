@@ -377,7 +377,8 @@
 .be-da-chip-zzz i,
 .be-da-chip-body,
 .be-da-chip-sparks i,
-.be-da-popover,
+.be-da-popup,
+.be-da-popup-backdrop,
 .bd-lids,
 .be-da-yawn,
 .be-da-jump,
@@ -472,7 +473,7 @@ img.be-da-flies-exit {
   pointer-events: none;
 }
 
-/* Floating diary Bé Da. Fixed overlay: she follows the scroll and adds no page space. */
+/* Floating Bé Da. Fixed overlay: she follows the scroll. */
 .be-da-diary-chip {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
@@ -503,15 +504,15 @@ img.be-da-flies-exit {
   border: 0;
   border-radius: 2rem;
   background: transparent;
-  padding: 0;
+  /* Headroom for the progress badge, so it never sits on her hair buns. */
+  padding: 1.375rem 0 0;
   line-height: 0;
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
-.be-da-chip-toggle:focus-visible,
-.be-da-chip-tab:focus-visible {
+.be-da-chip-toggle:focus-visible {
   outline: 2px solid #e07a9a;
   outline-offset: 2px;
 }
@@ -532,7 +533,7 @@ img.be-da-flies-exit {
   right: 6%;
   bottom: -1%;
   left: 6%;
-  height: 19%;
+  height: 16%;
   border: 1px solid rgba(233, 170, 160, 0.45);
   border-radius: 50%;
   background: radial-gradient(closest-side, #fff1e2 30%, #ffe4e6 72%, #fbd5dc);
@@ -700,57 +701,55 @@ img.be-da-flies-exit {
   }
 }
 
-.be-da-chip-dot {
+/* Today's count, top right above her head. */
+.be-da-chip-badge {
   position: absolute;
-  top: 9%;
-  right: 12%;
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: #e5487a;
-  box-shadow: 0 1px 4px rgba(120, 30, 60, 0.35);
-}
-
-.dark .be-da-chip-dot {
-  border-color: #1b2a33;
-  background: #ff6f9c;
-}
-
-/* Collapsed: a small tab on the screen edge. */
-.be-da-diary-chip.is-collapsed {
-  right: env(safe-area-inset-right);
-  width: auto;
-}
-
-.be-da-chip-tab {
-  position: relative;
+  top: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 2.75rem;
-  border: 1px solid #f6b8c8;
-  border-right: 0;
-  border-radius: 999px 0 0 999px;
-  background: #fff4f0;
-  color: #b83b69;
-  box-shadow: 0 4px 12px rgba(196, 124, 104, 0.25);
-  cursor: pointer;
-  pointer-events: auto;
+  min-width: 2.25rem;
+  height: 1.25rem;
+  border: 1.5px solid #2f9a8e;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0 0.4rem;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(13, 52, 48, 0.2);
 }
 
-.be-da-chip-tab .be-da-chip-dot {
+.dark .be-da-chip-badge {
+  border-color: #6ee0d0;
+  background: #12383a;
+  color: #b6f3e8;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.be-da-chip-badge[data-done="true"] {
+  background: #8fdccf;
+  color: #062b28;
+}
+
+.be-da-chip-dot {
+  position: absolute;
   top: -4px;
-  right: auto;
   left: -4px;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  background: #e5487a;
 }
 
-.dark .be-da-chip-tab {
-  border-color: rgba(255, 214, 228, 0.24);
-  background: #26353f;
-  color: #ffc6da;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+.dark .be-da-chip-dot {
+  border-color: #12383a;
+  background: #ff6f9c;
 }
 
 /* Grows up and to the left of her, so it never leaves the right edge. */
@@ -808,36 +807,428 @@ img.be-da-flies-exit {
   animation-play-state: paused;
 }
 
-.be-da-popover {
+/* Popup Bé Da: a dimmed page, her card, and a tail pointing down at her. */
+.be-da-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(10, 38, 35, 0.16);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: be-da-popup-fade 160ms ease-out;
+}
+
+.dark .be-da-popup-backdrop {
+  background: rgba(3, 10, 11, 0.46);
+}
+
+/* Above the backdrop, so tapping her again closes the popup. */
+.be-da-diary-chip.is-open {
+  z-index: 45;
+}
+
+.be-da-popup {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
   bottom: 12px;
-  z-index: 40;
-  width: min(16rem, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid #f6c9d5;
-  border-radius: 1.25rem;
-  background: #fffaf6;
-  padding: 0.75rem 0.875rem;
-  color: #4a2f38;
-  box-shadow: 0 16px 40px rgba(130, 70, 80, 0.22);
-  animation: be-da-popover-in 180ms ease-out;
+  z-index: 46;
+  width: min(21rem, calc(100vw - 24px));
+  outline: none;
+  animation: be-da-popup-in 180ms ease-out;
 }
 
-.be-da-popover:focus {
+.be-da-popup-card {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--be-da-popup-max, calc(100dvh - 24px));
+  overflow: hidden;
+  border: 1.5px solid rgba(15, 118, 110, 0.3);
+  border-radius: 26px;
+  background: #ffffff;
+  color: #14302e;
+  box-shadow:
+    0 22px 48px rgba(13, 52, 48, 0.24),
+    0 4px 12px rgba(13, 52, 48, 0.12),
+    0 0 0 4px rgba(20, 184, 166, 0.08);
+}
+
+.dark .be-da-popup-card {
+  border-color: rgba(94, 234, 212, 0.46);
+  background: linear-gradient(180deg, #1e4147 0%, #183439 100%);
+  color: #e6fbf7;
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 0 5px rgba(94, 234, 212, 0.07),
+    0 0 34px rgba(94, 234, 212, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.be-da-popup-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.dark .be-da-popup-head {
+  border-bottom: 1px solid rgba(94, 234, 212, 0.22);
+  background: linear-gradient(135deg, rgba(255, 214, 190, 0.1) 0%, rgba(94, 234, 212, 0.16) 55%, rgba(94, 234, 212, 0.06) 100%);
+  color: #e6fbf7;
+  box-shadow: none;
+}
+
+.be-da-popup-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: #e3f6f2;
+  line-height: 0;
+}
+
+.dark .be-da-popup-avatar {
+  border-color: rgba(94, 234, 212, 0.55);
+  background: #27555b;
+}
+
+/* Zoomed to her head and shoulders. */
+.be-da-popup-avatar-figure {
+  position: absolute;
+  top: -0.35rem;
+  left: 50%;
+  width: 5rem;
+  translate: -50% 0;
+}
+
+.be-da-popup-avatar .bd-figure img[src*="/props/zzz.svg"] {
+  display: none;
+}
+
+.be-da-popup-title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.be-da-popup-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dark .be-da-popup-status {
+  color: #c9efe8;
+}
+
+.be-da-popup-status-dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #ffd9a8;
+}
+
+.be-da-popup-status-dot.is-done {
+  background: #a7f3d0;
+}
+
+.be-da-popup-close {
+  display: flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.25rem -0.25rem 0 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
   outline: none;
 }
 
-.dark .be-da-popover {
-  border-color: rgba(255, 198, 218, 0.22);
-  background: #22303a;
-  color: #f6eef1;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+.be-da-popup-close:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
-@keyframes be-da-popover-in {
+.dark .be-da-popup-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6fbf7;
+}
+
+.dark .be-da-popup-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.be-da-popup-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.be-da-popup-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.875rem;
+}
+
+.be-da-popup-body > * {
+  flex-shrink: 0;
+}
+
+.be-da-popup-bubble {
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px solid #bfe6de;
+  border-radius: 6px 16px 16px 16px;
+  background: #e3f6f2;
+  padding: 0.5rem 0.75rem;
+  color: #155a53;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.dark .be-da-popup-bubble {
+  border-color: rgba(126, 214, 200, 0.38);
+  background: #27555b;
+  color: #e6fbf7;
+}
+
+.be-da-popup-today {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.be-da-popup-today p:first-child {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.be-da-popup-segments {
+  display: flex;
+  gap: 3px;
+  height: 0.5rem;
+}
+
+.be-da-popup-segments i {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 999px;
+  background: #d3ebe6;
+}
+
+.be-da-popup-segments i.is-filled {
+  background: #14b8a6;
+}
+
+.dark .be-da-popup-segments i {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.dark .be-da-popup-segments i.is-filled {
+  background: #6ee0d0;
+}
+
+.be-da-popup-sessions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.be-da-popup-session {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid #c9e6e0;
+  border-radius: 18px;
+  background: #f2faf8;
+  padding: 0.625rem 0.75rem 0.75rem;
+  outline: none;
+  transition: border-color 150ms ease, translate 150ms ease;
+}
+
+.dark .be-da-popup-session {
+  border-color: rgba(126, 214, 200, 0.3);
+  background: #234a50;
+}
+
+.be-da-popup-session:hover {
+  border-color: #2f9a8e;
+  translate: 0 -1px;
+}
+
+.dark .be-da-popup-session:hover {
+  border-color: #6ee0d0;
+}
+
+.be-da-popup-session-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.be-da-popup-session-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #4b6b67;
+}
+
+.dark .be-da-popup-session-count {
+  color: #c9efe8;
+}
+
+.be-da-popup-session .be-da-popup-segments {
+  height: 0.3125rem;
+  margin-top: 0.125rem;
+}
+
+.be-da-popup-sun {
+  color: #d9861a;
+}
+
+.dark .be-da-popup-sun {
+  color: #ffd58a;
+}
+
+.be-da-popup-moon {
+  color: #5b63c9;
+}
+
+.dark .be-da-popup-moon {
+  color: #c3c8ff;
+}
+
+.be-da-popup-check {
+  color: #0f766e;
+}
+
+.dark .be-da-popup-check {
+  color: #6ee0d0;
+}
+
+.be-da-popup-cta,
+.be-da-popup-lobby {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  font-weight: 800;
+  outline: none;
+}
+
+.be-da-popup-cta {
+  height: 50px;
+  margin-top: 0.875rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2f9a8e 0%, #0f766e 100%);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  box-shadow: 0 10px 22px rgba(15, 118, 110, 0.3);
+}
+
+.dark .be-da-popup-cta {
+  background: linear-gradient(135deg, #8fdccf 0%, #5fbfb2 100%);
+  color: #062b28;
+  box-shadow: 0 10px 24px rgba(94, 191, 178, 0.36);
+}
+
+.be-da-popup-cta:hover {
+  filter: brightness(1.05);
+}
+
+.be-da-popup-lobby {
+  height: 42px;
+  margin-top: 0.625rem;
+  border: 1.5px solid #b9dfd8;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0f766e;
+  font-size: 0.8125rem;
+}
+
+.be-da-popup-lobby:hover {
+  background: #f2faf8;
+}
+
+.dark .be-da-popup-lobby {
+  border-width: 1px;
+  border-color: rgba(126, 214, 200, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9efe8;
+}
+
+.dark .be-da-popup-lobby:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.be-da-popup-session:focus-visible,
+.be-da-popup-cta:focus-visible,
+.be-da-popup-lobby:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.dark .be-da-popup-session:focus-visible,
+.dark .be-da-popup-cta:focus-visible,
+.dark .be-da-popup-lobby:focus-visible {
+  outline-color: #b6f3e8;
+}
+
+.be-da-popup-tail {
+  display: none;
+  position: absolute;
+  bottom: -9px;
+  left: calc(var(--be-da-tail, 0px) - 9px);
+  width: 18px;
+  height: 18px;
+  border-right: 1.5px solid rgba(15, 118, 110, 0.3);
+  border-bottom: 1.5px solid rgba(15, 118, 110, 0.3);
+  background: #ffffff;
+  rotate: 45deg;
+}
+
+.dark .be-da-popup-tail {
+  border-color: rgba(94, 234, 212, 0.46);
+  background: #183439;
+}
+
+.be-da-popup[data-side="above"] .be-da-popup-tail {
+  display: block;
+}
+
+@keyframes be-da-popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes be-da-popup-in {
   from {
     opacity: 0;
     translate: 0 6px;
@@ -860,63 +1251,12 @@ img.be-da-flies-exit {
     max-width: 13rem;
     font-size: 14px;
   }
-
-  .be-da-popover {
-    width: 18rem;
-  }
 }
 
-/* /check-in: from `sm` up the wrapper has no box and Bé Da floats as usual. */
-@media (width >= 40rem) {
-  .be-da-diary-dock {
-    display: contents;
-  }
-}
-
-/* On phones there is no free corner, so she sits in the page: bubble, then figure. */
-@media (width < 40rem) {
-  .be-da-diary-dock:empty {
-    display: none;
-  }
-
-  /* Collapsed, she is only the edge tab and takes no row. */
-  .be-da-diary-dock:has(> .is-collapsed) {
-    display: contents;
-  }
-
-  .be-da-diary-dock .be-da-diary-chip:not(.is-collapsed) {
-    position: static;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    width: 100%;
-    transform: none;
-    opacity: 1;
-  }
-
-  .be-da-diary-dock .be-da-chip-toggle {
-    width: 5rem;
-    flex-shrink: 0;
-  }
-
-  /* A rotated sleeve's transparent box would otherwise widen the page. */
-  .be-da-diary-dock .be-da-chip-body {
-    overflow-x: clip;
-  }
-
-  .be-da-diary-dock .be-da-chip-dot {
-    top: 4%;
-    right: 4%;
-  }
-
-  /* In the page flow she covers nothing, so her line stays put. */
-  .be-da-diary-dock .be-da-diary-bubble {
-    position: static;
-    min-width: 0;
-    font-size: 13px;
-    opacity: 1;
-    translate: none;
+/* Below wide desktop her corner overlaps the page, so the last buttons and links scroll clear of her. */
+@media (width < 80rem) {
+  html:has(.be-da-diary-chip) body {
+    padding-bottom: 9rem;
   }
 }
 
@@ -1616,7 +1956,7 @@ html.dark .beda-loading-body > .beda-loading-tip {
  * her speech bubble while there is something to save.
  */
 @media (width >= 64rem) {
-  html:has(.be-da-diary-chip:not(.is-collapsed)) [data-save-stuck] {
+  html:has(.be-da-diary-chip) [data-save-stuck] {
     padding-right: max(1.25rem, calc((100% - 100vw) / 2 + 11rem));
   }
 

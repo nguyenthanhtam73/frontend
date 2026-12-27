@@ -3482,10 +3482,11 @@
     "homeAria": "Bé Da — vào phòng",
     "chip": {
       "toggle": "Bé Da — xem hôm nay",
-      "expand": "Mở lại Bé Da",
-      "collapse": "Thu gọn",
       "close": "Đóng",
       "room": "Vào phòng Bé Da →",
+      "lobby": "Sảnh chung · Solo cờ caro",
+      "ask": "Nay chăm da chưa nè?",
+      "allDone": "Đã chăm đủ các bước hôm nay",
       "today": "Chăm da hôm nay",
       "morning": "Sáng",
       "evening": "Tối",
@@ -3510,13 +3511,6 @@
         "dozingPending": "Zzz… còn {count} bước đang chờ bạn đó",
         "later": "Buổi sáng xong rồi! Tối mình còn {count} bước nha",
         "missedMorning": "Buổi tối xong rồi, mai mình nhớ buổi sáng nha",
-        "checkIn": {
-          "hello": "Hôm nay da bạn thế nào? Kể mình nghe nha",
-          "empty": "Soi da xong mình cùng xếp lịch chăm da nha",
-          "morning": "Soi da rồi làm {count} bước sáng cùng mình nha",
-          "evening": "Soi da xong mình làm {count} bước tối nha",
-          "done": "Chăm da đủ rồi, cho mình xem da bạn nha"
-        },
         "routine": {
           "hello": "Mình ở đây, bạn làm tới đâu đánh dấu tới đó nha",
           "empty": "Mình cùng xếp vài bước chăm da nhé?",

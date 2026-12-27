@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -70,17 +71,15 @@ function signedIn(introSeen: boolean | null) {
 
 // Imported after installMiniDom: next/dynamic picks its server stub when `window` is missing at load.
 async function pages() {
-  const { BeDaHomeSlot, BeDaRoutineSlot } = await import("@/components/mascot/be-da-slots");
+  const { BeDaFloatingSlot } = await import("@/components/mascot/be-da-slots");
   const { BeDaIntroNudge } = await import("@/components/mascot/intro/be-da-intro-nudge");
-  return {
-    "/check-in": (
-      <>
-        <BeDaIntroNudge />
-        <BeDaHomeSlot />
-      </>
-    ),
-    "/progress": <BeDaHomeSlot />,
-    "/routine": <BeDaRoutineSlot />,
+  return function page(pathname: string) {
+    return (
+      <PathnameContext.Provider value={pathname}>
+        {pathname === "/check-in" ? <BeDaIntroNudge /> : null}
+        <BeDaFloatingSlot />
+      </PathnameContext.Provider>
+    );
   };
 }
 
@@ -98,60 +97,86 @@ describe("floating Bé Da and the intro", { concurrency: false }, () => {
     useAuthStore.setState({ user: null, loading: false });
   });
 
-  for (const path of ["/check-in", "/progress", "/routine"] as const) {
+  for (const path of ["/routine", "/progress", "/cabinet", "/wardrobe", "/settings", "/me/memory"]) {
     it(`${path} hides her while introSeen is false`, async () => {
       const { host, client } = signedIn(false);
-      const root = mount(host, client, (await pages())[path]);
+      const root = mount(host, client, (await pages())(path));
       await settle(() => chip(host));
       assert.equal(chip(host), false);
-      assert.equal(invite(host), path === "/check-in");
       root.unmount();
     });
 
     it(`${path} shows her once introSeen is true`, async () => {
       const { host, client } = signedIn(true);
-      const root = mount(host, client, (await pages())[path]);
+      const root = mount(host, client, (await pages())(path));
       await settle(() => chip(host));
       assert.equal(chip(host), true);
-      assert.equal(invite(host), false);
       root.unmount();
     });
   }
 
-  it("follows introSeen while the page stays open", async () => {
-    const { host, client, server } = signedIn(false);
-    const root = mount(host, client, (await pages())["/check-in"]);
-    await settle(() => invite(host));
+  for (const path of ["/be-da", "/be-da/phong/DA7K2M", "/check-in", "/onboarding", "/goc-binh-yen/game"]) {
+    it(`${path} never shows her`, async () => {
+      const { host, client } = signedIn(true);
+      const root = mount(host, client, (await pages())(path));
+      await settle(() => chip(host));
+      assert.equal(chip(host), false);
+      root.unmount();
+    });
+  }
+
+  it("waits for the first skin check-in", async () => {
+    const { host, client } = signedIn(true);
+    client.setQueryData(streakQueryKey, { current_streak: 0, longest_streak: 0 });
+    const root = mount(host, client, (await pages())("/routine"));
+    await settle(() => chip(host));
     assert.equal(chip(host), false);
 
-    const set = (introSeen: boolean) => {
-      server.introSeen = introSeen;
-      client.setQueryData<MascotSnapshot>(mascotQueryKey, (current) => ({ ...current!, introSeen }));
-    };
-    set(true);
-    await settle(() => chip(host) && !invite(host));
+    client.setQueryData(streakQueryKey, { current_streak: 0, longest_streak: 0, last_check_in_date: "2026-12-01" });
+    await settle(() => chip(host));
     assert.equal(chip(host), true);
-    assert.equal(invite(host), false);
+    root.unmount();
+  });
 
-    set(false);
-    await settle(() => !chip(host) && invite(host));
-    assert.equal(chip(host), false);
+  for (const [who, user] of [
+    ["a signed-out visitor", null],
+    ["an account without the mascot feature", { id: "u1", onboarding_completed: true } as AuthUser],
+  ] as const) {
+    it(`renders nothing for ${who}`, async () => {
+      const { host, client } = signedIn(true);
+      useAuthStore.setState({ user, loading: false });
+      const root = mount(host, client, (await pages())("/routine"));
+      await settle(() => chip(host));
+      assert.equal(chip(host), false);
+      root.unmount();
+    });
+  }
+
+  it("follows introSeen while the check-in page stays open", async () => {
+    const { host, client, server } = signedIn(false);
+    const root = mount(host, client, (await pages())("/check-in"));
+    await settle(() => invite(host));
     assert.equal(invite(host), true);
+
+    server.introSeen = true;
+    client.setQueryData<MascotSnapshot>(mascotQueryKey, (current) => ({ ...current!, introSeen: true }));
+    await settle(() => !invite(host));
+    assert.equal(invite(host), false);
+    assert.equal(chip(host), false);
     root.unmount();
   });
 
   it("keeps her on an older API with no introSeen field", async () => {
     const { host, client } = signedIn(null);
-    const root = mount(host, client, (await pages())["/check-in"]);
+    const root = mount(host, client, (await pages())("/routine"));
     await settle(() => chip(host));
     assert.equal(chip(host), true);
-    assert.equal(invite(host), false);
     root.unmount();
   });
 
   it("renders nothing for her on the server, so hydration has nothing to disagree with", async () => {
     const { client } = signedIn(true);
-    const html = renderToStaticMarkup(app(client, (await pages())["/check-in"]));
+    const html = renderToStaticMarkup(app(client, (await pages())("/routine")));
     assert.doesNotMatch(html, /be-da-diary-chip|beda-intro-invite/);
   });
 });
