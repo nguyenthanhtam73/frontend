@@ -8,6 +8,7 @@ import { apiBaseUrl } from "@/lib/api";
 import { apiGet } from "@/lib/api-client";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import type { AuthUser } from "@/lib/stores/auth-store";
+import type { CaroEvent } from "@/lib/mascot/game/caro";
 import { clampLobbyPoint, LOBBY_PLAYER_SPOT, lobbyYouArrival } from "@/lib/mascot/game/lobby";
 import { lobbyLocalSpawnSettled } from "@/lib/mascot/game/lobby-spawn-settle";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
@@ -84,8 +85,10 @@ export function useLobbyPresence(options: {
   onFriendship?: (friendship: LobbyFriendship) => void;
   /** An accepted invite seated us in this room. Uses the normal room entry. */
   onEnterRoom?: (code: string) => void;
+  /** A `caro_*` frame for this player. */
+  onCaro?: (event: CaroEvent) => void;
 }) {
-  const { active, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onGift, onFriendship, onEnterRoom } = options;
+  const { active, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onGift, onFriendship, onEnterRoom, onCaro } = options;
   const [hall, setHall] = useState<HallSnapshot>(emptyHall);
   const [live, setLive] = useState(false);
   const [nickname, setNicknameState] = useState(() => readPresenceNickname(user));
@@ -117,6 +120,8 @@ export function useLobbyPresence(options: {
   const botReplyRef = useRef(onBotReply);
   const giftRef = useRef(onGift);
   const friendshipRef = useRef(onFriendship);
+  const caroRef = useRef(onCaro);
+  caroRef.current = onCaro;
   const speech = useSpeechBubbles();
   const { say, drop: dropSpeech, clear: clearSpeech } = speech;
   const sentLook = useRef("");
@@ -206,6 +211,10 @@ export function useLobbyPresence(options: {
     const handle = (message: LobbyServerMessage) => {
       if (message.op === "error" && message.code === "nickname_rejected") {
         setNicknameError(true);
+        return;
+      }
+      if (message.op === "caro") {
+        caroRef.current?.(message.event);
         return;
       }
       if (message.op === "ai_friendship") {

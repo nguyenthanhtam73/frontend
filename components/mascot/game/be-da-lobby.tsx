@@ -27,6 +27,9 @@ import {
   type LobbySpot,
 } from "@/lib/mascot/game/lobby";
 import { isSessionId, type LobbyActor } from "@/lib/mascot/game/lobby-live";
+import { CaroChallengeButton, CaroCrownBadge } from "@/components/mascot/game/be-da-caro-parts";
+import type { CaroTarget } from "@/components/mascot/game/use-caro";
+import { isAiPersona } from "@/lib/mascot/game/companion";
 import { lookArt, playerActorArt } from "@/lib/game/core/art";
 import type { ShellSnapshot } from "@/lib/game/core/types";
 import { BedaVirtualJoystick } from "@/components/mascot/game/beda-virtual-joystick";
@@ -136,6 +139,8 @@ export function BeDaLobby({
   bubbles = NO_BUBBLES,
   lost = null,
   friendActions,
+  onChallenge,
+  youCrown = false,
   children,
 }: {
   sky: SkyPeriod;
@@ -176,6 +181,10 @@ export function BeDaLobby({
   lost?: LobbyLost | null;
   /** More actions on a companion's card, under «Đi dạo cùng». */
   friendActions?: (actor: LobbyActor) => ReactNode;
+  /** «Thách đấu góp xu» on an opponent's card. */
+  onChallenge?: (target: CaroTarget) => void;
+  /** You hold today's Boss crown. */
+  youCrown?: boolean;
   /** Extra controls above the canvas. */
   children?: ReactNode;
 }) {
@@ -609,6 +618,7 @@ export function BeDaLobby({
             >
               <GameIcon name="pin" className="beda-tag-pin" />
               <span className="beda-tag-label">{you.nickname}</span>
+              {youCrown ? <CaroCrownBadge /> : null}
             </span>
           </button>
         </div>
@@ -750,7 +760,7 @@ export function BeDaLobby({
             bot={selected.isBot}
             onClose={() => onSelect("")}
             onAction={onAction}
-            extraActions={
+            extraActions={challengeExtra(
               selected.isBot ? (
                 <div className="beda-action-row is-follow">
                   <button
@@ -778,8 +788,15 @@ export function BeDaLobby({
                   state={invites.buttonFor(selected.id)}
                   onInvite={() => invites.invite(selected.id, selected.nickname)}
                 />
-              ) : undefined
-            }
+              ) : undefined,
+              onChallenge &&
+                (selected.isBot ? isAiPersona(selected.persona) : live && !selected.sample && isSessionId(selected.id))
+                ? () => {
+                    onChallenge(selected);
+                    onSelect("");
+                  }
+                : null,
+            )}
           />
         ) : null}
         <BeDaSpeechLayer bubbles={bubbles} anchor={lobbyAnchor} />
@@ -819,6 +836,16 @@ export function BeDaLobby({
         <BedaVirtualJoystick driveRef={stickDrive} hidden={!!selectedId} />
       </div>
     </div>
+  );
+}
+
+function challengeExtra(base: ReactNode, onChallenge: (() => void) | null): ReactNode {
+  if (!onChallenge) return base;
+  return (
+    <>
+      <CaroChallengeButton onClick={onChallenge} />
+      {base}
+    </>
   );
 }
 
@@ -876,6 +903,7 @@ function FriendButton({
         )}
         <span className="beda-tag" style={{ ["--nudge" as string]: `${nudge}px` }}>
           <span className="beda-tag-label">{actor.nickname}</span>
+          {actor.hasCaroCrown ? <CaroCrownBadge /> : null}
           {actor.isBot ? <AiBadge /> : null}
         </span>
       </button>

@@ -16,6 +16,7 @@ import { BeDaSpaRoom, type SpaRoomState } from "@/components/mascot/game/be-da-s
 import { SeedBagLoader } from "@/components/mascot/game/be-da-seed-bag";
 import type { RoomTreePanel } from "@/components/mascot/game/use-room-tree";
 import type { RoomTogether } from "@/components/mascot/game/use-room-shared";
+import type { CaroTarget } from "@/components/mascot/game/use-caro";
 import type { LobbyInvitePanel } from "@/components/mascot/game/use-lobby-invites";
 import type { SpeechBubbles } from "@/components/mascot/game/use-speech-bubbles";
 import type { RoomClock, SpaNotice } from "@/lib/mascot/game/spa-room";
@@ -239,6 +240,9 @@ export function BeDaGameView({
   holdFrame = false,
   ai = null,
   lobbyFriendActions,
+  onCaroChallenge,
+  youCaroCrown = false,
+  missionRequest = 0,
 }: {
   locale: string;
   tab: GameTab;
@@ -391,6 +395,12 @@ export function BeDaGameView({
   /** Quiz, lost item, wash timer, friendship book, and today's visitor. */
   ai?: AiActivities | null;
   lobbyFriendActions?: (actor: LobbyActor) => ReactNode;
+  /** «Thách đấu góp xu» from a lobby or room card. */
+  onCaroChallenge?: (target: CaroTarget) => void;
+  /** You hold today's Boss crown. */
+  youCaroCrown?: boolean;
+  /** Each new number opens the quest sheet, as the «Nhiệm vụ» tab does. */
+  missionRequest?: number;
 }) {
   const t = useTranslations("mascot");
   const sessionNote = (section: "morning" | "evening") => {
@@ -472,6 +482,21 @@ export function BeDaGameView({
   };
   const dismissRef = useRef(dismissWardrobe);
   dismissRef.current = dismissWardrobe;
+
+  const openMissions = () => {
+    sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
+    setRoutineSheetOpen(false);
+    setJournalSheetOpen(false);
+    setCabinetSheetOpen(false);
+    setProgressSheetOpen(false);
+    onTab("quests");
+    setMissionSheet(true);
+  };
+  const openMissionsRef = useRef(openMissions);
+  openMissionsRef.current = openMissions;
+  useEffect(() => {
+    if (missionRequest > 0) openMissionsRef.current();
+  }, [missionRequest]);
 
   useEffect(() => {
     setDraft(equippedGameLook(look, { admin: closetAdmin, ownedIds: new Set(ownedClipIds) }));
@@ -596,6 +621,7 @@ export function BeDaGameView({
           room={spa}
           onSelect={onSelectFriend}
           onAction={onFriendAction}
+          onChallenge={onCaroChallenge}
           onLeave={onLeaveSpa ?? (() => undefined)}
           onLobby={onSpaLobby ?? (() => undefined)}
           onToggleSound={onToggleSound}
@@ -652,6 +678,8 @@ export function BeDaGameView({
               : null
           }
           friendActions={lobbyFriendActions}
+          onChallenge={onCaroChallenge}
+          youCrown={youCaroCrown}
         >
           {ai && !selectedFriendId && !lostCard ? (
             <BeDaActivitiesPill summary={ai.summary} onOpen={() => setActivity({})} className="is-lobby" />
@@ -705,15 +733,7 @@ export function BeDaGameView({
           }
           onOpenWardrobe={() => onTab("wardrobe")}
           loiText={loiText}
-          onOpenMissions={() => {
-            sheetReturn.current = tab === "quests" ? sheetReturn.current : tab;
-            setRoutineSheetOpen(false);
-            setJournalSheetOpen(false);
-            setCabinetSheetOpen(false);
-            setProgressSheetOpen(false);
-            onTab("quests");
-            setMissionSheet(true);
-          }}
+          onOpenMissions={openMissions}
           onOpenRoutine={() => {
             setMissionSheet(false);
             setJournalSheetOpen(false);

@@ -3581,6 +3581,146 @@
       "itemExpired": "Keep caring for your skin to get it back"
     },
     "game": {
+      "caro": {
+        "action": "Xu challenge",
+        "stake": "{xu} xu",
+        "pot": "Pot {xu} xu",
+        "casual": "Just for fun · 0 xu",
+        "seconds": "{seconds}s",
+        "crown": "Beat the Caro Boss today",
+        "earnCta": "Do today's skincare quests",
+        "casualCta": "Switch to 0 xu",
+        "resumeCta": "Back to the match",
+        "sheet": {
+          "title": "Xu challenge",
+          "idle": "Free now",
+          "balance": "Your xu: {xu}",
+          "today": "Won today {won}/{cap} xu",
+          "stakeGroup": "Pick a stake",
+          "rule": "Winner takes the pot · a draw refunds",
+          "paidToday": "{played}/{limit} paid matches with this player today",
+          "submit": "Challenge",
+          "sending": "Sending…",
+          "later": "Later"
+        },
+        "incoming": {
+          "title": "{name} challenges you",
+          "paid": "Pot {pot} xu · you put in {stake} xu",
+          "accept": "Accept",
+          "decline": "Decline"
+        },
+        "outgoing": {
+          "wait": "Waiting for {name} · {seconds}s",
+          "cancel": "Cancel"
+        },
+        "notice": {
+          "declined": "{name} passed this time.",
+          "expired": "Your challenge to {name} expired.",
+          "cancelled": "The challenge was cancelled.",
+          "left": "{name} has left the lobby."
+        },
+        "error": {
+          "insufficient_xu": "You have {balance} xu and this match needs {required} xu. Check your skin or finish today's routine to earn more!",
+          "opponent_insufficient_xu": "They don't have enough xu for this stake. Try a lower one or 0 xu.",
+          "daily_win_cap": "You've already won {won}/{cap} xu today. 0 xu matches are still open.",
+          "opponent_daily_win_cap": "They've hit today's win cap. A 0 xu match still works.",
+          "opponent_daily_limit": "You two have played {limit} paid matches today. Play a 0 xu match!",
+          "already_in_match": "You have an unfinished match.",
+          "opponent_busy": "They're in another match. Try again in a moment.",
+          "not_in_lobby": "You both need to be in the lobby or the same friends room. Try again in a moment.",
+          "match_not_found": "That match is gone.",
+          "match_over": "That match has ended.",
+          "not_your_turn": "It's not your turn yet.",
+          "turn_expired": "Time ran out for that turn.",
+          "cell_taken": "That square is taken.",
+          "unknown_target": "They're no longer here.",
+          "unknown_persona": "This Bé Da isn't ready to play.",
+          "cannot_challenge_bot": "This Bé Da is a companion. Start a match directly.",
+          "challenge_not_found": "The challenge expired.",
+          "challenge_pending": "Another challenge of yours is still waiting.",
+          "challenge_cooldown": "You just challenged them. Wait {seconds}s.",
+          "challenge_rate_limited": "Too many challenges. Wait {seconds}s.",
+          "offline": "The connection is shaky. Please try again.",
+          "unknown": "That didn't work. Please try again shortly."
+        },
+        "match": {
+          "title": "Bé Da Caro",
+          "minimize": "Minimize the board",
+          "resume": "Caro with {name} · Resume",
+          "you": "You",
+          "turnYou": "Your turn · {seconds}s",
+          "turnOther": "{name}'s turn · {seconds}s",
+          "thinking": "{name} is thinking…",
+          "over": "Match over",
+          "warning": "You ran out of time once, so a move was made for you. Once more and you lose!",
+          "cell": "Row {row}, column {col}: {stone}",
+          "empty": "empty",
+          "twoTap": "Tap twice to place",
+          "forfeit": "Give up",
+          "forfeitAsk": "Give up this match?",
+          "forfeitAskPaid": "Give up this match? You'll lose the {xu} xu you put in.",
+          "keepPlaying": "Keep playing"
+        },
+        "rules": {
+          "open": "Rules",
+          "title": "Quick rules",
+          "five": "Five or more in a row (across, down or diagonal) wins.",
+          "clock": "20 seconds per turn.",
+          "timeout": "One timeout: a warning and a move is made for you. Two in a row, or leaving mid-match, loses.",
+          "xu": "Both put the same into the pot: the winner takes it, a draw refunds. Win up to 60 xu a day.",
+          "close": "Got it"
+        },
+        "chat": {
+          "nice": "So good!",
+          "cry": "Aww",
+          "again": "Rematch soon"
+        },
+        "reply": {
+          "nice": "Hehe, thanks!",
+          "cry": "Aww, you've got this!",
+          "again": "Sure, anytime!"
+        },
+        "boss": {
+          "flash": "◆ HIDDEN BOSS ◆",
+          "bonus": "👑 You beat the hidden Caro Boss! +{xu} bonus xu",
+          "crownNote": "You wear the crown in the shared lobby until the day ends."
+        },
+        "result": {
+          "win": "You won!",
+          "loss": "You lost…",
+          "draw": "It's a draw!",
+          "void": "Match cancelled",
+          "drawLine": "Evenly matched. Settle it next round.",
+          "voidLine": "The match was cancelled and stakes were refunded.",
+          "settling": "Counting xu…",
+          "gain": "+{xu} xu",
+          "loss_xu": "-{xu} xu",
+          "even": "No xu change",
+          "balance": "Balance {xu} xu",
+          "capped": "You reached the {cap} xu daily cap, so winnings were limited.",
+          "again": "Play again",
+          "revenge": "Revenge match",
+          "board": "View board",
+          "show": "Show result",
+          "close": "Close"
+        },
+        "reason": {
+          "five_in_row": "Five in a row",
+          "draw": "Board full",
+          "timeout": "Timed out twice in a row",
+          "forfeit": "Gave up",
+          "left": "Left the match",
+          "void": "Cancelled"
+        },
+        "quote": {
+          "smug_eyebrow": "Wait, was that your real move?",
+          "yawn_bored": "So sleepy… over already?",
+          "dismiss_sunglasses": "Too easy, go practise a bit~",
+          "pouty": "Hmph, I let you win!",
+          "shocked": "Hold on, how did I lose so fast?!",
+          "fiery_rematch": "One more round, right now!"
+        }
+      },
       "aiCompanion": "AI companion",
       "exit": "Back to DaDiary",
       "ai": {

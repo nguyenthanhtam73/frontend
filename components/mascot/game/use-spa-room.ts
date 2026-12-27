@@ -7,6 +7,7 @@ import { apiBaseUrl } from "@/lib/api";
 import { ensureFreshAccessToken, getAccessToken } from "@/lib/auth-token";
 import type { GameLook, GamePose } from "@/lib/mascot/game/look";
 import type { AuthUser } from "@/lib/stores/auth-store";
+import type { CaroEvent } from "@/lib/mascot/game/caro";
 import {
   clearLobbyAccessCookie,
   defaultLobbyNickname,
@@ -88,8 +89,12 @@ export function useSpaRoom(options: {
   /** The AI buddy answered you. Its speech bubble is already on screen. */
   onBotReply?: () => void;
   onTreeEvent?: (event: RoomEvent & { tree: NonNullable<RoomEvent["tree"]> }) => void;
+  /** A `caro_*` frame for this player. */
+  onCaro?: (event: CaroEvent) => void;
 }) {
-  const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onTreeEvent } = options;
+  const { active, code, look, gender, genderReady = true, user, onRemoteEmote, onBotReply, onTreeEvent, onCaro } = options;
+  const caroRef = useRef(onCaro);
+  caroRef.current = onCaro;
   const [live, setLive] = useState(false);
   const [notice, setNotice] = useState<SpaNotice>(null);
   const [room, setRoom] = useState<RoomSnapshot>(() => emptyRoom(code ?? ""));
@@ -249,6 +254,10 @@ export function useSpaRoom(options: {
     };
 
     const handle = (message: RoomServerMessage) => {
+      if (message.op === "caro") {
+        caroRef.current?.(message.event);
+        return;
+      }
       if (message.op === "error") {
         if (message.code === "not_available") {
           setNotice(null);
