@@ -3732,10 +3732,8 @@
           "claimed": "✓ Claimed +{xu} xu today",
           "resultClaim": "🎁 Daily quest done · Claim +{xu} xu",
           "toast": "+{xu} xu in your wallet!",
-          "hint": "Tap someone in the lobby, then pick “Solo Caro”.",
-          "hudProgress": "🎯 {done}/{target}",
-          "hudClaim": "🎁 +{xu} xu",
-          "hudDone": "✓ Quest"
+          "hudGoal": "🎁 Win {target, plural, one {# game} other {# games}} +{xu} xu",
+          "hudClaim": "🎁 Claim +{xu} xu"
         },
         "ranks": {
           "button": "Weekly top",
@@ -3890,6 +3888,7 @@
       "hallSwitching": "Switching…",
       "hallCooldown": "Wait {seconds} more seconds before switching halls.",
       "hallLobbyFull": "This hall just filled up ({cap}/{cap}). Pick another one.",
+      "hallLobbyFullPlain": "This hall just filled up. Pick another one.",
       "hallClosed": "This hall closed. Please choose another.",
       "hallFullAsk": "Hall {lobby} is full?",
       "hallNext": "Go to hall {lobby} →",

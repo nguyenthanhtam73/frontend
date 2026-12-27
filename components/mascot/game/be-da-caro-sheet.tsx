@@ -48,17 +48,21 @@ export function CaroChallengeSheet({ caro, locale }: { caro: CaroController; loc
         data-testid="beda-caro-sheet"
         onClick={(event) => event.stopPropagation()}
       >
-        <span className="beda-caro-grip" aria-hidden />
-        <p className="beda-caro-sheet-title">{t("game.caro.sheet.title")}</p>
-        <button
-          type="button"
-          className="beda-caro-sheet-ranks"
-          data-testid="beda-caro-sheet-ranks"
-          aria-haspopup="dialog"
-          onClick={() => caro.showLeaderboard(true)}
-        >
-          <span aria-hidden>🏆</span> {t("game.caro.ranks.open")}
-        </button>
+        <header className="beda-caro-sheet-head">
+          <span className="beda-caro-grip" aria-hidden />
+          <p className="beda-caro-sheet-title">{t("game.caro.sheet.title")}</p>
+          {caro.canShowLeaderboard ? (
+            <button
+              type="button"
+              className="beda-caro-sheet-ranks"
+              data-testid="beda-caro-sheet-ranks"
+              aria-haspopup="dialog"
+              onClick={() => caro.showLeaderboard(true)}
+            >
+              <span aria-hidden>🏆</span> {t("game.caro.ranks.open")}
+            </button>
+          ) : null}
+        </header>
         <div className="beda-caro-sheet-who">
           <CaroAvatar locale={locale} gender={opponent.gender} look={opponent.look} />
           <div>

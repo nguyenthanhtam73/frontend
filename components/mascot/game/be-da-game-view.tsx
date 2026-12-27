@@ -182,6 +182,7 @@ export function BeDaGameView({
   onReopenChest = () => undefined,
   onLook,
   closetAdmin = false,
+  showHallHeadcount = false,
   ownedClipIds = [],
   introResetAdmin = false,
   onIntroReset,
@@ -317,6 +318,8 @@ export function BeDaGameView({
   onLook: (look: GameLook, gear?: GearPatch) => boolean;
   /** is_admin from GET /me. Reveals closet rows whose grant is "admin". */
   closetAdmin?: boolean;
+  /** Same is_admin flag. Shows «X/28» on the hall pill and picker. */
+  showHallHeadcount?: boolean;
   /** Item keys from GET /me/mascot owned_items. Tree clips wear only when listed. */
   ownedClipIds?: readonly string[];
   /** Same is_admin flag. Shows «Cho chọn lại Bé Da» on the room, including the Android WebView. */
@@ -856,6 +859,7 @@ export function BeDaGameView({
             label={hallChipLabel(hallCounts, hall, locale)}
             switching={hallSwitching}
             expanded={hallPickerOpen}
+            showCount={showHallHeadcount}
             onOpen={onOpenHallPicker}
           />
         ) : (
@@ -924,6 +928,7 @@ export function BeDaGameView({
           switching={hallSwitching}
           switchBlocked={hallSwitchBlocked}
           notice={hallNotice}
+          showCount={showHallHeadcount}
           onClose={onCloseHallPicker}
           onPickHall={onSwitchHall}
           onLeastFull={onSwitchLeastFull}

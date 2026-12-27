@@ -3732,10 +3732,8 @@
           "claimed": "✓ Đã nhận +{xu} xu hôm nay",
           "resultClaim": "🎁 Hoàn thành nhiệm vụ ngày · Nhận +{xu} xu",
           "toast": "+{xu} xu vào ví!",
-          "hint": "Bấm vào một bạn trong sảnh rồi chọn «Solo cờ caro».",
-          "hudProgress": "🎯 {done}/{target}",
-          "hudClaim": "🎁 +{xu} xu",
-          "hudDone": "✓ Nhiệm vụ"
+          "hudGoal": "🎁 Thắng {target} ván +{xu} xu",
+          "hudClaim": "🎁 Nhận +{xu} xu"
         },
         "ranks": {
           "button": "BXH tuần",
@@ -3885,11 +3883,12 @@
       "hallNumber": "Sảnh {lobby}",
       "hallHere": "Đang ở đây",
       "hallHasFriend": "Có bạn",
-      "hallFull": "Đã đầy",
+      "hallFull": "Đầy",
       "hallLeastFull": "Vào sảnh vắng nhất",
       "hallSwitching": "Đang đổi sảnh…",
       "hallCooldown": "Đợi {seconds} giây nữa rồi đổi sảnh nhé.",
       "hallLobbyFull": "Sảnh này vừa đầy {cap}/{cap} rồi, chọn sảnh khác nhé.",
+      "hallLobbyFullPlain": "Sảnh này vừa đầy rồi, chọn sảnh khác nhé.",
       "hallClosed": "Sảnh này đã đóng, hãy chọn sảnh khác nhé.",
       "hallFullAsk": "Sảnh {lobby} đầy?",
       "hallNext": "Sang Sảnh {lobby} →",

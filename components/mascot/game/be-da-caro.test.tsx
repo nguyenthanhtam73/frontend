@@ -3,7 +3,7 @@
  * No `React.act`: the build runs these tests with NODE_ENV=production.
  */
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { useLayoutEffect } from "react";
@@ -19,8 +19,10 @@ import { BeDaLobby } from "@/components/mascot/game/be-da-lobby";
 import { botCard, useCaro, type CaroController } from "@/components/mascot/game/use-caro";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/auth-token";
 import {
+  CARO_LEADERBOARD_PUBLIC,
   CARO_LOSER_EXPRESSIONS,
   CARO_WINNER_EXPRESSIONS,
+  canShowCaroLeaderboard,
   readCaroChallenge,
   readCaroMatch,
 } from "@/lib/mascot/game/caro";
@@ -62,9 +64,10 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch;
 
 let caro: CaroController;
+let isAdmin = false;
 
 function Harness() {
-  caro = useCaro({ enabled: true, live: true });
+  caro = useCaro({ enabled: true, live: true, isAdmin });
   return (
     <>
       <CaroLobbyHud caro={caro} />
@@ -78,6 +81,7 @@ const roots: { unmount: () => void }[] = [];
 afterEach(() => {
   roots.splice(0).forEach((root) => root.unmount());
   routes = {};
+  isAdmin = false;
 });
 
 async function mount(status: Record<string, unknown> = {}) {
@@ -535,13 +539,13 @@ describe("the daily quest", () => {
   const ready = caroQuestWire({ wins_today: 2, completed: true, can_claim: true });
   const claimed = caroQuestWire({ wins_today: 2, completed: true, claimed: true, claimed_at: "2026-12-27T10:00:00+07:00" });
 
-  it("shows 0/1 before the first win, in the sheet and from the lobby bar", async () => {
+  it("spells out the reward on the lobby bar and opens the sheet on tap", async () => {
     const host = await mount({ daily_quest: caroQuestWire() });
-    assert.match(textOf(host, "beda-caro-hud-quest"), /0\/1/);
+    assert.equal(textOf(host, "beda-caro-hud-quest"), "🎁 Thắng 1 ván +10 xu");
     click(host, "beda-caro-hud-quest");
-    await until(() => has(host, "beda-caro-hud-pop"), "popover");
-    assert.match(textOf(host, "beda-caro-hud-pop"), /Thắng 1 ván caro hôm nay → \+10 xu/);
-    await openSheet(host);
+    await until(() => has(host, "beda-caro-sheet"), "sheet");
+    assert.equal(caro.sheet?.opponent.kind, "bot");
+    assert.equal(posts("/matches").length, 0);
     assert.equal(prop(host, "beda-caro-quest", "data-state"), "progress");
     assert.equal(textOf(host, "beda-caro-quest-count"), "0/1");
     assert.equal(has(host, "beda-caro-claim"), false);
@@ -574,14 +578,31 @@ describe("the daily quest", () => {
     assert.equal(has(host, "beda-caro-hud-claim"), false);
   });
 
-  it("claims from the lobby bar", async () => {
+  it("claims from the lobby bar, then takes the pill away", async () => {
+    let done = false;
     routes = {
-      "POST /daily-quest/claim": () => ({ data: { claimed: true, reward_xu: 10, balance_xu: 50, daily_quest: claimed } }),
+      "GET /status": () => ({ data: caroStatusWire({ daily_quest: done ? claimed : ready }) }),
+      "POST /daily-quest/claim": () => {
+        done = true;
+        return { data: { claimed: true, reward_xu: 10, balance_xu: 50, daily_quest: claimed } };
+      },
     };
     const host = await mount({ daily_quest: ready });
+    assert.equal(textOf(host, "beda-caro-hud-claim"), "🎁 Nhận +10 xu");
     click(host, "beda-caro-hud-claim");
     await until(() => caro.status?.balanceXu === 50, "wallet");
     assert.equal(caro.status?.dailyQuest?.claimed, true);
+    await until(() => !has(host, "beda-caro-hud-claim"), "claim pill gone");
+    assert.equal(has(host, "beda-caro-hud-quest"), false);
+    assert.equal(has(host, "beda-caro-hud"), false, "nothing left for a regular player");
+  });
+
+  it("keeps only the board button for an admin once claimed", async () => {
+    isAdmin = true;
+    const host = await mount({ daily_quest: claimed });
+    assert.ok(has(host, "beda-caro-ranks-open"));
+    assert.equal(has(host, "beda-caro-hud-quest"), false);
+    assert.equal(has(host, "beda-caro-hud-claim"), false);
   });
 
   it("marks the quest done when the server says it was already claimed", async () => {
@@ -650,7 +671,32 @@ describe("the daily quest", () => {
   });
 });
 
-describe("the weekly leaderboard", () => {
+describe("the weekly leaderboard for a regular player", () => {
+  it("has no button on the lobby or the sheet, never opens, and never fetches", async () => {
+    const host = await mount({ daily_quest: caroQuestWire() });
+    assert.equal(has(host, "beda-caro-ranks-open"), false);
+    assert.equal(textOf(host, "beda-caro-hud-quest"), "🎁 Thắng 1 ván +10 xu");
+    await openSheet(host);
+    assert.equal(has(host, "beda-caro-sheet-ranks"), false);
+
+    caro.showLeaderboard(true);
+    await settle();
+    assert.equal(caro.leaderboardOpen, false);
+    assert.equal(has(host, "beda-caro-ranks"), false);
+    assert.equal(calls.some((call) => call.path === "/leaderboard"), false);
+  });
+
+  it("is one constant away from everyone", () => {
+    assert.equal(CARO_LEADERBOARD_PUBLIC, false);
+    assert.equal(canShowCaroLeaderboard(false), false);
+    assert.equal(canShowCaroLeaderboard(true), true);
+  });
+});
+
+describe("the weekly leaderboard for an admin", () => {
+  beforeEach(() => {
+    isAdmin = true;
+  });
   const weekly = {
     week_key: "2026-12-21",
     resets_at: "2026-12-28T00:00:00+07:00",

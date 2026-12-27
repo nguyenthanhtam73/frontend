@@ -52,10 +52,12 @@ export function CaroResultOverlay({
   return (
     <div className="beda-caro-result-scrim">
       <div className="beda-caro-result" data-testid="beda-caro-result" data-outcome={outcome}>
-        <p className="beda-caro-result-title">{t(`game.caro.result.${outcome}`)}</p>
-        {match.endReason ? (
-          <p className="beda-caro-result-reason">{t(`game.caro.reason.${match.endReason}`)}</p>
-        ) : null}
+        <div className="beda-caro-result-head">
+          <p className="beda-caro-result-title">{t(`game.caro.result.${outcome}`)}</p>
+          {match.endReason ? (
+            <p className="beda-caro-result-reason">{t(`game.caro.reason.${match.endReason}`)}</p>
+          ) : null}
+        </div>
         <div className="beda-caro-duel">
           <Contender name={t("game.caro.match.you")} look={me} expression={myFace} />
           <Contender name={opponent.nickname} look={theirs} expression={theirFace} />

@@ -232,7 +232,7 @@ describe("Bé Da game screen", () => {
   });
 
   it("draws the wide lobby with sample nicknames only", () => {
-    const html = renderGame({ tab: "lobby", friendCount: 28 });
+    const html = renderGame({ tab: "lobby", friendCount: 28, showHallHeadcount: true });
     assert.match(html, /data-testid="beda-lobby"/);
     assert.match(html, /beda-lobby-world/);
     assert.match(html, /Kẹo Dẻo/);
@@ -488,6 +488,12 @@ describe("Bé Da game screen", () => {
     assert.equal((html.match(/data-testid="beda-reenter-room"/g) ?? []).length, 3);
   });
 
+  it("shows a regular player the hall name without a headcount", () => {
+    const html = renderGame({ tab: "lobby", hall: 1, hallCount: 7, hallCap: 28 });
+    assert.match(html, /class="beda-hall-text">Sảnh 1<\/span>/);
+    assert.doesNotMatch(html, /7\/28/);
+  });
+
   it("offers the next hall when this one is full", () => {
     const html = renderGame({
       tab: "lobby",
@@ -496,6 +502,7 @@ describe("Bé Da game screen", () => {
       hallCap: 28,
       hallFull: true,
       nextHall: 2,
+      showHallHeadcount: true,
     });
     assert.match(html, /Sảnh 1 · 28\/28/);
     assert.match(html, /Sảnh 1 đầy\?/);
