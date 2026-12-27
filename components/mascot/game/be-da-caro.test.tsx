@@ -6,12 +6,14 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
+import { useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { CaroFace } from "@/components/mascot/game/be-da-caro-face";
 import { CaroLayer } from "@/components/mascot/game/be-da-caro-layer";
 import { CARO_TWO_TAP_KEY } from "@/components/mascot/game/be-da-caro-match";
+import { useCountdown } from "@/components/mascot/game/be-da-caro-parts";
 import { BeDaLobby } from "@/components/mascot/game/be-da-lobby";
 import { botCard, useCaro, type CaroController } from "@/components/mascot/game/use-caro";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/auth-token";
@@ -227,6 +229,16 @@ describe("incoming challenges", () => {
     assert.equal(has(host, "beda-caro-incoming"), false);
   });
 
+  it("stays in the hall while a challenge waits for an answer", async () => {
+    routes = { "POST /challenges/c1/decline": () => ({ data: { declined: true } }) };
+    const host = await mount();
+    assert.equal(caro.keepSocket, false);
+    caro.onEvent({ op: "caro_challenge", challenge: challenge() });
+    await until(() => caro.keepSocket, "kept for the banner");
+    click(host, "beda-caro-decline");
+    await until(() => !caro.keepSocket, "released");
+  });
+
   it("declines, and keeps the earn button when accepting fails for lack of xu", async () => {
     routes = {
       "POST /challenges/c1/decline": () => ({ data: { declined: true } }),
@@ -266,6 +278,27 @@ describe("incoming challenges", () => {
     await until(() => has(host, "beda-caro-toast"), "notice");
     assert.equal(has(host, "beda-caro-outgoing"), false);
     assert.match(textOf(host, "beda-caro-toast"), /từ chối/);
+  });
+});
+
+describe("the turn countdown", () => {
+  it("never shows more than the time left when a new deadline arrives", async () => {
+    const host = installMiniDom();
+    const root = createRoot(host as unknown as HTMLElement);
+    roots.push(root);
+    const shown: number[] = [];
+    function Probe({ deadline }: { deadline: number | null }) {
+      const seconds = Math.ceil(useCountdown(deadline) / 1000);
+      useLayoutEffect(() => {
+        if (deadline != null) shown.push(seconds);
+      });
+      return null;
+    }
+    root.render(<Probe deadline={null} />);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    root.render(<Probe deadline={Date.now() + 20_000} />);
+    await until(() => shown.length > 0, "rendered");
+    assert.deepEqual([...new Set(shown)], [20]);
   });
 });
 

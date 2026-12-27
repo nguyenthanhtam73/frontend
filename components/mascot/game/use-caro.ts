@@ -584,12 +584,14 @@ export function useCaro(options: {
     enabled,
     /**
      * Keep the socket off the lobby tab too: a live board and an answer to our
-     * challenge arrive on it, and a PvP rematch needs us still in the hall.
+     * challenge arrive on it, and leaving the hall cancels a waiting challenge,
+     * in either direction, and rules out a PvP rematch.
      */
     keepSocket:
       state.match?.status === "active" ||
       state.match?.mode === "pvp" ||
       state.outgoing != null ||
+      state.incoming.length > 0 ||
       state.sheet?.opponent.kind === "player",
     refresh,
     onEvent,

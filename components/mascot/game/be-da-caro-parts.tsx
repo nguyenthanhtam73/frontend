@@ -31,7 +31,7 @@ export function CoinIcon({ className = "beda-caro-coin" }: { className?: string 
     <svg className={className} viewBox="0 0 24 24" aria-hidden>
       <circle cx="12" cy="12" r="10.5" fill="#F5C242" stroke="#B88121" strokeWidth="1.6" />
       <circle cx="12" cy="12" r="6.8" fill="#FFD96B" stroke="#D99A2B" strokeWidth="1.2" />
-      <path d="M9 9 l6 6 M15 9 l-6 6" stroke="#B88121" strokeWidth="1.8" strokeLinecap="round" />
+      <rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1" fill="#C98F22" stroke="#9A6A12" strokeWidth="1" />
       <path d="M6 8 q2 -3.5 5.5 -4" stroke="#FFF3C4" strokeWidth="1.6" strokeLinecap="round" fill="none" />
     </svg>
   );
@@ -75,16 +75,17 @@ export function CaroCrownBadge() {
 
 /** Ticks while `until` is ahead. Returns milliseconds left, never below 0. */
 export function useCountdown(until: number | null, stepMs = 250): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [clock, setClock] = useState(() => ({ until, now: Date.now() }));
+  // A new deadline needs a fresh clock before it is painted, or it shows extra seconds.
+  if (clock.until !== until) setClock({ until, now: Date.now() });
   useEffect(() => {
     if (until == null) return;
-    setNow(Date.now());
     const timer = setInterval(() => {
-      const next = Date.now();
-      setNow(next);
-      if (next >= until) clearInterval(timer);
+      const now = Date.now();
+      setClock({ until, now });
+      if (now >= until) clearInterval(timer);
     }, stepMs);
     return () => clearInterval(timer);
   }, [until, stepMs]);
-  return until == null ? 0 : Math.max(0, until - now);
+  return until == null ? 0 : Math.max(0, until - clock.now);
 }
