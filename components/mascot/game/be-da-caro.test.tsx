@@ -455,7 +455,18 @@ describe("the hidden Boss board", () => {
   });
 
   it("celebrates the first Boss win of the day", async () => {
-    const host = await playing({ is_boss_match: true });
+    let crowned = false;
+    routes = {
+      "GET /status": () => ({
+        data: caroStatusWire({
+          active_match: crowned ? null : caroMatchWire({ is_boss_match: true }),
+          has_caro_crown: crowned,
+          boss_bonus_claimed_today: crowned,
+        }),
+      }),
+    };
+    const host = await mount({ active_match: caroMatchWire({ is_boss_match: true }) });
+    await until(() => has(host, "beda-caro-match"), "match");
     caro.onEvent({
       op: "caro_match_end",
       match: readCaroMatch(
@@ -468,6 +479,7 @@ describe("the hidden Boss board", () => {
         }),
       )!,
     });
+    crowned = true;
     await until(() => has(host, "beda-caro-boss-bonus"), "bonus");
     assert.match(textOf(host, "beda-caro-boss-bonus"), /\+5 xu thưởng thêm/);
     assert.equal(caro.status?.hasCaroCrown, true);

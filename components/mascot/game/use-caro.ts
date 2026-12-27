@@ -89,6 +89,29 @@ const PROBLEM_NOTICE_MS = 9000;
 const EXPIRY_SLACK_MS = 600;
 const RESULT_POLLS = 20;
 
+/** `/status` can land after a match result; keep the fields the result just moved. */
+function reconcileCaroStatus(
+  prev: CaroState,
+  server: CaroStatus,
+  claimed: CaroStatus | null,
+  pinned: CaroStatus | null,
+): CaroStatus {
+  let next = claimed ? { ...server, balanceXu: claimed.balanceXu, dailyQuest: claimed.dailyQuest } : server;
+  const local = pinned ?? prev.status;
+  const result = prev.match?.result;
+  if (!local || !result) return next;
+
+  next = {
+    ...next,
+    hasCaroCrown: local.hasCaroCrown || next.hasCaroCrown,
+    bossBonusClaimedToday: local.bossBonusClaimedToday || next.bossBonusClaimedToday,
+  };
+  if (result.dailyQuestReady && local.dailyQuest?.canClaim && !next.dailyQuest?.canClaim) {
+    next = { ...next, dailyQuest: local.dailyQuest };
+  }
+  return next;
+}
+
 export function botCard(persona: AiPersona, appearance?: Partial<CaroAppearance>, name?: string): CaroOpponentCard {
   return {
     kind: "bot",
@@ -155,6 +178,8 @@ export function useCaro(options: {
   const changeSeq = useRef(0);
   /** Bumped around a quest claim, so a `/status` sent before it cannot bring the old xu back. */
   const questSeq = useRef(0);
+  /** Bumped when a match result moves wallet or crown fields on `/status`. */
+  const statusSeq = useRef(0);
   const claimRef = useRef(false);
   const dismissedRef = useRef(new Set<string>());
   const settledRef = useRef(new Set<string>());
@@ -195,6 +220,7 @@ export function useCaro(options: {
       if (next.result && !settledRef.current.has(next.matchId)) {
         settledRef.current.add(next.matchId);
         const result = next.result;
+        statusSeq.current += 1;
         syncGiftBalance(queryClient, result.balanceXu);
         commit((current) =>
           current.status
@@ -262,6 +288,7 @@ export function useCaro(options: {
     const seq = ++refreshSeq.current;
     const changes = changeSeq.current;
     const quests = questSeq.current;
+    const statusEpoch = statusSeq.current;
     let status: CaroStatus;
     try {
       status = await getCaroStatus();
@@ -277,9 +304,10 @@ export function useCaro(options: {
     const untouched = changes === changeSeq.current;
     for (const challenge of status.incoming) looksRef.current.set(challenge.from.id, personAppearance(challenge.from));
     const claimed = quests !== questSeq.current ? stateRef.current.status : null;
+    const pinned = statusEpoch !== statusSeq.current ? stateRef.current.status : null;
     commit((prev) => ({
       ...prev,
-      status: claimed ? { ...status, balanceXu: claimed.balanceXu, dailyQuest: claimed.dailyQuest } : status,
+      status: reconcileCaroStatus(prev, status, claimed, pinned),
       ...(untouched ? { incoming: status.incoming, outgoing: status.outgoing[0] ?? null } : {}),
     }));
     if (status.activeMatch) {
