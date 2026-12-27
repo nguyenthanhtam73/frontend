@@ -104,7 +104,6 @@
   --caro-close-ink: #14302e;
   --caro-mint-soft: #e3f6f2;
   --caro-mint-ink: #0f766e;
-  --caro-accent-ink: #b4433a;
 }
 
 /* ---------- challenge sheet ---------- */
@@ -149,6 +148,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  max-width: none;
   margin: 0 -18px;
   border-bottom: 1px solid var(--caro-head-line);
   background: var(--caro-head-bg);
@@ -1420,7 +1420,7 @@ button.beda-caro-cell {
   border: 2px solid var(--caro-secondary-line, #e2685a);
   border-radius: 999px;
   padding: 6px 8px;
-  color: var(--caro-accent-ink, #b4433a);
+  color: var(--caro-secondary-ink, #b4433a);
   font-weight: 900;
   text-decoration: none;
 }
@@ -1616,6 +1616,7 @@ button.beda-caro-cell {
   flex: none;
   align-items: flex-start;
   gap: 12px;
+  max-width: none;
   margin: 0 -16px;
   border-bottom: 1px solid var(--caro-head-line);
   background: var(--caro-head-bg);
@@ -1872,6 +1873,13 @@ button.beda-caro-cell {
   top: calc(160px + env(safe-area-inset-top));
 }
 
+/* On phones an admin's board button and quest pill stack into two rows. */
+@media (max-width: 430px) {
+  .beda-lobby:has(.beda-caro-hud-ranks):has(.beda-caro-hud-quest) .beda-drag-hint {
+    top: calc(206px + env(safe-area-inset-top));
+  }
+}
+
 .beda-spa-entry .beda-caro-hud > button {
   display: inline-flex;
   padding-inline: 10px;
@@ -2042,7 +2050,6 @@ html.dark :is(.beda-caro-scrim, .beda-caro-banner, .beda-caro-ranks-scrim, .beda
   --caro-gold-soft: rgba(255, 205, 90, 0.14);
   --caro-mint-soft: #27555b;
   --caro-mint-ink: #9ff0e0;
-  --caro-accent-ink: #ffc2b8;
 }
 
 html.dark .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-ranks {
@@ -2091,7 +2098,6 @@ html.dark .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-quest {
     --caro-gold-soft: rgba(255, 205, 90, 0.14);
     --caro-mint-soft: #27555b;
     --caro-mint-ink: #9ff0e0;
-    --caro-accent-ink: #ffc2b8;
   }
 
   html:not(.light) .beda-spa-entry .beda-caro-hud > button.beda-caro-hud-ranks {
