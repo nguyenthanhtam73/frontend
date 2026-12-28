@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import type { GameDress } from "@/lib/mascot/game/look";
-import { roomStageSeated, type RoomStage } from "@/lib/mascot/game/room-view";
+import type { RoomStage } from "@/lib/mascot/game/room-view";
 import type { BeDaView } from "@/lib/mascot/model";
 import { cn } from "@/lib/utils";
 
@@ -45,24 +45,19 @@ export function RoomStride({
     imageLoading,
     className: "w-full",
   };
-  const seated = stage != null && roomStageSeated(stage);
   return (
     <div
-      className={cn("beda-stride", stage && "is-stage", seated && "is-seated")}
+      className={cn("beda-stride", stage && "is-stage")}
       data-stage={stage ?? undefined}
     >
       <div className="beda-turn">
-        {seated ? null : (
-          <>
-            <div className="beda-stride-leg is-l">
-              <BeDaFigure {...shared} parts="body" blink={false} />
-            </div>
-            <div className="beda-stride-leg is-r">
-              <BeDaFigure {...shared} parts="body" blink={false} />
-            </div>
-          </>
-        )}
-        <div className={seated ? "beda-stride-whole" : "beda-stride-body"}>
+        <div className="beda-stride-leg is-l">
+          <BeDaFigure {...shared} parts="body" blink={false} />
+        </div>
+        <div className="beda-stride-leg is-r">
+          <BeDaFigure {...shared} parts="body" blink={false} />
+        </div>
+        <div className="beda-stride-body">
           <BeDaFigure {...shared} parts="body" />
           {overlay}
         </div>

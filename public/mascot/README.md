@@ -26,7 +26,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 
 1. `glow/level_N_back.svg` — halo behind the room and the body. Back view keeps this layer
 2. `props/room_*` — background only
-3. `body/<id>` — head skin, ears, limbs. Sitting moods use `body/body_sit.svg`. Back view uses `body/body_back.svg` and **skips face parts**. Nam's back view is `body/body_back_boy.svg`, which already has his hair and pajamas, so no outfit, hair, or sleeve layer is drawn over it
+3. `body/<id>` — head skin, ears, limbs. She stands in every mood except the back view. The web no longer draws `body/body_sit.svg` or `props/pillow.svg`; both stay on disk because the Android app loads them from dadiary.vn. Back view uses `body/body_back.svg` and **skips face parts**. Nam's back view is `body/body_back_boy.svg`, which already has his hair and pajamas, so no outfit, hair, or sleeve layer is drawn over it
 4. `outfit/<id>` — clothes only, never the face. A gift `top` or `bottom` replaces it. When only one of the two is worn, `outfits/base_bottom__pajamas*.svg` or `outfits/base_top__pajamas*.svg` covers the other half (`_boy` for Nam)
 5. `hair/<id>` — shop or photo hair
 6. `accessory/accessory_pink_headband.svg` — on the hair, above the eyes, its own layer. From glow level 3, or sooner with a shop grant
@@ -40,7 +40,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 14. `accessory/<other>` — star clip (from glow level 4, or sooner with a shop grant) and later shop clips
 15. `outfits/arms_crossed__<pajamas>.svg` or `gift/top/arms_crossed__<top>.svg` — `pouty_arms_crossed` only. Written by `scripts/generate-arms-crossed.mjs`; run it after adding a gift top
 16. `glow/level_N_front.svg` — sparkles over the mouth and clips, under foreground props. Back view keeps this layer
-17. Foreground props (`pillow`, `mirror`, `suitcase`, `pot`, `door`, `sign_*`, `zzz`, `sparkles`, `pose_*`)
+17. Foreground props (`mirror`, `suitcase`, `pot`, `door`, `sign_*`, `zzz`, `sparkles`, `pose_*`)
 18. `fx/eyelids.svg` — blink
 19. `fx/yawn.svg` — idle yawn
 20. `fx/flies/flies.svg` — from missed day 14; flies leave on hug or a finished routine

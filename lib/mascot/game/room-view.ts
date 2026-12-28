@@ -66,18 +66,6 @@ export function privateRoomView(view: BeDaView): BeDaView {
   return { ...view, loadout: { ...view.loadout, roomItems: [] } };
 }
 
-/** These draw her sitting, so the walk carries her whole instead of stepping the legs. */
-const SEATED = new Set<RoomStage>([
-  "sad_pillow",
-  "note_on_mirror",
-  "waiting_door_sign",
-  "waiting_door_abandoned",
-]);
-
-export function roomStageSeated(stage: RoomStage): boolean {
-  return SEATED.has(stage);
-}
-
 /**
  * How far each stage's art reaches left and right of her centre, in units of
  * the 220-wide figure. Her hair alone reaches 76. The walk keeps this much
