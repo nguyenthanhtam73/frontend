@@ -282,7 +282,7 @@ describe("Bé Da game screen", () => {
     assert.match(html, /Nhập mã/);
     assert.equal(html.includes("Vào phòng"), false);
     assert.match(html, /data-testid="beda-create-room"/);
-    assert.match(html, /translate\(-50%, -100%\)/);
+    assert.equal(html.includes('data-testid="beda-park"'), false);
     assert.match(html, /--nudge:-?\d+px/);
     assert.equal(html.includes("left:12px"), false);
     assert.equal(html.includes("right:12px"), false);

@@ -7,13 +7,36 @@ import type { ShellApi, ShellSnapshot } from "@/lib/game/core/types";
 import type { BeDaGender } from "@/lib/mascot/model";
 import type { JoystickDrive } from "@/lib/mascot/game/virtual-joystick";
 import { GAME_GATE_RETRY_MS } from "@/components/mascot/game/be-da-game-gate";
-import { PIXI_READY_MS, createFrameWatch, notePixiInitFailed } from "@/lib/mascot/game/shell/pixi-guard";
+import {
+  PIXI_ATTEMPTS,
+  PIXI_READY_MS,
+  PIXI_RESTORE_WAIT_MS,
+  createFrameWatch,
+  logBedaEngine,
+  notePixiInitFailed,
+  startVisibleTimer,
+  type PixiAttempt,
+  type PixiEngine,
+  type PixiFailReason,
+} from "@/lib/mascot/game/shell/pixi-guard";
 
-type PixiHandle = { destroy: () => void };
+type PixiHandle = { destroy: () => void; pause?: () => void; engine?: PixiEngine };
+
+/** One canvas and the shell drawing on it. A retry always gets a new one. */
+type PixiRun = {
+  canvas: HTMLCanvasElement;
+  index: number;
+  handle: PixiHandle | null;
+  watch: ReturnType<typeof createFrameWatch>;
+  unlisten: () => void;
+};
 
 /**
  * Canvas host. Pixi itself is imported only after this mounts, and only on the
  * Bé Da routes that render the lobby or the private room.
+ *
+ * A failed start moves down `PIXI_ATTEMPTS`. A lost WebGL context gets one
+ * rebuild. Only then does `onError` ask the owner to draw the DOM scene.
  */
 export function BeDaPixiStage({
   scene,
@@ -28,6 +51,7 @@ export function BeDaPixiStage({
   api,
   onReady,
   onError,
+  onRecover,
   readyTimeoutMs = PIXI_READY_MS,
   startShell,
 }: {
@@ -41,12 +65,18 @@ export function BeDaPixiStage({
   getFollow?: () => { x: number; y: number } | null;
   onManualWalk?: () => void;
   api?: { current: ShellApi };
-  onReady?: () => void;
-  onError?: () => void;
-  /** Tests can shorten the wait. The live room uses four seconds. */
+  onReady?: (engine: PixiEngine) => void;
+  onError?: (reason: PixiFailReason) => void;
+  /** The context was lost and a new canvas is on its way. `onReady` follows. */
+  onRecover?: () => void;
+  /** Tests can shorten the wait. */
   readyTimeoutMs?: number;
   /** Tests can hold the shell open. The live room loads Pixi. */
-  startShell?: (canvas: HTMLCanvasElement, hooks: { onFirstFrame: () => void }) => Promise<PixiHandle>;
+  startShell?: (
+    canvas: HTMLCanvasElement,
+    hooks: { onFirstFrame: () => void },
+    attempt: PixiAttempt,
+  ) => Promise<PixiHandle>;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const snapshotRef = useRef(snapshot);
@@ -65,46 +95,20 @@ export function BeDaPixiStage({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
     host.dataset.loading = "1";
-    host.appendChild(canvas);
     let dead = false;
-    let torn = false;
-    let handle: PixiHandle | null = null;
-    const watch = createFrameWatch();
-    const teardown = () => {
-      if (torn) return;
-      torn = true;
-      window.clearTimeout(timer);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      try {
-        handle?.destroy();
-      } catch {
-        /* already destroyed */
-      }
-      handle = null;
-      canvas.remove();
-    };
-    const fail = (force = false) => {
-      if (dead) return;
-      if (!watch.fail(force)) return;
-      dead = true;
-      teardown();
-      notePixiInitFailed(host.dataset, false, onError);
-    };
-    const timer = window.setTimeout(() => fail(false), readyTimeoutMs);
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      fail(true);
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
+    let recovered = false;
+    let run: PixiRun | null = null;
+    let stopWatchdog = () => {};
+    let stopRestoreWait = () => {};
+
     const begin =
       startShell ??
-      ((node: HTMLCanvasElement, hooks: { onFirstFrame: () => void }) =>
+      ((node: HTMLCanvasElement, hooks: { onFirstFrame: () => void }, attempt: PixiAttempt) =>
         import("@/lib/mascot/game/shell/pixi-runtime").then((mod) =>
           mod.startPixiShell({
             canvas: node,
+            attempt,
             labels,
             getSnapshot: () => snapshotRef.current(),
             onWalk: (x, y, pace) => walkRef.current?.(x, y, pace),
@@ -116,29 +120,129 @@ export function BeDaPixiStage({
             onFirstFrame: hooks.onFirstFrame,
           }),
         ));
-    void begin(canvas, {
-      onFirstFrame: () => {
-        if (dead || !watch.noteFrame()) return;
-        window.clearTimeout(timer);
-        delete host.dataset.loading;
-        onReady?.();
-      },
-    })
-      .then((next) => {
-        watch.noteInit();
-        handle = next;
-        if (dead || watch.failed) {
-          next.destroy();
-          handle = null;
-          canvas.remove();
-        }
-      })
-      .catch(() => {
-        fail(false);
+
+    const drop = () => {
+      const old = run;
+      if (!old) return;
+      run = null;
+      old.unlisten();
+      try {
+        old.handle?.destroy();
+      } catch {
+        /* already destroyed */
+      }
+      old.canvas.remove();
+    };
+
+    const fail = (reason: PixiFailReason) => {
+      if (dead) return;
+      dead = true;
+      stopWatchdog();
+      stopRestoreWait();
+      drop();
+      notePixiInitFailed(host.dataset, false, () => {
+        logBedaEngine("dom", reason);
+        onError?.(reason);
       });
+    };
+
+    const armWatchdog = () => {
+      stopWatchdog();
+      stopWatchdog = startVisibleTimer(readyTimeoutMs, () => fail("ready-timeout"));
+    };
+
+    const rebuild = () => {
+      stopRestoreWait();
+      const index = run?.index ?? 0;
+      drop();
+      armWatchdog();
+      mount(index);
+    };
+
+    const recover = (lost: PixiRun) => {
+      if (recovered) {
+        fail("context-lost");
+        return;
+      }
+      recovered = true;
+      stopWatchdog();
+      lost.watch.fail(true);
+      lost.handle?.pause?.();
+      host.dataset.loading = "1";
+      onRecover?.();
+      // Safari does not always send `webglcontextrestored`.
+      stopRestoreWait = startVisibleTimer(PIXI_RESTORE_WAIT_MS, rebuild);
+    };
+
+    function mount(index: number) {
+      const attempt = PIXI_ATTEMPTS[index]!;
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      const onLost = (event: Event) => {
+        // Without this the browser never restores the context.
+        event.preventDefault();
+        if (run === mine) recover(mine);
+      };
+      const onRestored = () => {
+        if (run !== mine) return;
+        stopRestoreWait();
+        stopRestoreWait = startVisibleTimer(0, rebuild);
+      };
+      const mine: PixiRun = {
+        canvas,
+        index,
+        handle: null,
+        watch: createFrameWatch(),
+        unlisten: () => {
+          canvas.removeEventListener("webglcontextlost", onLost);
+          canvas.removeEventListener("webglcontextrestored", onRestored);
+        },
+      };
+      run = mine;
+      canvas.addEventListener("webglcontextlost", onLost);
+      canvas.addEventListener("webglcontextrestored", onRestored);
+      host!.appendChild(canvas);
+      void begin(
+        canvas,
+        {
+          onFirstFrame: () => {
+            if (dead || run !== mine || !mine.watch.noteFrame()) return;
+            stopWatchdog();
+            delete host!.dataset.loading;
+            const engine = mine.handle?.engine ?? attempt.engine;
+            host!.dataset.renderer = engine;
+            logBedaEngine("pixi", engine);
+            onReady?.(engine);
+          },
+        },
+        attempt,
+      )
+        .then((next) => {
+          if (dead || run !== mine) {
+            next.destroy();
+            canvas.remove();
+            return;
+          }
+          mine.watch.noteInit();
+          mine.handle = next;
+        })
+        .catch((error: unknown) => {
+          // A lost context also rejects the start. The rebuild covers that one.
+          if (dead || run !== mine || mine.watch.failed) return;
+          console.warn(`[beda] pixi ${attempt.engine} failed to start`, error);
+          drop();
+          if (index + 1 < PIXI_ATTEMPTS.length) mount(index + 1);
+          else fail("init-failed");
+        });
+    }
+
+    armWatchdog();
+    mount(0);
     return () => {
       dead = true;
-      teardown();
+      stopWatchdog();
+      stopRestoreWait();
+      drop();
     };
     // The snapshot is read from a ref so a position tick does not rebuild the canvas.
     // eslint-disable-next-line react-hooks/exhaustive-deps

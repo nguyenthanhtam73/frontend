@@ -5,9 +5,11 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 
 import { RoomStride } from "@/components/mascot/game/room-stride";
+import { BeDaLobbyPark } from "@/components/mascot/game/be-da-lobby-park";
 import { BeDaDrawWait, BeDaPixiStage, useDrawRetry } from "@/components/mascot/game/be-da-pixi-stage";
 import { LOBBY_ENTRANCE_VEIL_MS, lobbyEntranceVeilVisible } from "@/lib/mascot/game/lobby-entrance";
 import { clearBedaReady, noteBedaReady } from "@/lib/mascot/beda-ready";
+import { logBedaEngine, type PixiEngine, type PixiFailReason } from "@/lib/mascot/game/shell/pixi-guard";
 import { SpaProblemLine } from "@/components/mascot/game/be-da-spa-room";
 import { AiBadge } from "@/components/mascot/game/be-da-ai-badge";
 import { BeDaLostMarker } from "@/components/mascot/game/be-da-lost-item";
@@ -89,24 +91,6 @@ function lobbyAnchor(speaker: string, frame: HTMLElement) {
   const feetY = box.top - 6;
   return { x: box.left + box.width / 2, headY: feetY - rise, feetY };
 }
-
-const TREES = [
-  { x: 4, y: 20, s: 0.8 },
-  { x: 16, y: 26, s: 0.7 },
-  { x: 30, y: 22, s: 0.85 },
-  { x: 70, y: 24, s: 0.9 },
-  { x: 84, y: 32, s: 0.75 },
-  { x: 96, y: 28, s: 1 },
-  { x: 8, y: 78, s: 1.1 },
-  { x: 98, y: 82, s: 1.05 },
-];
-
-const FLOWERS = [
-  { x: 12, y: 70 },
-  { x: 26, y: 88 },
-  { x: 64, y: 74 },
-  { x: 80, y: 90 },
-];
 
 export function BeDaLobby({
   sky,
@@ -204,7 +188,10 @@ export function BeDaLobby({
   const offsetRef = useRef(0);
   const liftRef = useRef(0);
   const seenSelect = useRef<string | null>(null);
-  const [pixi, setPixi] = useState(true);
+  /** Why the DOM lobby is showing. `null` while Pixi owns the scene. */
+  const [domReason, setDomReason] = useState<PixiFailReason | "retry-button" | null>(null);
+  const pixi = domReason === null;
+  const [renderer, setRenderer] = useState<PixiEngine | null>(null);
   const [framed, setFramed] = useState(false);
   const [cameraSettled, setCameraSettled] = useState(false);
   const [veilClock, setVeilClock] = useState(0);
@@ -214,6 +201,11 @@ export function BeDaLobby({
   const drawRetry = useDrawRetry(pixi && !framed);
   function tell(engine: "pixi" | "dom") {
     noteBedaReady(engine, window, document.body, told);
+  }
+  function leavePixi(reason: PixiFailReason | "retry-button") {
+    setDomReason(reason);
+    setFramed(true);
+    tell("dom");
   }
   useEffect(() => {
     return () => {
@@ -444,7 +436,7 @@ export function BeDaLobby({
       window.removeEventListener("resize", run);
       viewport?.removeEventListener("resize", run);
     };
-  }, [selectedId]);
+  }, [selectedId, pixi]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest("button, a")) return;
@@ -461,6 +453,8 @@ export function BeDaLobby({
       data-testid="beda-lobby"
       data-lobby-mode={live ? "live" : "sample"}
       data-engine={pixi ? "pixi" : "dom"}
+      data-engine-reason={domReason ?? undefined}
+      data-renderer={pixi ? (renderer ?? undefined) : undefined}
       data-sky={sky}
       tabIndex={0}
       aria-label={dragLabel}
@@ -488,15 +482,16 @@ export function BeDaLobby({
             onSelect("");
           }}
           api={motion}
-          onReady={() => {
+          onReady={(engine) => {
+            setRenderer(engine);
             setFramed(true);
             tell("pixi");
           }}
-          onError={() => {
-            setPixi(false);
-            setFramed(true);
-            tell("dom");
+          onRecover={() => {
+            setRenderer(null);
+            setFramed(false);
           }}
+          onError={leavePixi}
         />
       ) : null}
       <BeDaDrawWait
@@ -506,73 +501,13 @@ export function BeDaLobby({
         gender={loaderGender}
         retry={drawRetry && !framed}
         onRetry={() => {
-          setPixi(false);
-          setFramed(true);
-          tell("dom");
+          logBedaEngine("dom", "retry-button");
+          leavePixi("retry-button");
         }}
       />
-      <div ref={worldRef} className="beda-lobby-world">
-        <div className={`beda-lobby-sky beda-sky beda-sky-${sky}`} />
-        <div
-          className="beda-hill"
-          style={{ left: "-8%", width: "48%", background: night ? "#7d739e" : "#a9dcc4" }}
-        />
-        <div
-          className="beda-hill"
-          style={{ left: "40%", width: "62%", background: night ? "#9486b0" : "#b9e5cf" }}
-        />
-        <div
-          className="beda-ground"
-          style={{
-            background: night
-              ? "linear-gradient(#8eae8c, #6f9474)"
-              : "linear-gradient(#bfe6a8, #9fd48e)",
-          }}
-        />
-        <div className="beda-plaza" />
-        <div className="beda-plaza-inner" />
-        {TREES.map((tree) => (
-          <div
-            key={`${tree.x}-${tree.y}`}
-            className="beda-tree"
-            style={{
-              left: `${tree.x}%`,
-              top: `${tree.y}%`,
-              transform: `translate(-50%, -100%) scale(${tree.s})`,
-              zIndex: 1,
-            }}
-          >
-            <i />
-            <b />
-          </div>
-        ))}
-        <div className="beda-fountain" style={{ zIndex: 3 }}>
-          <div className="beda-fountain-arc" />
-          <div className="beda-fountain-stem" />
-          <div className="beda-fountain-top" />
-          <div className="beda-fountain-basin" />
-          <div className="beda-fountain-water" />
-          <i className="beda-spark" style={{ left: "18%", top: "20%" }} />
-          <i className="beda-spark" style={{ right: "16%", top: "28%", animationDelay: "0.6s" }} />
-          <i className="beda-spark" style={{ left: "46%", top: "6%", animationDelay: "1.1s" }} />
-        </div>
-        {FLOWERS.map((flower) => (
-          <i
-            key={`${flower.x}-${flower.y}`}
-            className="beda-spark"
-            style={{
-              left: `${flower.x}%`,
-              top: `${flower.y}%`,
-              background: "#ffb7c9",
-              boxShadow: "none",
-              width: 10,
-              height: 10,
-            }}
-          />
-        ))}
-        <i className="beda-butterfly" style={{ left: "24%", top: "30%" }} />
-        <i className="beda-butterfly" style={{ left: "58%", top: "26%", animationDelay: "0.8s" }} />
-        <i className="beda-butterfly" style={{ left: "80%", top: "32%", animationDelay: "1.4s" }} />
+      {/* Keyed: the Pixi shell writes screen positions onto these nodes, which the DOM lobby must not inherit. */}
+      <div key={pixi ? "pixi" : "dom"} ref={worldRef} className="beda-lobby-world">
+        {pixi ? null : <BeDaLobbyPark />}
         {actors.map((actor) => (
           <FriendButton
             key={actor.id}
