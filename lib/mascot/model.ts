@@ -773,8 +773,10 @@ export function resolveBeDaView(input: {
     source = "missed";
   }
   const server = input.locale.toLowerCase().startsWith("en") ? snap.lineEn : snap.lineVi;
+  // The API's sad_pillow line still describes a pillow she no longer holds, so
+  // the web speaks its own copy for that mood.
   const serverMatches =
-    source === "checkin" || moodLayer(snap.mood) === mood;
+    mood !== "sad_pillow" && (source === "checkin" || moodLayer(snap.mood) === mood);
   return {
     mood,
     lineKey: lineKeyFor(mood, missed, source),

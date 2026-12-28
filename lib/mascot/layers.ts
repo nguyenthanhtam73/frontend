@@ -84,7 +84,6 @@ export function isSceneryLayer(slot: string): boolean {
   return slot === "props-front" || slot === "fx-flies";
 }
 
-const SIT = new Set(["sad_pillow", "note_on_mirror", "waiting_door_sign"]);
 const NO_FACE = new Set(["back_turned"]);
 
 const REACTIONS = new Set(["laugh", "startled", "pouty"]);
@@ -155,7 +154,7 @@ export function mascotStack(
   }
 
   const body = equipped(view.loadout.body, "body", DEFAULT_MASCOT_IDS.body, now);
-  const bodyFile = mood === "back_turned" ? "body_back" : SIT.has(mood) ? "body_sit" : body.id;
+  const bodyFile = mood === "back_turned" ? "body_back" : body.id;
   push("body", `/mascot/body/${bodyFile}.svg`, bodyFile === body.id ? body.opacity : 1);
 
   const outfit = equipped(view.loadout.outfit, "outfit", DEFAULT_MASCOT_IDS.outfit, now);
@@ -234,7 +233,8 @@ export function mascotStack(
 
   if (showFace && !crowd) {
     push("fx-eyelids", "/mascot/fx/eyelids.svg", 1);
-    push("fx-yawn", "/mascot/fx/yawn.svg", 1);
+    // A yawn would cover the sad mouth.
+    if (mood !== "sad_pillow") push("fx-yawn", "/mascot/fx/yawn.svg", 1);
   }
   if (view.flies) push("fx-flies", "/mascot/fx/flies/flies.svg", 1);
 
@@ -485,7 +485,6 @@ function frontProps(view: BeDaView, locale: string): string[] {
   const mood = moodLayer(view.mood);
   const en = locale.toLowerCase().startsWith("en");
   const out: string[] = [];
-  if (mood === "sad_pillow") out.push("/mascot/props/pillow.svg");
   if (mood === "note_on_mirror") out.push(en ? "/mascot/props/mirror_en.svg" : "/mascot/props/mirror.svg");
   if (mood === "suitcase_leaving") out.push("/mascot/props/suitcase.svg");
   if (mood === "pot_on_head_corner") out.push("/mascot/props/pot.svg");

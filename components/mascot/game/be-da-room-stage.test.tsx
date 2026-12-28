@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
@@ -8,7 +9,7 @@ import { BeDaGameView } from "@/components/mascot/game/be-da-game-view";
 import { mascotAssetPath } from "@/lib/mascot/asset-url";
 import { nearestWalkable } from "@/lib/mascot/game/lobby-walk";
 import { DEFAULT_GAME_LOOK } from "@/lib/mascot/game/look";
-import { ROOM_STAGES, roomStage, roomStageReach, roomStageSeated, type RoomStage } from "@/lib/mascot/game/room-view";
+import { ROOM_STAGES, roomStage, roomStageReach, type RoomStage } from "@/lib/mascot/game/room-view";
 import { ROOM_SPAWN, roomWalkGrid, sealRoomSides } from "@/lib/mascot/game/room-walk";
 import { sampleSpaGuests } from "@/lib/mascot/game/spa-room";
 import { defaultSnapshot, resolveBeDaView, type BeDaGender, type BeDaView } from "@/lib/mascot/model";
@@ -25,22 +26,21 @@ type Stage = {
 };
 
 const chibi = "body/body_chibi.svg";
-const sit = "body/body_sit.svg";
 
 const SCHEDULE: Stage[] = [
   { stage: "normal", missedDays: 1, mood: "normal", body: chibi, messy: 0, props: [] },
   { stage: "sleepy", missedDays: 2, mood: "sleepy", body: chibi, messy: 0, props: ["props/zzz.svg"] },
-  { stage: "sad_pillow", missedDays: 3, mood: "sad_pillow", body: sit, messy: 0, props: ["props/pillow.svg"] },
+  { stage: "sad_pillow", missedDays: 3, mood: "sad_pillow", body: chibi, messy: 0, props: [] },
   { stage: "pouty_arms_crossed", missedDays: 4, mood: "pouty_arms_crossed", body: chibi, messy: 1, props: [] },
   { stage: "back_turned", missedDays: 6, mood: "back_turned", body: "body/body_back.svg", messy: 1, props: [] },
-  { stage: "note_on_mirror", missedDays: 8, mood: "note_on_mirror", body: sit, messy: 2, props: ["props/mirror.svg"] },
+  { stage: "note_on_mirror", missedDays: 8, mood: "note_on_mirror", body: chibi, messy: 2, props: ["props/mirror.svg"] },
   { stage: "pot_on_head_corner", missedDays: 10, mood: "pot_on_head_corner", body: chibi, messy: 3, props: ["props/pot.svg"] },
   { stage: "suitcase_leaving", missedDays: 12, mood: "suitcase_leaving", body: chibi, messy: 3, props: ["props/suitcase.svg"] },
   {
     stage: "waiting_door_sign",
     missedDays: 13,
     mood: "waiting_door_sign",
-    body: sit,
+    body: chibi,
     messy: 3,
     props: ["props/door.svg", "props/sign_come_back.svg"],
   },
@@ -48,7 +48,7 @@ const SCHEDULE: Stage[] = [
     stage: "waiting_door_abandoned",
     missedDays: 14,
     mood: "waiting_door_sign",
-    body: sit,
+    body: chibi,
     messy: 4,
     props: ["props/door.svg", "props/sign_abandoned.svg", "fx/flies/flies.svg"],
   },
@@ -192,12 +192,47 @@ describe("Bé Da /be-da neglect stages", () => {
         }
         assert.equal([...drawn, ...beside].some((src) => src.startsWith("props/room_")), false);
         assert.equal(all.includes("/mascot/glow/"), false);
-        assert.equal(all.includes("beda-stride-leg"), !roomStageSeated(row.stage));
+        assert.equal(all.match(/beda-stride-leg/g)?.length, 2);
 
         assert.equal(bubble(html), vi.mascot.lines[player.lineKey]);
       });
     }
   }
+
+  for (const gender of ["female", "male"] as const) {
+    it(`keeps a sad ${gender} standing on her own legs with no pillow`, () => {
+      const player = view(gender, "sad", 3, { lineVi: "Bé Da ôm gối nằm, nhớ routine một chút." });
+      const { all, figure } = hero(render(player));
+      const drawn = art(figure);
+      assert.equal(/body_sit|props\/pillow|fx\/yawn/.test(art(all).join(" ")), false);
+      assert.equal(all.match(/beda-stride-leg/g)?.length, 2);
+      assert.equal(/is-seated|beda-stride-whole/.test(all), false);
+      const face = gender === "male" ? "faces/sad_pillow_nam" : "faces/sad_pillow";
+      for (const part of ["brows", "eyes", "mouth"]) assert.ok(drawn.includes(`${face}/${part}.svg`), part);
+      assert.equal(bubble(all), "Bé Da hơi buồn, nhớ lịch chăm da một chút.");
+    });
+  }
+
+  it("speaks its own sad line in English over the pillow line from the API", () => {
+    const player = resolveBeDaView({
+      snapshot: {
+        ...defaultSnapshot(),
+        isDefault: false,
+        mood: "sad_pillow",
+        lineEn: "Bé Da is hugging a pillow and missing the routine a little.",
+      },
+      missedDays: 3,
+      sessionHappy: false,
+      locale: "en",
+    });
+    assert.equal(player.useServerLine, false);
+    assert.equal(bubble(render(player, {}, en, "en")), "Bé Da is a little sad and misses your routine.");
+  });
+
+  it("cuts the second oval under her feet in the floor room", () => {
+    const css = readFileSync(new URL("./be-da-game.css", import.meta.url), "utf8");
+    assert.match(css, /\.beda-hero-wrap\.is-floor \.beda-stride-body,[^{}]*\{\s*clip-path: inset\(0 0 12% 0\);/);
+  });
 
   it("keeps the stage messages in Vietnamese and English", () => {
     assert.equal(bubble(render(view("female", "waiting_door_sign", 13))), "Về chăm da đi mà");

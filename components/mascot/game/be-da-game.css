@@ -1028,30 +1028,12 @@
 }
 
 /* Worn or held pieces ride the walk bob with her. */
-.beda-stage-scenery img[src*="/props/pot.svg"],
-.beda-stage-scenery img[src*="/props/pillow.svg"] {
+.beda-stage-scenery img[src*="/props/pot.svg"] {
   transform: translateY(var(--bob, 0px));
 }
 
 .beda-stride[data-stage="sleepy"] {
   animation-duration: 4.8s;
-}
-
-/* Seated art rests on its cushion (y 228), not on standing soles. */
-.beda-stride.is-seated {
-  margin-bottom: -10%;
-  transform-origin: 50% 91.2%;
-}
-
-.beda-stride.is-seated .beda-turn {
-  transform-origin: 50% 91.2%;
-}
-
-.beda-stride-whole {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  transform: translateY(var(--bob, 0px));
 }
 
 .beda-hero-wrap.is-floor[data-stepping="1"] .beda-stride,
@@ -1135,7 +1117,7 @@
   margin-bottom: 0;
 }
 
-/* The spa and the lobby draw their own ground shadow and breathe on the whole figure. */
+/* The spa and the lobby breathe on the whole figure. They and the floor room draw their own ground shadow. */
 .beda-spa .beda-stride .bd-breathe,
 .beda-lobby .beda-stride .bd-breathe {
   animation: none;
@@ -1143,6 +1125,7 @@
 }
 
 /* Cuts the oval baked into the body file (y 221–235), which would double the shadow. */
+.beda-hero-wrap.is-floor .beda-stride-body,
 .beda-spa .beda-stride-body,
 .beda-lobby .beda-stride-body {
   clip-path: inset(0 0 12% 0);
