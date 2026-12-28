@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera, FlaskConical } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { CompatibilityAiChecker } from "@/components/tools/compatibility-ai-checker";
@@ -9,21 +10,6 @@ import { compatibilityAiCopy } from "@/lib/tools/compatibility/ai-copy";
 import { cn } from "@/lib/utils";
 
 const TABS: readonly ToolTab[] = ["actives", "ai"];
-
-/** Wraps only after a «·», so a narrow tab never splits a phrase. */
-function TabBadge({ text, className }: { text: string; className: string }) {
-  const parts = text.split(" · ");
-  return (
-    <span className={cn("flex flex-wrap justify-center gap-x-1 text-[11px] leading-tight", className)}>
-      {parts.map((part, index) => (
-        <span key={part} className="whitespace-nowrap">
-          {part}
-          {index < parts.length - 1 ? " ·" : ""}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** The free ingredient matrix and the signed-in AI check, side by side as tabs. */
 export function CompatibilityTool({ locale }: { locale: string }) {
@@ -62,7 +48,7 @@ export function CompatibilityTool({ locale }: { locale: string }) {
   };
 
   return (
-    <div ref={rootRef} className="space-y-5">
+    <div ref={rootRef} className="space-y-3 sm:space-y-5">
       <div
         role="tablist"
         aria-label={ai.tabsLabel}
@@ -71,6 +57,7 @@ export function CompatibilityTool({ locale }: { locale: string }) {
       >
         {TABS.map((id) => {
           const active = tab === id;
+          const Icon = id === "actives" ? FlaskConical : Camera;
           return (
             <button
               key={id}
@@ -86,19 +73,26 @@ export function CompatibilityTool({ locale }: { locale: string }) {
               tabIndex={active ? 0 : -1}
               onClick={() => select(id)}
               className={cn(
-                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/60",
+                "relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1.5 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/60",
                 active
                   ? "bg-card text-foreground shadow-sm ring-1 ring-primary/40"
                   : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
               )}
             >
-              <span className="text-balance text-[13px] font-semibold leading-tight sm:text-sm">
+              <Icon className={cn("size-4 shrink-0", active && "text-primary")} aria-hidden />
+              <span className="whitespace-nowrap text-[13px] font-semibold sm:text-sm">
                 {id === "actives" ? ai.tabActives : ai.tabAi}
               </span>
-              <TabBadge
-                text={id === "actives" ? ai.tabActivesBadge : ai.tabAiBadge}
-                className={active ? "text-primary" : "text-muted-foreground"}
-              />
+              <span
+                className={cn(
+                  "absolute -top-2.5 right-1 whitespace-nowrap rounded-full px-1.5 text-[10px] font-bold leading-4 ring-2 ring-background",
+                  id === "actives"
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100"
+                    : "bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-100",
+                )}
+              >
+                {id === "actives" ? ai.tabActivesBadge : ai.tabAiBadge}
+              </span>
             </button>
           );
         })}

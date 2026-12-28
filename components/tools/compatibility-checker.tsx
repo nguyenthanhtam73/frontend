@@ -4,6 +4,7 @@ import { Plus, RotateCcw } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { CompatibilityCta } from "@/components/tools/compatibility-cta";
+import { IngredientIcon } from "@/components/tools/compatibility-ingredient-icon";
 import { CompatibilityResultCard } from "@/components/tools/compatibility-result-card";
 import { compatibilityToolCopy, ingredientCopy } from "@/lib/tools/compatibility/copy";
 import {
@@ -73,14 +74,15 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
   };
 
   const result = a && b ? checkCompatibility(a, b, locale) : null;
+  const short = (id: IngredientId) => ingredientCopy(id, locale).short;
 
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="quick-pairs" className="space-y-3">
+    <div className="space-y-3 sm:space-y-6">
+      <section aria-labelledby="quick-pairs" className="space-y-1.5 sm:space-y-3">
         <h2 id="quick-pairs" className="text-sm font-semibold">
           {copy.quickHeading}
         </h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="quick-pairs">
           {QUICK_PAIRS.map((pair) => {
             const active = a === pair.a && b === pair.b;
             return (
@@ -91,7 +93,7 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
                 aria-pressed={active}
                 onClick={() => apply({ a: pair.a, b: pair.b, slot: "b" }, true)}
                 className={cn(
-                  "flex min-h-12 items-center justify-center rounded-2xl border px-1.5 text-center text-[13px] font-medium leading-tight transition-colors sm:px-3 sm:text-sm",
+                  "flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border px-1.5 text-[13px] font-semibold transition-colors",
                   focusRing,
                   active
                     ? "border-primary bg-primary text-primary-foreground"
@@ -105,8 +107,11 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
         </div>
       </section>
 
-      <section aria-labelledby="pick-own" className="space-y-3 rounded-3xl border border-border/70 bg-card/70 p-3 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
+      <section
+        aria-labelledby="pick-own"
+        className="space-y-2 sm:space-y-3 sm:rounded-3xl sm:border sm:border-border/70 sm:bg-card/70 sm:p-5"
+      >
+        <div className="flex min-h-7 items-center justify-between gap-3">
           <h2 id="pick-own" className="text-sm font-semibold">
             {copy.pickHeading}
           </h2>
@@ -115,7 +120,7 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
             onClick={() => apply(EMPTY, false)}
             disabled={!a && !b}
             className={cn(
-              "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground hover:text-foreground disabled:invisible",
+              "-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted-foreground hover:text-foreground disabled:invisible",
               focusRing,
             )}
           >
@@ -131,10 +136,7 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
             return (
               <Fragment key={key}>
                 {key === "b" ? (
-                  <span
-                    aria-hidden
-                    className="flex size-7 items-center justify-center self-center rounded-full border border-primary/30 bg-primary/10 text-primary"
-                  >
+                  <span aria-hidden className="flex items-center self-center text-primary">
                     <Plus className="size-4" />
                   </span>
                 ) : null}
@@ -144,30 +146,41 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
                   aria-pressed={active}
                   onClick={() => setPicks((current) => ({ ...current, slot: key }))}
                   className={cn(
-                    "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2 text-center transition-colors",
+                    "flex h-14 min-w-0 items-center justify-center gap-2 rounded-2xl border-2 px-2 transition-colors",
                     focusRing,
-                    active ? "border-primary bg-primary/10" : "border-dashed border-border",
+                    active
+                      ? "border-primary bg-primary/10"
+                      : id
+                        ? "border-primary/50 bg-card"
+                        : "border-dashed border-border bg-card/60",
                   )}
                 >
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {key === "a" ? copy.slotFirst : copy.slotSecond}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-balance break-words text-sm font-semibold leading-snug",
-                      !id && "font-medium text-muted-foreground",
-                    )}
-                  >
-                    {id ? ingredientCopy(id, locale).name : copy.slotEmpty}
-                  </span>
+                  {id ? (
+                    <>
+                      <IngredientIcon id={id} className="size-8" />
+                      <span className="flex min-w-0 flex-col items-start leading-tight">
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          {key === "a" ? copy.slotFirst : copy.slotSecond}
+                        </span>
+                        <span className="max-w-full truncate text-sm font-bold">{short(id)}</span>
+                      </span>
+                    </>
+                  ) : (
+                    <span
+                      className={cn(
+                        "flex items-center gap-1 text-sm font-semibold",
+                        active ? "text-primary" : "text-muted-foreground",
+                      )}
+                    >
+                      <Plus className="size-4 shrink-0" aria-hidden />
+                      {key === "a" ? copy.pickFirst : copy.pickSecond}
+                    </span>
+                  )}
                 </button>
               </Fragment>
             );
           })}
         </div>
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          {slot === "a" ? copy.pickHintFirst : copy.pickHintSecond}
-        </p>
 
         <ul className="grid auto-rows-fr grid-cols-2 items-stretch gap-2 md:grid-cols-5">
           {INGREDIENT_IDS.map((id) => {
@@ -181,26 +194,26 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
                   aria-pressed={marks.length > 0}
                   onClick={() => pick(id)}
                   className={cn(
-                    "relative flex h-full w-full min-w-0 flex-col items-start gap-0.5 rounded-2xl border px-3 py-2.5 text-left transition-colors md:px-2.5",
+                    "relative flex min-h-16 w-full min-w-0 items-center gap-2.5 rounded-2xl border px-2.5 py-2 text-left transition-colors md:flex-col md:justify-center md:gap-1.5 md:text-center",
                     focusRing,
                     marks.length > 0
                       ? "border-primary bg-primary/10"
                       : "border-border/70 bg-card hover:border-primary/40 hover:bg-primary/[0.05]",
                   )}
                 >
+                  <IngredientIcon id={id} />
+                  <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="text-sm font-bold">{item.short}</span>
+                    <span className="text-xs text-muted-foreground">{item.tag}</span>
+                  </span>
                   {marks.length > 0 ? (
                     <span
                       aria-hidden
-                      className="absolute right-2 top-2 rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 text-primary-foreground"
+                      className="absolute -right-1 -top-1 rounded-full bg-primary px-1.5 text-[10px] font-bold leading-4 text-primary-foreground"
                     >
                       {marks.join(" · ")}
                     </span>
                   ) : null}
-                  <span className={cn("text-sm font-semibold leading-snug", marks.length > 0 && "pr-9")}>
-                    {item.name}
-                  </span>
-                  <span className="line-clamp-1 text-[11px] leading-snug text-muted-foreground">{item.detail}</span>
-                  <span className="line-clamp-2 text-xs leading-snug text-foreground/80">{item.hint}</span>
                 </button>
               </li>
             );
@@ -208,22 +221,19 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
         </ul>
       </section>
 
-      <div ref={resultRef} className="scroll-mt-3 space-y-4" aria-live="polite">
+      <div ref={resultRef} className="scroll-mt-3 space-y-3" aria-live="polite">
         {result && a && b ? (
           <>
             <CompatibilityResultCard
-              title={`${ingredientCopy(a, locale).name} + ${ingredientCopy(b, locale).name}`}
+              key={`${a}-${b}`}
+              title={`${short(a)} + ${short(b)}`}
               result={result}
               copy={copy}
               share={{ status: shareStatus, onCopyLink: () => void copyLink() }}
             />
             <CompatibilityCta copy={copy} />
           </>
-        ) : (
-          <p className="rounded-3xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-            {copy.emptyResult}
-          </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

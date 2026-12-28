@@ -4,7 +4,7 @@
  */
 
 import { compatibilityToolCopy, toolLocale } from "./copy";
-import { doctorNote, type CompatibilityLevel, type CompatibilityResult } from "./engine";
+import { doctorNote, type CompatibilityLevel, type CompatibilityResult, type RoutineTime } from "./engine";
 
 export const AI_TEXT_MAX = 120;
 
@@ -191,6 +191,14 @@ export function parseCheckError(input: {
   };
 }
 
+/** Sun or moon for a server-written block label such as «Buổi tối». */
+function routineTime(label: string): RoutineTime {
+  const am = /sáng|morning|\bam\b/iu.test(label);
+  const pm = /tối|đêm|night|evening|\bpm\b/iu.test(label);
+  if (am === pm) return "any";
+  return am ? "am" : "pm";
+}
+
 /** Puts an AI answer into the same shape the free matrix renders. */
 export function toResultCard(analysis: AiAnalysis, locale: string): CompatibilityResult {
   const copy = compatibilityToolCopy(locale);
@@ -203,7 +211,7 @@ export function toResultCard(analysis: AiAnalysis, locale: string): Compatibilit
     summary: analysis.headline || copy.levels[level].summary,
     same: false,
     why: analysis.why,
-    order: analysis.order_steps,
+    order: analysis.order_steps.map((block) => ({ ...block, time: routineTime(block.label) })),
     cautions: analysis.who_should_avoid,
     doctorNote: hasDoctorLine ? "" : doctorNote(locale),
     weather: analysis.vietnam_weather_note || null,

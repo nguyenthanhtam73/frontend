@@ -30,7 +30,6 @@ export type CompatibilityAiCopy = {
   useFreeTab: string;
   submit: string;
   submitUsedUp: (quota: AiQuota) => string;
-  submitHint: string;
   loading: string;
   detectedHeading: string;
   noActives: string;
@@ -48,21 +47,20 @@ export type CompatibilityAiCopy = {
 const AI_COPY: Record<ToolLocale, CompatibilityAiCopy> = {
   vi: {
     tabsLabel: "Cách kiểm tra",
-    tabActives: "Chọn theo hoạt chất",
-    tabActivesBadge: "Miễn phí · Không cần đăng nhập",
-    tabAi: "Ghi tay / Chụp ảnh 2 lọ",
-    tabAiBadge: "Đăng nhập miễn phí · 1 lượt/tuần",
+    tabActives: "Chọn hoạt chất",
+    tabActivesBadge: "Miễn phí",
+    tabAi: "Chụp / gõ 2 lọ",
+    tabAiBadge: "AI · 1/tuần",
     loggedOutTitle: "Kiểm tra đúng 2 lọ bạn đang cầm",
-    loggedOutBody:
-      "Đăng nhập miễn phí để dùng AI đọc tên hoặc ảnh chụp nhãn 2 lọ mỹ phẩm (miễn phí 1 lượt/tuần · Premium 10 lượt/tuần).",
+    loggedOutBody: "AI đọc tên hoặc ảnh nhãn. Miễn phí 1 lượt/tuần · Premium 10 lượt/tuần.",
     loginButton: "Đăng nhập để kiểm tra 2 lọ thật",
     registerLink: "Chưa có tài khoản? Đăng ký miễn phí",
     previewLabel: "Xem trước ô nhập 2 lọ",
     bottle: (n) => `Lọ ${n}`,
     inputLabel: (n) => `Tên hoặc thành phần của lọ ${n}`,
-    inputPlaceholder: "Gõ tên sản phẩm hoặc thành phần",
-    addPhoto: "Chụp / tải ảnh nhãn",
-    changePhoto: "Đổi ảnh",
+    inputPlaceholder: "Tên sản phẩm hoặc hoạt chất...",
+    addPhoto: "Chụp / chọn ảnh",
+    changePhoto: "Đổi",
     removePhoto: (n) => `Xóa ảnh lọ ${n}`,
     photoAlt: (n) => `Ảnh nhãn lọ ${n}`,
     compressing: "Đang nén ảnh…",
@@ -81,10 +79,9 @@ const AI_COPY: Record<ToolLocale, CompatibilityAiCopy> = {
     quotaUsedUp: (q) =>
       q.tier === "admin" ? `Đã dùng hết ${q.limit} lượt hôm nay` : `Đã dùng hết ${q.limit} lượt tuần này`,
     nextCheck: (relative) => `Lượt tiếp theo ${relative}`,
-    useFreeTab: "Chọn theo hoạt chất (miễn phí không giới hạn)",
+    useFreeTab: "Chọn hoạt chất (miễn phí, không giới hạn)",
     submit: "Kiểm tra 2 lọ này",
     submitUsedUp: (q) => (q.tier === "admin" ? "Hết lượt hôm nay" : "Hết lượt tuần này"),
-    submitHint: "Mỗi lọ cần tên, thành phần hoặc một ảnh nhãn.",
     loading: "AI đang đọc nhãn và kiểm tra thành phần…",
     detectedHeading: "Hoạt chất nhận ra được",
     noActives: "Chưa nhận ra rõ",
@@ -107,26 +104,24 @@ const AI_COPY: Record<ToolLocale, CompatibilityAiCopy> = {
       unknown: "Chưa kiểm tra được lúc này. Bạn thử lại nhé.",
     },
     answerLanguageNote: null,
-    signedInCta:
-      "Lưu 2 lọ này vào Tủ mỹ phẩm để DaDiary nhắc bạn và nhờ AI gợi ý lịch sáng–tối cho da bạn.",
+    signedInCta: "Lưu 2 lọ này vào Tủ mỹ phẩm để AI gợi ý lịch sáng – tối.",
   },
   en: {
     tabsLabel: "How to check",
-    tabActives: "Pick by active",
-    tabActivesBadge: "Free · No sign-in",
-    tabAi: "Type or photograph 2 bottles",
-    tabAiBadge: "Free sign-in · 1 check a week",
+    tabActives: "Pick actives",
+    tabActivesBadge: "Free",
+    tabAi: "Snap / type 2",
+    tabAiBadge: "AI · 1/week",
     loggedOutTitle: "Check the two bottles in your hand",
-    loggedOutBody:
-      "Sign in for free and let AI read the names or label photos of two products (free: 1 check a week · Premium: 10 a week).",
+    loggedOutBody: "AI reads names or label photos. Free: 1 check a week · Premium: 10 a week.",
     loginButton: "Sign in to check your 2 bottles",
     registerLink: "No account yet? Sign up free",
     previewLabel: "Preview of the two bottle inputs",
     bottle: (n) => `Bottle ${n}`,
     inputLabel: (n) => `Name or ingredients of bottle ${n}`,
-    inputPlaceholder: "Type a product name or ingredients",
-    addPhoto: "Take / upload label photo",
-    changePhoto: "Change photo",
+    inputPlaceholder: "Product name or active...",
+    addPhoto: "Take / pick photo",
+    changePhoto: "Change",
     removePhoto: (n) => `Remove photo of bottle ${n}`,
     photoAlt: (n) => `Label of bottle ${n}`,
     compressing: "Compressing photo…",
@@ -148,10 +143,9 @@ const AI_COPY: Record<ToolLocale, CompatibilityAiCopy> = {
       return `You have used your ${q.limit} ${checks} ${q.tier === "admin" ? "today" : "this week"}`;
     },
     nextCheck: (relative) => `Next check ${relative}`,
-    useFreeTab: "Pick by active (free, unlimited)",
+    useFreeTab: "Pick actives (free, unlimited)",
     submit: "Check these 2 bottles",
     submitUsedUp: (q) => (q.tier === "admin" ? "No checks left today" : "No checks left this week"),
-    submitHint: "Each bottle needs a name, ingredients or a label photo.",
     loading: "AI is reading the labels and checking the ingredients…",
     detectedHeading: "Actives recognised",
     noActives: "Not clear",
@@ -174,8 +168,7 @@ const AI_COPY: Record<ToolLocale, CompatibilityAiCopy> = {
       unknown: "Could not check right now. Please try again.",
     },
     answerLanguageNote: "AI answers are written in Vietnamese for now.",
-    signedInCta:
-      "Save these two to your skincare shelf and let AI suggest a morning and evening schedule for your skin.",
+    signedInCta: "Save these two to your shelf and let AI plan your AM / PM.",
   },
 };
 

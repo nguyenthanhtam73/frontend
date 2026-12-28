@@ -169,13 +169,13 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
   };
 
   if (!mounted) {
-    return <div className="h-72 animate-pulse rounded-3xl bg-muted/60" aria-hidden />;
+    return <div className="h-64 animate-pulse rounded-3xl bg-muted/60" aria-hidden />;
   }
 
   if (!signedIn) {
     return (
-      <div className="space-y-4" data-testid="compatibility-ai-guest">
-        <section className="space-y-3 rounded-3xl border border-primary/30 bg-primary/[0.08] px-4 py-5 text-center sm:px-8">
+      <div className="space-y-3" data-testid="compatibility-ai-guest">
+        <section className="space-y-2 rounded-3xl border border-primary/30 bg-primary/[0.08] px-4 py-4 text-center sm:px-8">
           <ScanLine className="mx-auto size-6 text-primary" aria-hidden />
           <h2 className="text-balance text-lg font-semibold leading-snug">{ai.loggedOutTitle}</h2>
           <p className="text-pretty text-sm leading-relaxed text-foreground/90">{ai.loggedOutBody}</p>
@@ -198,7 +198,7 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
             </Link>
           </p>
         </section>
-        <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={ai.previewLabel}>
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={ai.previewLabel}>
           <CompatibilityBottleCard number={1} bottle={EMPTY_BOTTLE} copy={ai} disabled />
           <CompatibilityBottleCard number={2} bottle={EMPTY_BOTTLE} copy={ai} disabled />
         </div>
@@ -209,7 +209,7 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
   const error = outcome?.type === "error" ? outcome.error : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div ref={quotaRef} aria-live="polite">
         <QuotaBanner
           state={quotaState}
@@ -224,8 +224,8 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
         />
       </div>
 
-      <form className="space-y-3" onSubmit={(event) => void submit(event)} data-testid="compatibility-ai-form">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form className="space-y-2.5" onSubmit={(event) => void submit(event)} data-testid="compatibility-ai-form">
+        <div className="grid gap-2 sm:grid-cols-2">
           {([0, 1] as const).map((index) => (
             <CompatibilityBottleCard
               key={index}
@@ -258,9 +258,6 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
         <p className="sr-only" role="status">
           {submitting ? ai.loading : ""}
         </p>
-        {!bothFilled && !exhausted ? (
-          <p className="text-center text-xs text-muted-foreground">{ai.submitHint}</p>
-        ) : null}
       </form>
 
       <div ref={outcomeRef} className="space-y-4" aria-live="polite">

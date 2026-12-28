@@ -10,122 +10,40 @@ export const COMPATIBILITY_TOOL_PATH = "/tools/kiem-tra-dung-chung-my-pham";
 export const TOOLS_INDEX_PATH = "/tools";
 
 export type IngredientCopy = {
+  /** Full name, used in sentences such as the cautions. */
   name: string;
-  detail: string;
-  hint: string;
-  /** How the product reads inside a routine step. */
+  /** Card, slot and result-pill label. */
+  short: string;
+  /** Two or three words on what it is for. */
+  tag: string;
+  /** How the product reads as a routine chip. */
   step: string;
 };
 
 const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
   vi: {
-    bha: {
-      name: "BHA",
-      detail: "Salicylic Acid",
-      hint: "Trị mụn, thoáng lỗ chân lông",
-      step: "Sản phẩm BHA",
-    },
-    aha: {
-      name: "AHA",
-      detail: "Glycolic / Lactic",
-      hint: "Tẩy da chết bề mặt",
-      step: "Sản phẩm AHA",
-    },
-    retinol: {
-      name: "Retinol / Adapalene",
-      detail: "Nhóm Retinoid",
-      hint: "Chống lão hóa, trị mụn",
-      step: "Retinol / Adapalene (lớp mỏng)",
-    },
-    "vitamin-c": {
-      name: "Vitamin C",
-      detail: "L-AA / dẫn xuất",
-      hint: "Sáng da, chống oxy hóa",
-      step: "Serum Vitamin C",
-    },
-    niacinamide: {
-      name: "Niacinamide",
-      detail: "Vitamin B3",
-      hint: "Kiềm dầu, đều màu da",
-      step: "Serum Niacinamide",
-    },
-    bpo: {
-      name: "Benzoyl Peroxide",
-      detail: "BPO",
-      hint: "Chấm mụn viêm",
-      step: "Chấm Benzoyl Peroxide lên nốt mụn",
-    },
-    azelaic: {
-      name: "Azelaic Acid",
-      detail: "Axit azelaic",
-      hint: "Mờ thâm đỏ, giảm mụn",
-      step: "Sản phẩm Azelaic Acid",
-    },
-    b5: {
-      name: "B5 / HA phục hồi",
-      detail: "Panthenol, HA",
-      hint: "Dưỡng ẩm, phục hồi",
-      step: "Kem / serum phục hồi (B5, HA, Ceramide)",
-    },
-    peptide: {
-      name: "Peptide",
-      detail: "Chuỗi axit amin",
-      hint: "Phục hồi, săn chắc",
-      step: "Serum Peptide",
-    },
-    spf: {
-      name: "Kem chống nắng",
-      detail: "SPF",
-      hint: "Bảo vệ da ban ngày",
-      step: "Kem chống nắng đủ lượng",
-    },
+    bha: { name: "BHA", short: "BHA", tag: "Trị mụn", step: "BHA" },
+    aha: { name: "AHA", short: "AHA", tag: "Tẩy da chết", step: "AHA" },
+    retinol: { name: "Retinol / Adapalene", short: "Retinol", tag: "Chống lão hóa", step: "Retinol" },
+    "vitamin-c": { name: "Vitamin C", short: "Vitamin C", tag: "Sáng da", step: "Vitamin C" },
+    niacinamide: { name: "Niacinamide", short: "Niacinamide", tag: "Kiềm dầu", step: "Niacinamide" },
+    bpo: { name: "Benzoyl Peroxide", short: "BPO", tag: "Chấm mụn", step: "Chấm BPO" },
+    azelaic: { name: "Azelaic Acid", short: "Azelaic", tag: "Mờ thâm", step: "Azelaic" },
+    b5: { name: "B5 / HA phục hồi", short: "B5 / HA", tag: "Phục hồi", step: "B5 / HA" },
+    peptide: { name: "Peptide", short: "Peptide", tag: "Săn chắc", step: "Peptide" },
+    spf: { name: "Kem chống nắng", short: "Chống nắng", tag: "Ban ngày", step: "Chống nắng" },
   },
   en: {
-    bha: { name: "BHA", detail: "Salicylic acid", hint: "Breakouts, clogged pores", step: "BHA product" },
-    aha: {
-      name: "AHA",
-      detail: "Glycolic / lactic",
-      hint: "Surface exfoliation",
-      step: "AHA product",
-    },
-    retinol: {
-      name: "Retinol / Adapalene",
-      detail: "Retinoid family",
-      hint: "Ageing signs, breakouts",
-      step: "Retinol / adapalene (thin layer)",
-    },
-    "vitamin-c": {
-      name: "Vitamin C",
-      detail: "L-AA / derivatives",
-      hint: "Brightening, antioxidant",
-      step: "Vitamin C serum",
-    },
-    niacinamide: {
-      name: "Niacinamide",
-      detail: "Vitamin B3",
-      hint: "Oil control, even tone",
-      step: "Niacinamide serum",
-    },
-    bpo: {
-      name: "Benzoyl Peroxide",
-      detail: "BPO",
-      hint: "Inflamed spots",
-      step: "Benzoyl peroxide on spots",
-    },
-    azelaic: {
-      name: "Azelaic Acid",
-      detail: "Azelaic",
-      hint: "Red marks, breakouts",
-      step: "Azelaic acid product",
-    },
-    b5: {
-      name: "B5 / HA repair",
-      detail: "Panthenol, HA",
-      hint: "Hydration, recovery",
-      step: "Repair cream or serum (B5, HA, ceramides)",
-    },
-    peptide: { name: "Peptide", detail: "Amino-acid chains", hint: "Recovery, firmness", step: "Peptide serum" },
-    spf: { name: "Sunscreen", detail: "SPF", hint: "Daytime protection", step: "Sunscreen, enough of it" },
+    bha: { name: "BHA", short: "BHA", tag: "Breakouts", step: "BHA" },
+    aha: { name: "AHA", short: "AHA", tag: "Exfoliates", step: "AHA" },
+    retinol: { name: "Retinol / Adapalene", short: "Retinol", tag: "Anti-ageing", step: "Retinol" },
+    "vitamin-c": { name: "Vitamin C", short: "Vitamin C", tag: "Brightening", step: "Vitamin C" },
+    niacinamide: { name: "Niacinamide", short: "Niacinamide", tag: "Oil control", step: "Niacinamide" },
+    bpo: { name: "Benzoyl Peroxide", short: "BPO", tag: "Spot care", step: "BPO on spots" },
+    azelaic: { name: "Azelaic Acid", short: "Azelaic", tag: "Dark marks", step: "Azelaic" },
+    b5: { name: "B5 / HA repair", short: "B5 / HA", tag: "Repair", step: "B5 / HA" },
+    peptide: { name: "Peptide", short: "Peptide", tag: "Firming", step: "Peptide" },
+    spf: { name: "Sunscreen", short: "Sunscreen", tag: "Daytime", step: "Sunscreen" },
   },
 };
 
@@ -147,19 +65,18 @@ export type CompatibilityToolCopy = {
   pickHeading: string;
   slotFirst: string;
   slotSecond: string;
-  slotEmpty: string;
-  pickHintFirst: string;
-  pickHintSecond: string;
+  pickFirst: string;
+  pickSecond: string;
   reset: string;
-  emptyResult: string;
   levels: Record<CompatibilityLevel, { label: string; summary: string }>;
   redundantLabel: string;
-  sameNote: string;
   whyHeading: string;
   orderHeading: string;
   avoidHeading: string;
-  weatherHeading: string;
+  /** Second accordion: with a weather note, or tips alone. */
+  comfortHeading: string;
   tipsHeading: string;
+  weatherHeading: string;
   copyLink: string;
   linkCopied: string;
   copyFailed: string;
@@ -192,34 +109,31 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     heading: "Kiểm tra dùng chung mỹ phẩm",
     intro:
       "Chọn 2 hoạt chất để xem ngay, hoặc để AI đọc 2 lọ thật của bạn: có nên bôi chung, vì sao, ai nên tránh và thứ tự bôi.",
-    quickHeading: "Cặp được hỏi nhiều",
-    pickHeading: "Hoặc tự chọn 2 món",
-    slotFirst: "Món 1",
-    slotSecond: "Món 2",
-    slotEmpty: "Chưa chọn",
-    pickHintFirst: "Đang chọn món 1",
-    pickHintSecond: "Đang chọn món 2",
+    quickHeading: "Cặp phổ biến",
+    pickHeading: "Tự chọn 2 lọ",
+    slotFirst: "Lọ 1",
+    slotSecond: "Lọ 2",
+    pickFirst: "Chọn lọ 1",
+    pickSecond: "Chọn lọ 2",
     reset: "Chọn lại",
-    emptyResult: "Chọn đủ 2 món để xem kết quả. Chọn cùng một món hai lần cũng được.",
     levels: {
       ok: { label: "Dùng chung được", summary: "Có thể bôi trong cùng một buổi." },
-      split: { label: "Tách sáng–tối", summary: "Một món buổi sáng, một món buổi tối." },
+      split: { label: "Tách sáng – tối", summary: "Một món buổi sáng, một món buổi tối." },
       alternate: { label: "Dùng cách ngày", summary: "Mỗi tối chỉ một món, luân phiên." },
-      avoid: { label: "Tránh chồng cùng lúc", summary: "Không bôi hai lớp này trong cùng một buổi." },
+      avoid: { label: "Tránh dùng chung", summary: "Không bôi hai lớp này trong cùng một buổi." },
     },
     redundantLabel: "Một sản phẩm là đủ",
-    sameNote: "Bạn đang chọn cùng một nhóm hai lần.",
     whyHeading: "Vì sao?",
-    orderHeading: "Thứ tự bôi gợi ý",
-    avoidHeading: "Ai / tình trạng da nào cần tránh",
-    weatherHeading: "Lưu ý theo thời tiết Việt Nam",
-    tipsHeading: "Giảm kích ứng cho da Việt",
+    orderHeading: "Lịch bôi gợi ý",
+    avoidHeading: "Ai cần tránh?",
+    comfortHeading: "Thời tiết VN & mẹo giảm kích ứng",
+    tipsHeading: "Mẹo giảm kích ứng",
+    weatherHeading: "Thời tiết Việt Nam",
     copyLink: "Sao chép liên kết kết quả",
     linkCopied: "Đã sao chép liên kết",
     copyFailed: "Không sao chép được, hãy chép địa chỉ trên trình duyệt",
     medicalNote: "Gợi ý chăm da tham khảo, không phải chẩn đoán hay đơn thuốc.",
-    ctaMessage:
-      "Đang cầm 2 lọ mỹ phẩm thật nhưng không rõ thành phần? Đăng nhập DaDiary để lưu Tủ mỹ phẩm & nhờ AI gợi ý lịch sáng–tối cho da bạn",
+    ctaMessage: "Lưu 2 lọ vào Tủ mỹ phẩm để AI gợi ý lịch sáng – tối.",
     ctaButton: "Lưu Tủ mỹ phẩm của tôi",
     ctaLogin: "Đã có tài khoản? Đăng nhập",
     faqHeading: "Câu hỏi thường gặp",
@@ -273,14 +187,12 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     intro:
       "Pick two actives for an instant answer, or let AI read your two real bottles: whether to layer them, why, who should avoid it and the order to apply.",
     quickHeading: "Popular pairs",
-    pickHeading: "Or pick your own two",
+    pickHeading: "Pick your own two",
     slotFirst: "Item 1",
     slotSecond: "Item 2",
-    slotEmpty: "Not picked",
-    pickHintFirst: "Picking item 1",
-    pickHintSecond: "Picking item 2",
+    pickFirst: "Pick item 1",
+    pickSecond: "Pick item 2",
     reset: "Start over",
-    emptyResult: "Pick two items to see the answer. Picking the same one twice works too.",
     levels: {
       ok: { label: "Fine together", summary: "You can use both in the same routine." },
       split: { label: "Split AM / PM", summary: "One in the morning, one at night." },
@@ -288,18 +200,17 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
       avoid: { label: "Don't layer together", summary: "Keep these two layers out of the same routine." },
     },
     redundantLabel: "One product is enough",
-    sameNote: "You picked the same group twice.",
     whyHeading: "Why?",
-    orderHeading: "Suggested order",
-    avoidHeading: "Who should avoid this",
-    weatherHeading: "Vietnam weather note",
-    tipsHeading: "Keeping irritation down",
+    orderHeading: "Suggested schedule",
+    avoidHeading: "Who should skip it?",
+    comfortHeading: "Vietnam weather & irritation tips",
+    tipsHeading: "Irritation tips",
+    weatherHeading: "Vietnam weather",
     copyLink: "Copy link to this result",
     linkCopied: "Link copied",
     copyFailed: "Could not copy; use the address bar",
     medicalNote: "Reference skincare tips, not a diagnosis or a prescription.",
-    ctaMessage:
-      "Holding two real bottles and not sure what is inside? Sign in to DaDiary to save your skincare shelf and let AI suggest a morning and evening schedule for your skin",
+    ctaMessage: "Save both to your skincare shelf and let AI plan your AM / PM.",
     ctaButton: "Save my skincare shelf",
     ctaLogin: "Have an account? Sign in",
     faqHeading: "Common questions",

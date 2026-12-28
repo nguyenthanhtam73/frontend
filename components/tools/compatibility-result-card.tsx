@@ -1,17 +1,27 @@
 import {
+  ArrowRight,
   Ban,
   CalendarDays,
+  ChevronDown,
   CircleCheck,
   CloudSun,
   Link2,
+  Moon,
   ShieldAlert,
+  Sun,
   SunMoon,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { CompatibilityToolCopy } from "@/lib/tools/compatibility/copy";
-import type { CompatibilityLevel, CompatibilityResult } from "@/lib/tools/compatibility/engine";
+import type {
+  CompatibilityLevel,
+  CompatibilityResult,
+  OrderBlock,
+  RoutineTime,
+} from "@/lib/tools/compatibility/engine";
 import { cn } from "@/lib/utils";
 
 const LEVEL_STYLE: Record<CompatibilityLevel, { icon: LucideIcon; card: string; badge: string }> = {
@@ -37,7 +47,14 @@ const LEVEL_STYLE: Record<CompatibilityLevel, { icon: LucideIcon; card: string; 
   },
 };
 
-const sectionHeading = "text-sm font-semibold tracking-tight sm:text-base";
+const TIME_STYLE: Record<RoutineTime, { icon: LucideIcon; tone: string }> = {
+  am: { icon: Sun, tone: "text-amber-600 dark:text-amber-300" },
+  pm: { icon: Moon, tone: "text-indigo-600 dark:text-indigo-300" },
+  any: { icon: SunMoon, tone: "text-sky-600 dark:text-sky-300" },
+};
+
+const summaryReset = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
+const focusRing = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/60";
 
 type Props = {
   title: string;
@@ -49,9 +66,15 @@ type Props = {
   share?: { status: "idle" | "copied" | "failed"; onCopyLink: () => void };
 };
 
+/**
+ * Verdict, two-line reason and routine chips stay visible. Everything longer sits in
+ * closed `<details>`, so it is in the server and client DOM without filling the screen.
+ */
 export function CompatibilityResultCard({ title, result, copy, actives, share }: Props) {
   const style = LEVEL_STYLE[result.level];
   const Icon = style.icon;
+  const hasCautions = result.cautions.length > 0 || Boolean(result.doctorNote);
+  const hasComfort = Boolean(result.weather) || result.tips.length > 0;
 
   return (
     <article
@@ -59,35 +82,43 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
       data-level={result.level}
       className={cn("overflow-hidden rounded-3xl border-2 bg-card shadow-sm", style.card)}
     >
-      <header className={cn("space-y-2 px-4 py-4 sm:px-6 sm:py-5", style.badge)}>
-        <p className="flex items-center gap-2 text-lg font-bold leading-snug sm:text-xl">
-          <Icon className="size-6 shrink-0" aria-hidden />
-          {result.label}
-        </p>
-        <h2 className="text-base font-semibold leading-snug">{title}</h2>
-        <p className="text-sm leading-relaxed">{result.summary}</p>
+      <header className={cn("space-y-2 px-4 py-3.5 sm:px-6 sm:py-5", style.badge)}>
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-background/70">
+            <Icon className="size-7" aria-hidden />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <p data-testid="compatibility-verdict" className="text-xl font-bold leading-tight">
+              {result.label}
+            </p>
+            <h2 className="inline-block max-w-full break-words rounded-xl bg-background/70 px-2.5 py-0.5 text-[13px] font-semibold leading-snug">
+              {title}
+            </h2>
+          </div>
+        </div>
+        <Reason summary={result.summary} why={result.why} moreLabel={copy.whyHeading} />
       </header>
 
-      <div className="space-y-5 px-4 py-5 sm:px-6">
+      <div className="space-y-2.5 px-3 py-3 sm:px-6 sm:py-5">
         {actives ? (
-          <section data-testid="compatibility-actives" className="space-y-2">
-            <h3 className={sectionHeading}>{actives.heading}</h3>
-            <dl className="grid gap-3 sm:grid-cols-2">
+          <section data-testid="compatibility-actives" className="space-y-1.5 px-1">
+            <h3 className="text-xs font-semibold text-muted-foreground">{actives.heading}</h3>
+            <dl className="space-y-1">
               {actives.groups.map((group, index) => (
-                <div key={index} className="min-w-0 space-y-1.5">
-                  <dt className="break-words text-sm font-medium">{group.name}</dt>
-                  <dd className="flex flex-wrap gap-1.5">
+                <div key={index} className="flex min-w-0 items-start gap-2">
+                  <dt className="w-2/5 shrink-0 truncate pt-0.5 text-xs font-medium">{group.name}</dt>
+                  <dd className="flex min-w-0 flex-wrap gap-1">
                     {group.items.length > 0 ? (
                       group.items.map((item, itemIndex) => (
                         <span
                           key={itemIndex}
-                          className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium"
+                          className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium"
                         >
                           {item}
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-muted-foreground">{actives.empty}</span>
+                      <span className="pt-0.5 text-xs text-muted-foreground">{actives.empty}</span>
                     )}
                   </dd>
                 </div>
@@ -96,86 +127,51 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
           </section>
         ) : null}
 
-        <section className="space-y-2">
-          <h3 className={sectionHeading}>{copy.whyHeading}</h3>
-          <p className="text-sm leading-relaxed text-foreground/90 sm:text-base">{result.why}</p>
-        </section>
+        {result.order.length > 0 ? <Schedule order={result.order} heading={copy.orderHeading} /> : null}
 
-        {result.order.length > 0 ? (
-          <section className="space-y-3">
-            <h3 className={sectionHeading}>{copy.orderHeading}</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {result.order.map((block, blockIndex) => (
-                <div key={blockIndex} className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-primary">{block.label}</p>
-                  <ol className="mt-2 space-y-1.5">
-                    {block.steps.map((step, index) => (
-                      <li key={index} className="flex gap-2 text-sm leading-relaxed">
-                        <span
-                          aria-hidden
-                          className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary"
-                        >
-                          {index + 1}
-                        </span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section
-          data-testid="compatibility-cautions"
-          className="space-y-2 rounded-2xl border border-rose-300/50 bg-rose-50/70 px-4 py-4 dark:border-rose-400/25 dark:bg-rose-950/30"
-        >
-          <h3 className={cn(sectionHeading, "flex items-center gap-2 text-rose-800 dark:text-rose-200")}>
-            <ShieldAlert className="size-4 shrink-0" aria-hidden />
-            {copy.avoidHeading}
-          </h3>
-          {result.cautions.length > 0 ? (
-            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-              {result.cautions.map((line, index) => (
-                <li key={index}>{line}</li>
-              ))}
-            </ul>
-          ) : null}
-          {result.doctorNote ? (
-            <p className="text-sm font-medium leading-relaxed">{result.doctorNote}</p>
-          ) : null}
-        </section>
-
-        {result.weather ? (
-          <section
-            data-testid="compatibility-weather"
-            className="space-y-1.5 rounded-2xl border border-primary/25 bg-primary/[0.06] px-4 py-3"
+        {hasCautions ? (
+          <Accordion
+            testId="compatibility-cautions"
+            title={copy.avoidHeading}
+            icon={<ShieldAlert className="size-4 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden />}
           >
-            <h3 className={cn(sectionHeading, "flex items-center gap-2")}>
-              <CloudSun className="size-4 shrink-0 text-primary" aria-hidden />
-              {copy.weatherHeading}
-            </h3>
-            <p className="text-sm leading-relaxed">{result.weather}</p>
-          </section>
+            {result.cautions.length > 0 ? (
+              <ul className="list-disc space-y-1.5 pl-5">
+                {result.cautions.map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+            {result.doctorNote ? <p className="font-medium">{result.doctorNote}</p> : null}
+          </Accordion>
         ) : null}
 
-        {result.tips.length > 0 ? (
-          <section className="space-y-2">
-            <h3 className={sectionHeading}>{copy.tipsHeading}</h3>
-            <ul className="space-y-1.5">
-              {result.tips.map((tip, index) => (
-                <li key={index} className="flex gap-2 text-sm leading-relaxed">
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {hasComfort ? (
+          <Accordion
+            testId="compatibility-comfort"
+            title={result.weather ? copy.comfortHeading : copy.tipsHeading}
+            icon={<CloudSun className="size-4 shrink-0 text-primary" aria-hidden />}
+          >
+            {result.weather ? (
+              <p data-testid="compatibility-weather">
+                <span className="font-semibold">{copy.weatherHeading}: </span>
+                {result.weather}
+              </p>
+            ) : null}
+            {result.tips.length > 0 ? (
+              <ul className="space-y-1.5">
+                {result.tips.map((tip, index) => (
+                  <li key={index} className="flex gap-2">
+                    <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Accordion>
         ) : null}
 
-        <footer className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-muted-foreground">{copy.medicalNote}</p>
+        <footer className="flex flex-col items-stretch gap-1.5 sm:flex-row-reverse sm:items-center sm:justify-between">
           {share ? (
             <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-2" onClick={share.onCopyLink}>
               <Link2 className="size-4" aria-hidden />
@@ -188,8 +184,97 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
               </span>
             </Button>
           ) : null}
+          <p className="text-center text-[11px] leading-snug text-muted-foreground sm:text-left">
+            {copy.medicalNote}
+          </p>
         </footer>
       </div>
     </article>
+  );
+}
+
+/** Capped at two lines; the full reason opens under it. */
+function Reason({ summary, why, moreLabel }: { summary: string; why: string; moreLabel: string }) {
+  const short = (
+    <span data-testid="compatibility-reason" className="line-clamp-2 text-sm leading-snug group-open:line-clamp-none">
+      {summary}
+    </span>
+  );
+  if (!why || why === summary) return <p>{short}</p>;
+
+  return (
+    <details data-testid="compatibility-why" className="group">
+      <summary className={cn("block rounded-lg", summaryReset, focusRing)}>
+        {short}
+        <span className="mt-0.5 inline-flex min-h-7 items-center gap-1 text-xs font-semibold underline underline-offset-4">
+          {moreLabel}
+          <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
+        </span>
+      </summary>
+      <p className="pt-1 text-sm leading-relaxed">{why}</p>
+    </details>
+  );
+}
+
+function Schedule({ order, heading }: { order: OrderBlock[]; heading: string }) {
+  return (
+    <section data-testid="compatibility-order">
+      <h3 className="sr-only">{heading}</h3>
+      <ul className="space-y-1.5">
+        {order.map((block, blockIndex) => {
+          const { icon: TimeIcon, tone } = TIME_STYLE[block.time];
+          return (
+            <li key={blockIndex} data-time={block.time} className="flex items-start gap-2 rounded-xl bg-muted/50 px-2.5 py-1.5">
+              <p className="flex min-h-6 w-[5.25rem] shrink-0 items-center gap-1.5 text-xs font-bold leading-tight">
+                <TimeIcon className={cn("size-4 shrink-0", tone)} aria-hidden />
+                <span className="min-w-0 break-words">{block.label}</span>
+              </p>
+              <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-1">
+                {block.steps.map((step, index) => (
+                  <li key={index} className="flex min-w-0 max-w-full items-center gap-1">
+                    {index > 0 ? <ArrowRight className="size-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
+                    <span className="min-w-0 break-words rounded-lg border border-border/70 bg-card px-1.5 py-0.5 text-xs font-medium leading-snug">
+                      {step}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Accordion({
+  testId,
+  title,
+  icon,
+  children,
+}: {
+  testId: string;
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <details data-testid={testId} className="group rounded-2xl border border-border/70">
+      <summary
+        className={cn(
+          "flex min-h-11 items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold",
+          summaryReset,
+          focusRing,
+        )}
+      >
+        {icon}
+        <span className="min-w-0 flex-1">{title}</span>
+        <ChevronDown
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <div className="space-y-2 border-t border-border/60 px-3 py-3 text-sm leading-relaxed">{children}</div>
+    </details>
   );
 }

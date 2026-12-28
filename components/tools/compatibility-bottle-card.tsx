@@ -49,7 +49,7 @@ export function CompatibilityBottleCard({
     <fieldset
       data-testid={`bottle-${number}`}
       disabled={disabled}
-      className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border/70 bg-card p-3 disabled:opacity-70"
+      className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-border/70 bg-card p-2.5 disabled:opacity-70"
     >
       <legend className="sr-only">{copy.bottle(number)}</legend>
       <div className="flex items-baseline justify-between gap-2">
@@ -64,26 +64,34 @@ export function CompatibilityBottleCard({
       <label htmlFor={inputId} className="sr-only">
         {copy.inputLabel(number)}
       </label>
-      <textarea
+      <input
+        type="text"
         id={inputId}
         data-testid={inputId}
-        rows={2}
         maxLength={AI_TEXT_MAX}
         value={bottle.text}
         readOnly={!onText}
+        autoComplete="off"
+        enterKeyHint="done"
         onChange={(event) => onText?.(event.target.value)}
+        onKeyDown={(event) => {
+          // Enter would submit the form and spend a check; it only closes the keyboard.
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          event.currentTarget.blur();
+        }}
         placeholder={copy.inputPlaceholder}
-        className="w-full resize-none rounded-xl border border-input bg-background px-3 py-2 text-base outline-none ring-ring/40 placeholder:text-muted-foreground focus:ring-2 sm:text-sm"
+        className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-base outline-none ring-ring/40 placeholder:text-muted-foreground focus:ring-2 sm:text-sm"
       />
 
       {bottle.previewUrl ? (
-        <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/30 p-2">
+        <div className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, nothing to optimize */}
           <img
             src={bottle.previewUrl}
             alt={copy.photoAlt(number)}
             data-testid={`bottle-${number}-preview`}
-            className="size-16 shrink-0 rounded-lg object-cover"
+            className="size-11 shrink-0 rounded-lg border border-border/70 object-cover"
           />
           <PhotoPicker
             number={number}
@@ -109,7 +117,7 @@ export function CompatibilityBottleCard({
           busy={bottle.compressing}
           disabled={disabled}
           onPhoto={onPhoto}
-          className="min-h-12"
+          className="min-h-11"
         />
       )}
 

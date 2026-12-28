@@ -217,8 +217,21 @@ describe("AI check parsing", () => {
       assert.equal(card.level, level);
       assert.equal(card.summary, VALID.headline);
       assert.equal(card.doctorNote, doctorNote("vi"));
-      assert.deepEqual(card.order, VALID.order_steps);
+      assert.deepEqual(card.order, [{ ...VALID.order_steps[0], time: "pm" }]);
     }
+  });
+
+  it("picks a sun or a moon from the server's block label", () => {
+    const labels = ["Buổi sáng", "Mỗi tối", "Sáng và tối", "Night one", "AM", "Tuần đầu"];
+    const response = parseCheckResponse({
+      ...VALID,
+      order_steps: labels.map((label) => ({ label, steps: ["Rửa mặt"] })),
+    });
+    assert.ok(response?.valid);
+    assert.deepEqual(
+      toResultCard(response.analysis, "vi").order.map((block) => block.time),
+      ["am", "pm", "any", "pm", "am", "any"],
+    );
   });
 
   it("does not print the doctor line twice", () => {

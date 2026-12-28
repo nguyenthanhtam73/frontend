@@ -68,28 +68,55 @@ describe("compatibility matrix", () => {
       QUICK_PAIRS.map((pair) => [pair.label, pair.a, pair.b, checkCompatibility(pair.a, pair.b, "vi").level]),
       [
         ["Retinol + BHA", "retinol", "bha", "alternate"],
-        ["Vitamin C + Niacinamide", "vitamin-c", "niacinamide", "ok"],
+        ["Vit C + Niacinamide", "vitamin-c", "niacinamide", "ok"],
         ["AHA + BHA", "aha", "bha", "avoid"],
-        ["Retinol + Vitamin C", "retinol", "vitamin-c", "split"],
-        ["Adapalene + B5", "retinol", "b5", "ok"],
-        ["BHA + Niacinamide", "bha", "niacinamide", "ok"],
+        ["Retinol + Vit C", "retinol", "vitamin-c", "split"],
       ],
     );
   });
 
-  it("offers six quick pairs so 2×3 and 3×2 grids have no orphan button", () => {
-    assert.equal(QUICK_PAIRS.length, 6);
-    assert.equal(new Set(QUICK_PAIRS.map((pair) => pairRule(pair.a, pair.b))).size, 6);
+  it("offers four quick pairs so a 2×2 or 1×4 grid has no orphan button", () => {
+    assert.equal(QUICK_PAIRS.length, 4);
+    assert.equal(new Set(QUICK_PAIRS.map((pair) => pairRule(pair.a, pair.b))).size, 4);
   });
 
-  it("keeps ingredient card subtitles short enough for two lines", () => {
-    for (const locale of LOCALES) {
-      for (const id of INGREDIENT_IDS) {
-        const { detail, hint } = ingredientCopy(id, locale);
-        assert.ok(detail.length <= 18, `${locale} ${id} detail: ${detail}`);
-        assert.ok(hint.length <= 30, `${locale} ${id} hint: ${hint}`);
-      }
+  it("labels each card with a short name and a short benefit tag", () => {
+    assert.deepEqual(
+      INGREDIENT_IDS.map((id) => [ingredientCopy(id, "vi").short, ingredientCopy(id, "vi").tag]),
+      [
+        ["BHA", "Trị mụn"],
+        ["AHA", "Tẩy da chết"],
+        ["Retinol", "Chống lão hóa"],
+        ["Vitamin C", "Sáng da"],
+        ["Niacinamide", "Kiềm dầu"],
+        ["BPO", "Chấm mụn"],
+        ["Azelaic", "Mờ thâm"],
+        ["B5 / HA", "Phục hồi"],
+        ["Peptide", "Săn chắc"],
+        ["Chống nắng", "Ban ngày"],
+      ],
+    );
+    for (const id of INGREDIENT_IDS) {
+      const { short, tag } = ingredientCopy(id, "en");
+      assert.ok(short.length <= 11 && tag.length <= 14, `en ${id}: ${short} / ${tag}`);
     }
+  });
+
+  it("gives every pair its own reason that fits two phone lines", () => {
+    for (const locale of LOCALES) {
+      const shorts = Object.values(PAIR_RULES).map((rule) => rule.short[locale]);
+      assert.equal(new Set(shorts).size, shorts.length);
+      for (const short of shorts) assert.ok(short.length >= 20 && short.length <= 70, `${locale}: ${short}`);
+    }
+    assert.equal(checkCompatibility("bha", "retinol", "vi").summary, PAIR_RULES["bha+retinol"].short.vi);
+  });
+
+  it("names the four verdicts plainly", () => {
+    const { levels } = compatibilityToolCopy("vi");
+    assert.deepEqual(
+      [levels.ok.label, levels.split.label, levels.alternate.label, levels.avoid.label],
+      ["Dùng chung được", "Tách sáng – tối", "Dùng cách ngày", "Tránh dùng chung"],
+    );
   });
 
   it("explains a doubled ingredient as irritation or redundancy", () => {
@@ -112,14 +139,14 @@ describe("compatibility matrix", () => {
     const vitaminC = ingredientCopy("vitamin-c", "vi").step;
     const retinol = ingredientCopy("retinol", "vi").step;
     const spf = ingredientCopy("spf", "vi").step;
-    assert.ok(stepsOf("retinol", "vitamin-c", "Buổi sáng").includes(vitaminC));
-    assert.ok(stepsOf("retinol", "vitamin-c", "Buổi tối").includes(retinol));
-    assert.equal(stepsOf("retinol", "spf", "Buổi sáng").at(-1), spf);
-    assert.ok(stepsOf("retinol", "spf", "Buổi tối").includes(retinol));
+    assert.ok(stepsOf("retinol", "vitamin-c", "Sáng").includes(vitaminC));
+    assert.ok(stepsOf("retinol", "vitamin-c", "Tối").includes(retinol));
+    assert.equal(stepsOf("retinol", "spf", "Sáng").at(-1), spf);
+    assert.ok(stepsOf("retinol", "spf", "Tối").includes(retinol));
 
     for (const [a, b] of ALL_PAIRS) {
       for (const block of checkCompatibility(a, b, "vi").order) {
-        if (block.label === "Buổi sáng") {
+        if (block.time === "am") {
           assert.ok(!block.steps.includes(retinol), `${a}+${b} must not put retinoid in the morning`);
           assert.ok(!block.steps.includes(ingredientCopy("aha", "vi").step), `${a}+${b}`);
         }
@@ -134,6 +161,18 @@ describe("compatibility safety notes", () => {
       const text = checkCompatibility(a, b, "vi").cautions.join(" ");
       assert.equal(/mang thai, cho con bú hoặc chuẩn bị/.test(text), a === "retinol" || b === "retinol", `${a}+${b}`);
     }
+  });
+
+  it("schedules an alternate pair as two nights, a rest night and sunscreen", () => {
+    assert.deepEqual(
+      checkCompatibility("retinol", "bha", "vi").order.map((block) => [block.time, block.label, block.steps.join(" → ")]),
+      [
+        ["pm", "Tối 1", "Rửa mặt → BHA → Kem ẩm"],
+        ["pm", "Tối 2", "Rửa mặt → Retinol → Kem ẩm"],
+        ["pm", "Tối nghỉ", "Rửa mặt → Kem phục hồi"],
+        ["am", "Sáng", "Chống nắng"],
+      ],
+    );
   });
 
   it("warns sore or treated skin off strong actives, by name", () => {

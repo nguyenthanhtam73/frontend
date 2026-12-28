@@ -52,7 +52,7 @@ export default async function CompatibilityToolPage({ params }: Props) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6 sm:py-14">
       {jsonLd.map((data) => (
         <script
           key={data["@type"]}
@@ -60,7 +60,7 @@ export default async function CompatibilityToolPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
         />
       ))}
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-foreground sm:mb-6">
+      <nav aria-label="Breadcrumb" className="mb-2 text-xs text-muted-foreground sm:mb-6">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/" className={crumbClass}>
@@ -78,15 +78,18 @@ export default async function CompatibilityToolPage({ params }: Props) {
         </ol>
       </nav>
 
-      <header className="space-y-2 text-center sm:space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{copy.kicker}</p>
-        <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-4xl">{copy.heading}</h1>
-        <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+      {/* Phones drop the kicker and intro so the picker starts on the first screen. */}
+      <header className="text-center sm:space-y-3">
+        <p className="hidden text-xs font-semibold uppercase tracking-[0.16em] text-primary sm:block">
+          {copy.kicker}
+        </p>
+        <h1 className="text-balance text-xl font-semibold tracking-tight sm:text-4xl">{copy.heading}</h1>
+        <p className="sr-only text-pretty text-base leading-relaxed text-muted-foreground sm:not-sr-only">
           {copy.intro}
         </p>
       </header>
 
-      <div className="mt-5 sm:mt-8">
+      <div className="mt-4 sm:mt-8">
         <CompatibilityTool locale={locale} />
       </div>
 

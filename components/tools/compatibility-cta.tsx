@@ -23,16 +23,16 @@ export function CompatibilityCta({
   return (
     <aside
       data-testid="compatibility-cta"
-      className="space-y-4 rounded-3xl border border-primary/30 bg-primary/[0.08] px-4 py-5 text-center sm:px-8 sm:py-6"
+      className="space-y-2 rounded-2xl border border-primary/30 bg-primary/[0.08] px-3 py-3 text-center sm:px-5"
     >
-      <Sparkles className="mx-auto size-6 text-primary" aria-hidden />
-      <p className="text-pretty text-base font-semibold leading-relaxed">
+      <p className="text-balance text-sm font-semibold leading-snug">
+        <Sparkles className="mr-1.5 inline size-4 align-[-3px] text-primary" aria-hidden />
         {signedIn && signedInMessage ? signedInMessage : copy.ctaMessage}
       </p>
       <ButtonLink
         href={signedIn ? CABINET_PATH : buildAuthHrefWithNext("/register", CABINET_PATH)}
         size="lg"
-        className="h-12 w-full gap-2 px-6 text-base sm:w-auto"
+        className="h-11 w-full gap-2 px-5 text-sm sm:w-auto"
       >
         {copy.ctaButton}
         <ArrowRight className="size-4" aria-hidden />
@@ -41,7 +41,7 @@ export function CompatibilityCta({
         <p>
           <Link
             href={buildAuthHrefWithNext("/login", CABINET_PATH)}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+            className="inline-flex min-h-9 items-center text-xs font-medium text-primary underline underline-offset-4"
           >
             {copy.ctaLogin}
           </Link>

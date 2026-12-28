@@ -11,11 +11,9 @@ export { INGREDIENT_IDS, type CompatibilityLevel, type IngredientId };
 
 export const QUICK_PAIRS: readonly { label: string; a: IngredientId; b: IngredientId }[] = [
   { label: "Retinol + BHA", a: "retinol", b: "bha" },
-  { label: "Vitamin C + Niacinamide", a: "vitamin-c", b: "niacinamide" },
+  { label: "Vit C + Niacinamide", a: "vitamin-c", b: "niacinamide" },
   { label: "AHA + BHA", a: "aha", b: "bha" },
-  { label: "Retinol + Vitamin C", a: "retinol", b: "vitamin-c" },
-  { label: "Adapalene + B5", a: "retinol", b: "b5" },
-  { label: "BHA + Niacinamide", a: "bha", b: "niacinamide" },
+  { label: "Retinol + Vit C", a: "retinol", b: "vitamin-c" },
 ];
 
 const PARAM_ALIASES: Record<string, IngredientId> = {
@@ -96,40 +94,40 @@ const LAYER_RANK: Record<IngredientId, number> = {
 const ACTIVES: readonly IngredientId[] = ["bha", "aha", "retinol", "vitamin-c", "bpo", "azelaic"];
 const NIGHT_ONLY: readonly IngredientId[] = ["retinol", "aha"];
 
-export type OrderBlock = { label: string; steps: string[] };
+export type RoutineTime = "am" | "pm" | "any";
+
+export type OrderBlock = { label: string; time: RoutineTime; steps: string[] };
 
 const STEP = {
   vi: {
-    cleanse: "Rửa mặt dịu nhẹ, lau khô",
-    moisturize: "Kem dưỡng ẩm",
-    spf: "Kem chống nắng đủ lượng",
-    morning: "Buổi sáng",
-    evening: "Buổi tối",
-    everyMorning: "Mỗi sáng",
-    either: "Cùng một buổi (sáng hoặc tối)",
-    spfIfMorning: "Nếu là buổi sáng: thêm kem chống nắng",
-    night1: "Tối thứ nhất",
-    night2: "Tối thứ hai",
-    rest: "Tối thứ ba (nghỉ)",
-    restStep: "Chỉ rửa mặt và dưỡng ẩm phục hồi",
-    oneOnly: "Chỉ chọn một sản phẩm",
-    anyRoutine: "Trong routine",
+    cleanse: "Rửa mặt",
+    moisturize: "Kem ẩm",
+    spf: "Chống nắng",
+    morning: "Sáng",
+    evening: "Tối",
+    everyMorning: "Sáng",
+    either: "Sáng / tối",
+    spfIfMorning: "Chống nắng (nếu sáng)",
+    night1: "Tối 1",
+    night2: "Tối 2",
+    rest: "Tối nghỉ",
+    restStep: "Kem phục hồi",
+    oneOnly: "Chỉ 1 lọ",
   },
   en: {
-    cleanse: "Gentle cleanse, pat dry",
+    cleanse: "Cleanse",
     moisturize: "Moisturizer",
-    spf: "Sunscreen, enough of it",
-    morning: "Morning",
-    evening: "Evening",
-    everyMorning: "Every morning",
-    either: "Same routine (morning or night)",
-    spfIfMorning: "In the morning: finish with sunscreen",
-    night1: "Night one",
-    night2: "Night two",
-    rest: "Night three (rest)",
-    restStep: "Cleanse and repair moisturizer only",
-    oneOnly: "Keep just one product",
-    anyRoutine: "In your routine",
+    spf: "Sunscreen",
+    morning: "AM",
+    evening: "PM",
+    everyMorning: "AM",
+    either: "AM / PM",
+    spfIfMorning: "Sunscreen (if AM)",
+    night1: "Night 1",
+    night2: "Night 2",
+    rest: "Rest night",
+    restStep: "Repair cream",
+    oneOnly: "Keep 1",
   },
 } as const;
 
@@ -154,46 +152,43 @@ function buildOrder(
 
   if (same) {
     if (a === "spf") {
-      return [{ label: step.morning, steps: routine(["spf"], locale, true) }];
+      return [{ label: step.morning, time: "am", steps: routine(["spf"], locale, true) }];
     }
     const night = NIGHT_ONLY.includes(a);
     const blocks: OrderBlock[] = [
-      {
-        label: `${step.oneOnly} — ${night ? step.evening : step.anyRoutine}`,
-        steps: routine([a], locale, false),
-      },
+      { label: step.oneOnly, time: night ? "pm" : "any", steps: routine([a], locale, false) },
     ];
-    if (ACTIVES.includes(a)) blocks.push({ label: step.everyMorning, steps: [step.spf] });
+    if (ACTIVES.includes(a)) blocks.push({ label: step.everyMorning, time: "am", steps: [step.spf] });
     return blocks;
   }
 
   if (level === "split") {
     const [am, pm] = MORNING_RANK[a] >= MORNING_RANK[b] ? [a, b] : [b, a];
     return [
-      { label: step.morning, steps: routine([am], locale, true) },
-      { label: step.evening, steps: routine([pm], locale, false) },
+      { label: step.morning, time: "am", steps: routine([am], locale, true) },
+      { label: step.evening, time: "pm", steps: routine([pm], locale, false) },
     ];
   }
 
   if (level === "alternate" || level === "avoid") {
     return [
-      { label: step.night1, steps: routine([a], locale, false) },
-      { label: step.night2, steps: routine([b], locale, false) },
-      { label: step.rest, steps: [step.restStep] },
-      { label: step.everyMorning, steps: [step.spf] },
+      { label: step.night1, time: "pm", steps: routine([a], locale, false) },
+      { label: step.night2, time: "pm", steps: routine([b], locale, false) },
+      { label: step.rest, time: "pm", steps: [step.cleanse, step.restStep] },
+      { label: step.everyMorning, time: "am", steps: [step.spf] },
     ];
   }
 
   if (a === "spf" || b === "spf") {
-    return [{ label: step.morning, steps: routine([a, b], locale, true) }];
+    return [{ label: step.morning, time: "am", steps: routine([a, b], locale, true) }];
   }
   if (NIGHT_ONLY.includes(a) || NIGHT_ONLY.includes(b)) {
     return [
-      { label: step.evening, steps: routine([a, b], locale, false) },
-      { label: step.everyMorning, steps: [step.spf] },
+      { label: step.evening, time: "pm", steps: routine([a, b], locale, false) },
+      { label: step.everyMorning, time: "am", steps: [step.spf] },
     ];
   }
-  return [{ label: step.either, steps: [...routine([a, b], locale, false), step.spfIfMorning] }];
+  return [{ label: step.either, time: "any", steps: [...routine([a, b], locale, false), step.spfIfMorning] }];
 }
 
 /** Pair-specific "who should not use this" lines. The doctor note is separate. */
@@ -300,8 +295,8 @@ function buildTips(ids: IngredientId[], locale: ToolLocale): string[] {
   if (has("retinol")) {
     tips.push(
       vi
-        ? "Adapalene là thuốc: hỏi dược sĩ hoặc bác sĩ cách dùng."
-        : "Adapalene is a medicine: ask a pharmacist or doctor how to use it.",
+        ? "Retinoid chỉ bôi một lớp mỏng. Adapalene là thuốc: hỏi dược sĩ hoặc bác sĩ cách dùng."
+        : "Use a thin layer of retinoid. Adapalene is a medicine: ask a pharmacist or doctor how to use it.",
     );
   }
   if (has("vitamin-c")) {
@@ -361,7 +356,7 @@ export function checkCompatibility(
   return {
     level: rule.level,
     label: same && rule.level === "ok" ? copy.redundantLabel : level.label,
-    summary: same && rule.level === "ok" ? copy.sameNote : level.summary,
+    summary: rule.short[loc],
     same,
     why: rule[loc],
     order: buildOrder(first, second, rule.level, loc),
