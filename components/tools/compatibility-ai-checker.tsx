@@ -106,10 +106,12 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
   useEffect(() => {
     if (!outcome) return;
     const quotaBlocked = outcome.type === "error" && outcome.error.kind === "quota";
+    const answered = outcome.type === "answer" && outcome.response.valid;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Warnings stay next to the form so the bottles can be fixed and sent again.
     (quotaBlocked ? quotaRef : outcomeRef).current?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
+      block: quotaBlocked || answered ? "start" : "nearest",
     });
   }, [outcome]);
 
