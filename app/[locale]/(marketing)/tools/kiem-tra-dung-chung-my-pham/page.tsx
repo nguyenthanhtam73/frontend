@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
-import { CompatibilityChecker } from "@/components/tools/compatibility-checker";
+import { CompatibilityTool } from "@/components/tools/compatibility-tool";
 import { Link } from "@/i18n/navigation";
 import { getGuideArticle, guideChrome } from "@/lib/guides/catalog";
 import { DEFAULT_OG_IMAGE, pageSocialMetadata } from "@/lib/seo";
@@ -52,7 +52,7 @@ export default async function CompatibilityToolPage({ params }: Props) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-14">
       {jsonLd.map((data) => (
         <script
           key={data["@type"]}
@@ -60,7 +60,7 @@ export default async function CompatibilityToolPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
         />
       ))}
-      <nav aria-label="Breadcrumb" className="mb-6 text-xs text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-foreground sm:mb-6">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/" className={crumbClass}>
@@ -78,16 +78,16 @@ export default async function CompatibilityToolPage({ params }: Props) {
         </ol>
       </nav>
 
-      <header className="space-y-3 text-center">
+      <header className="space-y-2 text-center sm:space-y-3">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{copy.kicker}</p>
-        <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{copy.heading}</h1>
+        <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-4xl">{copy.heading}</h1>
         <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
           {copy.intro}
         </p>
       </header>
 
-      <div className="mt-8">
-        <CompatibilityChecker locale={locale} />
+      <div className="mt-5 sm:mt-8">
+        <CompatibilityTool locale={locale} />
       </div>
 
       <section className="mt-12 space-y-4 border-t border-border/60 pt-10">

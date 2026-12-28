@@ -10,7 +10,14 @@ import { useHasAppSession } from "@/lib/use-show-guest-nav";
 
 const CABINET_PATH = "/cabinet";
 
-export function CompatibilityCta({ copy }: { copy: CompatibilityToolCopy }) {
+export function CompatibilityCta({
+  copy,
+  signedInMessage,
+}: {
+  copy: CompatibilityToolCopy;
+  /** Replaces the "sign in" pitch where the reader already has a session. */
+  signedInMessage?: string;
+}) {
   const signedIn = useHasAppSession();
 
   return (
@@ -19,7 +26,9 @@ export function CompatibilityCta({ copy }: { copy: CompatibilityToolCopy }) {
       className="space-y-4 rounded-3xl border border-primary/30 bg-primary/[0.08] px-4 py-5 text-center sm:px-8 sm:py-6"
     >
       <Sparkles className="mx-auto size-6 text-primary" aria-hidden />
-      <p className="text-pretty text-base font-semibold leading-relaxed">{copy.ctaMessage}</p>
+      <p className="text-pretty text-base font-semibold leading-relaxed">
+        {signedIn && signedInMessage ? signedInMessage : copy.ctaMessage}
+      </p>
       <ButtonLink
         href={signedIn ? CABINET_PATH : buildAuthHrefWithNext("/register", CABINET_PATH)}
         size="lg"
