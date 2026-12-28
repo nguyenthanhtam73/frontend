@@ -216,6 +216,20 @@ describe("postRegisterDestination", () => {
     );
   });
 
+  it("returns a new sign-up to the AI bottle check it came from", () => {
+    const returnPath = "/tools/kiem-tra-dung-chung-my-pham?tab=ai";
+    assert.equal(
+      postRegisterDestination({
+        claimed: false,
+        hadClaimableGuest: false,
+        claimedCheckIn: false,
+        user: { id: "u1", onboarding_completed: false },
+        returnPath,
+      }),
+      returnPath,
+    );
+  });
+
   it("sends unclaimed D0 to /check-in instead of a gated next=", () => {
     assert.equal(
       postRegisterDestination({

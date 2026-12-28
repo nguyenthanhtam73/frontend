@@ -15,7 +15,10 @@ const ALLOWED_PREFIXES = [
   "/terms",
   "/delete-account",
   "/be-da",
+  "/tools/kiem-tra-dung-chung-my-pham",
 ] as const;
+
+const COMPATIBILITY_AI_RETURN_PATH = "/tools/kiem-tra-dung-chung-my-pham?tab=ai";
 
 /** Invite codes use the room alphabet, so a next path cannot sneak out of the app. */
 const ROOM_INVITE_PATH = /^\/be-da\/phong\/[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
@@ -58,6 +61,15 @@ export function roomInviteReturnPath(raw: string | null | undefined): string | n
   if (!safe) return null;
   const bare = safe.split("?")[0]?.split("#")[0]?.replace(/\/+$/, "") || "/";
   return ROOM_INVITE_PATH.test(bare) ? safe : null;
+}
+
+/**
+ * A `?next=` that login and register honor straight away, ahead of the usual
+ * post-auth screens: a room invite, or the two-bottle AI check.
+ */
+export function directAuthReturnPath(raw: string | null | undefined): string | null {
+  if (sanitizeAuthReturnPath(raw) === COMPATIBILITY_AI_RETURN_PATH) return COMPATIBILITY_AI_RETURN_PATH;
+  return roomInviteReturnPath(raw);
 }
 
 /** `/register?next=/check-in` (and optional login twin). */

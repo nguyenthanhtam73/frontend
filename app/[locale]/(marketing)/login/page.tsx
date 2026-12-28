@@ -12,7 +12,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { apiBaseUrl } from "@/lib/api";
 import { getApiErrorMessage, type ApiEnvelope } from "@/lib/api-envelope";
 import { setAuthTokens } from "@/lib/auth-token";
-import { readAuthReturnPathFromSearch, roomInviteReturnPath } from "@/lib/auth/return-path";
+import { directAuthReturnPath, readAuthReturnPathFromSearch } from "@/lib/auth/return-path";
 import {
   clearLoginPrefillEmail,
   readLoginPrefillEmail,
@@ -176,7 +176,7 @@ function LoginPageInner() {
                 if (hadClaimableGuest && !claimed) {
                   toast.error(t("claimGuestFailed"));
                 }
-                const invited = roomInviteReturnPath(returnPath);
+                const direct = directAuthReturnPath(returnPath);
                 const nextPath = checkoutIntent
                   ? buildPricingCheckoutHref(checkoutIntent)
                   : checkInClaimFailed
@@ -188,8 +188,8 @@ function LoginPageInner() {
                         user: json.data?.user,
                         returnPath,
                       })
-                    : invited
-                      ? invited
+                    : direct
+                      ? direct
                       : claimed || hadClaimableGuest
                         ? GUEST_CLAIM_RETURN_PATH
                         : resolveAuthReturnDestination(json.data?.user, returnPath);
