@@ -1,7 +1,10 @@
 import { ArrowRight } from "lucide-react";
 
+import { QuickGuideIcon } from "@/components/guides/quick-guide-icon";
 import { Link } from "@/i18n/navigation";
 import type { GuideArticle } from "@/lib/guides/catalog";
+import { quickGuideCopy } from "@/lib/guides/quick";
+import { guideReadingMinutes } from "@/lib/guides/word-count";
 
 export function GuideCard({
   article,
@@ -10,6 +13,26 @@ export function GuideCard({
   article: GuideArticle;
   readLabel: string;
 }) {
+  if (article.quick) {
+    return (
+      <Link
+        href={article.path}
+        className="flex h-full items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 transition-colors hover:border-primary/35"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <QuickGuideIcon icon={article.quick.icon} className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs text-muted-foreground">
+            {quickGuideCopy(article.locale).minutes(guideReadingMinutes(article))}
+          </span>
+          <h3 className="text-sm font-semibold leading-snug tracking-tight">{article.title}</h3>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden />
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={article.path}

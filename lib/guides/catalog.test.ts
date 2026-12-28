@@ -10,6 +10,8 @@ import {
   GUIDE_CLIMATE_HUB_PATH,
   GUIDE_CLUSTERS,
   GUIDE_SLUGS,
+  LONG_GUIDE_SLUGS,
+  QUICK_GUIDE_SLUGS,
   formatGuideDate,
   getGuideArticle,
   guideChrome,
@@ -42,7 +44,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OG_DIR = path.join(ROOT, "public/og/guides");
 
 describe("guide catalog", () => {
-  it("exposes twelve slugs and matching public paths", () => {
+  it("exposes the long and quick slugs and matching public paths", () => {
     assert.deepEqual([...GUIDE_SLUGS], [
       "da-dau",
       "mun",
@@ -56,6 +58,7 @@ describe("guide catalog", () => {
       "kich-ung-adapalene",
       "tham-vs-nam",
       "mun-an",
+      ...QUICK_GUIDE_SLUGS,
     ]);
     assert.deepEqual(guidePublicPaths(), [
       "/guides",
@@ -72,6 +75,7 @@ describe("guide catalog", () => {
       "/guides/kich-ung-adapalene",
       "/guides/tham-vs-nam",
       "/guides/mun-an",
+      ...QUICK_GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
     ]);
     assert.equal(isGuideSlug("da-nong-am"), false);
     for (const path of guidePublicPaths()) {
@@ -83,7 +87,7 @@ describe("guide catalog", () => {
   });
 
   it("has vi and en copy, H3s, FAQs, dates, and unique og paths", () => {
-    for (const slug of GUIDE_SLUGS) {
+    for (const slug of LONG_GUIDE_SLUGS) {
       assert.equal(isGuideSlug(slug), true);
       for (const locale of ["vi", "en"] as const) {
         const article = getGuideArticle(slug, locale);
@@ -125,12 +129,12 @@ describe("guide catalog", () => {
         }
       }
     }
-    assert.equal(listGuideArticles("vi").length, 12);
-    assert.equal(listGuideArticles("en").length, 12);
+    assert.equal(listGuideArticles("vi").length, 17);
+    assert.equal(listGuideArticles("en").length, 17);
   });
 
   it("keeps Vietnamese pillar and new guides in the useful-length band", () => {
-    for (const slug of GUIDE_SLUGS) {
+    for (const slug of LONG_GUIDE_SLUGS) {
       const vi = getGuideArticle(slug, "vi");
       const en = getGuideArticle(slug, "en");
       const viWords = countGuideWords(vi);
@@ -185,7 +189,7 @@ describe("guide catalog", () => {
 
     const indexLd = guidesIndexCollectionJsonLd("vi", chrome, listGuideArticles("vi"));
     assert.equal(indexLd["@type"], "CollectionPage");
-    assert.equal(indexLd.mainEntity.numberOfItems, 12);
+    assert.equal(indexLd.mainEntity.numberOfItems, 17);
   });
 
   it("publishes the three FAQ-theme URLs in both locales", () => {
@@ -202,7 +206,7 @@ describe("guide catalog", () => {
     }
   });
 
-  it("clusters all twelve guides once on the climate hub", () => {
+  it("clusters every guide once on the climate hub", () => {
     const clustered = clusteredSlugSet();
     assert.equal(clustered.size, GUIDE_SLUGS.length);
     for (const slug of GUIDE_SLUGS) {
@@ -210,7 +214,7 @@ describe("guide catalog", () => {
     }
     assert.equal(
       GUIDE_CLUSTERS.reduce((n, cluster) => n + cluster.slugs.length, 0),
-      12,
+      17,
     );
 
     for (const locale of ["vi", "en"] as const) {
@@ -219,11 +223,11 @@ describe("guide catalog", () => {
       assert.ok(hub.heading.length > 10);
       assert.doesNotMatch(hub.description, /Beta/i);
       assert.match(hub.lede, /Beta/i);
-      assert.equal(hub.clusters.length, 4);
+      assert.equal(hub.clusters.length, 5);
       assert.ok(hub.faqs.length >= 3);
       assert.equal(
         hub.clusters.reduce((n, cluster) => n + cluster.articles.length, 0),
-        12,
+        17,
       );
       assert.equal(hub.ogImage.url, climateHubOgPath());
       assert.equal(existsSync(path.join(OG_DIR, "da-nong-am.png")), true);
@@ -233,7 +237,7 @@ describe("guide catalog", () => {
       const hubFaq = climateHubFaqJsonLd(hub);
       const hubCrumbs = climateHubBreadcrumbJsonLd(locale, guideChrome(locale));
       assert.equal(hubLd["@type"], "CollectionPage");
-      assert.equal(hubLd.mainEntity.numberOfItems, 12);
+      assert.equal(hubLd.mainEntity.numberOfItems, 17);
       assert.equal(hubFaq.mainEntity.length, hub.faqs.length);
       assert.equal(hubCrumbs.itemListElement.length, 3);
       assert.ok(String(hubCrumbs.itemListElement[2]?.item).includes("/guides/da-nong-am"));

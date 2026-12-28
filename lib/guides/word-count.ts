@@ -1,4 +1,4 @@
-import type { GuideArticleCopy, GuideSection, GuideSubsection } from "./types";
+import type { GuideArticleCopy, GuideSection, GuideSubsection, QuickGuide } from "./types";
 
 function subsectionWords(sub: GuideSubsection): string[] {
   return [
@@ -27,6 +27,20 @@ function sectionWords(section: GuideSection): string[] {
   ];
 }
 
+function quickWords(quick: QuickGuide): string[] {
+  return [
+    ...quick.summary.doItems,
+    ...quick.summary.avoidItems,
+    quick.why,
+    ...quick.stepGroups.flatMap((group) => [
+      group.heading,
+      ...group.steps.flatMap((step) => [step.title, step.detail]),
+    ]),
+    ...quick.warning.signs,
+    quick.warning.action,
+  ];
+}
+
 /** Space-separated token count for catalog copy (vi and en). */
 export function countGuideWords(article: GuideArticleCopy): number {
   const parts = [
@@ -38,7 +52,13 @@ export function countGuideWords(article: GuideArticleCopy): number {
       ? [article.heroFigure.alt, article.heroFigure.caption ?? ""]
       : []),
     ...article.sections.flatMap(sectionWords),
+    ...(article.quick ? quickWords(article.quick) : []),
     ...article.faqs.flatMap((faq) => [faq.question, faq.answer]),
   ];
   return parts.join(" ").split(/\s+/).filter(Boolean).length;
+}
+
+/** Rounded up at 200 tokens a minute, never below one minute. */
+export function guideReadingMinutes(article: GuideArticleCopy): number {
+  return Math.max(1, Math.ceil(countGuideWords(article) / 200));
 }

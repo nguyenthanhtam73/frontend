@@ -24,4 +24,6 @@ node scripts/write-guide-svgs.mjs
 | `tham-vs-nam` | `hero.svg` `sun.svg` `weekly.svg` |
 | `mun-an` | `hero.svg` `slow.svg` `calendar.svg` |
 
+The quick guides (`QUICK_GUIDE_SLUGS`) use icons instead of diagrams, so they have no folder here.
+
 Open Graph cards stay at `/og/guides/{slug}.png`.
