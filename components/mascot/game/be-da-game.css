@@ -173,18 +173,6 @@
   transform: translate(-50%, 0);
 }
 
-.beda-lobby[data-engine="pixi"] .beda-lobby-sky,
-.beda-lobby[data-engine="pixi"] .beda-hill,
-.beda-lobby[data-engine="pixi"] .beda-ground,
-.beda-lobby[data-engine="pixi"] .beda-plaza,
-.beda-lobby[data-engine="pixi"] .beda-plaza-inner,
-.beda-lobby[data-engine="pixi"] .beda-tree,
-.beda-lobby[data-engine="pixi"] .beda-fountain,
-.beda-lobby[data-engine="pixi"] .beda-spark,
-.beda-lobby[data-engine="pixi"] .beda-butterfly {
-  visibility: hidden;
-}
-
 .beda-scene {
   position: absolute;
   inset: 0;
@@ -4093,191 +4081,51 @@ html.dark .beda-progress-retry {
   isolation: isolate;
 }
 
-/* Bleed past the world box. The camera keeps a control pad, and zoom can shrink the world,
-   so the sky has to extend or the frame's green shows as a strip. */
-.beda-lobby-sky {
+/* The painted park for the DOM lobby. No z-index here: each prop has to sort against the people. */
+.beda-park {
   position: absolute;
-  left: -60%;
-  right: auto;
-  top: 0;
-  bottom: auto;
-  width: 220%;
-  height: 12%;
-}
-
-.beda-lobby-sky::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 400%;
+  inset: 0;
   pointer-events: none;
-  background: inherit;
-  background-repeat: no-repeat;
-  background-position: top center;
-  background-size: 100% 4000%;
 }
 
-.beda-hill {
-  position: absolute;
-  top: 2%;
-  height: 12%;
-  border-radius: 50%;
-}
-
+/* Grass past the world box. The camera keeps a control pad, so the edge can come on screen.
+   The colour is the edge of ground.jpg. */
 .beda-ground {
   position: absolute;
   left: -60%;
   right: -70%;
-  top: 12%;
+  top: -60%;
   bottom: -25%;
+  background: #c0e4a9;
 }
 
-.beda-plaza {
+.beda-park-ground {
   position: absolute;
-  left: 18%;
-  top: 34%;
-  width: 64%;
-  height: 16%;
-  border-radius: 50%;
-  background: #f6e3cf;
-  box-shadow: inset 0 0 0 10px #ecd2b8;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
 }
 
-.beda-plaza-inner {
+.beda-park-piece {
   position: absolute;
-  left: 34%;
-  top: 38%;
-  width: 32%;
-  height: 8%;
-  border-radius: 50%;
-  background: #f1d6be;
+  background-repeat: no-repeat;
 }
 
-.beda-tree {
-  position: absolute;
-  width: 90px;
-  height: 120px;
+.beda-park-piece.is-sway {
+  animation: beda-sway 5.2s ease-in-out infinite;
 }
 
-.beda-tree i {
-  position: absolute;
-  left: 42%;
-  top: 58%;
-  width: 16%;
-  bottom: 0;
-  border-radius: 4px;
-  background: #b5835f;
-}
-
-.beda-tree b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 72%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #b7e7a8, #5fb57c);
-}
-
-.beda-fountain {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 220px;
-  height: 150px;
-  transform: translate(-50%, -78%);
-}
-
-.beda-fountain-basin {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 64px;
-  border-radius: 50%;
-  background: #e8f6fb;
-  box-shadow: inset 0 -10px 0 #c5e3ee, 0 8px 0 #b8d2db;
-}
-
-.beda-fountain-water {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(#bdf0f7, #7fd6e6);
-}
-
-.beda-fountain-stem {
-  position: absolute;
-  left: 50%;
-  bottom: 48px;
-  width: 26px;
-  height: 78px;
-  margin-left: -13px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #fff, #dceef3);
-}
-
-.beda-fountain-top {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  width: 92px;
-  height: 24px;
-  margin-left: -46px;
-  border-radius: 50%;
-  background: #f4fbfd;
-  box-shadow: 0 5px 0 #c5e3ee;
-}
-
-.beda-fountain-arc {
-  position: absolute;
-  left: 50%;
-  top: -18px;
-  width: 70px;
-  height: 54px;
-  margin-left: -35px;
-  border: 4px solid #9fe6f2;
-  border-bottom: 0;
-  border-radius: 50% 50% 10% 10%;
-  opacity: 0.85;
-  animation: beda-bob 3.2s ease-in-out infinite;
-}
-
-.beda-spark {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff6c8;
-  box-shadow: 0 0 8px #ffe27a;
-  animation: beda-twinkle 2.4s ease-in-out infinite;
-}
-
-.beda-butterfly {
-  position: absolute;
-  width: 16px;
-  height: 10px;
+.beda-park-piece.is-butterfly {
   animation: beda-flutter 4.5s ease-in-out infinite;
 }
 
-.beda-butterfly::before,
-.beda-butterfly::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 8px;
-  height: 10px;
-  border-radius: 8px 8px 4px 4px;
-  background: #ffb7c9;
+@media (prefers-reduced-motion: reduce) {
+  .beda-park-piece.is-sway,
+  .beda-park-piece.is-butterfly {
+    animation: none;
+  }
 }
-
-.beda-butterfly::before { left: 0; transform-origin: right center; animation: beda-flap 0.6s ease-in-out infinite; }
-.beda-butterfly::after { right: 0; transform-origin: left center; animation: beda-flap 0.6s ease-in-out infinite reverse; }
 
 .beda-friend {
   position: absolute;
@@ -6289,19 +6137,9 @@ html.dark .beda-chest-plus,
   50% { transform: rotate(3deg); }
 }
 
-@keyframes beda-twinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
 @keyframes beda-flutter {
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(16px, -10px); }
-}
-
-@keyframes beda-flap {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.4); }
 }
 
 @keyframes beda-wave-hand {

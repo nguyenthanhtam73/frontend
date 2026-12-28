@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TextureStyle, UPDATE_PRIORITY, type Ticker } from "pixi.js";
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TextureStyle, UPDATE_PRIORITY, type Ticker, type WebGLRenderer } from "pixi.js";
 import { Viewport } from "pixi-viewport";
 
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
@@ -14,7 +14,7 @@ import {
   type WalkGrid,
   type WalkPoint,
 } from "@/lib/mascot/game/lobby-walk";
-import { LOBBY_DECOR, LOBBY_DECOR_MAP, LOBBY_GROUND, LOBBY_LAYOUT, type ParkPiece } from "@/lib/mascot/game/lobby-park";
+import { LOBBY_DECOR, LOBBY_DECOR_MAP, LOBBY_GROUND, LOBBY_LAYOUT, parkPieceDepth, type ParkPiece } from "@/lib/mascot/game/lobby-park";
 import { cappedDpr, rendererResolution } from "@/lib/game/core/dpr";
 import { arrowGoal, TAP_MS, walkTargetChanges } from "@/lib/game/core/input";
 import {
@@ -50,10 +50,13 @@ import {
 } from "@/lib/mascot/game/pixi-move-destination";
 import { routeEndpoint } from "@/lib/mascot/game/move-destination";
 import {
+  PIXI_ATTEMPTS,
   createShellLife,
   destroyShellLife,
   attachIfMounted,
   scheduleRecenterResume,
+  type PixiAttempt,
+  type PixiEngine,
 } from "@/lib/mascot/game/shell/pixi-guard";
 import { createGait, stepGait, type Gait } from "@/lib/mascot/game/gait";
 import { RIG_SOLE_Y, RIG_VIEW } from "@/lib/mascot/game/rig";
@@ -66,6 +69,7 @@ const TAP_PX = 10;
 const NAME_GAP_PX = 6;
 /** The top of the hair or a headband bow in the rig's 220×250 art. */
 const HAIR_TOP_Y = 36;
+const PARK_RETRY_MS = 1500;
 
 type Figure = {
   key: string;
@@ -91,15 +95,21 @@ export async function startPixiShell(options: {
   api?: { current: ShellApi };
   /** Fires once, after the ticker's render pass, not when `app.init` resolves. */
   onFirstFrame?: () => void;
-}): Promise<{ destroy: () => void }> {
+  /** Which renderer to ask for. Each attempt needs a canvas with no context yet. */
+  attempt?: PixiAttempt;
+}): Promise<{ destroy: () => void; pause: () => void; engine: PixiEngine }> {
   const parent = options.canvas.parentElement ?? options.canvas;
   const app = new Application();
+  const attempt = options.attempt ?? PIXI_ATTEMPTS[0]!;
   let viewW = parent.clientWidth || 1;
   let viewH = parent.clientHeight || 1;
   const lobby = options.getSnapshot().scene === "lobby";
   // The lobby's Bé Da are drawn at screen size, so an iPad gets the full 2×.
+  // The canvas renderer fills on the CPU, so it keeps the lower large-screen cap.
   const resolutionFor = (width: number, height: number) =>
-    lobby ? cappedDpr(window.devicePixelRatio || 1) : rendererResolution(window.devicePixelRatio || 1, width, height);
+    lobby && attempt.preference !== "canvas"
+      ? cappedDpr(window.devicePixelRatio || 1)
+      : rendererResolution(window.devicePixelRatio || 1, width, height);
   TextureStyle.defaultOptions.scaleMode = "linear";
   await app.init({
     canvas: options.canvas,
@@ -107,10 +117,19 @@ export async function startPixiShell(options: {
     resolution: resolutionFor(viewW, viewH),
     autoDensity: true,
     antialias: false,
-    preference: "webgl",
-    powerPreference: "low-power",
+    // A list, so Pixi does not move on to another renderer by itself.
+    preference: [attempt.preference],
+    preferWebGLVersion: attempt.preferWebGLVersion,
+    // Pixi asks the browser for "default" when this is left out. Its type has no such value.
+    powerPreference: attempt.powerPreference === "default" ? undefined : attempt.powerPreference,
     backgroundAlpha: 0,
   });
+  const engine: PixiEngine =
+    app.renderer.name === "canvas"
+      ? "canvas"
+      : (app.renderer as WebGLRenderer).context.webGLVersion === 1
+        ? "webgl1"
+        : "webgl2";
   // One private ticker. deltaTime is 1 at 60fps; minFPS caps a hitch at 50ms.
   // https://pixijs.com/8.x/guides/components/application/ticker-plugin
   app.ticker.maxFPS = 60;
@@ -183,7 +202,6 @@ export async function startPixiShell(options: {
   let lastLobbyHall = options.getSnapshot().lobbyHall ?? -1;
   let lastSnapScene: ShellSceneName = options.getSnapshot().scene;
   let backdropScene = "";
-  let backdropSky = "";
   let backdropW = -1;
   let backdropH = -1;
   let lastSprites: readonly ShellSprite[] | null = null;
@@ -228,32 +246,21 @@ export async function startPixiShell(options: {
   const viewObserver = new ResizeObserver(readView);
   viewObserver.observe(parent);
 
-  const paintBackdrop = (scene: ShellSceneName, sky: string, worldW: number, worldH: number) => {
+  const paintBackdrop = (scene: ShellSceneName, worldW: number, worldH: number) => {
     const rw = Math.round(worldW);
     const rh = Math.round(worldH);
-    if (scene === backdropScene && sky === backdropSky && rw === backdropW && rh === backdropH) return;
+    if (scene === backdropScene && rw === backdropW && rh === backdropH) return;
     backdropScene = scene;
-    backdropSky = sky;
     backdropW = rw;
     backdropH = rh;
     backdrop.clear();
-    const night = sky === "night" || sky === "evening";
     if (scene === "room") {
       // The personal room is the DOM scene. An opaque canvas hid the window and bed
       // and left Bé Da standing apart from her speech bubble.
       return;
     }
-    backdrop.rect(0, 0, worldW, worldH * 0.12).fill({ color: night ? 0x2c3e66 : 0xbfe7ff });
-    backdrop.rect(0, worldH * 0.12, worldW, worldH).fill({ color: night ? 0x6f9474 : 0x9fd48e });
-    backdrop.ellipse(worldW * 0.5, worldH * 0.44, worldW * 0.16, worldH * 0.045).fill({ color: 0xd7f4f8 });
-  };
-
-  const pieceSort = (piece: ParkPiece, frameH: number) => {
-    if (piece.kind === "sky") return 0.001;
-    if (piece.kind === "stone") return 0.0002;
-    const height = (frameH / LOBBY_GROUND.size) * piece.scale;
-    const bottom = piece.anchor === "center" ? piece.y + height / 2 : piece.y;
-    return bottom;
+    // Shown until ground.jpg arrives, so it is that picture's edge colour.
+    backdrop.rect(0, 0, worldW, worldH).fill({ color: 0xc0e4a9 });
   };
 
   layoutPark = (worldW: number, worldH: number) => {
@@ -270,7 +277,7 @@ export async function startPixiShell(options: {
       item.sprite.width = width;
       item.baseX = item.piece.x * worldW;
       item.sprite.position.set(item.baseX, item.piece.y * worldH);
-      const sort = pieceSort(item.piece, frame.height);
+      const sort = parkPieceDepth(item.piece, frame.height);
       if (item.piece.frame === "02_fountain") fountainSort = sort;
       item.sprite.zIndex = Math.round(sort * 10000);
     }
@@ -280,7 +287,8 @@ export async function startPixiShell(options: {
     }
   };
 
-  const loadPark = async () => {
+  let parkRetry = 0;
+  const loadPark = async (retries: number) => {
     try {
       const [groundTex, decorTex, frames, layout] = await Promise.all([
         Assets.load<Texture>(mascotAssetUrl(LOBBY_GROUND.src)),
@@ -288,6 +296,7 @@ export async function startPixiShell(options: {
         fetch(mascotAssetUrl(LOBBY_DECOR_MAP)).then((res) => res.json() as Promise<{ frames: Record<string, { x: number; y: number; w: number; h: number }> }>),
         fetch(mascotAssetUrl(LOBBY_LAYOUT)).then((res) => res.json() as Promise<{ pieces: ParkPiece[] }>),
       ]);
+      if (life.destroyed) return;
       const ground = new Sprite(groundTex);
       ground.anchor.set(0, 0);
       ground.zIndex = 0;
@@ -310,8 +319,11 @@ export async function startPixiShell(options: {
       }
       const size = worldSize(options.getSnapshot().scene, viewW, viewH);
       layoutPark(size.worldW, size.worldH);
-    } catch {
-      /* the flat color backdrop stays until the pictures can load */
+    } catch (error) {
+      // The flat color backdrop stays until the pictures can load.
+      if (life.destroyed) return;
+      if (retries > 0) parkRetry = window.setTimeout(() => void loadPark(retries - 1), PARK_RETRY_MS);
+      else console.warn("[beda] lobby park art did not load", error);
     }
   };
   const ensureWalkGrid = (worldW: number, worldH: number) => {
@@ -365,12 +377,12 @@ export async function startPixiShell(options: {
       });
   };
 
+  const life = createShellLife();
+
   if (lobby) {
-    void loadPark();
+    void loadPark(1);
     loadMask();
   }
-
-  const life = createShellLife();
 
   function heightFor(y: number): number {
     return options.getSnapshot().scene === "room" ? Math.min(200, viewH * 0.32) : (96 + y * 36) * 1.15;
@@ -606,7 +618,7 @@ export async function startPixiShell(options: {
     }
     lastSnapScene = snap.scene;
     const { worldW, worldH } = worldSize(snap.scene, viewW, viewH);
-    if (snap.scene !== "lobby" || !parkGround) paintBackdrop(snap.scene, snap.sky, worldW, worldH);
+    if (snap.scene !== "lobby" || !parkGround) paintBackdrop(snap.scene, worldW, worldH);
     if (snap.sprites !== lastSprites) {
       lastSprites = snap.sprites;
       requestFigures(snap.sprites);
@@ -996,8 +1008,13 @@ export async function startPixiShell(options: {
   media.addEventListener("change", onReduce);
 
   return {
+    engine,
+    pause() {
+      app.ticker.stop();
+    },
     destroy() {
       window.clearTimeout(releaseTimer);
+      window.clearTimeout(parkRetry);
       destroyShellLife(life, (id) => window.clearTimeout(id));
       app.ticker.remove(onPainted);
       app.ticker.stop();

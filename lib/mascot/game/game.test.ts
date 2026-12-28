@@ -729,8 +729,7 @@ describe("game layout", () => {
     assert.match(css, /min-width:\s*768px[\s\S]*\.beda-hero-wrap\s*\{[^}]*clamp\(220px,\s*26vw,\s*300px\)/);
     assert.match(css, /\.beda-lobby-world\s*\{[^}]*width:\s*max\(130%,\s*130vh\)/);
     assert.match(css, /\.beda-lobby-world\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/);
-    assert.match(css, /\.beda-lobby-sky\s*\{[^}]*left:\s*-60%/);
-    assert.match(css, /\.beda-lobby-sky\s*\{[^}]*width:\s*220%/);
+    assert.match(css, /\.beda-ground\s*\{[^}]*top:\s*-60%/);
     assert.match(css, /\.beda-ground\s*\{[^}]*left:\s*-60%/);
     assert.match(css, /\.beda-ground\s*\{[^}]*right:\s*-70%/);
     assert.equal(/inset 28px 0 46px/.test(css), false);

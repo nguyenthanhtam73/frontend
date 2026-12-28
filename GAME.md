@@ -21,6 +21,8 @@ It may call other plain modules (`lib/mascot/game/walk.ts`, `lib/mascot/game/war
 
 `lib/mascot/game/shell/pixi-runtime.ts` draws what core decides. `components/mascot/game/be-da-pixi-stage.tsx` loads that file with a dynamic import, and only from the Bé Da screen. Sprites, the canvas, and the camera transform live here. Walking rules do not.
 
+The canvas host tries WebGL2, then WebGL1, then Pixi's canvas renderer (`PIXI_ATTEMPTS` in `shell/pixi-guard.ts`), and rebuilds once after a lost context. If none of that draws a frame, the lobby shows the same park in HTML (`be-da-lobby-park.tsx`, laid out by `lobby-park-dom.ts`). `.beda-lobby` says which is on screen: `data-engine` is `pixi` or `dom`, `data-renderer` names the renderer, and `data-engine-reason` says why it fell back. The console logs the same with a `[beda]` prefix.
+
 ## Walking figures
 
 The private room, the shared room, and the lobby walk the same way (`lib/mascot/game/stride.ts`): the legs take turns, the arms swing, the body bobs and squashes a little on each footfall, and the shadow follows. The body never tilts or sways. The step follows the distance covered, so feet do not slide at any speed. The shared room and the HTML lobby move the SVG layers (`room-stride.tsx`); the Pixi lobby cuts the same pieces (`rig.ts`, `shell/pixi-rig.ts`). `rig.test.ts` fails if the two cuts drift apart.

@@ -12,7 +12,67 @@ import {
   attachIfMounted,
   createPixiStartGate,
   createFrameWatch,
+  startVisibleTimer,
+  PIXI_ATTEMPTS,
+  PIXI_READY_MS,
 } from "./pixi-guard";
+
+/** A document whose visibility the test flips. */
+function fakePage() {
+  const listeners = new Set<() => void>();
+  return {
+    hidden: false,
+    listeners,
+    addEventListener: (_type: "visibilitychange", listener: () => void) => void listeners.add(listener),
+    removeEventListener: (_type: "visibilitychange", listener: () => void) => void listeners.delete(listener),
+    flip(hidden: boolean) {
+      this.hidden = hidden;
+      for (const listener of [...listeners]) listener();
+    },
+  };
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe("pixi start on iPad Safari", () => {
+  it("gives a cold load ten to twelve seconds", () => {
+    assert.ok(PIXI_READY_MS >= 10_000 && PIXI_READY_MS <= 12_000);
+  });
+
+  it("tries WebGL2, then WebGL1 at default power, then the canvas renderer", () => {
+    assert.deepEqual(
+      PIXI_ATTEMPTS.map((attempt) => [attempt.engine, attempt.preference, attempt.preferWebGLVersion, attempt.powerPreference]),
+      [
+        ["webgl2", "webgl", 2, "low-power"],
+        ["webgl1", "webgl", 1, "default"],
+        ["canvas", "canvas", 1, "default"],
+      ],
+    );
+  });
+
+  it("does not count time spent in a hidden tab", async () => {
+    const page = fakePage();
+    page.hidden = true;
+    let expired = 0;
+    startVisibleTimer(20, () => (expired += 1), page);
+    await sleep(50);
+    assert.equal(expired, 0);
+    page.flip(false);
+    await sleep(50);
+    assert.equal(expired, 1);
+    assert.equal(page.listeners.size, 0);
+  });
+
+  it("can be cancelled", async () => {
+    const page = fakePage();
+    let expired = 0;
+    const cancel = startVisibleTimer(10, () => (expired += 1), page);
+    cancel();
+    await sleep(30);
+    assert.equal(expired, 0);
+    assert.equal(page.listeners.size, 0);
+  });
+});
 
 describe("pixi shell lifetime", () => {
   it("does not attach a figure that loads after destroy", () => {

@@ -40,8 +40,66 @@ export function destroyShellLife(life: ShellLife, clearTimer: (id: number) => vo
   life.recenterTimer = 0;
 }
 
-/** How long the canvas may stay blank before the plain room takes over. */
-export const PIXI_READY_MS = 4000;
+/**
+ * How long a visible canvas may stay blank before the DOM scene takes over.
+ * A cold load on iPad Safari (bundle, then textures) can pass 4s under memory pressure.
+ */
+export const PIXI_READY_MS = 12_000;
+
+/** How long a lost context gets to come back before a fresh canvas is tried anyway. */
+export const PIXI_RESTORE_WAIT_MS = 2000;
+
+export type PixiEngine = "webgl2" | "webgl1" | "canvas";
+
+export type PixiFailReason = "ready-timeout" | "init-failed" | "context-lost";
+
+export type PixiAttempt = {
+  engine: PixiEngine;
+  preference: "webgl" | "canvas";
+  preferWebGLVersion: 1 | 2;
+  powerPreference: "low-power" | "default";
+};
+
+/** Tried in order, each on a fresh canvas, until one starts. */
+export const PIXI_ATTEMPTS: readonly PixiAttempt[] = [
+  { engine: "webgl2", preference: "webgl", preferWebGLVersion: 2, powerPreference: "low-power" },
+  { engine: "webgl1", preference: "webgl", preferWebGLVersion: 1, powerPreference: "default" },
+  { engine: "canvas", preference: "canvas", preferWebGLVersion: 1, powerPreference: "default" },
+];
+
+export function logBedaEngine(engine: "pixi" | "dom", detail: string): void {
+  if (engine === "pixi") console.info(`[beda] engine=pixi renderer=${detail}`);
+  else console.warn(`[beda] engine=dom reason=${detail}`);
+}
+
+type VisibilityTarget = {
+  readonly hidden?: boolean;
+  addEventListener: (type: "visibilitychange", listener: () => void) => void;
+  removeEventListener: (type: "visibilitychange", listener: () => void) => void;
+};
+
+/**
+ * Calls `expire` after `ms` with the page visible. A hidden tab draws no frames,
+ * so the wait starts over when the page comes back. Returns the cancel function.
+ */
+export function startVisibleTimer(ms: number, expire: () => void, page: VisibilityTarget = document): () => void {
+  let id: ReturnType<typeof setTimeout> | undefined;
+  const cancel = () => {
+    clearTimeout(id);
+    page.removeEventListener("visibilitychange", arm);
+  };
+  const arm = () => {
+    clearTimeout(id);
+    if (page.hidden) return;
+    id = setTimeout(() => {
+      cancel();
+      expire();
+    }, ms);
+  };
+  page.addEventListener("visibilitychange", arm);
+  arm();
+  return cancel;
+}
 
 /**
  * The first claim wins: the ready shell, the failure, or the timeout.

@@ -36,6 +36,14 @@ export type ParkPiece = {
   sway: boolean;
 };
 
+/** Painting order as a 0..1 height on the map. `frameH` is the frame's height in the atlas. */
+export function parkPieceDepth(piece: Pick<ParkPiece, "y" | "scale" | "anchor" | "kind">, frameH: number): number {
+  if (piece.kind === "sky") return 0.001;
+  if (piece.kind === "stone") return 0.0002;
+  const height = (frameH / LOBBY_GROUND.size) * piece.scale;
+  return piece.anchor === "center" ? piece.y + height / 2 : piece.y;
+}
+
 /** True when a feet-anchored prop would stand inside the fountain basin. */
 export function parkPieceBlocksFountain(
   piece: Pick<ParkPiece, "x" | "y" | "anchor" | "kind">,
