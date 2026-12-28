@@ -10,6 +10,21 @@ import { cn } from "@/lib/utils";
 
 const TABS: readonly ToolTab[] = ["actives", "ai"];
 
+/** Wraps only after a «·», so a narrow tab never splits a phrase. */
+function TabBadge({ text, className }: { text: string; className: string }) {
+  const parts = text.split(" · ");
+  return (
+    <span className={cn("flex flex-wrap justify-center gap-x-1 text-[11px] leading-tight", className)}>
+      {parts.map((part, index) => (
+        <span key={part} className="whitespace-nowrap">
+          {part}
+          {index < parts.length - 1 ? " ·" : ""}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** The free ingredient matrix and the signed-in AI check, side by side as tabs. */
 export function CompatibilityTool({ locale }: { locale: string }) {
   const ai = compatibilityAiCopy(locale);
@@ -47,7 +62,7 @@ export function CompatibilityTool({ locale }: { locale: string }) {
   };
 
   return (
-    <div ref={rootRef} className="scroll-mt-20 space-y-5">
+    <div ref={rootRef} className="space-y-5">
       <div
         role="tablist"
         aria-label={ai.tabsLabel}
@@ -80,14 +95,10 @@ export function CompatibilityTool({ locale }: { locale: string }) {
               <span className="text-balance text-[13px] font-semibold leading-tight sm:text-sm">
                 {id === "actives" ? ai.tabActives : ai.tabAi}
               </span>
-              <span
-                className={cn(
-                  "text-balance text-[11px] leading-tight",
-                  active ? "text-primary" : "text-muted-foreground",
-                )}
-              >
-                {id === "actives" ? ai.tabActivesBadge : ai.tabAiBadge}
-              </span>
+              <TabBadge
+                text={id === "actives" ? ai.tabActivesBadge : ai.tabAiBadge}
+                className={active ? "text-primary" : "text-muted-foreground"}
+              />
             </button>
           );
         })}

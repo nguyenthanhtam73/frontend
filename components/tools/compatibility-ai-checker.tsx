@@ -208,7 +208,7 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
 
   return (
     <div className="space-y-4">
-      <div ref={quotaRef} className="scroll-mt-20" aria-live="polite">
+      <div ref={quotaRef} aria-live="polite">
         <QuotaBanner
           state={quotaState}
           message={error?.kind === "quota" && locale !== "en" ? error.message : null}
@@ -261,7 +261,7 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
         ) : null}
       </form>
 
-      <div ref={outcomeRef} className="scroll-mt-20 space-y-4" aria-live="polite">
+      <div ref={outcomeRef} className="space-y-4" aria-live="polite">
         {outcome?.type === "answer" ? <Answer response={outcome.response} locale={locale} ai={ai} /> : null}
         {error && !(error.kind === "quota" && exhausted) ? (
           <ErrorNotice error={error} locale={locale} ai={ai} onUseFreeTab={onUseFreeTab} />
@@ -278,7 +278,7 @@ function FreeTabButton({ ai, onClick }: { ai: CompatibilityAiCopy; onClick: () =
       variant="outline"
       data-testid="compatibility-use-free-tab"
       onClick={onClick}
-      className="h-auto min-h-11 w-full whitespace-normal px-4 py-2 sm:w-auto"
+      className="h-auto min-h-11 w-full whitespace-normal text-balance px-4 py-2 sm:w-auto"
     >
       {ai.useFreeTab}
     </Button>
