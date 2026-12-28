@@ -22,12 +22,12 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     bha: {
       name: "BHA",
       detail: "Salicylic Acid",
-      hint: "Trị mụn, thông thoáng lỗ chân lông",
+      hint: "Trị mụn, thoáng lỗ chân lông",
       step: "Sản phẩm BHA",
     },
     aha: {
       name: "AHA",
-      detail: "Glycolic / Lactic Acid",
+      detail: "Glycolic / Lactic",
       hint: "Tẩy da chết bề mặt",
       step: "Sản phẩm AHA",
     },
@@ -46,7 +46,7 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     niacinamide: {
       name: "Niacinamide",
       detail: "Vitamin B3",
-      hint: "Kiềm dầu, se lỗ chân lông, sáng da",
+      hint: "Kiềm dầu, đều màu da",
       step: "Serum Niacinamide",
     },
     bpo: {
@@ -63,14 +63,14 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     },
     b5: {
       name: "B5 / HA phục hồi",
-      detail: "Panthenol, HA, Ceramide",
+      detail: "Panthenol, HA",
       hint: "Dưỡng ẩm, phục hồi",
       step: "Kem / serum phục hồi (B5, HA, Ceramide)",
     },
     peptide: {
       name: "Peptide",
       detail: "Chuỗi axit amin",
-      hint: "Phục hồi, săn chắc da",
+      hint: "Phục hồi, săn chắc",
       step: "Serum Peptide",
     },
     spf: {
@@ -84,7 +84,7 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     bha: { name: "BHA", detail: "Salicylic acid", hint: "Breakouts, clogged pores", step: "BHA product" },
     aha: {
       name: "AHA",
-      detail: "Glycolic / lactic acid",
+      detail: "Glycolic / lactic",
       hint: "Surface exfoliation",
       step: "AHA product",
     },
@@ -103,7 +103,7 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     niacinamide: {
       name: "Niacinamide",
       detail: "Vitamin B3",
-      hint: "Oil, pores, even tone",
+      hint: "Oil control, even tone",
       step: "Niacinamide serum",
     },
     bpo: {
@@ -120,7 +120,7 @@ const INGREDIENTS: Record<ToolLocale, Record<IngredientId, IngredientCopy>> = {
     },
     b5: {
       name: "B5 / HA repair",
-      detail: "Panthenol, HA, ceramides",
+      detail: "Panthenol, HA",
       hint: "Hydration, recovery",
       step: "Repair cream or serum (B5, HA, ceramides)",
     },
@@ -188,10 +188,10 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     breadcrumbHome: "Trang chủ",
     breadcrumbTools: "Công cụ",
     breadcrumbTool: "Kiểm tra dùng chung mỹ phẩm",
-    kicker: "Công cụ miễn phí · không cần đăng nhập",
+    kicker: "Công cụ miễn phí",
     heading: "Kiểm tra dùng chung mỹ phẩm",
     intro:
-      "Chọn 2 hoạt chất hoặc nhóm sản phẩm bạn đang có. Kết quả hiện ngay: có nên bôi chung, vì sao, ai nên tránh và thứ tự bôi.",
+      "Chọn 2 hoạt chất để xem ngay, hoặc để AI đọc 2 lọ thật của bạn: có nên bôi chung, vì sao, ai nên tránh và thứ tự bôi.",
     quickHeading: "Cặp được hỏi nhiều",
     pickHeading: "Hoặc tự chọn 2 món",
     slotFirst: "Món 1",
@@ -268,10 +268,10 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     breadcrumbHome: "Home",
     breadcrumbTools: "Tools",
     breadcrumbTool: "Skincare compatibility checker",
-    kicker: "Free tool · no sign-in",
+    kicker: "Free tool",
     heading: "Skincare compatibility checker",
     intro:
-      "Pick two actives or product types you own. You get an instant answer: whether to layer them, why, who should avoid it and the order to apply.",
+      "Pick two actives for an instant answer, or let AI read your two real bottles: whether to layer them, why, who should avoid it and the order to apply.",
     quickHeading: "Popular pairs",
     pickHeading: "Or pick your own two",
     slotFirst: "Item 1",

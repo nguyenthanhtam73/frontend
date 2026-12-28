@@ -9,6 +9,7 @@ import {
   QUICK_PAIRS,
   checkCompatibility,
   doctorNote,
+  pairRule,
   parseIngredientParam,
   withPairParams,
   type IngredientId,
@@ -71,8 +72,24 @@ describe("compatibility matrix", () => {
         ["AHA + BHA", "aha", "bha", "avoid"],
         ["Retinol + Vitamin C", "retinol", "vitamin-c", "split"],
         ["Adapalene + B5", "retinol", "b5", "ok"],
+        ["BHA + Niacinamide", "bha", "niacinamide", "ok"],
       ],
     );
+  });
+
+  it("offers six quick pairs so 2×3 and 3×2 grids have no orphan button", () => {
+    assert.equal(QUICK_PAIRS.length, 6);
+    assert.equal(new Set(QUICK_PAIRS.map((pair) => pairRule(pair.a, pair.b))).size, 6);
+  });
+
+  it("keeps ingredient card subtitles short enough for two lines", () => {
+    for (const locale of LOCALES) {
+      for (const id of INGREDIENT_IDS) {
+        const { detail, hint } = ingredientCopy(id, locale);
+        assert.ok(detail.length <= 18, `${locale} ${id} detail: ${detail}`);
+        assert.ok(hint.length <= 30, `${locale} ${id} hint: ${hint}`);
+      }
+    }
   });
 
   it("explains a doubled ingredient as irritation or redundancy", () => {

@@ -15,6 +15,7 @@ export const QUICK_PAIRS: readonly { label: string; a: IngredientId; b: Ingredie
   { label: "AHA + BHA", a: "aha", b: "bha" },
   { label: "Retinol + Vitamin C", a: "retinol", b: "vitamin-c" },
   { label: "Adapalene + B5", a: "retinol", b: "b5" },
+  { label: "BHA + Niacinamide", a: "bha", b: "niacinamide" },
 ];
 
 const PARAM_ALIASES: Record<string, IngredientId> = {

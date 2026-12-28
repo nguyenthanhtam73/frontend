@@ -43,11 +43,13 @@ type Props = {
   title: string;
   result: CompatibilityResult;
   copy: CompatibilityToolCopy;
-  shareStatus: "idle" | "copied" | "failed";
-  onCopyLink: () => void;
+  /** Recognised actives per product; only the AI check has them. */
+  actives?: { heading: string; empty: string; groups: { name: string; items: string[] }[] };
+  /** Omit when the answer has no link to share. */
+  share?: { status: "idle" | "copied" | "failed"; onCopyLink: () => void };
 };
 
-export function CompatibilityResultCard({ title, result, copy, shareStatus, onCopyLink }: Props) {
+export function CompatibilityResultCard({ title, result, copy, actives, share }: Props) {
   const style = LEVEL_STYLE[result.level];
   const Icon = style.icon;
 
@@ -67,34 +69,63 @@ export function CompatibilityResultCard({ title, result, copy, shareStatus, onCo
       </header>
 
       <div className="space-y-5 px-4 py-5 sm:px-6">
+        {actives ? (
+          <section data-testid="compatibility-actives" className="space-y-2">
+            <h3 className={sectionHeading}>{actives.heading}</h3>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              {actives.groups.map((group, index) => (
+                <div key={index} className="min-w-0 space-y-1.5">
+                  <dt className="break-words text-sm font-medium">{group.name}</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {group.items.length > 0 ? (
+                      group.items.map((item, itemIndex) => (
+                        <span
+                          key={itemIndex}
+                          className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium"
+                        >
+                          {item}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-muted-foreground">{actives.empty}</span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
+
         <section className="space-y-2">
           <h3 className={sectionHeading}>{copy.whyHeading}</h3>
           <p className="text-sm leading-relaxed text-foreground/90 sm:text-base">{result.why}</p>
         </section>
 
-        <section className="space-y-3">
-          <h3 className={sectionHeading}>{copy.orderHeading}</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {result.order.map((block) => (
-              <div key={block.label} className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-primary">{block.label}</p>
-                <ol className="mt-2 space-y-1.5">
-                  {block.steps.map((step, index) => (
-                    <li key={step} className="flex gap-2 text-sm leading-relaxed">
-                      <span
-                        aria-hidden
-                        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary"
-                      >
-                        {index + 1}
-                      </span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </section>
+        {result.order.length > 0 ? (
+          <section className="space-y-3">
+            <h3 className={sectionHeading}>{copy.orderHeading}</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {result.order.map((block, blockIndex) => (
+                <div key={blockIndex} className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-primary">{block.label}</p>
+                  <ol className="mt-2 space-y-1.5">
+                    {block.steps.map((step, index) => (
+                      <li key={index} className="flex gap-2 text-sm leading-relaxed">
+                        <span
+                          aria-hidden
+                          className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary"
+                        >
+                          {index + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section
           data-testid="compatibility-cautions"
@@ -104,12 +135,16 @@ export function CompatibilityResultCard({ title, result, copy, shareStatus, onCo
             <ShieldAlert className="size-4 shrink-0" aria-hidden />
             {copy.avoidHeading}
           </h3>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-            {result.cautions.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <p className="text-sm font-medium leading-relaxed">{result.doctorNote}</p>
+          {result.cautions.length > 0 ? (
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+              {result.cautions.map((line, index) => (
+                <li key={index}>{line}</li>
+              ))}
+            </ul>
+          ) : null}
+          {result.doctorNote ? (
+            <p className="text-sm font-medium leading-relaxed">{result.doctorNote}</p>
+          ) : null}
         </section>
 
         {result.weather ? (
@@ -125,30 +160,34 @@ export function CompatibilityResultCard({ title, result, copy, shareStatus, onCo
           </section>
         ) : null}
 
-        <section className="space-y-2">
-          <h3 className={sectionHeading}>{copy.tipsHeading}</h3>
-          <ul className="space-y-1.5">
-            {result.tips.map((tip) => (
-              <li key={tip} className="flex gap-2 text-sm leading-relaxed">
-                <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {result.tips.length > 0 ? (
+          <section className="space-y-2">
+            <h3 className={sectionHeading}>{copy.tipsHeading}</h3>
+            <ul className="space-y-1.5">
+              {result.tips.map((tip, index) => (
+                <li key={index} className="flex gap-2 text-sm leading-relaxed">
+                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <footer className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-relaxed text-muted-foreground">{copy.medicalNote}</p>
-          <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-2" onClick={onCopyLink}>
-            <Link2 className="size-4" aria-hidden />
-            <span aria-live="polite">
-              {shareStatus === "copied"
-                ? copy.linkCopied
-                : shareStatus === "failed"
-                  ? copy.copyFailed
-                  : copy.copyLink}
-            </span>
-          </Button>
+          {share ? (
+            <Button type="button" variant="outline" className="min-h-11 shrink-0 gap-2" onClick={share.onCopyLink}>
+              <Link2 className="size-4" aria-hidden />
+              <span aria-live="polite">
+                {share.status === "copied"
+                  ? copy.linkCopied
+                  : share.status === "failed"
+                    ? copy.copyFailed
+                    : copy.copyLink}
+              </span>
+            </Button>
+          ) : null}
         </footer>
       </div>
     </article>
