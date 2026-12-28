@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 
 import { GuideCard } from "@/components/guides/guide-card";
 import { LandingStartCta } from "@/components/landing/landing-start-cta";
+import { CompatibilityToolBanner } from "@/components/tools/compatibility-tool-banner";
 import { Link } from "@/i18n/navigation";
 import { guideChrome } from "@/lib/guides/catalog";
 import { GUIDE_CLIMATE_HUB_PATH, getClimateHub, listGuideClusters } from "@/lib/guides/hub";
@@ -45,6 +46,8 @@ export async function GuidesIndexView() {
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </aside>
+
+      <CompatibilityToolBanner locale={locale} className="mx-auto mt-4 max-w-2xl" />
 
       <div className="mt-12 space-y-12">
         {clusters.map((cluster) => (

@@ -85,6 +85,11 @@ describe("marketing paths", () => {
     assert.equal(isMarketingPath("/check-in"), false);
     assert.equal(isMarketingPath("/dashboard"), false);
   });
+
+  it("keeps the public tool pages on the guest header and footer", () => {
+    assert.equal(isMarketingPath("/tools"), true);
+    assert.equal(isMarketingPath("/tools/kiem-tra-dung-chung-my-pham"), true);
+  });
 });
 
 describe("mobile nav strip", () => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { guidePublicPaths } from "@/lib/guides/catalog";
+import { COMPATIBILITY_TOOL_PATH, TOOLS_INDEX_PATH } from "@/lib/tools/compatibility/copy";
 
 /**
  * Canonical site origin for absolute OG/Twitter URLs.
@@ -212,6 +213,8 @@ export const SITEMAP_PUBLIC_PATHS = [
   "",
   "/pricing",
   ...guidePublicPaths(),
+  TOOLS_INDEX_PATH,
+  COMPATIBILITY_TOOL_PATH,
   "/privacy",
   "/terms",
   "/delete-account",

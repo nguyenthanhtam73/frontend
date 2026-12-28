@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 
 import { GuideRichText } from "@/components/guides/guide-rich-text";
 import { LandingStartCta } from "@/components/landing/landing-start-cta";
+import { CompatibilityToolBanner } from "@/components/tools/compatibility-tool-banner";
 import { Link } from "@/i18n/navigation";
 import {
   formatGuideDate,
@@ -216,6 +217,8 @@ export async function GuideArticleView({ slug }: { slug: GuideSlug }) {
         <p className="text-xs text-muted-foreground">{chrome.ctaHint}</p>
         <p className="text-[11px] leading-relaxed text-muted-foreground">{chrome.disclaimer}</p>
       </div>
+
+      <CompatibilityToolBanner locale={locale} className="mt-10" />
 
       <nav className="mt-12 border-t border-border/60 pt-8" aria-label={chrome.relatedHeading}>
         <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
