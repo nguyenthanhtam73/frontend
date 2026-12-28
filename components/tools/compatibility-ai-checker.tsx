@@ -1,43 +1,28 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, Clock, Loader2, ScanLine, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Loader2, ScanLine, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AiAnswer, ErrorNotice, QuotaBanner, type AiOutcome } from "@/components/tools/compatibility-ai-parts";
 import {
   CompatibilityBottleCard,
   EMPTY_BOTTLE,
   type Bottle,
 } from "@/components/tools/compatibility-bottle-card";
 import { CompatibilityCta } from "@/components/tools/compatibility-cta";
-import { CompatibilityResultCard } from "@/components/tools/compatibility-result-card";
+import { useCompatibilityQuota } from "@/components/tools/use-compatibility-quota";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Link } from "@/i18n/navigation";
-import {
-  fetchCompatibilityQuota,
-  submitCompatibilityCheck,
-  toCompatibilityError,
-} from "@/lib/api/compatibility";
+import { submitCompatibilityCheck, toCompatibilityError } from "@/lib/api/compatibility";
 import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
-import {
-  formatNextAvailable,
-  toResultCard,
-  type AiCheckResponse,
-  type AiError,
-  type AiQuota,
-} from "@/lib/tools/compatibility/ai";
-import { compatibilityAiCopy, type CompatibilityAiCopy } from "@/lib/tools/compatibility/ai-copy";
+import { compatibilityAiCopy } from "@/lib/tools/compatibility/ai-copy";
 import { prepareBottlePhoto } from "@/lib/tools/compatibility/bottle-photo";
 import { COMPATIBILITY_TOOL_PATH, compatibilityToolCopy } from "@/lib/tools/compatibility/copy";
 import { useClientMounted } from "@/lib/use-client-mounted";
 import { useHasAppSession } from "@/lib/use-show-guest-nav";
-import { cn } from "@/lib/utils";
 
 const RETURN_PATH = `${COMPATIBILITY_TOOL_PATH}?tab=ai`;
-
-type QuotaState = { status: "loading" } | { status: "failed" } | { status: "ready"; quota: AiQuota };
-
-type Outcome = { type: "answer"; response: AiCheckResponse } | { type: "error"; error: AiError };
 
 type Props = { locale: string; onUseFreeTab: () => void };
 
@@ -46,58 +31,24 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
   const mounted = useClientMounted();
   const signedIn = useHasAppSession();
 
-  const [quotaState, setQuotaState] = useState<QuotaState>({ status: "loading" });
+  const {
+    state: quotaState,
+    quota,
+    exhausted,
+    apply: applyQuota,
+    retry: retryQuota,
+  } = useCompatibilityQuota(signedIn);
   const [bottles, setBottles] = useState<[Bottle, Bottle]>([EMPTY_BOTTLE, EMPTY_BOTTLE]);
   const [submitting, setSubmitting] = useState(false);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [outcome, setOutcome] = useState<AiOutcome | null>(null);
   const inFlight = useRef(false);
-  const quotaRequest = useRef(0);
   const photoRequest = useRef<[number, number]>([0, 0]);
   const quotaRef = useRef<HTMLDivElement>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
 
-  const loadQuota = useCallback(async () => {
-    const request = ++quotaRequest.current;
-    try {
-      const quota = await fetchCompatibilityQuota();
-      if (request === quotaRequest.current) setQuotaState({ status: "ready", quota });
-    } catch {
-      if (request !== quotaRequest.current) return;
-      setQuotaState((current) => (current.status === "ready" ? current : { status: "failed" }));
-    }
-  }, []);
-
-  const applyQuota = (quota: AiQuota | null) => {
-    if (!quota) {
-      void loadQuota();
-      return;
-    }
-    quotaRequest.current += 1;
-    setQuotaState({ status: "ready", quota });
-  };
-
   useEffect(() => {
-    if (!signedIn) {
-      quotaRequest.current += 1;
-      setQuotaState({ status: "loading" });
-      setOutcome(null);
-      return;
-    }
-    void loadQuota();
-  }, [signedIn, loadQuota]);
-
-  const quota = quotaState.status === "ready" ? quotaState.quota : null;
-  const exhausted = quota !== null && quota.remaining === 0;
-  const nextAvailableAt = quota?.next_available_at ?? null;
-
-  // Unlock the button if the page is still open when the window rolls over.
-  useEffect(() => {
-    if (!exhausted || !nextAvailableAt) return;
-    const wait = Date.parse(nextAvailableAt) - Date.now();
-    if (!(wait > 0 && wait < 24 * 60 * 60 * 1000)) return;
-    const timer = window.setTimeout(() => void loadQuota(), wait + 1000);
-    return () => window.clearTimeout(timer);
-  }, [exhausted, nextAvailableAt, loadQuota]);
+    if (!signedIn) setOutcome(null);
+  }, [signedIn]);
 
   const [firstPreview, secondPreview] = [bottles[0].previewUrl, bottles[1].previewUrl];
   useEffect(() => (firstPreview ? () => URL.revokeObjectURL(firstPreview) : undefined), [firstPreview]);
@@ -207,6 +158,17 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
   }
 
   const error = outcome?.type === "error" ? outcome.error : null;
+  const freeAction = (
+    <Button
+      type="button"
+      variant="outline"
+      data-testid="compatibility-use-free-tab"
+      onClick={onUseFreeTab}
+      className="h-auto min-h-11 w-full whitespace-normal text-balance px-4 py-2 sm:w-auto"
+    >
+      {ai.useFreeTab}
+    </Button>
+  );
 
   return (
     <div className="space-y-3">
@@ -216,11 +178,8 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
           message={error?.kind === "quota" && locale !== "en" ? error.message : null}
           locale={locale}
           ai={ai}
-          onRetry={() => {
-            setQuotaState({ status: "loading" });
-            void loadQuota();
-          }}
-          onUseFreeTab={onUseFreeTab}
+          onRetry={retryQuota}
+          freeAction={freeAction}
         />
       </div>
 
@@ -261,181 +220,18 @@ export function CompatibilityAiChecker({ locale, onUseFreeTab }: Props) {
       </form>
 
       <div ref={outcomeRef} className="space-y-4" aria-live="polite">
-        {outcome?.type === "answer" ? <Answer response={outcome.response} locale={locale} ai={ai} /> : null}
+        {outcome?.type === "answer" ? (
+          <AiAnswer
+            response={outcome.response}
+            locale={locale}
+            ai={ai}
+            footer={<CompatibilityCta copy={compatibilityToolCopy(locale)} signedInMessage={ai.signedInCta} />}
+          />
+        ) : null}
         {error && !(error.kind === "quota" && exhausted) ? (
-          <ErrorNotice error={error} locale={locale} ai={ai} onUseFreeTab={onUseFreeTab} />
+          <ErrorNotice error={error} locale={locale} ai={ai} freeAction={freeAction} />
         ) : null}
       </div>
     </div>
-  );
-}
-
-function FreeTabButton({ ai, onClick }: { ai: CompatibilityAiCopy; onClick: () => void }) {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      data-testid="compatibility-use-free-tab"
-      onClick={onClick}
-      className="h-auto min-h-11 w-full whitespace-normal text-balance px-4 py-2 sm:w-auto"
-    >
-      {ai.useFreeTab}
-    </Button>
-  );
-}
-
-function NextCheck({ at, locale, ai }: { at: string | null; locale: string; ai: CompatibilityAiCopy }) {
-  const next = formatNextAvailable(at, locale);
-  if (!next) return null;
-  return (
-    <p data-testid="compatibility-next-check" className="text-sm leading-relaxed">
-      <span className="font-semibold">{ai.nextCheck(next.relative)}</span>
-      <span className="block text-muted-foreground">{next.absolute}</span>
-    </p>
-  );
-}
-
-function QuotaBanner({
-  state,
-  message,
-  locale,
-  ai,
-  onRetry,
-  onUseFreeTab,
-}: {
-  state: QuotaState;
-  message: string | null;
-  locale: string;
-  ai: CompatibilityAiCopy;
-  onRetry: () => void;
-  onUseFreeTab: () => void;
-}) {
-  const pill =
-    "flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2 text-center text-sm font-semibold";
-
-  if (state.status === "loading") {
-    return (
-      <p className={cn(pill, "border-border/70 font-normal text-muted-foreground")}>
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {ai.quotaLoading}
-      </p>
-    );
-  }
-  if (state.status === "failed") {
-    return (
-      <div className={cn(pill, "flex-wrap border-border/70 font-normal")}>
-        <span>{ai.quotaFailed}</span>
-        <button type="button" onClick={onRetry} className="min-h-9 font-medium text-primary underline underline-offset-4">
-          {ai.retry}
-        </button>
-      </div>
-    );
-  }
-
-  const { quota } = state;
-  if (quota.remaining > 0) {
-    return (
-      <p data-testid="compatibility-quota" className={cn(pill, "border-primary/30 bg-primary/[0.08]")}>
-        <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
-        {ai.quotaLeft(quota)}
-      </p>
-    );
-  }
-  return (
-    <section
-      data-testid="compatibility-quota"
-      className="space-y-3 rounded-3xl border-2 border-amber-300/80 bg-amber-50 px-4 py-4 text-center dark:border-amber-400/30 dark:bg-amber-950/30"
-    >
-      <h2 className="flex items-center justify-center gap-2 text-base font-semibold">
-        <Clock className="size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden />
-        {ai.quotaUsedUp(quota)}
-      </h2>
-      {message ? <p className="text-pretty text-sm leading-relaxed">{message}</p> : null}
-      <NextCheck at={quota.next_available_at} locale={locale} ai={ai} />
-      <FreeTabButton ai={ai} onClick={onUseFreeTab} />
-    </section>
-  );
-}
-
-const WARNING_CARD =
-  "space-y-3 rounded-3xl border-2 border-amber-300/80 bg-amber-50 px-4 py-5 text-center dark:border-amber-400/30 dark:bg-amber-950/30";
-
-function ErrorNotice({
-  error,
-  locale,
-  ai,
-  onUseFreeTab,
-}: {
-  error: AiError;
-  locale: string;
-  ai: CompatibilityAiCopy;
-  onUseFreeTab: () => void;
-}) {
-  const limited = error.kind === "ip_limit" || error.kind === "quota";
-  const fallback = ai.errors[error.kind === "quota" ? "unknown" : error.kind];
-  // Server messages are Vietnamese, and only these codes carry one written for people.
-  const useServerText =
-    locale !== "en" && !["unknown", "session", "offline", "timeout"].includes(error.kind);
-  const message = (useServerText && error.message) || fallback;
-
-  return (
-    <div role="alert" data-testid="compatibility-ai-error" data-kind={error.kind} className={WARNING_CARD}>
-      <h2 className="flex items-center justify-center gap-2 text-base font-semibold">
-        <AlertTriangle className="size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden />
-        {error.kind === "ip_limit" ? ai.ipLimitTitle : ai.errorTitle}
-      </h2>
-      <p className="text-pretty text-sm leading-relaxed">{message}</p>
-      {limited ? (
-        <>
-          <NextCheck at={error.nextAvailableAt} locale={locale} ai={ai} />
-          <FreeTabButton ai={ai} onClick={onUseFreeTab} />
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-function Answer({ response, locale, ai }: { response: AiCheckResponse; locale: string; ai: CompatibilityAiCopy }) {
-  const copy = compatibilityToolCopy(locale);
-
-  if (!response.valid) {
-    return (
-      <div role="alert" data-testid="compatibility-ai-refused" className={WARNING_CARD}>
-        <h2 className="flex items-center justify-center gap-2 text-base font-semibold">
-          <AlertTriangle className="size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden />
-          {ai.refusedTitle}
-        </h2>
-        <p className="text-pretty text-sm leading-relaxed">
-          {(locale !== "en" && response.message) || ai.refusedMessage}
-        </p>
-        <p className="text-xs text-muted-foreground">{ai.refusedSpent}</p>
-      </div>
-    );
-  }
-
-  const { analysis } = response;
-  const first = analysis.item1_name || ai.bottle(1);
-  const second = analysis.item2_name || ai.bottle(2);
-
-  return (
-    <>
-      {ai.answerLanguageNote ? (
-        <p className="text-center text-xs text-muted-foreground">{ai.answerLanguageNote}</p>
-      ) : null}
-      <CompatibilityResultCard
-        title={`${first} + ${second}`}
-        result={toResultCard(analysis, locale)}
-        copy={copy}
-        actives={{
-          heading: ai.detectedHeading,
-          empty: ai.noActives,
-          groups: [
-            { name: first, items: analysis.detected_actives.item1 },
-            { name: second, items: analysis.detected_actives.item2 },
-          ],
-        }}
-      />
-      <CompatibilityCta copy={copy} signedInMessage={ai.signedInCta} />
-    </>
   );
 }

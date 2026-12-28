@@ -36,6 +36,8 @@ describe("BeDa cabinet sheet", () => {
     assert.match(html, /Sữa rửa mặt gel dịu/);
     assert.match(html, /Serum dịu/);
     assert.match(html, /data-testid="beda-cabinet-delete"/);
+    assert.match(html, /data-testid="cabinet-compat-open"/);
+    assert.match(html, /Kiểm tra 2 lọ dùng chung/);
     assert.equal(html.includes("data-testid=\"beda-cabinet-status-select\""), false);
     assert.equal(html.includes("usage_status"), false);
   });
@@ -46,6 +48,7 @@ describe("BeDa cabinet sheet", () => {
     assert.match(html, /data-testid="beda-cabinet-empty"/);
     assert.match(html, /data-testid="beda-cabinet-add-open"/);
     assert.match(html, /Thêm sản phẩm/);
+    assert.match(html, /<button[^>]*data-testid="cabinet-compat-open"[^>]*disabled=""/);
     assert.equal(html.includes("data-testid=\"beda-cabinet-load-error\""), false);
   });
 
