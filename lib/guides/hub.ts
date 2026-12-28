@@ -104,7 +104,7 @@ const HUB: Record<
   vi: {
     title: "Chăm da nóng ẩm Việt Nam: đọc bài, rồi chụp ảnh nhận routine · DaDiary",
     description:
-      "Nắng xe máy, mưa ẩm, máy lạnh trong một ngày. Bài theo loại da và việc hay gặp — mụn ẩn, thâm và nám, kích ứng sau adapalene hoặc BHA — rồi chụp ảnh nhận routine. DaDiary Beta: gợi ý, không chẩn bệnh.",
+      "Bài chăm da theo loại da và vấn đề hay gặp ở nắng ẩm Việt Nam: mụn ẩn, thâm nám, kích ứng, chống nắng. Đọc rồi ghi nhật ký da mỗi ngày.",
     heading: "Chăm da nóng ẩm ở Việt Nam",
     kicker: "Nắng ẩm Việt Nam",
     lede:
@@ -129,7 +129,7 @@ const HUB: Record<
       {
         question: "Các bài này có chẩn loại da giúp tôi không?",
         answer:
-          "Không. Chúng mô tả việc ít hại và khi nào nên gặp bác sĩ. Nhãn ‘da dầu’ hay ‘nám’ trên mạng không thay khám. DaDiary Beta đưa gợi ý từ ảnh sau khi bạn chụp — vẫn không phải chẩn đoán.",
+          "Không. Chúng mô tả việc ít hại và khi nào nên gặp bác sĩ. Nhãn ‘da dầu’ hay ‘nám’ trên mạng không thay khám. DaDiary đưa gợi ý từ ảnh sau khi bạn chụp — vẫn không phải chẩn đoán.",
       },
       {
         question: "Tôi phải đọc hết rồi mới được chụp ảnh?",
@@ -141,7 +141,7 @@ const HUB: Record<
   en: {
     title: "Humid-heat skincare in Vietnam: read a guide, then a photo routine · DaDiary",
     description:
-      "Motorbike sun, humid rain, air-con in one day. Reads by skin type and common jobs — clogged pores, marks and melasma, irritation after adapalene or BHA — then a photo for a starter routine. DaDiary Beta: tips, not a diagnosis.",
+      "Skincare reads for humid Vietnam by skin type and concern: clogged pores, marks, irritation, sunscreen. Then keep a daily skin diary.",
     heading: "Skincare for humid heat in Vietnam",
     kicker: "Humid heat",
     lede:
@@ -166,7 +166,7 @@ const HUB: Record<
       {
         question: "Do these pages diagnose my skin type?",
         answer:
-          "No. They describe lower-harm moves and when to see a clinician. An ‘oily’ or ‘melasma’ label in a comment is not a visit. DaDiary Beta can suggest from a photo after you take one — still not a diagnosis.",
+          "No. They describe lower-harm moves and when to see a clinician. An ‘oily’ or ‘melasma’ label in a comment is not a visit. DaDiary can suggest from a photo after you take one — still not a diagnosis.",
       },
       {
         question: "Do I have to read every guide before I take a photo?",

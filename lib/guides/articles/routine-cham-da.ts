@@ -63,7 +63,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Routine 3–4 bước cho người mới — nóng ẩm, dễ giữ",
       description:
-        "Sáng: rửa, dưỡng, SPF. Tối: rửa, một hoạt chất nếu da chịu, dưỡng. DaDiary Beta: khung tham khảo, không chẩn bệnh — chụp ảnh nhận bản riêng.",
+        "Routine chăm da sáng tối cho người mới: 3–4 bước đúng thứ tự, đủ gọn để giữ cả ngày bận. Ghi lại da hằng ngày để thấy thay đổi.",
       kicker: "Routine",
       lede:
         "Bạn bỏ cuộc vì routine dài? Bình thường. Mình muốn bạn giữ được thứ Tư mệt, không phải ritual Chủ nhật. Ba–bốn bước, đúng thứ tự, rồi mới thêm serum. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
@@ -199,7 +199,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "A 3–4 step routine for beginners — humid heat, easier to keep",
     description:
-      "AM: cleanse, moisturize, SPF. PM: cleanse, one active if skin allows, moisturize. DaDiary Beta: a frame, not a diagnosis — take a photo for a version that fits.",
+      "A beginner morning and evening routine: 3–4 steps in the right order, short enough for busy days. Track your skin to see changes.",
     kicker: "Routine",
     lede:
       "Long routines are how beginners quit. This page wants a tired Wednesday to still happen. Three or four steps, in order, then a serum. DaDiary is in Beta: tips, not a diagnosis.",

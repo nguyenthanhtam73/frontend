@@ -63,7 +63,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Kem chống nắng da dầu, da mụn: thoa đủ mỗi sáng",
       description:
-        "SPF mỗi sáng giúp thâm ít đậm hơn trên da nóng ẩm. Hai ngón tay, gel/fluid, rửa sạch tối. DaDiary Beta: thói quen, không trị liệu — chụp ảnh nhận routine.",
+        "Chọn và thoa kem chống nắng cho da Việt: đủ lượng, ít bí, giữ được mỗi sáng để vết thâm đỡ đậm thêm. Gợi ý tham khảo hằng ngày.",
       kicker: "Kem chống nắng",
       lede:
         "Bạn bỏ SPF vì bí, trắng, hoặc sợ mụn? Thường là kết cấu và lượng thoa — không phải ‘da dầu không cần nắng’. Mình viết để bạn giữ được mỗi sáng. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
@@ -187,7 +187,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Sunscreen for oily, acne-prone skin: enough product every morning",
     description:
-      "Morning SPF helps marks stay lighter in humid heat. Two fingers, a gel or fluid, wash it off at night. DaDiary Beta: a habit, not a treatment — then a photo for a routine.",
+      "Choosing and wearing sunscreen in humid heat: enough product, a light feel, every morning, so marks don't deepen. Everyday tips.",
     kicker: "Sunscreen",
     lede:
       "Skipping SPF because it feels heavy, white, or ‘breakout-y’ is usually texture and amount — not ‘oily skin doesn’t need sun’. This page is about a habit you can keep. DaDiary is in Beta: tips, not a diagnosis.",

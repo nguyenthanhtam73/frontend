@@ -93,7 +93,7 @@ describe("guide catalog", () => {
         assert.ok(article.faqs.length >= 3);
         assert.equal(article.path, `/guides/${slug}`);
         assert.ok(article.related.every((r) => r !== slug && isGuideSlug(r)));
-        assert.match(article.description, /Beta/i);
+        assert.doesNotMatch(article.description, /Beta/i);
         assert.match(article.lede, /Beta/i);
         assert.match(JSON.stringify(article), /\]\(\/guides\/[a-z0-9-]+\)/);
         assert.match(article.datePublished, /^\d{4}-\d{2}-\d{2}$/);
@@ -217,7 +217,7 @@ describe("guide catalog", () => {
       const hub = getClimateHub(locale);
       assert.equal(hub.path, GUIDE_CLIMATE_HUB_PATH);
       assert.ok(hub.heading.length > 10);
-      assert.match(hub.description, /Beta/i);
+      assert.doesNotMatch(hub.description, /Beta/i);
       assert.match(hub.lede, /Beta/i);
       assert.equal(hub.clusters.length, 4);
       assert.ok(hub.faqs.length >= 3);

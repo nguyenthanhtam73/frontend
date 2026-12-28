@@ -14,7 +14,7 @@
   "metadata": {
     "root": {
       "title": "DaDiary — Nhật ký da · Trợ lý của riêng bạn",
-      "description": "Beta DaDiary — nhật ký da bằng ảnh, streak và AI Coach. Bắt đầu Free; Premium khi cần không giới hạn. Phù hợp da Việt (dầu, mụn, nóng ẩm)."
+      "description": "DaDiary là nhật ký da có AI đồng hành: chụp ảnh, theo dõi tình trạng da hằng ngày và nhận gợi ý chăm sáng tối. Bắt đầu miễn phí, không chẩn đoán y khoa."
     },
     "checkIn": {
       "title": "Ghi nhật ký da · DaDiary",
@@ -122,7 +122,7 @@
     },
     "termsPage": {
       "title": "Điều khoản sử dụng · DaDiary",
-      "description": "Điều khoản ngắn cho Beta DaDiary: gợi ý chăm da, tài khoản và thanh toán."
+      "description": "Điều khoản sử dụng DaDiary, viết ngắn gọn: gợi ý chăm da mang tính tham khảo, tài khoản và thanh toán."
     },
     "deleteAccountPage": {
       "title": "Xoá tài khoản · DaDiary",
@@ -461,7 +461,7 @@
       "answer": "Bạn check-in bằng ảnh + cảm nhận da mỗi ngày, giữ streak, và nhận gợi ý từ AI Coach dựa trên nhật ký thật — không chỉ checklist routine cứng."
     },
     "q2": {
-      "question": "Free trong Beta dùng được những gì?",
+      "question": "Gói Free dùng được những gì?",
       "answer": "Check-in ảnh, giữ streak, tick routine và nhận AI Coach sau mỗi lần ghi. Gợi ý routine AI: 3 lần/tháng (UTC). Chỉnh tay routine: 5 lần/tháng (UTC). Tủ đồ: xem và thêm tối đa 3 sản phẩm; sửa/xóa cần Premium. Progress: khoảng 3 tháng gần nhất."
     },
     "q3": {
@@ -1233,7 +1233,7 @@
       "title": "Câu hỏi thường gặp",
       "subtitle": "Ngắn gọn — để bạn chọn gói mà không bị rối.",
       "q1": {
-        "question": "Free trong Beta dùng được gì?",
+        "question": "Gói Free dùng được gì?",
         "answer": "Check-in ảnh, giữ streak, tick routine, thêm tới 3 sản phẩm vào tủ đồ và nhận AI Coach sau mỗi lần ghi. Free có hạn mức gợi ý/chỉnh routine mỗi tháng; Premium mở không giới hạn khi bạn cần."
       },
       "q2": {
@@ -1247,7 +1247,7 @@
       "q4": {
         "question": "Có thể đổi gói hoặc hủy sau không?",
         "answer": "Nâng cấp qua SePay bất cứ lúc nào. Đang dùng Premium thì hủy ngay trên trang này — vẫn giữ quyền lợi đến hết kỳ (và vài ngày gia hạn). Không bị khóa Free nếu bạn không nâng cấp.",
-        "answerBeta": "Beta chưa mở thanh toán trên trang này. Free dùng bình thường; Premium do team cấp khi bạn được mời. Khi mở thu tiền, bạn có thể nâng cấp và hủy trên trang này."
+        "answerBeta": "Trang này chưa mở thanh toán. Free dùng bình thường; Premium do team cấp khi bạn được mời. Khi mở thu tiền, bạn có thể nâng cấp và hủy trên trang này."
       }
     }
   },

@@ -63,7 +63,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Mụn ẩn, mụn viêm nóng ẩm: dịu da trước khi thêm acid",
       description:
-        "Mụn kéo dài thường vì nặn, chồng trị, bỏ SPF. Việc an toàn trước acid; khi nào gặp bác sĩ. DaDiary Beta: không chẩn loại mụn — chụp ảnh nhận routine.",
+        "Vì sao mụn cứ kéo dài và cách chăm da mụn dịu hơn: hạn chế nặn, giữ nền routine gọn, biết khi nào nên đi khám. Không chẩn đoán y khoa.",
       kicker: "Mụn",
       lede:
         "Mình không chẩn loại mụn giúp bạn trên trang này. Chỉ nhắc việc ít hại: đừng nặn, giữ da dịu, SPF mỗi sáng, rồi mới tính một hoạt chất. DaDiary đang Beta: gợi ý, không phải phòng khám.",
@@ -212,7 +212,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Clogged pores and inflamed acne in humid heat: calm first",
     description:
-      "Breakouts linger with picking, stacked actives, and skipped SPF. Safer moves before more acid. DaDiary Beta: no acne-type diagnosis — then a photo for a routine.",
+      "Why breakouts linger and how to care gently: less picking, a simple base routine, and when to see a clinician. Not a medical diagnosis.",
     kicker: "Acne",
     lede:
       "This page does not name your acne type. It lists lower-harm moves: don’t pick, keep skin calm, wear morning SPF, then consider one active. DaDiary is in Beta: tips, not a clinic.",

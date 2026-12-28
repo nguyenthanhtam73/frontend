@@ -49,7 +49,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Retinol cho người mới: chậm, SPF, dừng khi rát",
       description:
-        "Muốn thử retinol trên da nóng ẩm? Ổn định rửa–dưỡng–SPF, patch-test, vài đêm/tuần, không chồng acid. DaDiary Beta: không kê đơn, không hứa hết mụn — chụp ảnh nhận routine nhẹ.",
+        "Mới dùng retinol trên da Việt: giữ nền rửa–dưỡng–chống nắng, thử vùng nhỏ, bắt đầu vài tối mỗi tuần và không chồng acid.",
       kicker: "Retinol người mới",
       lede:
         "Retinol kệ không phải đơn tretinoin. Mình không bảo bạn ‘phải dùng’. Nếu vẫn muốn thử: chậm, SPF mỗi sáng, dừng khi rát — không ‘cố cho da quen’ khi đang nẻ. DaDiary đang Beta: không chẩn bệnh, không thay bác sĩ.",
@@ -183,7 +183,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Retinol for beginners: go slow, wear SPF, stop if it stings",
     description:
-      "Want to try retinol in humid heat? Stabilize cleanse–moisturize–SPF, patch-test, a few nights a week, no extra acids. DaDiary Beta: no prescription, no acne promise — then a photo for a gentle routine.",
+      "New to retinol in humid heat: keep cleanse–moisturize–sunscreen steady, patch-test, start a few nights a week, skip extra acids.",
     kicker: "Beginner retinol",
     lede:
       "Shelf retinol is not a tretinoin prescription. This page does not say you ‘must’ use it. If you still want to try: go slow, SPF every morning, stop if it stings — don’t ‘push through’ on cracked skin. DaDiary is in Beta: no diagnosis, not a doctor visit.",

@@ -49,7 +49,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Da dầu văn phòng máy lạnh: sáng mỏng, chiều đừng rửa thêm",
       description:
-        "Sáng nắng xe máy, cả ngày máy lạnh, T-zone bóng lúc 3 giờ? Rửa dịu, dưỡng mỏng, SPF — giấy thấm chứ đừng rửa giữa giờ. DaDiary Beta: gợi ý, không chẩn bệnh.",
+        "Sáng nắng xe máy, cả ngày máy lạnh, chiều bóng dầu? Cách rửa, dưỡng mỏng, chống nắng và thấm dầu cho ngày đi làm. Gợi ý tham khảo.",
       kicker: "Da dầu văn phòng",
       lede:
         "Bạn sống hai khí hậu một ngày. Mục tiêu không phải hết bóng. Mục tiêu: da chịu được, ít rát, SPF còn đó, thói quen còn sống sau 17h. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
@@ -173,7 +173,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Oily skin in an air-conditioned office: thin morning, no extra midday wash",
     description:
-      "Motorbike sun at 8, air-con all day, shiny T-zone at 3? Gentle cleanse, thin lotion, SPF — blot instead of a lunch wash. DaDiary Beta: tips, not a diagnosis.",
+      "Scooter sun, air-con all day, shine by 3 p.m.? How to cleanse, hydrate lightly, wear sunscreen and blot at work. Everyday tips.",
     kicker: "Office oily skin",
     lede:
       "You live two climates in one day. The aim is not zero shine. The aim: skin you can tolerate, less sting, SPF still on, a habit that survives 5 p.m. DaDiary is in Beta: tips, not a diagnosis.",
