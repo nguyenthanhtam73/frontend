@@ -45,7 +45,7 @@ const CHROME: Record<GuideLocale, GuideChrome> = {
   vi: {
     indexTitle: "Hướng dẫn chăm da nóng ẩm · DaDiary",
     indexDescription:
-      "Bài cho da dầu, da khô, da nhạy, mụn ẩn, thâm và nám, kích ứng sau adapalene hoặc BHA, SPF, routine người mới, retinol chậm, và ngày văn phòng — rồi chụp ảnh để nhận routine khởi đầu từ AI Coach.",
+      "Hướng dẫn chăm da cho khí hậu nóng ẩm: da dầu, khô, nhạy cảm, mụn, thâm nám, chống nắng và routine cho người mới. Gợi ý tham khảo, không chẩn đoán y khoa.",
     indexHeading: "Hướng dẫn chăm da cho khí hậu nóng ẩm",
     indexSub:
       "Bài cho da Việt: dầu, khô, nhạy cảm, mụn, mụn ẩn, thâm, nám, kích ứng lớp ngoài da, SPF, routine ngắn, retinol người mới, và ngày máy lạnh. Đọc xong, chụp một ảnh để nhận routine khởi đầu — đăng ký sau khi thấy gợi ý.",
@@ -66,7 +66,7 @@ const CHROME: Record<GuideLocale, GuideChrome> = {
   en: {
     indexTitle: "Humid-heat skincare guides · DaDiary",
     indexDescription:
-      "Guides on oily, dry, and sensitive skin, clogged pores, marks and melasma, irritation after adapalene or BHA, sunscreen, beginner routines, slow retinol, and air-con office days — then take a photo for a starter routine from the AI Coach.",
+      "Skincare guides for humid heat: oily, dry and sensitive skin, breakouts, marks, sunscreen and beginner routines. Everyday tips, not a diagnosis.",
     indexHeading: "Skincare guides for humid heat",
     indexSub:
       "Reads for Vietnamese-climate skin: oil, dry, sensitive, acne, clogged pores, marks, melasma, barrier irritation, SPF, a short routine, beginner retinol, and office air-con. Then take one photo for a starter routine — sign up after you see it.",

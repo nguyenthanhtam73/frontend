@@ -14,7 +14,7 @@
   "metadata": {
     "root": {
       "title": "DaDiary — Skin diary · Your own assistant",
-      "description": "DaDiary Beta — photo skin diary, streaks, and AI Coach. Start Free; Premium when you want unlimited AI. Built for humid, oily, acne-prone skin."
+      "description": "DaDiary is an AI skin diary: snap a photo, follow your skin day by day, and get gentle morning and evening care tips. Free to start; not a diagnosis."
     },
     "checkIn": {
       "title": "Skin check-in · DaDiary",
@@ -122,7 +122,7 @@
     },
     "termsPage": {
       "title": "Terms of use · DaDiary",
-      "description": "Short Beta terms for DaDiary: skincare suggestions, accounts, and payments."
+      "description": "DaDiary terms of use in plain language: skincare suggestions for reference, accounts, and payments."
     },
     "deleteAccountPage": {
       "title": "Delete your account · DaDiary",
@@ -197,6 +197,7 @@
       "routine": "Morning & evening",
       "howItWorks": "How it works",
       "guides": "Guides",
+      "compatibility": "Ingredient checker",
       "faq": "FAQ",
       "pricing": "Pricing",
       "settings": "Settings",
@@ -461,7 +462,7 @@
       "answer": "You check in with photos and how your skin feels, keep a streak, and get AI Coach tips grounded in your real diary — not just a rigid routine checklist."
     },
     "q2": {
-      "question": "What does Free include in Beta?",
+      "question": "What does Free include?",
       "answer": "Photo check-ins, streaks, routine ticks, and AI Coach notes after each log. AI routine suggestions: 3/month (UTC). Manual routine edits: 5/month (UTC). Shelf: view and add up to 3 products; edit/delete needs Premium. Progress: about the last 3 months."
     },
     "q3": {
@@ -1233,7 +1234,7 @@
       "title": "FAQ",
       "subtitle": "Short answers so choosing a plan stays simple.",
       "q1": {
-        "question": "What does Free include in Beta?",
+        "question": "What does Free include?",
         "answer": "Photo check-ins, streaks, routine ticks, up to 3 shelf products, and AI Coach notes after each log. Free has monthly caps on AI suggestions and routine edits; Premium unlocks unlimited when you need it."
       },
       "q2": {
@@ -1247,7 +1248,7 @@
       "q4": {
         "question": "Can I change or cancel later?",
         "answer": "Upgrade anytime via SePay. On Premium, cancel on this page — you keep access until period end (plus a short grace window). Free stays available if you never upgrade.",
-        "answerBeta": "You can't pay on this page in Beta. Free works normally; Premium comes from the team if you're invited. When payments open, you can upgrade and cancel on this page."
+        "answerBeta": "You can't pay on this page yet. Free works normally; Premium comes from the team if you're invited. When payments open, you can upgrade and cancel on this page."
       }
     }
   },

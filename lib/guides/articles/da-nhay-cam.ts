@@ -49,7 +49,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Da nhạy cảm nóng ẩm: giảm kích, một thay đổi mỗi lần",
       description:
-        "Da dễ đỏ, rát, ngứa sau chai mới trên khí hậu nóng ẩm? Routine tối giản, patch-test, SPF dịu — không chồng acid. DaDiary Beta: không chẩn bệnh — chụp ảnh nhận routine nhẹ.",
+        "Da dễ đỏ, rát khi đổi sản phẩm? Routine tối giản, thử trước trên vùng nhỏ, chống nắng dịu và không chồng nhiều acid. Gợi ý tham khảo.",
       kicker: "Da nhạy cảm",
       lede:
         "Mình không chẩn ‘da nhạy cảm’ giúp bạn trên trang này. Nhiều thứ làm da đỏ: hương, acid, nắng, mũ, điều hòa. Việc ít hại: bớt chai, bớt chồng, biết khi nào đi khám. DaDiary đang Beta — gợi ý, không phải phòng khám.",
@@ -189,7 +189,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Sensitive skin in humid heat: fewer triggers, one change at a time",
     description:
-      "Easy redness, sting, or itch after a new bottle in humid heat? A short routine, patch tests, a wearable SPF — no stacked acids. DaDiary Beta: no diagnosis — then a photo for a gentle routine.",
+      "Easily red or stinging after a new product? A minimal routine, patch tests, gentle sunscreen and no stacked acids. Everyday tips.",
     kicker: "Sensitive skin",
     lede:
       "This page does not diagnose ‘sensitive skin’ for you. Many things flush a face: fragrance, acids, sun, a helmet, air-con. Lower-harm moves: fewer bottles, less stacking, knowing when to get care. DaDiary is in Beta — tips, not a clinic.",

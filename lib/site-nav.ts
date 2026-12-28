@@ -66,6 +66,8 @@ export function isMarketingPath(pathname: string) {
     p === "/pricing" ||
     p === "/guides" ||
     p.startsWith("/guides/") ||
+    p === "/tools" ||
+    p.startsWith("/tools/") ||
     p === "/login" ||
     p === "/register" ||
     p === "/privacy" ||

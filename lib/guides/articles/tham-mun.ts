@@ -49,7 +49,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Thâm mụn nóng ẩm: SPF, kiên nhẫn, không chà",
       description:
-        "Thâm nâu sau mụn dễ đậm vì nắng và nặn. SPF mỗi sáng, không chà, không hứa hết 7 ngày. DaDiary Beta: không review giả — chụp ảnh theo tuần.",
+        "Chăm vết thâm sau mụn trong khí hậu nắng ẩm: chống nắng đều, không chà, không nặn và theo dõi bằng ảnh theo tuần. Không hứa hẹn thần tốc.",
       kicker: "Thâm mụn",
       lede:
         "Mình không bán ‘hết thâm 7 ngày’. Vết nâu sau mụn hay gặp trên da dễ sắc tố, càng rõ khi nắng ẩm và hay nặn. Việc ít hại: bảo vệ nắng, để da yên, biết khi nào cần bác sĩ. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
@@ -169,7 +169,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Post-acne marks in humid heat: SPF, patience, no scrubbing",
     description:
-        "Brown marks darken with sun and picking. Morning SPF, no scrubbing, no 7-day promise. DaDiary Beta: no fake reviews — weekly photos and a gentle routine.",
+        "Caring for post-acne marks in sun and humidity: steady sunscreen, no scrubbing or picking, weekly photos. No overnight promises.",
     kicker: "Marks",
     lede:
       "This page does not sell a 7-day fade. Flat brown marks after acne are common on skin that pigments easily, and louder in humid sun if you pick. Lower-harm moves: sun care, leaving skin alone, knowing when to see a doctor. DaDiary is in Beta: tips, not a diagnosis.",

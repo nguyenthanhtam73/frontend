@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   buildAuthHrefWithNext,
+  directAuthReturnPath,
   readAuthReturnPathFromSearch,
   roomInviteReturnPath,
   sanitizeAuthReturnPath,
@@ -33,6 +34,22 @@ describe("auth return-path", () => {
       buildAuthHrefWithNext("/register", "/be-da/phong/DA7K2M"),
       "/register?next=%2Fbe-da%2Fphong%2FDA7K2M",
     );
+  });
+
+  it("returns straight to the AI bottle check, and only to that tool path", () => {
+    const tool = "/tools/kiem-tra-dung-chung-my-pham";
+    const aiTab = `${tool}?tab=ai`;
+    for (const auth of ["/login", "/register"] as const) {
+      const href = buildAuthHrefWithNext(auth, aiTab);
+      assert.equal(readAuthReturnPathFromSearch(new URLSearchParams(href.split("?")[1])), aiTab);
+    }
+    assert.equal(directAuthReturnPath(aiTab), aiTab);
+    assert.equal(directAuthReturnPath("/be-da/phong/DA7K2M"), "/be-da/phong/DA7K2M");
+    assert.equal(directAuthReturnPath("/check-in"), null);
+    assert.equal(directAuthReturnPath(tool), null);
+    assert.equal(sanitizeAuthReturnPath(tool), tool);
+    assert.equal(sanitizeAuthReturnPath("/tools/other"), null);
+    assert.equal(sanitizeAuthReturnPath(`https://evil.com${aiTab}`), null);
   });
 
   it("reads next or returnUrl", () => {

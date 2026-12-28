@@ -32,6 +32,8 @@ export type CompressPhotoOptions = {
   throwOnFailure?: boolean;
   /** Used when the source name has no extension. Onboarding stays "onboarding". */
   fallbackBaseName?: string;
+  /** Fill painted under the image, so transparent PNG/WebP areas do not turn black in JPEG. */
+  background?: string;
 };
 
 type ResolvedCompressOptions = {
@@ -42,6 +44,7 @@ type ResolvedCompressOptions = {
   allowSkip: boolean;
   orientFromExif: boolean;
   fallbackBaseName: string;
+  background?: string;
 };
 
 /** Some mobile cameras return `type: ""` even for valid JPEGs. */
@@ -111,6 +114,7 @@ function resolveCompressOptions(options?: CompressPhotoOptions): ResolvedCompres
     allowSkip: options?.allowSkip ?? true,
     orientFromExif: options?.orientFromExif ?? false,
     fallbackBaseName: options?.fallbackBaseName ?? "onboarding",
+    background: options?.background,
   };
 }
 
@@ -240,6 +244,10 @@ export async function compressPhotoFile(
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("no canvas context");
+    if (resolved.background) {
+      ctx.fillStyle = resolved.background;
+      ctx.fillRect(0, 0, width, height);
+    }
     decoded.draw(ctx, width, height);
 
     const blob = await canvasToJpegBlob(canvas, resolved.quality);
