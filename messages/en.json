@@ -213,6 +213,7 @@
     "footer": {
       "tagline": "Skin diary · Your own assistant",
       "copyright": "© {year} DaDiary. Currently in Beta.",
+      "copyrightPlain": "© {year} DaDiary.",
       "disclaimer": "DaDiary offers skincare suggestions for reference only and does not replace professional medical advice.",
       "privacy": "Privacy",
       "terms": "Terms",

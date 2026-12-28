@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { FooterLegalLines } from "./footer-legal-lines";
 import { Logo } from "./logo";
 import { SiteFooterNav } from "./site-footer-nav";
 import { SocialLinks } from "./social-links";
@@ -28,8 +29,7 @@ export async function SiteFooter() {
       <div className="mx-auto w-full max-w-6xl border-t border-border/40 px-4 py-3 sm:px-6">
         <div className="space-y-1.5 text-center text-xs text-muted-foreground sm:text-left">
           <p className="leading-relaxed">{tFooter("disclaimer")}</p>
-          <p className="leading-relaxed">{tFooter("betaContact")}</p>
-          <p>{tFooter("copyright", { year })}</p>
+          <FooterLegalLines year={year} />
         </div>
       </div>
     </footer>
