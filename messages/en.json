@@ -1393,6 +1393,26 @@
     "premiumWardrobeTitle": "Free shelf limit reached",
     "premiumWardrobeBody": "Free can add up to 3 products. Upgrade to Premium for unlimited add. Edit and delete stay available on Free.",
     "premiumWardrobeCta": "Upgrade to Premium now",
+    "compat": {
+      "cta": "Check if 2 bottles go together",
+      "needTwo": "Add at least 2 products to your shelf to check",
+      "title": "Check 2 bottles",
+      "picked": "Tap 2 bottles · {n}/2",
+      "reference": "Reference tips, not a diagnosis",
+      "close": "Close",
+      "checkNow": "Check now",
+      "back": "Change bottles",
+      "aiDeeper": "Check the full formulas with AI",
+      "quickResult": "See the quick result",
+      "aiTitle": "AI needs to read these two",
+      "aiTitleMatched": "AI checks these exact products",
+      "aiRun": "Check these 2 with AI",
+      "miss": {
+        "none": "Actives unclear",
+        "multiple": "Several actives",
+        "unsupported": "Not in quick table"
+      }
+    },
     "insight": {
       "regionLabel": "Suggestion for this product",
       "whatLabel": "What it does",

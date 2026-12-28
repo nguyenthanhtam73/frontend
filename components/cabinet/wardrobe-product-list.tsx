@@ -4,6 +4,7 @@ import { AlertCircle, Camera, Loader2, Pencil, Plus, Trash2 } from "lucide-react
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { CabinetCompatEntry } from "@/components/cabinet/cabinet-compat-entry";
 import { CabinetProductCard } from "@/components/cabinet/cabinet-product-card";
 import { CabinetShelfToolbar } from "@/components/cabinet/cabinet-shelf-toolbar";
 import { CosmeticIcon } from "@/components/cabinet/cosmetic-icon";
@@ -138,6 +139,8 @@ export function WardrobeProductList({ onAddClick }: { onAddClick?: () => void })
               ) : null}
             </div>
           </div>
+
+          <CabinetCompatEntry products={products} />
 
           {products.length > 0 ? (
             <CabinetShelfToolbar

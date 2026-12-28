@@ -1,9 +1,10 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { CabinetCompatEntry } from "@/components/cabinet/cabinet-compat-entry";
 import { CabinetProductCard } from "@/components/cabinet/cabinet-product-card";
 import { CabinetShelfFields } from "@/components/cabinet/cabinet-shelf-fields";
 import { CabinetShelfToolbar } from "@/components/cabinet/cabinet-shelf-toolbar";
@@ -57,6 +58,7 @@ export function BeDaCabinetSheet({
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
+  const compatOpen = useRef(false);
 
   const useLive = !devPreview;
   const hasAuth = useLive ? wardrobe.hasAuth : true;
@@ -89,7 +91,8 @@ export function BeDaCabinetSheet({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      // Escape closes the compatibility sheet first, not the cabinet under it.
+      if (event.key === "Escape" && !compatOpen.current) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -166,6 +169,14 @@ export function BeDaCabinetSheet({
 
   if (!open) return null;
 
+  const compatEntry = (
+    <CabinetCompatEntry
+      products={products}
+      onOpenChange={(next) => {
+        compatOpen.current = next;
+      }}
+    />
+  );
   const formView = view !== "list";
   const sheetView = loadError
     ? "error"
@@ -246,9 +257,11 @@ export function BeDaCabinetSheet({
               </div>
               <p className="beda-cabinet-lead">{tc("shelf.emptyTitle")}</p>
               <p className="beda-cabinet-muted">{tc("shelf.emptyBody")}</p>
+              <div className="mt-3">{compatEntry}</div>
             </div>
           ) : (
             <div className="beda-cabinet-shelf">
+              {compatEntry}
               <CabinetShelfToolbar summary={summarizeShelf(products, today)} filter={filter} onChange={setFilter} />
               {deleteError ? (
                 <p className="beda-cabinet-inline-error" role="alert" data-testid="beda-cabinet-delete-error">

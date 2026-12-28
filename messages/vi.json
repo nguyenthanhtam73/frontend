@@ -1393,6 +1393,26 @@
     "premiumWardrobeTitle": "Đã hết suất tủ đồ Free",
     "premiumWardrobeBody": "Free thêm tới 3 sản phẩm. Nâng cấp Premium để thêm không giới hạn. Sửa và xóa vẫn dùng được trên Free.",
     "premiumWardrobeCta": "Nâng cấp Premium ngay",
+    "compat": {
+      "cta": "Kiểm tra 2 lọ dùng chung",
+      "needTwo": "Thêm ít nhất 2 sản phẩm vào tủ để kiểm tra",
+      "title": "Kiểm tra 2 lọ dùng chung",
+      "picked": "Chạm chọn 2 lọ · {n}/2",
+      "reference": "Gợi ý tham khảo, không phải chẩn đoán",
+      "close": "Đóng",
+      "checkNow": "Kiểm tra ngay",
+      "back": "Đổi lọ",
+      "aiDeeper": "Kiểm tra chi tiết công thức bằng AI",
+      "quickResult": "Xem kết quả nhanh",
+      "aiTitle": "Cần AI đọc công thức 2 lọ",
+      "aiTitleMatched": "AI đọc đúng tên 2 sản phẩm này",
+      "aiRun": "Kiểm tra 2 lọ bằng AI",
+      "miss": {
+        "none": "Chưa rõ hoạt chất",
+        "multiple": "Nhiều hoạt chất",
+        "unsupported": "Ngoài bảng tra nhanh"
+      }
+    },
     "insight": {
       "regionLabel": "Gợi ý cho món này",
       "whatLabel": "Làm gì",
