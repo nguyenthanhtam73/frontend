@@ -213,6 +213,7 @@
     "footer": {
       "tagline": "Nhật ký da · Trợ lý của riêng bạn",
       "copyright": "© {year} DaDiary. Đang trong giai đoạn Beta.",
+      "copyrightPlain": "© {year} DaDiary.",
       "disclaimer": "DaDiary đưa ra gợi ý chăm da mang tính tham khảo, không thay thế tư vấn y tế chuyên môn.",
       "privacy": "Quyền riêng tư",
       "terms": "Điều khoản",

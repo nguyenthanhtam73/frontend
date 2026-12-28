@@ -1,11 +1,16 @@
+import { baoQuanMyPham } from "./articles/bao-quan-my-pham";
 import { daDau } from "./articles/da-dau";
 import { daDauVanPhong } from "./articles/da-dau-van-phong";
 import { daKho } from "./articles/da-kho";
 import { daNhayCam } from "./articles/da-nhay-cam";
+import { giayThamDau } from "./articles/giay-tham-dau";
 import { kemChongNang } from "./articles/kem-chong-nang";
 import { kichUngAdapalene } from "./articles/kich-ung-adapalene";
+import { miengDanMun } from "./articles/mieng-dan-mun";
 import { mun } from "./articles/mun";
 import { munAn } from "./articles/mun-an";
+import { munCamMuBaoHiem } from "./articles/mun-cam-mu-bao-hiem";
+import { ongNhoGiotSerum } from "./articles/ong-nho-giot-serum";
 import { retinolChoNguoiMoi } from "./articles/retinol-cho-nguoi-moi";
 import { routineChamDa } from "./articles/routine-cham-da";
 import { thamMun } from "./articles/tham-mun";
@@ -33,12 +38,17 @@ export type {
   GuideSection,
   GuideSlug,
   GuideSubsection,
+  QuickGuide,
+  QuickGuideIcon,
+  QuickGuideStepGroup,
 } from "./types";
 export {
   GUIDE_CLIMATE_HUB_PATH,
   GUIDE_CLIMATE_HUB_SLUG,
   GUIDE_CLUSTERS,
   GUIDE_SLUGS,
+  LONG_GUIDE_SLUGS,
+  QUICK_GUIDE_SLUGS,
 } from "./types";
 
 const CHROME: Record<GuideLocale, GuideChrome> = {
@@ -99,6 +109,11 @@ const ARTICLES: Record<GuideSlug, Record<GuideLocale, GuideArticleCopy>> = {
   "kich-ung-adapalene": kichUngAdapalene,
   "tham-vs-nam": thamVsNam,
   "mun-an": munAn,
+  "bao-quan-my-pham": baoQuanMyPham,
+  "mun-cam-mu-bao-hiem": munCamMuBaoHiem,
+  "ong-nho-giot-serum": ongNhoGiotSerum,
+  "mieng-dan-mun": miengDanMun,
+  "giay-tham-dau": giayThamDau,
 };
 
 /** First public ship of the four pillar guides. */
@@ -109,6 +124,8 @@ export const GUIDE_CONTENT_EXPANDED = "2026-09-05";
 export const GUIDE_WAVE2_PUBLISHED = "2026-09-05";
 /** FAQ-style pages from real user question themes (wave 3). */
 export const GUIDE_WAVE3_PUBLISHED = "2026-09-06";
+/** Quick everyday-habit guides (wave 4). */
+export const GUIDE_WAVE4_PUBLISHED = "2026-12-28";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
   "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_CONTENT_EXPANDED },
@@ -153,6 +170,26 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
     datePublished: GUIDE_WAVE3_PUBLISHED,
     dateModified: GUIDE_WAVE3_PUBLISHED,
   },
+  "bao-quan-my-pham": {
+    datePublished: GUIDE_WAVE4_PUBLISHED,
+    dateModified: GUIDE_WAVE4_PUBLISHED,
+  },
+  "mun-cam-mu-bao-hiem": {
+    datePublished: GUIDE_WAVE4_PUBLISHED,
+    dateModified: GUIDE_WAVE4_PUBLISHED,
+  },
+  "ong-nho-giot-serum": {
+    datePublished: GUIDE_WAVE4_PUBLISHED,
+    dateModified: GUIDE_WAVE4_PUBLISHED,
+  },
+  "mieng-dan-mun": {
+    datePublished: GUIDE_WAVE4_PUBLISHED,
+    dateModified: GUIDE_WAVE4_PUBLISHED,
+  },
+  "giay-tham-dau": {
+    datePublished: GUIDE_WAVE4_PUBLISHED,
+    dateModified: GUIDE_WAVE4_PUBLISHED,
+  },
 };
 
 const RELATED: Record<GuideSlug, GuideSlug[]> = {
@@ -168,6 +205,11 @@ const RELATED: Record<GuideSlug, GuideSlug[]> = {
   "kich-ung-adapalene": ["da-nhay-cam", "mun-an", "retinol-cho-nguoi-moi"],
   "tham-vs-nam": ["tham-mun", "kem-chong-nang", "kich-ung-adapalene"],
   "mun-an": ["mun", "da-dau", "kich-ung-adapalene"],
+  "bao-quan-my-pham": ["ong-nho-giot-serum", "kem-chong-nang", "da-nhay-cam"],
+  "mun-cam-mu-bao-hiem": ["mun-an", "mun", "giay-tham-dau"],
+  "ong-nho-giot-serum": ["bao-quan-my-pham", "da-nhay-cam", "routine-cham-da"],
+  "mieng-dan-mun": ["mun", "tham-mun", "mun-cam-mu-bao-hiem"],
+  "giay-tham-dau": ["da-dau-van-phong", "da-dau", "mun-cam-mu-bao-hiem"],
 };
 
 export function isGuideSlug(value: string): value is GuideSlug {
@@ -187,6 +229,7 @@ export function getGuideArticle(slug: GuideSlug, locale: string): GuideArticle {
   const body = ARTICLES[slug][loc];
   return {
     slug,
+    locale: loc,
     path: `/guides/${slug}`,
     related: RELATED[slug],
     ...DATES[slug],

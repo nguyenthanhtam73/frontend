@@ -19,7 +19,7 @@ export {
   GUIDE_CLUSTERS,
 } from "./types";
 
-/** Climate-intent hub — not a tenth article, a cluster landing for “da nóng ẩm Việt Nam”. */
+/** Climate-intent hub — not an article, a cluster landing for “da nóng ẩm Việt Nam”. */
 export const GUIDE_CLIMATE_HUB_PUBLISHED = "2026-09-05";
 export const GUIDE_CLIMATE_HUB_MODIFIED = "2026-09-06";
 
@@ -52,6 +52,10 @@ type ClusterCopy = Record<GuideClusterId, { heading: string; intro: string }>;
 
 const CLUSTER: Record<GuideLocale, ClusterCopy> = {
   vi: {
+    habits: {
+      heading: "Thói quen nhỏ hằng ngày",
+      intro: "Đọc lướt một, hai phút: cất mỹ phẩm, mũ bảo hiểm, serum, miếng dán mụn, giấy thấm dầu.",
+    },
     skinTypes: {
       heading: "Loại da hay gặp ở khí hậu này",
       intro:
@@ -74,6 +78,10 @@ const CLUSTER: Record<GuideLocale, ClusterCopy> = {
     },
   },
   en: {
+    habits: {
+      heading: "Small everyday habits",
+      intro: "Skim in a minute or two: storing products, helmet straps, serum droppers, pimple patches, blotting paper.",
+    },
     skinTypes: {
       heading: "Skin types this climate often shows",
       intro:

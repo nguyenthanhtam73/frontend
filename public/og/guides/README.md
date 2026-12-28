@@ -16,6 +16,11 @@ Each guide article uses a **unique** 1200×630 image:
 | `/guides/kich-ung-adapalene` | `kich-ung-adapalene.png` |
 | `/guides/tham-vs-nam` | `tham-vs-nam.png` |
 | `/guides/mun-an` | `mun-an.png` |
+| `/guides/bao-quan-my-pham` | `bao-quan-my-pham.png` |
+| `/guides/mun-cam-mu-bao-hiem` | `mun-cam-mu-bao-hiem.png` |
+| `/guides/ong-nho-giot-serum` | `ong-nho-giot-serum.png` |
+| `/guides/mieng-dan-mun` | `mieng-dan-mun.png` |
+| `/guides/giay-tham-dau` | `giay-tham-dau.png` |
 | `/guides/da-nong-am` | `da-nong-am.png` |
 
 SVG sources sit next to the PNGs (accent + kicker differ per slug). Metadata in `lib/guides/catalog.ts` points at `/og/guides/{slug}.png`.

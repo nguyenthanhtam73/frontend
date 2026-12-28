@@ -2,6 +2,7 @@ import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
 import { getLocale } from "next-intl/server";
 
 import { GuideRichText } from "@/components/guides/guide-rich-text";
+import { QuickGuideArticle } from "@/components/guides/quick-guide-article";
 import { LandingStartCta } from "@/components/landing/landing-start-cta";
 import { CompatibilityToolBanner } from "@/components/tools/compatibility-tool-banner";
 import { Link } from "@/i18n/navigation";
@@ -140,6 +141,17 @@ export async function GuideArticleView({ slug }: { slug: GuideSlug }) {
   const locale = await getLocale();
   const article = getGuideArticle(slug, locale);
   const chrome = guideChrome(locale);
+  if (article.quick) {
+    return (
+      <QuickGuideArticle
+        article={article}
+        quick={article.quick}
+        locale={locale}
+        chrome={chrome}
+        related={article.related.map((relatedSlug) => getGuideArticle(relatedSlug, locale))}
+      />
+    );
+  }
   const updated = formatGuideDate(article.dateModified, locale);
 
   return (
