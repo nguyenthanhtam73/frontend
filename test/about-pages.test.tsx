@@ -125,17 +125,17 @@ describe("Bé Da intro page", () => {
     assert.ok(beDaHtml("vi").includes('href="/ve-dadiary"'));
   });
 
-  it("shows the three cheapest wearable accessories and only one premium set", () => {
-    const accessories = OUTFIT_LOOKS.filter((entry) => entry.closeUp);
+  it("shows the two level gifts first, then the heart glasses and the one premium set", () => {
     assert.deepEqual(
-      accessories.map(({ look }) => look),
-      [{ hairAcc: "acc_no_lua" }, { hairAcc: "acc_kep_ngoc_trai" }, { glasses: "acc_kinh_tim" }],
+      OUTFIT_LOOKS.map(({ key }) => vi.aboutBeDa.outfit[key as keyof typeof vi.aboutBeDa.outfit]),
+      ["Băng đô hồng", "Kẹp sao", "Kính tim", "Bộ Spa Sáng Sớm"],
     );
-    for (const { key, look } of accessories) {
-      const id = look.hairAcc ?? look.glasses!;
-      assert.ok(beDaLayers(look, "vi").some((layer) => layer.src.includes(id)), key);
-    }
-    assert.deepEqual(OUTFIT_LOOKS.filter((entry) => !entry.closeUp).map((entry) => entry.key), ["spa"]);
+    const worn = OUTFIT_LOOKS.map(({ look }) => beDaLayers(look, "vi").map((layer) => layer.src).join(" "));
+    assert.match(worn[0]!, /accessory_pink_headband/);
+    assert.doesNotMatch(worn[0]!, /accessory_star_clip/);
+    assert.match(worn[1]!, /accessory_star_clip/);
+    assert.doesNotMatch(worn[1]!, /accessory_pink_headband/);
+    assert.match(worn[2]!, /acc_kinh_tim/);
     const elsewhere = [...CARE_LOOKS, ...LOBBY_LOOKS].flatMap(({ look }) => [look.outfit, look.hat, look.held]);
     assert.deepEqual(elsewhere.filter(Boolean), []);
   });
@@ -157,10 +157,17 @@ describe("Bé Da intro page", () => {
   it("says only what the game does: she glows, one tree gives boxes, AI is labelled", () => {
     const viCopy = strings([vi.aboutBeDa, vi.aboutDaDiary, vi.metadata.beDaIntroPage]).join("\n");
     const enCopy = strings([en.aboutBeDa, en.aboutDaDiary, en.metadata.beDaIntroPage]).join("\n");
-    assert.doesNotMatch(viCopy, /lớn theo|lớn lên|cả phòng cùng nhận/iu);
-    assert.doesNotMatch(enCopy, /grows with|who grows|Bé Da grows|whole room gets/i);
-    assert.match(vi.aboutBeDa.tree.body, /Cây lá xanh.*bậc 7.*hộp quà/u);
-    assert.match(en.aboutBeDa.tree.body, /leaf tree.*stage 7.*gift box/i);
+    assert.doesNotMatch(viCopy, /lớn theo|lớn lên/iu);
+    assert.doesNotMatch(enCopy, /grows with|who grows|Bé Da grows/i);
+    assert.equal(
+      vi.aboutBeDa.outfit.body,
+      "Lên cấp 3 và 4, Bé Da được tặng phụ kiện. Trong cửa hàng còn nhiều món và bộ đồ khác để đổi bằng xu.",
+    );
+    assert.equal(
+      vi.aboutBeDa.tree.body,
+      "Cùng bạn bè tưới một cây chung, mỗi người một lượt mỗi ngày. Cây lên bậc thì cả phòng nhận quà, riêng Cây lá xanh lên bậc cao nhất sẽ có hộp quà.",
+    );
+    assert.match(en.aboutBeDa.tree.body, /only the leaf tree has a gift box at its highest stage/);
     assert.doesNotMatch(vi.aboutBeDa.outfit.body + en.aboutBeDa.outfit.body, /hộp quà|gift box/i);
     assert.match(vi.aboutBeDa.lobby.body, /ghi rõ là AI/u);
     assert.match(en.aboutBeDa.lobby.body, /labelled AI/);

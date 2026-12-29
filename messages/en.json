@@ -4622,15 +4622,15 @@
     },
     "outfit": {
       "title": "Dress Bé Da up",
-      "body": "Daily tasks earn you a little xu. Save up over a long stretch for an accessory; a full set takes much longer.",
-      "bow": "Silk bow",
-      "clip": "Pearl clip",
+      "body": "At levels 3 and 4, Bé Da gets accessories as gifts. The shop has many more pieces and outfit sets to trade for with xu.",
+      "headband": "Pink headband",
+      "starClip": "Star clip",
       "glasses": "Heart glasses",
       "spa": "Early Morning Spa set"
     },
     "tree": {
       "title": "Grow a shared tree",
-      "body": "Join a friends room, check your skin, then water: one turn per person per day. When the tree levels up, everyone in the room at that moment gets a reward. With the leaf tree, reaching stage 7 gives each of them a gift box: xu, an accessory or an outfit.",
+      "body": "Water one shared tree with friends, one turn per person per day. When the tree levels up, the whole room gets a reward, and only the leaf tree has a gift box at its highest stage.",
       "sprout": "Sprout",
       "bud": "In bud",
       "bloom": "Full bloom"

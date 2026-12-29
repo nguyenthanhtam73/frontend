@@ -8,7 +8,9 @@ import { StaticBeDa, type BeDaLook } from "@/components/about/static-be-da";
 import { Link } from "@/i18n/navigation";
 import { BE_DA_PATH, buildAuthHrefWithNext } from "@/lib/auth/return-path";
 import { mascotAssetUrl } from "@/lib/mascot/asset-url";
+import { DEFAULT_MASCOT_IDS } from "@/lib/mascot/catalog";
 import { treePlantSrc, treePotSrc } from "@/lib/mascot/game/room-tree";
+import { HEADBAND_GLOW_LEVEL, STAR_CLIP_GLOW_LEVEL } from "@/lib/mascot/glow";
 import { ABOUT_PATH } from "@/lib/site-nav";
 
 export const CARE_LOOKS: { key: string; look: BeDaLook }[] = [
@@ -17,13 +19,10 @@ export const CARE_LOOKS: { key: string; look: BeDaLook }[] = [
   { key: "back", look: { mood: "hug_return" } },
 ];
 
-/**
- * The three cheapest xu-shop pieces that show on Bé Da, then one full set.
- * Prices are the backend's (`internal/domain/xu_shop.go`) and stay off the page.
- */
+/** The two level gifts, then two xu-shop looks. */
 export const OUTFIT_LOOKS: { key: string; look: BeDaLook; closeUp?: boolean }[] = [
-  { key: "bow", look: { hairAcc: "acc_no_lua" }, closeUp: true },
-  { key: "clip", look: { hairAcc: "acc_kep_ngoc_trai" }, closeUp: true },
+  { key: "headband", look: { glowLevel: HEADBAND_GLOW_LEVEL }, closeUp: true },
+  { key: "starClip", look: { glowLevel: STAR_CLIP_GLOW_LEVEL, accessories: [DEFAULT_MASCOT_IDS.accessory] }, closeUp: true },
   { key: "glasses", look: { glasses: "acc_kinh_tim" }, closeUp: true },
   { key: "spa", look: { outfit: "spa_01", hat: "spa_02", held: "spa_04" } },
 ];
@@ -35,7 +34,7 @@ export const TREE_STAGES: { key: string; stage: number }[] = [
 ];
 
 export const LOBBY_LOOKS: { look: BeDaLook; position: string }[] = [
-  { look: { hairAcc: "acc_no_lua" }, position: "left-[8%] bottom-[14%]" },
+  { look: { glasses: "acc_kinh_tim" }, position: "left-[8%] bottom-[14%]" },
   { look: {}, position: "left-[36%] bottom-[30%]" },
   { look: { gender: "male" }, position: "right-[8%] bottom-[10%]" },
 ];
@@ -174,7 +173,7 @@ export function BeDaIntroView({ t, locale }: { t: (key: string) => string; local
           className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-border/70 bg-no-repeat dark:brightness-90"
           style={{ backgroundImage: `url("${ROOM_ART}")`, backgroundSize: "260%", backgroundPosition: "47% 22%" }}
         >
-          <StaticBeDa locale={locale} look={{ glasses: "acc_kinh_tim" }} className="absolute bottom-[2%] right-[3%] w-[36%]" />
+          <StaticBeDa locale={locale} className="absolute bottom-[2%] right-[3%] w-[36%]" />
         </div>
         <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {CABINET_CHIPS.map(({ key, icon: Icon }) => (

@@ -4622,15 +4622,15 @@
     },
     "outfit": {
       "title": "Thay đồ cho Bé Da",
-      "body": "Nhiệm vụ trong ngày cho bạn một ít xu. Để dành lâu thì đổi được phụ kiện, cả bộ còn lâu hơn nhiều.",
-      "bow": "Nơ lụa",
-      "clip": "Kẹp ngọc trai",
+      "body": "Lên cấp 3 và 4, Bé Da được tặng phụ kiện. Trong cửa hàng còn nhiều món và bộ đồ khác để đổi bằng xu.",
+      "headband": "Băng đô hồng",
+      "starClip": "Kẹp sao",
       "glasses": "Kính tim",
       "spa": "Bộ Spa Sáng Sớm"
     },
     "tree": {
       "title": "Trồng Cây chung",
-      "body": "Vào Phòng bạn bè, soi da rồi tưới, mỗi người một lượt mỗi ngày. Cây lên bậc thì ai đang ở trong phòng đều nhận quà. Riêng Cây lá xanh, khi lên tới bậc 7, mỗi người được một hộp quà: xu, phụ kiện hoặc một bộ đồ.",
+      "body": "Cùng bạn bè tưới một cây chung, mỗi người một lượt mỗi ngày. Cây lên bậc thì cả phòng nhận quà, riêng Cây lá xanh lên bậc cao nhất sẽ có hộp quà.",
       "sprout": "Mầm non",
       "bud": "Có nụ",
       "bloom": "Nở rực rỡ"

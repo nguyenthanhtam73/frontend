@@ -18,9 +18,9 @@ export type BeDaLook = {
   gender?: BeDaGender;
   outfit?: string;
   hat?: string;
-  hairAcc?: string;
   glasses?: string;
   held?: string;
+  accessories?: string[];
 };
 
 /** Blink and yawn need the game's timers. */
@@ -39,9 +39,9 @@ export function beDaLayers(look: BeDaLook, locale: string): StackLayer[] {
         roomItems: [],
         outfit: look.outfit ? permanentItem(look.outfit) : base.loadout.outfit,
         hat: look.hat,
-        hairAcc: look.hairAcc,
         glasses: look.glasses,
         held: look.held,
+        accessories: look.accessories?.map(permanentItem) ?? base.loadout.accessories,
       },
     },
     missedDays: look.missedDays ?? 0,
