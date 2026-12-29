@@ -61,7 +61,7 @@ describe("crossed arms art", () => {
     assert.equal(crossedFiles.length, 32);
   });
 
-  it("stays inside the shoulder circles and mirrors left to right", () => {
+  it("stays inside the torso outline and mirrors left to right", () => {
     for (const file of crossedFiles) {
       const svg = readFileSync(new URL(file, MASCOT), "utf8");
       const xs: number[] = [];
@@ -69,8 +69,8 @@ describe("crossed arms art", () => {
         const half = Number(tag.match(/stroke-width="([\d.]+)"/)?.[1] ?? 0) / 2;
         for (const [, x] of d!.matchAll(/(-?[\d.]+) -?[\d.]+/g)) {
           xs.push(Number(x));
-          // 74.8 and 145.2 are the outer edges of the shoulder circles.
-          assert.ok(Number(x) - half >= 74.8 && Number(x) + half <= 145.2, `${file} reaches x=${x}`);
+          // The tops' side outlines run down x=79 and x=141 at arm height.
+          assert.ok(Number(x) - half >= 79 && Number(x) + half <= 141, `${file} reaches x=${x}`);
         }
       }
       assert.equal(Math.round((Math.min(...xs) + Math.max(...xs)) * 10) / 10, 220, file);
@@ -125,6 +125,35 @@ describe("crossed arms on the figure", () => {
         `outfits/arms_crossed__pajamas${gender === "male" ? "_boy" : ""}.svg`,
       );
     }
+  });
+});
+
+describe("resting hands beside the torso", () => {
+  const HAND = /<circle cx="(?:82|138)(?:\.00)?" cy="158(?:\.00)?"/;
+
+  function withHands(player: BeDaView, outfit?: GameOutfitId): string[] {
+    const dress = outfit ? gameDress({ ...DEFAULT_GAME_LOOK, outfit }) : null;
+    return mascotStack(player, { dress })
+      .filter((layer) => /outfit|base-top|gift-top/.test(layer.slot))
+      .map((layer) => mascotAssetPath(layer.src).replace("/mascot/", ""))
+      .filter((file) => HAND.test(readFileSync(new URL(file, MASCOT), "utf8")));
+  }
+
+  it("are gone from every top while her arms are folded", () => {
+    for (const gender of GENDERS) {
+      const pouty = (loadout: Partial<MascotLoadout> = {}) => view(gender, "pouty_arms_crossed", loadout);
+      assert.deepEqual(withHands(pouty()), [], "home");
+      for (const outfit of [...GAME_OUTFITS, ...BOY_OUTFITS]) assert.deepEqual(withHands(pouty(), outfit), [], outfit);
+      for (const [id] of shopOutfits) {
+        assert.deepEqual(withHands(pouty({ outfit: { id, expiresAt: null } }), "outfit_pajamas"), [], id);
+      }
+      for (const top of giftTops) assert.deepEqual(withHands(pouty({ top }), "outfit_pajamas"), [], top);
+      assert.deepEqual(withHands(pouty({ bottom: "bottom_vay_xoe_la_ngoc" }), "outfit_pajamas"), [], "lone bottom");
+    }
+  });
+
+  it("stay on her other poses", () => {
+    assert.equal(withHands(view("female", "normal"), "outfit_hoodie").length, 1);
   });
 });
 

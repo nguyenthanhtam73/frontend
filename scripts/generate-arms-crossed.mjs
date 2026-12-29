@@ -1,12 +1,13 @@
 /**
  * Writes the folded-arm sleeves for `pouty_arms_crossed`: one file for every
  * outfit (home, closet, boy, Xu shop) and every gift-box top. Same 220×250
- * viewBox and shoulder circles (82,158 / 138,158) as the outfit files. Colours
+ * viewBox as the outfit files. Colours
  * come from each outfit's own sleeve art, so run this after adding an outfit,
  * then bump `MASCOT_ASSET_VERSION`.
  *
- * The two arms mirror each other and stay inside the shoulder circles, so the
- * pose is never wider than the figure standing still.
+ * Each top also draws a resting hand beside the torso on both sides, which the
+ * folded arms do not cover. So every top gets an `armless__` copy without them,
+ * and `mascotStack` swaps it in for this pose.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -51,15 +52,15 @@ const stroke = (d, colour, width, cap = "round") =>
  */
 function arm({ sleeve, short }, flip) {
   const x = side(flip);
-  const shoulder = `M${x(82.6)} 158.5 C${x(82.8)} 166 ${x(83)} 173 ${x(90)} 174.2`;
-  const fore = `C${x(100)} 175.8 ${x(112)} 172 ${x(123)} 167.6`;
-  const outline = stroke(`M${x(82.8)} 164.5 C${x(83.2)} 169.8 ${x(84.8)} 173.3 ${x(90)} 174.2 ${fore}`, LINE, OUTLINE);
+  const shoulder = `M${x(88)} 158 C${x(86)} 163.5 ${x(85.6)} 172.6 ${x(93)} 174.2`;
+  const fore = `C${x(102)} 176 ${x(112)} 172 ${x(123)} 167.6`;
+  const outline = stroke(`M${x(86.4)} 164.5 C${x(86.2)} 169.6 ${x(88)} 173.1 ${x(93)} 174.2 ${fore}`, LINE, OUTLINE);
   if (!short) return outline + stroke(`${shoulder} ${fore}`, sleeve, FILL);
   return (
     outline +
     stroke(shoulder, sleeve, FILL) +
-    stroke(`M${x(90)} 174.2 ${fore}`, SKIN, FILL, "butt") +
-    stroke(`M${x(90.6)} 169.6 L${x(89.4)} 178.8`, LINE, 1.8)
+    stroke(`M${x(93)} 174.2 ${fore}`, SKIN, FILL, "butt") +
+    stroke(`M${x(93.6)} 169.6 L${x(92.4)} 178.8`, LINE, 1.8)
   );
 }
 
@@ -120,4 +121,22 @@ for (const name of fs.readdirSync(gift).sort()) {
   write(path.join(gift, `arms_crossed__${id}.svg`), giftColours(id));
 }
 
-console.log(`wrote ${written} crossed-arm files`);
+const RESTING_HAND = /<circle cx="(?:82|138)(?:\.00)?" cy="158(?:\.00)?"[^>]*\/>/g;
+const TOPS = [
+  ["public/mascot/outfit", /^outfit_/],
+  ["public/mascot/outfits", /^(outfit_|base_top__)/],
+  ["public/mascot/shop/layers/outfits", /^outfit_/],
+  ["public/mascot/gift/top", /^top_/],
+];
+let armless = 0;
+for (const [dir, prefix] of TOPS) {
+  const root = path.resolve(dir);
+  for (const name of fs.readdirSync(root).sort()) {
+    if (!prefix.test(name)) continue;
+    const svg = fs.readFileSync(path.join(root, name), "utf8");
+    fs.writeFileSync(path.join(root, `armless__${name}`), svg.replace(RESTING_HAND, ""));
+    armless += 1;
+  }
+}
+
+console.log(`wrote ${written} crossed-arm files and ${armless} armless tops`);

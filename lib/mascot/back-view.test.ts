@@ -117,7 +117,9 @@ describe("Bé Da back view (missed day 6–7)", () => {
     for (const day of [0, 2, 3, 4, 8, 10, 12, 13, 14]) {
       const layers = stack("male", day);
       assert.equal(inSlot(layers, "hair"), "/mascot/hair/hair_boy_short.svg", `day ${day}`);
-      assert.equal(inSlot(layers, "outfit"), "/mascot/outfits/outfit_pajamas_boy.svg", `day ${day}`);
+      // Folded arms (day 4) wear the copy without resting hands.
+      const top = day === 4 ? "armless__outfit_pajamas_boy" : "outfit_pajamas_boy";
+      assert.equal(inSlot(layers, "outfit"), `/mascot/outfits/${top}.svg`, `day ${day}`);
       assert.equal(srcs(layers).some((src) => src.includes("body_back")), false, `day ${day}`);
     }
     assert.equal(inSlot(stack("male", 4), "arms"), "/mascot/outfits/arms_crossed__pajamas_boy.svg");

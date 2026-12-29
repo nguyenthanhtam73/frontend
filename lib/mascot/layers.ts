@@ -248,7 +248,8 @@ export function mascotStack(
   const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
   const gendered = view.gender === "male" ? applyMaleArt(posed, options.dress) : posed;
   const worn = applyShopWear(gendered, view.loadout, options.dress?.pose ?? null);
-  return worn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
+  const drawn = mood === "pouty_arms_crossed" ? worn.map(hideRestingHands) : worn;
+  return drawn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
 }
 
 /**
@@ -268,6 +269,11 @@ function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): St
   const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
   next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
   return next;
+}
+
+/** The top without its resting hands, which would show beside the folded arms. */
+function hideRestingHands(layer: StackLayer): StackLayer {
+  return { ...layer, src: layer.src.replace(/\/(outfit_|top_|base_top__)([a-z0-9_]+\.svg)$/, "/armless__$1$2") };
 }
 
 const MALE_HAIR = "/mascot/hair/hair_boy_short.svg";
