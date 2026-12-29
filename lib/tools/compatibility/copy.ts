@@ -73,6 +73,8 @@ export type CompatibilityToolCopy = {
   whyHeading: string;
   orderHeading: string;
   avoidHeading: string;
+  /** Label at the right of each caution row. */
+  severity: { avoid: string; doctor: string };
   /** Second accordion: with a weather note, or tips alone. */
   comfortHeading: string;
   tipsHeading: string;
@@ -126,6 +128,7 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     whyHeading: "Vì sao?",
     orderHeading: "Lịch bôi gợi ý",
     avoidHeading: "Ai cần tránh?",
+    severity: { avoid: "Không dùng", doctor: "Hỏi bác sĩ" },
     comfortHeading: "Thời tiết VN & mẹo giảm kích ứng",
     tipsHeading: "Mẹo giảm kích ứng",
     weatherHeading: "Thời tiết Việt Nam",
@@ -203,6 +206,7 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
     whyHeading: "Why?",
     orderHeading: "Suggested schedule",
     avoidHeading: "Who should skip it?",
+    severity: { avoid: "Do not use", doctor: "Ask a doctor" },
     comfortHeading: "Vietnam weather & irritation tips",
     tipsHeading: "Irritation tips",
     weatherHeading: "Vietnam weather",

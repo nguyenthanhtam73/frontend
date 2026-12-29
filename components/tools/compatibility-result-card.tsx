@@ -1,15 +1,25 @@
 import {
+  AirVent,
   ArrowRight,
+  Baby,
   Ban,
+  Bandage,
   CalendarDays,
   ChevronDown,
   CircleCheck,
+  ClipboardPlus,
   CloudSun,
+  Droplets,
+  Flame,
+  Info,
   Link2,
   Moon,
+  Pill,
   ShieldAlert,
+  Stethoscope,
   Sun,
   SunMoon,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -17,10 +27,15 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { CompatibilityToolCopy } from "@/lib/tools/compatibility/copy";
 import type {
+  CautionIcon,
+  CautionRow,
+  CautionSeverity,
   CompatibilityLevel,
   CompatibilityResult,
   OrderBlock,
   RoutineTime,
+  Safety,
+  WeatherTile,
 } from "@/lib/tools/compatibility/engine";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +68,28 @@ const TIME_STYLE: Record<RoutineTime, { icon: LucideIcon; tone: string }> = {
   any: { icon: SunMoon, tone: "text-sky-600 dark:text-sky-300" },
 };
 
+const CAUTION_ICON: Record<CautionIcon, LucideIcon> = {
+  pregnancy: Baby,
+  allergy: Pill,
+  sunburn: Sun,
+  procedure: Zap,
+  irritated: Flame,
+  eczema: Droplets,
+  wound: Bandage,
+  prescription: ClipboardPlus,
+  treatment: Stethoscope,
+};
+
+const SEVERITY_STYLE: Record<CautionSeverity, string> = {
+  avoid: "bg-rose-100 text-rose-900 dark:bg-rose-400/15 dark:text-rose-200",
+  doctor: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+};
+
+const TILE_STYLE: Record<WeatherTile["condition"], { icon: LucideIcon; tone: string }> = {
+  dry: { icon: AirVent, tone: "text-sky-600 dark:text-sky-300" },
+  sun: { icon: Sun, tone: "text-amber-600 dark:text-amber-300" },
+};
+
 const summaryReset = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
 const focusRing = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/60";
 
@@ -73,7 +110,8 @@ type Props = {
 export function CompatibilityResultCard({ title, result, copy, actives, share }: Props) {
   const style = LEVEL_STYLE[result.level];
   const Icon = style.icon;
-  const hasCautions = result.cautions.length > 0 || Boolean(result.doctorNote);
+  const { safety } = result;
+  const hasCautions = safety.kind === "rows" || safety.lines.length > 0 || Boolean(safety.doctor);
   const hasComfort = Boolean(result.weather) || result.tips.length > 0;
 
   return (
@@ -135,14 +173,7 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
             title={copy.avoidHeading}
             icon={<ShieldAlert className="size-4 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden />}
           >
-            {result.cautions.length > 0 ? (
-              <ul className="list-disc space-y-1.5 pl-5">
-                {result.cautions.map((line, index) => (
-                  <li key={index}>{line}</li>
-                ))}
-              </ul>
-            ) : null}
-            {result.doctorNote ? <p className="font-medium">{result.doctorNote}</p> : null}
+            <Cautions safety={safety} labels={copy.severity} />
           </Accordion>
         ) : null}
 
@@ -152,21 +183,19 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
             title={result.weather ? copy.comfortHeading : copy.tipsHeading}
             icon={<CloudSun className="size-4 shrink-0 text-primary" aria-hidden />}
           >
-            {result.weather ? (
-              <p data-testid="compatibility-weather">
-                <span className="font-semibold">{copy.weatherHeading}: </span>
-                {result.weather}
-              </p>
-            ) : null}
+            {result.weather ? <Weather weather={result.weather} heading={copy.weatherHeading} /> : null}
             {result.tips.length > 0 ? (
-              <ul className="space-y-1.5">
-                {result.tips.map((tip, index) => (
-                  <li key={index} className="flex gap-2">
-                    <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
+              <section data-testid="compatibility-tips">
+                {result.weather ? <h3 className="text-xs font-semibold text-muted-foreground">{copy.tipsHeading}</h3> : null}
+                <ul className="divide-y divide-border/50">
+                  {result.tips.map((tip, index) => (
+                    <li key={index} className="flex gap-2 py-1.5">
+                      <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      <span className="min-w-0">{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
           </Accordion>
         ) : null}
@@ -243,6 +272,84 @@ function Schedule({ order, heading }: { order: OrderBlock[]; heading: string }) 
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+function Cautions({ safety, labels }: { safety: Safety; labels: CompatibilityToolCopy["severity"] }) {
+  if (safety.kind === "rows") {
+    return (
+      <>
+        {safety.lead ? <p className="text-muted-foreground">{safety.lead}</p> : null}
+        {safety.sections.map((section, index) => (
+          <div key={index} data-testid="compatibility-caution-section">
+            {section.caption ? <p className="pt-1 text-xs font-semibold">{section.caption}</p> : null}
+            <ul className="divide-y divide-border/50">
+              {section.rows.map((row, rowIndex) => (
+                <Row key={rowIndex} row={row} label={labels[row.severity]} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </>
+    );
+  }
+  return (
+    <ul className="divide-y divide-border/50">
+      {safety.lines.map((line, index) => (
+        <li key={index} className="flex items-start gap-2.5 py-2">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+            <Info className="size-4 text-muted-foreground" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 self-center break-words">{line}</span>
+        </li>
+      ))}
+      {safety.doctor ? <Row row={safety.doctor} label={labels[safety.doctor.severity]} /> : null}
+    </ul>
+  );
+}
+
+function Row({ row, label }: { row: CautionRow; label: string }) {
+  const Icon = CAUTION_ICON[row.icon];
+  const tone = SEVERITY_STYLE[row.severity];
+  return (
+    <li data-testid="compatibility-caution" data-severity={row.severity} className="flex items-center gap-2.5 py-2">
+      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", tone)}>
+        <Icon className="size-4" aria-hidden />
+      </span>
+      <p className="min-w-0 flex-1 leading-snug">
+        <span className="block font-semibold">{row.group}</span>
+        {row.note ? <span className="block pt-0.5 text-xs text-muted-foreground">{row.note}</span> : null}
+      </p>
+      <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold", tone)}>{label}</span>
+    </li>
+  );
+}
+
+/** Table answers come as tiles; an AI sentence stays whole in a single one. */
+function Weather({ weather, heading }: { weather: WeatherTile[] | string; heading: string }) {
+  return (
+    <section data-testid="compatibility-weather" className="space-y-1.5">
+      <h3 className="text-xs font-semibold text-muted-foreground">{heading}</h3>
+      {typeof weather === "string" ? (
+        <p className="flex gap-2 rounded-xl bg-muted/60 p-2.5">
+          <CloudSun className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 break-words">{weather}</span>
+        </p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-2">
+          {weather.map((tile) => {
+            const { icon: Icon, tone } = TILE_STYLE[tile.condition];
+            return (
+              <li key={tile.condition} data-testid="compatibility-weather-tile" className="min-w-0 rounded-xl bg-muted/60 p-2.5">
+                <Icon className={cn("size-5", tone)} aria-hidden />
+                <p className="pt-1 text-xs font-bold leading-snug">{tile.title}</p>
+                <p className="pt-0.5 text-[13px] leading-snug">{tile.text}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

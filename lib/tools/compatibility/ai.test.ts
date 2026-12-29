@@ -15,7 +15,7 @@ import { installMiniDom } from "@/test/mini-dom";
 import { formatNextAvailable, parseCheckResponse, parseQuota, readToolTab, toResultCard, withToolTab } from "./ai";
 import { compatibilityAiCopy } from "./ai-copy";
 import { BOTTLE_PHOTO_MAX_BYTES, prepareBottlePhoto } from "./bottle-photo";
-import { doctorNote } from "./engine";
+import { doctorRow } from "./engine";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 
@@ -216,7 +216,7 @@ describe("AI check parsing", () => {
       const card = toResultCard(response.analysis, "vi");
       assert.equal(card.level, level);
       assert.equal(card.summary, VALID.headline);
-      assert.equal(card.doctorNote, doctorNote("vi"));
+      assert.deepEqual(card.safety, { kind: "text", lines: VALID.who_should_avoid, doctor: doctorRow("vi") });
       assert.deepEqual(card.order, [{ ...VALID.order_steps[0], time: "pm" }]);
     }
   });
@@ -237,7 +237,11 @@ describe("AI check parsing", () => {
   it("does not print the doctor line twice", () => {
     const response = parseCheckResponse({ ...VALID, who_should_avoid: ["Hỏi bác sĩ trước khi dùng."] });
     assert.ok(response?.valid);
-    assert.equal(toResultCard(response.analysis, "vi").doctorNote, "");
+    assert.deepEqual(toResultCard(response.analysis, "vi").safety, {
+      kind: "text",
+      lines: ["Hỏi bác sĩ trước khi dùng."],
+      doctor: null,
+    });
   });
 
   it("formats the next check in Vietnam time", () => {

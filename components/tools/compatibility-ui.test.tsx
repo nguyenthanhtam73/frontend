@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CompatibilityBottleCard, EMPTY_BOTTLE } from "@/components/tools/compatibility-bottle-card";
 import { CompatibilityResultCard } from "@/components/tools/compatibility-result-card";
 import { CompatibilityTool } from "@/components/tools/compatibility-tool";
+import { toResultCard, type AiAnalysis } from "@/lib/tools/compatibility/ai";
 import { compatibilityAiCopy } from "@/lib/tools/compatibility/ai-copy";
 import { compatibilityToolCopy } from "@/lib/tools/compatibility/copy";
 import { INGREDIENT_IDS, checkCompatibility } from "@/lib/tools/compatibility/engine";
@@ -90,13 +91,59 @@ describe("compatibility result card", () => {
 
     const cautions = text(element(html, "compatibility-cautions"));
     assert.ok(cautions.startsWith("Ai cần tránh?"));
-    for (const line of [...result.cautions, result.doctorNote]) assert.ok(cautions.includes(line), line);
+    assert.ok(result.safety.kind === "rows");
+    for (const section of result.safety.sections) {
+      for (const line of [section.caption, ...section.rows.flatMap((row) => [row.group, row.note])]) {
+        if (line) assert.ok(cautions.includes(line), line);
+      }
+    }
 
     const comfort = text(element(html, "compatibility-comfort"));
     assert.ok(comfort.startsWith("Thời tiết VN & mẹo giảm kích ứng"));
-    for (const line of [result.weather!, ...result.tips]) assert.ok(comfort.includes(line), line);
+    assert.ok(Array.isArray(result.weather));
+    for (const line of [...result.weather.flatMap((tile) => [tile.title, tile.text]), ...result.tips]) {
+      assert.ok(comfort.includes(line), line);
+    }
 
     assert.ok(text(element(html, "compatibility-why")).includes(result.why));
+  });
+
+  it("gives each warning its own row with a severity label, «không dùng» first", () => {
+    const rows = element(html, "compatibility-cautions").match(/<li data-testid="compatibility-caution".*?<\/li>/g)!;
+    const read = rows.map((row) => [/data-severity="([a-z]+)"/.exec(row)![1], text(row)]);
+    assert.deepEqual(read, [
+      ["avoid", "Đang mang thai, cho con bú hoặc chuẩn bị có thai Retinol / Adapalene Không dùng"],
+      ["avoid", "Từng dị ứng aspirin hoặc salicylate BHA Không dùng"],
+      ["avoid", "Da đang đỏ rát, bong tróc Không dùng"],
+      ["avoid", "Chàm hoặc viêm da cơ địa đang bùng phát Không dùng"],
+      ["avoid", "Có vết thương hở Không dùng"],
+      ["avoid", "Đang dùng thuốc bôi kê toa Không dùng"],
+      ["doctor", "Đang mang thai hoặc cho con bú Trước khi dùng BHA Hỏi bác sĩ"],
+      ["doctor", "Đang điều trị bệnh da liễu Trước khi kết hợp Hỏi bác sĩ"],
+    ]);
+    assert.ok(rows.every((row) => /<svg/.test(row)));
+    assert.match(text(html), /Chưa nên dùng BHA và Retinol \/ Adapalene khi:/);
+    assert.ok(text(html).includes(copy.medicalNote));
+  });
+
+  it("splits the weather into two tiles and lists one tip per line", () => {
+    const tiles = element(html, "compatibility-weather").match(/data-testid="compatibility-weather-tile"/g);
+    assert.equal(tiles?.length, 2);
+    assert.equal(element(html, "compatibility-tips").match(/<li/g)?.length, result.tips.length);
+  });
+
+  it("uses the English labels", () => {
+    const english = text(
+      render(
+        <CompatibilityResultCard
+          title="x"
+          result={checkCompatibility("retinol", "bha", "en")}
+          copy={compatibilityToolCopy("en")}
+        />,
+      ),
+    );
+    assert.match(english, /Pregnant, breastfeeding or planning to be Retinol \/ Adapalene Do not use/);
+    assert.match(english, /Pregnant or breastfeeding Before using BHA Ask a doctor/);
   });
 
   it("drops the weather from the heading when there is no weather note", () => {
@@ -104,6 +151,44 @@ describe("compatibility result card", () => {
     const card = render(<CompatibilityResultCard title="x" result={mild} copy={copy} />);
     assert.ok(text(element(card, "compatibility-comfort")).startsWith(copy.tipsHeading));
     assert.doesNotMatch(card, /compatibility-weather/);
+  });
+});
+
+describe("compatibility result card for an AI answer", () => {
+  const copy = compatibilityToolCopy("vi");
+  const analysis: AiAnalysis = {
+    item1_name: "Lọ 1",
+    item2_name: "Lọ 2",
+    detected_actives: { item1: [], item2: [] },
+    verdict: "alternate",
+    headline: "Chia tối.",
+    why: "",
+    order_steps: [],
+    who_should_avoid: ["Đang mang thai thì không dùng Retinol.", "Da nhạy cảm nên thử trước."],
+    vietnam_weather_note: "Trời nóng ẩm nên bôi mỏng; ra nắng nhớ chống nắng.",
+    irritation_tips: ["Tăng dần"],
+  };
+  const card = (value: AiAnalysis) =>
+    render(<CompatibilityResultCard title="x" result={toResultCard(value, "vi")} copy={copy} />);
+
+  it("keeps free-text warnings whole and never guesses a severity for them", () => {
+    const rows = element(card(analysis), "compatibility-cautions").match(/<li.*?<\/li>/g)!;
+    assert.deepEqual(rows.map(text), [
+      ...analysis.who_should_avoid,
+      "Đang điều trị bệnh da liễu Trước khi kết hợp Hỏi bác sĩ",
+    ]);
+    for (const row of rows.slice(0, -1)) assert.doesNotMatch(row, /data-severity|Không dùng|Hỏi bác sĩ/);
+  });
+
+  it("shows the weather sentence in one tile", () => {
+    const weather = element(card(analysis), "compatibility-weather");
+    assert.ok(text(weather).includes(analysis.vietnam_weather_note));
+    assert.doesNotMatch(weather, /compatibility-weather-tile/);
+  });
+
+  it("does not add a second doctor row when the answer already has that line", () => {
+    const html = card({ ...analysis, who_should_avoid: ["Hỏi bác sĩ trước khi dùng."] });
+    assert.doesNotMatch(element(html, "compatibility-cautions"), /data-severity/);
   });
 });
 
