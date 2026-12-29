@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da dễ đỏ, rát khi đổi sản phẩm? Routine tối giản, thử trước trên vùng nhỏ, chống nắng dịu và không chồng nhiều acid. Gợi ý tham khảo.",
       kicker: "Da nhạy cảm",
       lede:
-        "Mình không chẩn ‘da nhạy cảm’ giúp bạn trên trang này. Nhiều thứ làm da đỏ: hương, acid, nắng, mũ, điều hòa. Việc ít hại: bớt chai, bớt chồng, biết khi nào đi khám. DaDiary đang Beta — gợi ý, không phải phòng khám.",
+        "Mình không chẩn ‘da nhạy cảm’ giúp bạn trên trang này. Nhiều thứ làm da đỏ: hương, acid, nắng, mũ, điều hòa. Việc ít hại: bớt chai, bớt chồng, biết khi nào đi khám. DaDiary gợi ý tham khảo, không phải phòng khám.",
       heroFigure: hero,
       sections: [
         {
@@ -192,7 +192,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Easily red or stinging after a new product? A minimal routine, patch tests, gentle sunscreen and no stacked acids. Everyday tips.",
     kicker: "Sensitive skin",
     lede:
-      "This page does not diagnose ‘sensitive skin’ for you. Many things flush a face: fragrance, acids, sun, a helmet, air-con. Lower-harm moves: fewer bottles, less stacking, knowing when to get care. DaDiary is in Beta — tips, not a clinic.",
+      "This page does not diagnose ‘sensitive skin’ for you. Many things flush a face: fragrance, acids, sun, a helmet, air-con. Lower-harm moves: fewer bottles, less stacking, knowing when to get care. DaDiary offers tips, not a clinic.",
     heroFigure: hero,
     sections: [
       {

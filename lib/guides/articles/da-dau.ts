@@ -64,7 +64,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da dầu, bóng vùng chữ T khi trời nóng ẩm? Routine 3 bước gọn nhẹ: rửa dịu, gel mỏng, chống nắng mỗi sáng. Gợi ý tham khảo, không chẩn đoán y khoa.",
       kicker: "Da dầu",
       lede:
-        "Bạn không cần 8 bước. Mình hay thấy người rửa thật mạnh, bỏ dưỡng, rồi da vừa bóng vừa căng lúc 3 giờ — mệt thật. Bài này giữ ngắn: nền 3 bước, SPF, và khi nào nên gặp bác sĩ. DaDiary đang Beta: gợi ý tham khảo, không chẩn bệnh.",
+        "Bạn không cần 8 bước. Mình hay thấy người rửa thật mạnh, bỏ dưỡng, rồi da vừa bóng vừa căng lúc 3 giờ — mệt thật. Bài này giữ ngắn: nền 3 bước, SPF, và khi nào nên gặp bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: hero,
       sections: [
         {
@@ -225,7 +225,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Shiny T-zone in humid heat? A light 3-step routine: gentle cleanse, thin gel, morning sunscreen. Everyday tips, not a medical diagnosis.",
     kicker: "Oily skin",
     lede:
-      "You do not need eight steps. A harsh wash and no moisturizer often leave skin shiny and tight by 3 p.m. This page stays short: a 3-step base, SPF, and when to see a doctor. DaDiary is in Beta: reference tips, not a diagnosis.",
+      "You do not need eight steps. A harsh wash and no moisturizer often leave skin shiny and tight by 3 p.m. This page stays short: a 3-step base, SPF, and when to see a doctor. DaDiary offers reference tips, not a diagnosis.",
     heroFigure: hero,
     sections: [
       {

@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da sần hạt nhỏ, muốn thử BHA? Giữ nền rửa–dưỡng–chống nắng trước, dùng vài tối mỗi tuần và không tự nặn. Gợi ý tham khảo.",
       kicker: "Mụn ẩn",
       lede:
-        "Mình không soi lỗ chân lông rồi ghi ‘comedone’ giúp bạn. Hạt nhỏ gần màu da, sờ hơi cứng, hay gặp trên da dầu nóng ẩm — và hay bị nặn cho ‘xong’. Việc ít hại: routine chậm, BHA nếu da chịu được, tay xuống. DaDiary đang Beta: gợi ý, không phải phòng khám.",
+        "Mình không soi lỗ chân lông rồi ghi ‘comedone’ giúp bạn. Hạt nhỏ gần màu da, sờ hơi cứng, hay gặp trên da dầu nóng ẩm — và hay bị nặn cho ‘xong’. Việc ít hại: routine chậm, BHA nếu da chịu được, tay xuống. DaDiary gợi ý tham khảo, không phải phòng khám.",
       heroFigure: hero,
       sections: [
         {
@@ -180,7 +180,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Small bumps and thinking about BHA? Keep cleanse–moisturize–sunscreen first, use it a few nights a week, and don't squeeze.",
     kicker: "Clogged pores",
     lede:
-      "This page will not inspect a pore and write ‘comedone’ for you. Small, near-skin-colored, slightly firm bumps are common on oily humid-heat skin — and they get picked so they look ‘done’. Lower-harm: a slow routine, BHA only if skin can stand it, hands down. DaDiary is in Beta: tips, not a clinic.",
+      "This page will not inspect a pore and write ‘comedone’ for you. Small, near-skin-colored, slightly firm bumps are common on oily humid-heat skin — and they get picked so they look ‘done’. Lower-harm: a slow routine, BHA only if skin can stand it, hands down. DaDiary offers tips, not a clinic.",
     heroFigure: hero,
     sections: [
       {

@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Sáng nắng xe máy, cả ngày máy lạnh, chiều bóng dầu? Cách rửa, dưỡng mỏng, chống nắng và thấm dầu cho ngày đi làm. Gợi ý tham khảo.",
       kicker: "Da dầu văn phòng",
       lede:
-        "Bạn sống hai khí hậu một ngày. Mục tiêu không phải hết bóng. Mục tiêu: da chịu được, ít rát, SPF còn đó, thói quen còn sống sau 17h. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
+        "Bạn sống hai khí hậu một ngày. Mục tiêu không phải hết bóng. Mục tiêu: da chịu được, ít rát, SPF còn đó, thói quen còn sống sau 17h. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: hero,
       sections: [
         {
@@ -176,7 +176,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Scooter sun, air-con all day, shine by 3 p.m.? How to cleanse, hydrate lightly, wear sunscreen and blot at work. Everyday tips.",
     kicker: "Office oily skin",
     lede:
-      "You live two climates in one day. The aim is not zero shine. The aim: skin you can tolerate, less sting, SPF still on, a habit that survives 5 p.m. DaDiary is in Beta: tips, not a diagnosis.",
+      "You live two climates in one day. The aim is not zero shine. The aim: skin you can tolerate, less sting, SPF still on, a habit that survives 5 p.m. DaDiary offers tips, not a diagnosis.",
     heroFigure: hero,
     sections: [
       {
