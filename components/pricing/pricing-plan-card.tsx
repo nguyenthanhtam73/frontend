@@ -243,6 +243,7 @@ export function PricingPlanCard({
       ) : (
         <ButtonLink
           href={cta.href}
+          data-signup-cta={cta.href === "/onboarding" ? "" : undefined}
           size="lg"
           variant={
             highlighted && !isCurrent

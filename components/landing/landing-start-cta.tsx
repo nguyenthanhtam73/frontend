@@ -13,7 +13,7 @@ type Props = Omit<React.ComponentProps<typeof ButtonLink>, "href"> &
 /** Guest aha: photo → starter routine. Register happens on coach-welcome after. */
 export function LandingStartCta({ children, ...props }: Props) {
   return (
-    <ButtonLink href={LANDING_START_HREF} {...props}>
+    <ButtonLink href={LANDING_START_HREF} data-signup-cta="" {...props}>
       {children}
     </ButtonLink>
   );
