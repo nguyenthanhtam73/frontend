@@ -3,7 +3,7 @@
  * Contract: backend `docs/AUTH-EMAIL-CODES.md`.
  */
 import { apiBaseUrl } from "@/lib/api";
-import { SUPPORT_EMAIL, SUPPORT_EMAIL_PLACEHOLDER } from "@/lib/config";
+import { SIGN_IN_HELP_BY_EMAIL, SUPPORT_EMAIL, SUPPORT_EMAIL_PLACEHOLDER } from "@/lib/config";
 import type { AuthUser } from "@/lib/stores/auth-store";
 
 export type CodeFlow = "login" | "reset";
@@ -152,9 +152,12 @@ export function formatWait(seconds: number, locale: string): string {
   }).format(value);
 }
 
-/** The support address, unless it is still the placeholder nobody reads. */
-export function supportEmailAddress(): string | null {
-  return SUPPORT_EMAIL === SUPPORT_EMAIL_PLACEHOLDER ? null : SUPPORT_EMAIL;
+/** The address to offer on the sign-in screens, or null to leave email out. */
+export function supportEmailAddress(
+  enabled = SIGN_IN_HELP_BY_EMAIL,
+  address = SUPPORT_EMAIL,
+): string | null {
+  return enabled && address !== SUPPORT_EMAIL_PLACEHOLDER ? address : null;
 }
 
 /*
