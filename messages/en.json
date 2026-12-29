@@ -3395,7 +3395,7 @@
   "legal": {
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Updated: October 2026",
+      "updated": "Updated: December 2026",
       "intro": "DaDiary is a skin diary and AI suggestions app. This page says, in plain language, what we collect, why, who processes it, how long we keep it, and how you can delete it. It is not a legal certification.",
       "collect": {
         "title": "What we collect",
@@ -3420,6 +3420,10 @@
       "reminders": {
         "title": "Push notifications and reminder time",
         "body": "If you turn on Push notifications, we store that device’s push subscription on our servers: the token (the address we send to) and the keys that come with it, so the reminder reaches that device. If you pick a time under Remind me to take a skin photo each day, we store that time and the time zone that goes with it (Vietnam time, or your device’s time zone if it is different). We use this only to remind you to take a skin photo: at most once a day, and not on a day you already checked in. We do not sell the token, the reminder time, or the time zone. In Settings, turn off Push notifications to delete the token from our servers. Choose Reminders off to stop sending at the saved time; the time and time zone stay until you delete your account. Deleting your account also deletes the token, the reminder time, and the time zone."
+      },
+      "visits": {
+        "title": "Visit statistics",
+        "body": "To learn how readers find DaDiary, this website saves in your browser the first page you opened and the domain that sent you (for example google.com), without anything after ? or #. It stays on your device until you clear this site's data in your browser; a note that the visit was already counted goes away when you close the tab. On our servers, visits, guide reads, product compatibility checks (with the ingredient pair) and sign-up button clicks are added to totals by day, source, and page. The totals have no name, email, or user ID, and are kept indefinitely. If you create an account, we store with it the source type, the referring domain, that first page, and the sign-up time, until you delete your account (deleting your skin data does not remove it). For this counting, your IP address is held in memory for about a minute to limit request rates, and your browser's User-Agent is used only to skip bots; neither is saved in these statistics."
       },
       "retention": {
         "title": "How long we keep it",
