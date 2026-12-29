@@ -66,7 +66,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Routine chăm da sáng tối cho người mới: 3–4 bước đúng thứ tự, đủ gọn để giữ cả ngày bận. Ghi lại da hằng ngày để thấy thay đổi.",
       kicker: "Routine",
       lede:
-        "Bạn bỏ cuộc vì routine dài? Bình thường. Mình muốn bạn giữ được thứ Tư mệt, không phải ritual Chủ nhật. Ba–bốn bước, đúng thứ tự, rồi mới thêm serum. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
+        "Bạn bỏ cuộc vì routine dài? Bình thường. Mình muốn bạn giữ được thứ Tư mệt, không phải ritual Chủ nhật. Ba–bốn bước, đúng thứ tự, rồi mới thêm serum. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: ampm,
       sections: [
         {
@@ -202,7 +202,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "A beginner morning and evening routine: 3–4 steps in the right order, short enough for busy days. Track your skin to see changes.",
     kicker: "Routine",
     lede:
-      "Long routines are how beginners quit. This page wants a tired Wednesday to still happen. Three or four steps, in order, then a serum. DaDiary is in Beta: tips, not a diagnosis.",
+      "Long routines are how beginners quit. This page wants a tired Wednesday to still happen. Three or four steps, in order, then a serum. DaDiary offers tips, not a diagnosis.",
     heroFigure: ampm,
     sections: [
       {

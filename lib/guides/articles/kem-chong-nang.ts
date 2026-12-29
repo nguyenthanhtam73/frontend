@@ -66,7 +66,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Chọn và thoa kem chống nắng cho da Việt: đủ lượng, ít bí, giữ được mỗi sáng để vết thâm đỡ đậm thêm. Gợi ý tham khảo hằng ngày.",
       kicker: "Kem chống nắng",
       lede:
-        "Bạn bỏ SPF vì bí, trắng, hoặc sợ mụn? Thường là kết cấu và lượng thoa — không phải ‘da dầu không cần nắng’. Mình viết để bạn giữ được mỗi sáng. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
+        "Bạn bỏ SPF vì bí, trắng, hoặc sợ mụn? Thường là kết cấu và lượng thoa — không phải ‘da dầu không cần nắng’. Mình viết để bạn giữ được mỗi sáng. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: amount,
       sections: [
         {
@@ -190,7 +190,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Choosing and wearing sunscreen in humid heat: enough product, a light feel, every morning, so marks don't deepen. Everyday tips.",
     kicker: "Sunscreen",
     lede:
-      "Skipping SPF because it feels heavy, white, or ‘breakout-y’ is usually texture and amount — not ‘oily skin doesn’t need sun’. This page is about a habit you can keep. DaDiary is in Beta: tips, not a diagnosis.",
+      "Skipping SPF because it feels heavy, white, or ‘breakout-y’ is usually texture and amount — not ‘oily skin doesn’t need sun’. This page is about a habit you can keep. DaDiary offers tips, not a diagnosis.",
     heroFigure: amount,
     sections: [
       {

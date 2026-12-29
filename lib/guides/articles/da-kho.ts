@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da căng sau rửa, nẻ khóe miệng, ngồi máy lạnh càng khô? Rửa dịu, dưỡng khi da còn ẩm, chống nắng mỗi sáng. Không chẩn đoán y khoa.",
       kicker: "Da khô",
       lede:
-        "Trời nóng ẩm mà da vẫn khô? Hay gặp. Máy lạnh, rửa mạnh, bỏ dưỡng vì sợ bí — rồi má căng, T-zone lại bóng. Bài này giữ ngắn: khóa ẩm, SPF, và khi nào nên gặp bác sĩ. DaDiary đang Beta: gợi ý tham khảo, không chẩn bệnh.",
+        "Trời nóng ẩm mà da vẫn khô? Hay gặp. Máy lạnh, rửa mạnh, bỏ dưỡng vì sợ bí — rồi má căng, T-zone lại bóng. Bài này giữ ngắn: khóa ẩm, SPF, và khi nào nên gặp bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: hero,
       sections: [
         {
@@ -206,7 +206,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Tight after washing, flaky in air-con? Gentle cleanse, moisturizer on damp skin, sunscreen every morning. Not a medical diagnosis.",
     kicker: "Dry skin",
     lede:
-      "Humid outside and still dry? Common. Air-con, a harsh wash, skipping moisturizer to avoid heaviness — then tight cheeks and a shiny T-zone. This page stays short: lock water, wear SPF, know when to see a doctor. DaDiary is in Beta: reference tips, not a diagnosis.",
+      "Humid outside and still dry? Common. Air-con, a harsh wash, skipping moisturizer to avoid heaviness — then tight cheeks and a shiny T-zone. This page stays short: lock water, wear SPF, know when to see a doctor. DaDiary offers reference tips, not a diagnosis.",
     heroFigure: hero,
     sections: [
       {

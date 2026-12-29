@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da rát, bong, đỏ sau adapalene hoặc BHA? Tạm dừng chất gây rát, dưỡng ẩm, chống nắng và biết dấu hiệu nên gặp bác sĩ.",
       kicker: "Kích ứng lớp ngoài da",
       lede:
-        "Mình không bảo bạn ‘cố chịu cho quen’. Adapalene và BHA trên kệ không phải đơn thuốc, và da đang rát cả ngày cũng không phải lúc chồng thêm acid. Việc ít hại: bớt kích, dịu da, biết khi nào gặp bác sĩ. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
+        "Mình không bảo bạn ‘cố chịu cho quen’. Adapalene và BHA trên kệ không phải đơn thuốc, và da đang rát cả ngày cũng không phải lúc chồng thêm acid. Việc ít hại: bớt kích, dịu da, biết khi nào gặp bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: hero,
       sections: [
         {
@@ -182,7 +182,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Sting, flakes or redness after adapalene or BHA? Pause irritants, moisturize, wear sunscreen, and know when to see a clinician.",
     kicker: "Barrier irritation",
     lede:
-      "This page does not tell you to ‘push through’. Shelf adapalene and BHA are not a prescription, and all-day sting is not the moment to stack another acid. Lower-harm: fewer irritants, soothe, know when to see a clinician. DaDiary is in Beta: tips, not a diagnosis.",
+      "This page does not tell you to ‘push through’. Shelf adapalene and BHA are not a prescription, and all-day sting is not the moment to stack another acid. Lower-harm: fewer irritants, soothe, know when to see a clinician. DaDiary offers tips, not a diagnosis.",
     heroFigure: hero,
     sections: [
       {
