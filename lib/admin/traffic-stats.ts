@@ -13,6 +13,7 @@ export const TRAFFIC_SOURCE_GROUPS = [
   "direct",
   "other",
   "unknown",
+  "android",
 ] as const;
 export type TrafficSourceGroup = (typeof TRAFFIC_SOURCE_GROUPS)[number];
 
@@ -22,7 +23,7 @@ export function isTrafficSourceGroup(value: string): value is TrafficSourceGroup
 
 /**
  * Signups per visit. Null for `unknown`, which counts accounts that never had a
- * visit recorded (the Android app, older clients), and when there are no visits.
+ * visit recorded (older clients), and when there are no visits.
  */
 export function signupRate(row: {
   source_group: string;

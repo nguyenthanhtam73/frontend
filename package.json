@@ -18,7 +18,10 @@
     "import:affiliate": "node scripts/affiliate-import.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:install": "playwright install chromium"
+    "test:e2e:install": "playwright install chromium",
+    "test:retention": "npx --yes tsx --tsconfig tsconfig.unit.json --test lib/admin/retention-stats.test.ts components/admin/retention-stats-section.test.tsx",
+    "posttest:beda": "npm run test:retention",
+    "posttest:unit": "npm run test:retention"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
