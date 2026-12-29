@@ -126,49 +126,51 @@ export const GUIDE_WAVE2_PUBLISHED = "2026-09-05";
 export const GUIDE_WAVE3_PUBLISHED = "2026-09-06";
 /** Quick everyday-habit guides (wave 4). */
 export const GUIDE_WAVE4_PUBLISHED = "2026-12-28";
+/** Last copy change to the long guides. Shown on the page, in JSON-LD and in the sitemap. */
+export const GUIDE_LONG_COPY_REVISED = "2026-12-29";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
-  "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_CONTENT_EXPANDED },
-  mun: { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_CONTENT_EXPANDED },
+  "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_LONG_COPY_REVISED },
+  mun: { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_LONG_COPY_REVISED },
   "kem-chong-nang": {
     datePublished: GUIDE_PILLAR_PUBLISHED,
-    dateModified: GUIDE_CONTENT_EXPANDED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "routine-cham-da": {
     datePublished: GUIDE_PILLAR_PUBLISHED,
-    dateModified: GUIDE_CONTENT_EXPANDED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "tham-mun": {
     datePublished: GUIDE_CONTENT_EXPANDED,
-    dateModified: GUIDE_CONTENT_EXPANDED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "da-dau-van-phong": {
     datePublished: GUIDE_CONTENT_EXPANDED,
-    dateModified: GUIDE_CONTENT_EXPANDED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "da-kho": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_WAVE2_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "da-nhay-cam": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_WAVE2_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "retinol-cho-nguoi-moi": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_WAVE2_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "kich-ung-adapalene": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_WAVE3_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "tham-vs-nam": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_WAVE3_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "mun-an": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_WAVE3_PUBLISHED,
+    dateModified: GUIDE_LONG_COPY_REVISED,
   },
   "bao-quan-my-pham": {
     datePublished: GUIDE_WAVE4_PUBLISHED,

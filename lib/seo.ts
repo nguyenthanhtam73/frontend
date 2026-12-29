@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { guidePublicPaths } from "@/lib/guides/catalog";
+import { guidePublicPaths, listGuideArticles } from "@/lib/guides/catalog";
+import { GUIDE_CLIMATE_HUB_MODIFIED, GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/hub";
 import { COMPATIBILITY_TOOL_PATH, TOOLS_INDEX_PATH } from "@/lib/tools/compatibility/copy";
 
 /**
@@ -220,6 +221,29 @@ export const SITEMAP_PUBLIC_PATHS = [
   "/delete-account",
 ] as const;
 
+/**
+ * Day each page's content last changed. Kept by hand because Vercel builds from
+ * a shallow clone, so git dates are unreliable there. Bump it with the page's
+ * copy. A path with no known date stays out, and its `lastmod` is omitted.
+ */
+const STATIC_PAGE_MODIFIED: Record<string, string> = {
+  "": "2026-12-29",
+  "/pricing": "2026-12-29",
+  [TOOLS_INDEX_PATH]: "2026-12-28",
+  [COMPATIBILITY_TOOL_PATH]: "2026-12-28",
+  "/privacy": "2026-12-29",
+  "/terms": "2026-12-29",
+  "/delete-account": "2026-10-23",
+};
+
+function sitemapLastModified(path: string): string | undefined {
+  const articles = listGuideArticles("vi");
+  // The index changes when a guide is added.
+  if (path === "/guides") return articles.map((a) => a.datePublished).sort().at(-1);
+  if (path === GUIDE_CLIMATE_HUB_PATH) return GUIDE_CLIMATE_HUB_MODIFIED;
+  return articles.find((a) => a.path === path)?.dateModified ?? STATIC_PAGE_MODIFIED[path];
+}
+
 function sitemapPriority(path: string, locale: string): number {
   const isHome = !path || path === "/";
   const vi = isHome ? 1 : path === "/pricing" ? 0.9 : 0.8;
@@ -234,12 +258,11 @@ export function buildSitemapEntries(
   paths: readonly string[] = SITEMAP_PUBLIC_PATHS,
 ): {
   url: string;
-  lastModified: Date;
+  lastModified?: string;
   changeFrequency: "weekly";
   priority: number;
   alternates: { languages: Record<string, string> };
 }[] {
-  const now = new Date();
   const locales = ["vi", "en"] as const;
   return paths.flatMap((path) => {
     const languages = {
@@ -247,9 +270,10 @@ export function buildSitemapEntries(
       en: absoluteUrl("en", path),
       "x-default": absoluteUrl("vi", path),
     };
+    const lastModified = sitemapLastModified(path);
     return locales.map((locale) => ({
       url: absoluteUrl(locale, path),
-      lastModified: now,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: "weekly" as const,
       priority: sitemapPriority(path, locale),
       alternates: { languages },
