@@ -2,58 +2,16 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const hero = figure(
-    "/guides/mun/hero.svg",
-    {
-      vi: {
-        alt: "Minh họa không nặn mụn: người đứng trước gương, hai tay thả lỏng, gối và lót mũ sạch trên kệ.",
-        caption: "Tay xuống. Gối sạch. Lót mũ sạch. Ba việc này rẻ hơn một chai acid mới.",
-      },
-      en: {
-        alt: "Illustration of not picking: someone at a mirror with relaxed hands, a clean pillow and helmet liner on a shelf.",
-        caption: "Hands down. Clean pillow. Clean liner. Cheaper than another acid.",
-      },
-    },
-    locale,
-  );
   const oneActive = figure(
     "/guides/mun/one-active.svg",
     {
       vi: {
         alt: "Một chai hoạt chất được làm nổi, các chai khác mờ phía sau, lịch vài buổi tối trong tuần.",
-        caption: "Một hoạt chất. Vài buổi tối. Patch-test trước.",
+        caption: "Một hoạt chất. Vài buổi tối. Thử vùng nhỏ trước.",
       },
       en: {
         alt: "One active bottle highlighted, others faded, a calendar with a few evening dots.",
         caption: "One active. A few evenings. Patch-test first.",
-      },
-    },
-    locale,
-  );
-  const friction = figure(
-    "/guides/mun/friction.svg",
-    {
-      vi: {
-        alt: "Mũ bảo hiểm với lót vải tháo ra để giặt, cạnh vỏ gối sạch.",
-        caption: "Ma sát + mồ hôi + SPF cả buổi dễ làm hàm và cằm bí.",
-      },
-      en: {
-        alt: "A helmet liner being removed to wash, next to a clean pillowcase.",
-        caption: "Friction plus sweat plus all-day SPF often congests the jaw and chin.",
-      },
-    },
-    locale,
-  );
-  const doctor = figure(
-    "/guides/mun/doctor.svg",
-    {
-      vi: {
-        alt: "Phòng chờ da liễu yên, cây xanh và cửa phòng khám — không phải hình mụn gây sốc.",
-        caption: "Đau, mủ, sẹo đang thành: đi khám. Đừng tự tăng acid.",
-      },
-      en: {
-        alt: "A calm clinic waiting area with a plant and a door — not a graphic acne photo.",
-        caption: "Pain, pus, scars forming: see a clinician. Don’t raise acids on your own.",
       },
     },
     locale,
@@ -66,144 +24,134 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Vì sao mụn cứ kéo dài và cách chăm da mụn dịu hơn: hạn chế nặn, giữ nền routine gọn, biết khi nào nên đi khám. Không chẩn đoán y khoa.",
       kicker: "Mụn",
       lede:
-        "Mình không chẩn loại mụn giúp bạn trên trang này. Chỉ nhắc việc ít hại: đừng nặn, giữ da dịu, SPF mỗi sáng, rồi mới tính một hoạt chất. DaDiary gợi ý tham khảo, không phải phòng khám.",
-      heroFigure: hero,
-      sections: [
-        {
-          heading: "Hai hình hay gặp — không tự đặt tên bệnh",
-          paragraphs: [
-            "Mụn ẩn: hạt nhỏ, gần màu da, sờ hơi cứng. Mụn viêm: đỏ, có thể đau hoặc có đầu trắng.",
-            "Nhiều người có cả hai. Tên trên mạng không thay khám nếu đau nhiều, có mủ, hoặc để sẹo.",
-          ],
-          subsections: [
-            {
-              heading: "Làm ngay hôm nay",
-              paragraphs: ["Không cần mua gì mới để bắt đầu dịu hơn."],
-              checklist: [
-                "Rửa dịu. Không chà. Không muối.",
-                "Không nặn.",
-                "Tay sạch trước khi thoa.",
-                "Đổi vỏ gối nếu hay gác má.",
-                "SPF mỗi sáng — [thâm sau mụn](/guides/tham-mun) dễ đậm khi da còn đỏ. Cách thoa ở [kem chống nắng](/guides/kem-chong-nang).",
-              ],
-            },
-            {
-              heading: "Tạm dừng",
-              paragraphs: ["Nếu da đang rát, lùi về rửa–dưỡng–SPF đã."],
-              checklist: [
-                "Mask đất sét mỗi ngày.",
-                "Tẩy hạt, toner cồn mạnh.",
-                "‘Combo trị mụn’ nhiều chai cùng tuần.",
-              ],
-            },
-          ],
+        "Cách ít gây hại nhất: đừng nặn, giữ da dịu, chống nắng mỗi sáng, rồi mới tính đến một hoạt chất. Bài này không chẩn đoán loại mụn thay bác sĩ.",
+      sections: [],
+      visual: {
+        icon: "spot",
+        summary: {
+          doItems: ["Rửa dịu, dưỡng mỏng, chống nắng", "Một hoạt chất, vài tối mỗi tuần", "Giữ tay, gối, lót mũ sạch"],
+          avoidItems: ["Nặn mụn, kể cả trước sự kiện", "Ngưng hết, kể cả kem chống nắng", "Chà mạnh cho mụn ẩn «tróc» ra"],
         },
-        {
-          heading: "Một hoạt chất, vài tuần",
-          paragraphs: [
-            "BHA, benzoyl peroxide, azelaic, retinol… mỗi thứ có chỗ. Người mới: chọn một.",
-            "Sản phẩm kệ không phải đơn thuốc. Đang có đơn từ bác sĩ — đừng tự thêm acid mạnh lên cùng vùng.",
-          ],
-          figure: oneActive,
-          subsections: [
-            {
-              heading: "Chọn một để bắt đầu",
-              paragraphs: [
-                "BHA thường dùng vùng dầu, mụn ẩn — vẫn có thể khô. Tần suất chậm và việc không nặn nằm ở [mụn ẩn](/guides/mun-an). Benzoyl peroxide thường nhắm mụn viêm; dễ khô và phai vải — nồng độ thấp, vùng nhỏ. Retinol không phải bước đầu khi da đỏ rát — xem [retinol cho người mới](/guides/retinol-cho-nguoi-moi). Da đang rát sau acid: [dừng kích](/guides/kich-ung-adapalene).",
-              ],
-            },
-            {
-              heading: "Patch-test rồi mới cả mặt",
-              paragraphs: [
-                "Lượng rất nhỏ sau tai hoặc dọc hàm 2–3 đêm. Ngứa nhẹ thoáng qua khác với rát, sưng, mụn hàng loạt.",
-                "Rát hoặc ban: rửa, dừng, dưỡng và SPF. Đừng ‘cố chịu cho quen’ nếu da đang tổn.",
-              ],
-            },
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["Không ai ‘xứng đáng’ bị mụn vì tối qua ăn gì."],
-          doAvoid: {
-            doItems: [
-              "Rửa dịu, dưỡng mỏng, SPF mỗi sáng.",
-              "Một hoạt chất, vài buổi tối, dưỡng sau.",
-              "Ảnh cùng góc để thấy mụn lắng hay thêm.",
-              "Gối, khăn, ốp điện thoại, tay: sạch hơn khi chạm mặt.",
+        sections: [
+          {
+            heading: "Mụn ẩn và mụn viêm khác nhau thế nào?",
+            cards: [
+              { title: "Mụn ẩn", detail: "Hạt nhỏ, gần màu da, sờ hơi cứng." },
+              { title: "Mụn viêm", detail: "Đỏ, có thể đau hoặc có đầu trắng." },
             ],
-            avoidItems: [
-              "Nặn cho ‘xong’ trước sự kiện.",
-              "Ngưng hết, kể cả SPF, khi nổi mụn.",
-              "Chồng mọi tip trên mạng trong bảy ngày.",
-              "Tẩy mạnh cho mụn ẩn ‘tróc’. ",
+            checklist: [
+              "Nhiều người bị cả hai. Đau nhiều, có mủ hoặc để sẹo thì tên gọi trên mạng không thay được việc đi khám.",
             ],
           },
+          {
+            heading: "Làm ngay hôm nay, chưa cần mua gì mới",
+            steps: [
+              {
+                title: "Rửa dịu sáng và tối",
+                detail: "Không chà, không dùng muối. Chỉ rửa thêm khi đổ nhiều mồ hôi.",
+              },
+              {
+                title: "Dưỡng mỏng sau khi rửa",
+                detail: "Da mụn vẫn cần dưỡng để lớp ngoài da đỡ khô rát.",
+              },
+              {
+                title: "Chống nắng mỗi sáng",
+                detail:
+                  "Kể cả khi chỉ ngồi gần cửa sổ. Da còn đỏ thì [thâm sau mụn](/guides/tham-mun) dễ đậm thêm. Cách thoa: [kem chống nắng](/guides/kem-chong-nang).",
+              },
+              {
+                title: "Không nặn",
+                detail:
+                  "Rửa tay trước khi thoa. Đừng tự «lấy nhân» khi nốt mụn trông như đang nhiễm trùng; không chắc thì hỏi bác sĩ.",
+              },
+            ],
+          },
+          {
+            heading: "Tạm dừng khi da đang rát",
+            intro: "Quay về rửa, dưỡng và chống nắng trước đã.",
+            checklist: [
+              "Mặt nạ đất sét mỗi ngày.",
+              "Tẩy da chết dạng hạt, toner nhiều cồn.",
+              "Cả bộ «combo trị mụn» nhiều chai trong cùng một tuần.",
+            ],
+          },
+          {
+            heading: "Chọn một hoạt chất, dùng vài tuần",
+            intro:
+              "Người mới chỉ chọn một, mỗi tuần không quá một chai mới. Sản phẩm bán sẵn không phải đơn thuốc: đang dùng thuốc theo đơn thì đừng tự thêm acid mạnh lên cùng vùng da.",
+            figure: oneActive,
+            cards: [
+              {
+                title: "BHA",
+                detail:
+                  "Hay dùng cho vùng da dầu, mụn ẩn; vẫn có thể làm khô. Cách giãn tần suất: [mụn ẩn](/guides/mun-an).",
+              },
+              {
+                title: "Benzoyl peroxide",
+                detail: "Thường nhắm vào mụn viêm. Dễ làm khô da và bạc màu vải: nồng độ thấp, vùng nhỏ.",
+              },
+              { title: "Azelaic acid", detail: "Cũng là một lựa chọn, vẫn thử vùng nhỏ trước." },
+              {
+                title: "Retinol",
+                detail:
+                  "Không phải bước đầu khi da đỏ rát. Xem [retinol cho người mới](/guides/retinol-cho-nguoi-moi).",
+              },
+            ],
+            checklist: [
+              "Thoa lượng rất nhỏ sau tai hoặc dọc xương hàm 2–3 đêm rồi mới thoa cả mặt. Ngứa nhẹ thoáng qua khác với rát, sưng hay nổi mụn hàng loạt.",
+            ],
+          },
+          {
+            heading: "Mũ bảo hiểm, gối và trời nóng ẩm",
+            intro:
+              "Mồ hôi, ma sát và kem chống nắng cả buổi dễ làm bí vùng hàm, cằm. Không phải vì bạn ở bẩn, chỉ cần giảm ma sát.",
+            checklist: [
+              "Đội mũ lâu xong: rửa dịu, dưỡng mỏng, không chà.",
+              "Giặt lót mũ thường xuyên (nếu tháo được); giữ vỏ gối, khăn mặt, điện thoại sạch.",
+              "Hay nằm nghiêng: thay vỏ gối sạch, buộc tóc nếu tóc dính mặt.",
+              "Tuần nắng đổ nhiều mồ hôi: đừng đổi sang sữa rửa trị mụn mạnh chỉ vì trời nóng.",
+              "So ảnh cùng góc để biết mụn đang lắng hay tăng. Soi gương lúc 11 giờ đêm dễ thấy tệ hơn thực tế.",
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Rát hoặc nổi ban sau hoạt chất mới: rửa đi, ngưng dùng, chỉ dưỡng và chống nắng. Đừng cố chịu cho quen khi da đang tổn thương.",
+            "Da đang rát sau BHA hay adapalene: xem cách [dừng kích ứng](/guides/kich-ung-adapalene).",
+          ],
+          doctor: [
+            "Mụn nang, đau nhiều, có mủ, sưng lan, sốt hoặc mụn lan nhanh.",
+            "Đang để lại sẹo: đi khám sớm.",
+            "Mụn ở lưng, ngực lan nhanh.",
+            "Mụn nổi đột ngột sau khi dùng thuốc mới.",
+          ],
+          note: "DaDiary không kê isotretinoin, kháng sinh hay thuốc bôi theo đơn.",
         },
-        {
-          heading: "Checklist khi da đang nổi",
-          paragraphs: ["Làm song song với việc không nặn. Gương lúc 11 giờ đêm hay bịa chuyện."],
-          checklist: [
-            "Không nặn. Không tự ‘lấy nhân’ nếu da trông như đang nhiễm — hỏi bác sĩ khi không chắc.",
-            "Rửa dịu sáng tối; thêm lần chỉ khi mồ hôi nhiều.",
-            "Dưỡng mỏng sau rửa. Da mụn vẫn cần dưỡng để lớp ngoài da đỡ khô rát.",
-            "SPF mỗi sáng, kể cả gần cửa sổ.",
-            "Một chai mới mỗi lần, không cùng tuần.",
-            "Đau, mủ, lan nhanh: đi khám.",
-          ],
+        cta: {
+          heading: "Chụp ảnh để theo dõi, không phải để ngại",
+          body: "Một ảnh cùng góc giúp gợi ý routine khởi đầu và để bạn so theo tuần. Ảnh không công khai nếu bạn không chia sẻ.",
         },
-        {
-          heading: "Mũ, gối, nóng ẩm",
-          paragraphs: [
-            "Mồ hôi + ma sát + kem chống nắng cả buổi dễ bí đường hàm. Không chứng minh bạn ‘bẩn’ — chỉ giảm ma sát.",
-          ],
-          figure: friction,
-          checklist: [
-            "Sau khi đội mũ lâu: rửa dịu, dưỡng mỏng, không chà.",
-            "Lót mũ giặt được thì giặt đều.",
-            "Nằm nghiêng: vỏ gối sạch, tóc buộc nếu hay dính mặt.",
-            "Tuần nắng đổ mồ hôi: đừng đổi sang sữa rửa ‘trị mụn’ mạnh chỉ vì trời nóng.",
-          ],
-        },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "DaDiary không kê isotretinoin, kháng sinh, hay kem đơn. Khám sớm nếu da đang để sẹo.",
-          ],
-          figure: doctor,
-          checklist: [
-            "Mụn nang, đau nhiều, mủ, sốt, sưng lan.",
-            "Sẹo đang thành.",
-            "Mụn lưng/ngực lan nhanh.",
-            "Mụn đột ngột sau thuốc mới.",
-          ],
-        },
-        {
-          heading: "Chụp ảnh — không phải để xấu hổ",
-          paragraphs: [
-            "Một ảnh cùng góc giúp gợi ý routine khởi đầu và để bạn so tuần. Đăng ký sau khi thấy gợi ý. Ảnh không công khai nếu bạn không chia sẻ.",
-          ],
-        },
-      ],
+      },
       faqs: [
         {
           question: "Mụn ẩn có cần tẩy da chết mạnh không?",
           answer:
-            "Không. Tẩy mạnh làm lớp ngoài da yếu, mụn viêm dễ tăng. BHA nhẹ vài buổi tối, hoặc chỉ rửa + dưỡng + SPF đến khi da chịu được.",
+            "Không. Tẩy mạnh làm yếu lớp bảo vệ da, mụn viêm dễ nhiều thêm. Dùng BHA nhẹ vài tối, hoặc chỉ rửa, dưỡng, chống nắng đến khi da chịu được.",
         },
         {
           question: "Có nên ngưng hết sản phẩm khi nổi mụn?",
           answer:
-            "Lùi về routine ngắn nếu da kích ứng. Không bỏ kem chống nắng. Ảnh giúp thấy mụn lắng hay thêm.",
+            "Nếu da kích ứng thì quay về vài bước cơ bản, nhưng đừng bỏ kem chống nắng. Ảnh giúp bạn thấy mụn đang lắng hay tăng.",
         },
         {
-          question: "Ăn cay, sữa, đường có chắc gây mụn?",
+          question: "Ăn cay, uống sữa, ăn ngọt có chắc gây mụn?",
           answer:
-            "Không có câu ‘chắc’ cho mọi người. Đừng phạt ăn uống thay vì giữ rửa–dưỡng–SPF và không nặn. Muốn thử bớt một nhóm: đổi một thứ, xem vài tuần — không phải lời khuyên y khoa.",
+            "Không có câu trả lời chắc chắn cho mọi người. Đừng chỉ kiêng ăn mà bỏ rửa, dưỡng, chống nắng và chuyện không nặn. Muốn thử bớt một nhóm thì đổi một thứ, theo dõi vài tuần. Đây không phải lời khuyên y khoa.",
         },
         {
           question: "Kem chống nắng có làm mụn nặng hơn không?",
           answer:
-            "Một số công thức bí với da dầu. Đổi gel/fluid, thoa đủ, rửa sạch tối. Bỏ SPF hẳn thường làm thâm chậm hết hơn là ‘hết mụn’.",
+            "Một số công thức dễ gây bí với da dầu. Đổi sang dạng gel hoặc sữa lỏng, thoa đủ, tối rửa sạch. Bỏ hẳn chống nắng thường chỉ làm thâm lâu mờ hơn chứ không giúp hết mụn.",
         },
       ],
     };
@@ -215,144 +163,134 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Why breakouts linger and how to care gently: less picking, a simple base routine, and when to see a clinician. Not a medical diagnosis.",
     kicker: "Acne",
     lede:
-      "This page does not name your acne type. It lists lower-harm moves: don’t pick, keep skin calm, wear morning SPF, then consider one active. DaDiary offers tips, not a clinic.",
-    heroFigure: hero,
-    sections: [
-      {
-        heading: "Two looks people describe — not a diagnosis",
-        paragraphs: [
-          "Clogged bumps: small, near skin-colored, a bit firm. Inflamed spots: red, maybe sore or white-tipped.",
-          "Many people have both. Internet names do not replace a visit if you have a lot of pain, pus, or scarring.",
-        ],
-        subsections: [
-          {
-            heading: "Do this today",
-            paragraphs: ["You don’t need a new bottle to start calmer."],
-            checklist: [
-              "Gentle cleanse. No scrub. No salt.",
-              "Don’t pick.",
-              "Clean hands before products.",
-              "Change the pillowcase if you sleep on your cheek.",
-              "SPF every morning — [marks](/guides/tham-mun) darken easily while skin is still red. How to wear it is in the [sunscreen guide](/guides/kem-chong-nang).",
-            ],
-          },
-          {
-            heading: "Pause these",
-            paragraphs: ["If skin stings, return to cleanse–moisturize–SPF first."],
-            checklist: [
-              "Daily clay masks.",
-              "Gritty scrubs and high-alcohol toner.",
-              "A full ‘acne stack’ in one week.",
-            ],
-          },
-        ],
+      "Lowest-harm order: don’t pick, keep skin calm, wear sunscreen every morning, and only then consider one active. This page cannot diagnose your type of acne.",
+    sections: [],
+    visual: {
+      icon: "spot",
+      summary: {
+        doItems: ["Gentle wash, thin cream, SPF", "One active, a few nights a week", "Clean hands, pillow and liner"],
+        avoidItems: ["Picking, even before an event", "Stopping everything, even SPF", "Scrubbing clogged pores hard"],
       },
-      {
-        heading: "One active, a few weeks",
-        paragraphs: [
-          "BHA, benzoyl peroxide, azelaic, retinol… each has a place. If you are new: pick one.",
-          "Shelf products are not a prescription. Already have a clinician’s formula? Don’t layer a strong acid on the same area without asking.",
-        ],
-        figure: oneActive,
-        subsections: [
-          {
-            heading: "Start with one",
-            paragraphs: [
-              "BHA is often used on oilier, clogged areas — it can still dry. Slow frequency and not extracting sit in the [clogged-pore guide](/guides/mun-an). Benzoyl peroxide is often aimed at inflamed spots; it dries and can bleach fabric — start low, small area. Retinol is not step one on stinging skin — see [retinol for beginners](/guides/retinol-cho-nguoi-moi). Already stinging after an acid: [pause irritants](/guides/kich-ung-adapalene).",
-            ],
-          },
-          {
-            heading: "Patch-test before the full face",
-            paragraphs: [
-              "A tiny amount behind the ear or along the jaw for 2–3 nights. Brief mild itch is different from burn, swelling, or a row of new spots.",
-              "Burn or a rash: wash off, stop, moisturize and wear SPF. Don’t ‘push through’ on injured skin.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: ["No one ‘deserves’ a breakout because of last night’s meal."],
-        doAvoid: {
-          doItems: [
-            "Gentle cleanse, thin moisturizer, SPF every morning.",
-            "One active, a few evenings, moisturizer after.",
-            "Same-angle photos to see if spots are settling.",
-            "Pillow, towel, phone, hands: cleaner when they touch your face.",
+      sections: [
+        {
+          heading: "Clogged bumps or inflamed spots?",
+          cards: [
+            { title: "Clogged bumps", detail: "Small, near skin-colored, a bit firm." },
+            { title: "Inflamed spots", detail: "Red, maybe sore or white-tipped." },
           ],
-          avoidItems: [
-            "Picking so it’s ‘gone’ before an event.",
-            "Stopping everything, including SPF.",
-            "Every internet tip in seven days.",
-            "Harsh scrubs to ‘lift’ clogged pores.",
+          checklist: [
+            "Many people have both. With a lot of pain, pus or scarring, an internet label does not replace a visit.",
           ],
         },
-      },
-      {
-        heading: "Checklist while you are breaking out",
-        paragraphs: ["Do these beside ‘don’t pick’. The 11 p.m. mirror lies."],
-        checklist: [
-          "No picking. Don’t DIY extract if skin looks infected — ask if unsure.",
-          "Gentle cleanse morning and night; extra only after heavy sweat.",
-          "Thin moisturizer after cleansing. Acne-prone skin still needs a barrier.",
-          "SPF every morning, including near windows.",
-          "One new bottle at a time, not the same week.",
-          "Pain, pus, fast spread: see a clinician.",
+        {
+          heading: "Start today, no new bottle needed",
+          steps: [
+            {
+              title: "Cleanse gently morning and night",
+              detail: "No scrubbing, no salt. Wash again only after heavy sweat.",
+            },
+            {
+              title: "Thin moisturizer after washing",
+              detail: "Acne-prone skin still needs it, so the surface stays less dry and sore.",
+            },
+            {
+              title: "Sunscreen every morning",
+              detail:
+                "Even if you only sit near a window. [Marks](/guides/tham-mun) darken easily while skin is still red. How to wear it: [sunscreen guide](/guides/kem-chong-nang).",
+            },
+            {
+              title: "Don’t pick",
+              detail:
+                "Wash your hands before applying products. Don’t extract a spot that looks infected; ask a doctor if unsure.",
+            },
+          ],
+        },
+        {
+          heading: "Pause these while skin stings",
+          intro: "Go back to cleanse, moisturizer and sunscreen first.",
+          checklist: [
+            "Daily clay masks.",
+            "Gritty scrubs and high-alcohol toner.",
+            "A full multi-bottle “acne stack” in the same week.",
+          ],
+        },
+        {
+          heading: "Pick one active and give it a few weeks",
+          intro:
+            "Beginners pick just one, with no more than one new bottle a week. Shelf products are not a prescription: if you use a prescribed cream, don’t layer a strong acid on the same area without asking.",
+          figure: oneActive,
+          cards: [
+            {
+              title: "BHA",
+              detail:
+                "Often used on oily, clogged areas; it can still dry. How to space it out: [clogged-pore guide](/guides/mun-an).",
+            },
+            {
+              title: "Benzoyl peroxide",
+              detail: "Often aimed at inflamed spots. It dries and can bleach fabric: start low, on a small area.",
+            },
+            { title: "Azelaic acid", detail: "Another option; patch-test it first too." },
+            {
+              title: "Retinol",
+              detail:
+                "Not step one on red, stinging skin. See [retinol for beginners](/guides/retinol-cho-nguoi-moi).",
+            },
+          ],
+          checklist: [
+            "Put a tiny amount behind the ear or along the jaw for 2–3 nights before the full face. A brief mild itch is not the same as burning, swelling or a crop of new spots.",
+          ],
+        },
+        {
+          heading: "Helmets, pillows and humid heat",
+          intro:
+            "Sweat, rubbing and all-day sunscreen can congest the jaw and chin. It does not mean you are unclean; just reduce the friction.",
+          checklist: [
+            "After a long helmet ride: gentle cleanse, thin moisturizer, no scrubbing.",
+            "Wash a removable liner often; keep pillowcases, towels and your phone clean.",
+            "Side sleeper: fresh pillowcase, hair off your face if it sticks.",
+            "A sweaty hot week: don’t switch to a harsh acne cleanser just because the weather spiked.",
+            "Compare same-angle photos to see if spots are settling. The 11 p.m. mirror makes it look worse.",
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Burning or a rash after a new active: wash it off, stop, and only moisturize and wear sunscreen. Don’t push through on injured skin.",
+          "Already stinging after BHA or adapalene: see how to [pause irritants](/guides/kich-ung-adapalene).",
         ],
-      },
-      {
-        heading: "Helmets, pillows, humid heat",
-        paragraphs: [
-          "Sweat + rub + all-day SPF can congest the jaw. That does not mean you are unclean — it lowers friction.",
-        ],
-        figure: friction,
-        checklist: [
-          "After a long ride: gentle cleanse, thin moisturizer, no scrub.",
-          "Wash a removable liner often.",
-          "Side sleeping: cleaner cases, hair off the face if it sticks.",
-          "A sweaty hot week: don’t switch to a harsh ‘acne’ cleanser only because the weather spiked.",
-        ],
-      },
-      {
-        heading: "When to see a clinician",
-        paragraphs: [
-          "DaDiary does not prescribe isotretinoin, antibiotics, or prescription cream. Go earlier if scars are forming.",
-        ],
-        figure: doctor,
-        checklist: [
-          "Cysts, a lot of pain, pus, fever, spreading swelling.",
-          "Scars forming.",
-          "A fast back or chest flare.",
+        doctor: [
+          "Cysts, a lot of pain, pus, spreading swelling, fever or a fast spread.",
+          "Scars are forming: go early.",
+          "A fast-spreading back or chest flare.",
           "A sudden crop after a new medicine.",
         ],
+        note: "DaDiary does not prescribe isotretinoin, antibiotics or prescription creams.",
       },
-      {
-        heading: "Take a photo — not to feel worse",
-        paragraphs: [
-          "One same-angle photo helps suggest a starter routine and lets you compare weeks. Sign up after you see it. Photos stay private unless you share them.",
-        ],
+      cta: {
+        heading: "Take a photo to track, not to feel worse",
+        body: "One same-angle photo helps suggest a starter routine and lets you compare weeks. Photos stay private unless you share them.",
       },
-    ],
+    },
     faqs: [
       {
         question: "Do clogged pores need a harsh exfoliant?",
         answer:
-          "No. Harsh scrubs weaken the barrier and often increase inflamed spots. Mild BHA a few evenings, or just cleanse + moisturize + SPF until skin can tolerate more.",
+          "No. Harsh scrubs weaken the skin barrier and often mean more inflamed spots. Use a mild BHA a few evenings, or just cleanse, moisturize and wear sunscreen until skin can take more.",
       },
       {
         question: "Should I stop every product during a breakout?",
         answer:
-          "Simplify if skin is irritated. Keep SPF. Photos show whether spots are settling or multiplying.",
+          "If skin is irritated, go back to the basics, but keep sunscreen. Photos show whether spots are settling or multiplying.",
       },
       {
-        question: "Do spicy food, milk, or sugar always cause acne?",
+        question: "Do spicy food, milk or sugar always cause acne?",
         answer:
-          "There is no ‘always’. Don’t punish meals instead of keeping cleanse–moisturize–SPF and not picking. If you trial dropping one food group, change one thing and watch a few weeks — not medical advice.",
+          "There is no “always”. Don’t swap cleansing, moisturizer, sunscreen and not picking for food rules. If you try cutting one food group, change one thing and watch for a few weeks. This is not medical advice.",
       },
       {
         question: "Can sunscreen make acne worse?",
         answer:
-          "Some formulas feel heavy. Switch to a gel or fluid, use enough, wash it off at night. Dropping SPF entirely usually slows marks more than it ‘clears’ acne.",
+          "Some formulas feel heavy on oily skin. Switch to a gel or fluid, use enough and wash it off at night. Dropping sunscreen usually makes marks slower to fade rather than clearing acne.",
       },
     ],
   };

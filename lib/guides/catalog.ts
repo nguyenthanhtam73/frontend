@@ -131,17 +131,19 @@ export const GUIDE_WAVE3_PUBLISHED = "2026-09-06";
 export const GUIDE_WAVE4_PUBLISHED = "2026-12-28";
 /** Last copy change to the long guides. Shown on the page, in JSON-LD and in the sitemap. */
 export const GUIDE_LONG_COPY_REVISED = "2026-12-29";
+/** First batch of long guides rewritten into the compact visual layout. */
+export const GUIDE_VISUAL_BATCH1_REVISED = "2026-12-30";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
-  "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_LONG_COPY_REVISED },
-  mun: { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_LONG_COPY_REVISED },
+  "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_VISUAL_BATCH1_REVISED },
+  mun: { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_VISUAL_BATCH1_REVISED },
   "kem-chong-nang": {
     datePublished: GUIDE_PILLAR_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH1_REVISED,
   },
   "routine-cham-da": {
     datePublished: GUIDE_PILLAR_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH1_REVISED,
   },
   "tham-mun": {
     datePublished: GUIDE_CONTENT_EXPANDED,
@@ -161,7 +163,7 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "retinol-cho-nguoi-moi": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH1_REVISED,
   },
   "kich-ung-adapalene": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
