@@ -1,0 +1,324 @@
+import assert from "node:assert/strict";
+import { afterEach, describe, it } from "node:test";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { NextIntlClientProvider } from "next-intl";
+import { useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+
+import LoginPage from "@/app/[locale]/(marketing)/login/page";
+import { ToastProvider } from "@/hooks/use-toast";
+import { AUTH_REFRESH_STORAGE_KEY, AUTH_TOKEN_STORAGE_KEY, setAuthTokens } from "@/lib/auth-token";
+import vi from "@/messages/vi.json";
+
+import { byTestId, click, installMiniDom, settle, type MiniNode } from "./mini-dom";
+import { findAll } from "./react-tree";
+import { until } from "./routine-harness";
+
+type Reply = { status: number; data?: unknown; code?: string; retryAfter?: number };
+type Call = { path: string; body: Record<string, string> };
+
+const PENDING_KEY = "dadiary_email_code_login";
+
+let root: Root | null = null;
+let host: MiniNode;
+let pushed: string[] = [];
+let calls: Call[] = [];
+let methods: Reply | "offline";
+let replies: Record<string, Reply> = {};
+let setQuery: (search: string) => void = () => {};
+
+const enabled: Reply = {
+  status: 200,
+  data: {
+    password: true,
+    email_code: true,
+    password_reset: true,
+    code_length: 6,
+    code_ttl_seconds: 600,
+    resend_cooldown_seconds: 60,
+  },
+};
+
+const session: Reply = {
+  status: 200,
+  data: {
+    tokens: { access_token: "access", refresh_token: "refresh" },
+    user: { id: "u1", onboarding_completed: true },
+  },
+};
+
+const router = {
+  push: (href: string) => void pushed.push(href),
+  replace() {},
+  refresh() {},
+  back() {},
+  forward() {},
+  prefetch() {},
+};
+
+// Never restored: a late effect must not reach the real API.
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const path = String(input).replace(/^.*\/api\/v1\//, "");
+  if (init?.method === "POST") calls.push({ path, body: JSON.parse(String(init.body)) });
+  const reply = path === "auth/methods" ? methods : (replies[path] ?? { status: 200, data: {} });
+  if (reply === "offline") throw new TypeError("offline");
+  const ok = reply.status < 400;
+  return new Response(
+    JSON.stringify(
+      ok
+        ? { success: true, data: reply.data }
+        : {
+            success: false,
+            error: { code: reply.code, message: "máy chủ", retry_after_seconds: reply.retryAfter },
+          },
+    ),
+    { status: reply.status, headers: { "Content-Type": "application/json" } },
+  );
+}) as typeof fetch;
+
+/** `history.pushState` drives `useSearchParams` in the app; do the same here. */
+function Page({ search }: { search: string }) {
+  const [query, set] = useState(search);
+  setQuery = set;
+  return (
+    <SearchParamsContext.Provider value={new URLSearchParams(query)}>
+      <LoginPage />
+    </SearchParamsContext.Provider>
+  );
+}
+
+/** A fresh document. `pending` is what a reload would find in the tab's storage. */
+async function open(search = "", pending?: string): Promise<void> {
+  host = installMiniDom(search);
+  if (pending) sessionStorage.setItem(PENDING_KEY, pending);
+  const go = (url: string) => {
+    const next = url.split("?")[1] ?? "";
+    Object.assign(globalThis.location, { search: next ? `?${next}` : "" });
+    setQuery(next);
+  };
+  const location = { pathname: "/login", search: search ? `?${search}` : "" };
+  const history = {
+    pushState: (_: unknown, __: string, url: string) => go(url),
+    replaceState: (_: unknown, __: string, url: string) => go(url),
+    back: () => go("/login"),
+  };
+  Object.defineProperty(globalThis, "location", { configurable: true, writable: true, value: location });
+  Object.defineProperty(globalThis, "history", { configurable: true, writable: true, value: history });
+  Object.assign(globalThis, { dispatchEvent: () => true });
+  root = createRoot(host as unknown as HTMLElement);
+  root.render(
+    <AppRouterContext.Provider value={router}>
+      <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
+        <ToastProvider>
+          <Page search={search} />
+        </ToastProvider>
+      </NextIntlClientProvider>
+    </AppRouterContext.Provider>,
+  );
+  await settle();
+}
+
+const shown = (testId: string) => byTestId(host, testId) != null;
+const appears = (testId: string) => until(() => shown(testId), testId);
+
+function type(testId: string, value: string): void {
+  const onChange = byTestId(host, testId)!.onChange as (e: unknown) => void;
+  onChange({ target: { value } });
+}
+
+function submit(testId: string): void {
+  (byTestId(host, testId)!.onSubmit as (e: { preventDefault(): void }) => void)({
+    preventDefault() {},
+  });
+}
+
+const errorCode = () => byTestId(host, "auth-flow-error")?.["data-code"];
+/** React rewrites a text node through `nodeValue`, which the mini DOM does not mirror. */
+const texts = (node: MiniNode): string =>
+  node.nodeName === "#text"
+    ? String(node.nodeValue ?? node.textContent)
+    : node.childNodes.length
+      ? node.childNodes.map(texts).join("")
+      : String(node.textContent ?? "");
+
+async function toCodeStep(testId: "login-email-code" | "login-forgot"): Promise<void> {
+  await open();
+  await appears(testId);
+  click(host, testId);
+  await appears("auth-flow-email");
+  type("auth-flow-email", " lan@example.com ");
+  await settle();
+  submit("auth-flow-email-form");
+  await appears("auth-code-input");
+}
+
+describe("login by email code and forgot password", { concurrency: false }, () => {
+  afterEach(() => {
+    root?.unmount();
+    root = null;
+    pushed = [];
+    calls = [];
+    replies = {};
+  });
+
+  for (const [name, reply] of [
+    ["404s", { status: 404, code: "not_found" }],
+    ["fails", "offline"],
+  ] as const) {
+    it(`keeps today's login page when /auth/methods ${name}`, async () => {
+      methods = reply;
+      for (const search of ["", "mode=forgot", "mode=email-code"]) {
+        await open(search);
+        assert.equal(findAll(host, ({ node }) => node.nodeName === "FORM").length, 1);
+        assert.equal(shown("login-email-code"), false);
+        assert.equal(shown("login-forgot"), false);
+        root!.unmount();
+      }
+    });
+  }
+
+  it("offers support instead of a reset when reset is off", async () => {
+    methods = { status: 200, data: { email_code: false, password_reset: false } };
+    await open();
+    await appears("login-forgot");
+    assert.equal(shown("login-email-code"), false);
+    click(host, "login-forgot");
+    await appears("auth-support");
+    assert.match(texts(host), /Nhắn trên Facebook/);
+    assert.doesNotMatch(texts(host), /pending-support-email|xoá tài khoản/i);
+    assert.equal(shown("auth-flow-email"), false);
+  });
+
+  it("signs in with a code like a password login, honouring next", async () => {
+    methods = enabled;
+    replies["auth/email-code/login"] = session;
+    await open("next=/pricing");
+    await appears("login-email-code");
+    click(host, "login-email-code");
+    await appears("auth-flow-email");
+    assert.equal(globalThis.location.search, "?next=%2Fpricing&mode=email-code");
+    type("auth-flow-email", " lan@example.com ");
+    await settle();
+    submit("auth-flow-email-form");
+    await appears("auth-code-input");
+    const input = byTestId(host, "auth-code-input")!;
+    assert.equal(input.autoComplete, "one-time-code");
+    assert.equal(input.inputMode, "numeric");
+    assert.equal(input.maxLength, undefined);
+    assert.match(texts(host), /Nếu lan@example\.com có tài khoản/);
+    assert.equal(byTestId(host, "auth-flow-resend")!.disabled, true);
+    assert.match(texts(host), /Gửi lại mã sau (1:00|0:59)/);
+
+    type("auth-code-input", "Mã: 048 213");
+    await until(() => pushed.length > 0, "navigation");
+    assert.deepEqual(pushed, ["/pricing"]);
+    assert.deepEqual(calls, [
+      { path: "auth/email-code/request", body: { email: "lan@example.com", locale: "vi" } },
+      { path: "auth/email-code/login", body: { email: "lan@example.com", code: "048213" } },
+    ]);
+    assert.equal(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY), "access");
+    assert.equal(localStorage.getItem(AUTH_REFRESH_STORAGE_KEY), "refresh");
+  });
+
+  it("clears a wrong code, then locks the boxes after too many", async () => {
+    methods = enabled;
+    await toCodeStep("login-email-code");
+    replies["auth/email-code/login"] = { status: 400, code: "invalid_code" };
+    type("auth-code-input", "111111");
+    await until(() => errorCode() === "invalid_code", "wrong code");
+    assert.equal(byTestId(host, "auth-code-input")!.value, "");
+    assert.match(texts(host), /Mã chưa đúng hoặc đã hết hạn/);
+    assert.doesNotMatch(texts(host), /máy chủ/);
+
+    replies["auth/email-code/login"] = { status: 429, code: "code_attempts_exceeded" };
+    type("auth-code-input", "222222");
+    await until(() => errorCode() === "code_attempts_exceeded", "attempts");
+    assert.equal(byTestId(host, "auth-code-input")!.disabled, true);
+    assert.equal(shown("auth-flow-submit"), false);
+    assert.match(texts(host), /Bạn gửi mã mới nhé/);
+  });
+
+  for (const [code, message] of [
+    ["code_rate_limited", /Đợi 5 phút rồi thử lại/],
+    ["code_daily_limit", /hết lượt gửi mã/],
+    ["email_code_unavailable", /chưa gửi được mã qua email/],
+    ["database_unavailable", /Máy chủ đang bận/],
+    ["invalid_email", /Email chưa đúng/],
+    ["invalid_json", /Chưa thành công/],
+  ] as const) {
+    it(`says ${code} in plain words`, async () => {
+      methods = enabled;
+      replies["auth/email-code/request"] = { status: 429, code, retryAfter: code === "code_rate_limited" ? 300 : undefined };
+      await open("mode=email-code");
+      await appears("auth-flow-email");
+      type("auth-flow-email", "lan@example.com");
+      await settle();
+      submit("auth-flow-email-form");
+      await until(() => errorCode() === code, code);
+      assert.match(texts(host), message);
+      assert.equal(shown("auth-code-input"), false);
+    });
+  }
+
+  it("moves on to the code step on cooldown", async () => {
+    methods = enabled;
+    replies["auth/email-code/request"] = { status: 429, code: "code_cooldown", retryAfter: 30 };
+    await toCodeStep("login-email-code");
+    assert.equal(errorCode(), undefined);
+    await until(() => /Gửi lại mã sau 0:(30|29)/.test(texts(host)), "cooldown countdown");
+  });
+
+  it("resets the password, drops old tokens, then signs in", async () => {
+    methods = enabled;
+    replies["auth/password-reset/confirm"] = { status: 200, data: { password_reset: true } };
+    replies["auth/login"] = session;
+    await toCodeStep("login-forgot");
+    setAuthTokens("old-access", "old-refresh", { emit: false });
+
+    type("auth-code-input", "048213");
+    type("auth-flow-password", "ngan");
+    await settle();
+    submit("auth-flow-code-form");
+    await until(() => /Ít nhất 8 ký tự/.test(texts(host)), "short password");
+    assert.equal(calls.some((c) => c.path === "auth/password-reset/confirm"), false);
+
+    assert.equal(byTestId(host, "auth-flow-password")!.type, "password");
+    click(host, "auth-flow-password-toggle");
+    await until(() => byTestId(host, "auth-flow-password")!.type === "text", "shown");
+
+    type("auth-flow-password", "mat-khau-moi");
+    await settle();
+    submit("auth-flow-code-form");
+    await appears("auth-flow-enter");
+    assert.equal(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY), null);
+    assert.equal(localStorage.getItem(AUTH_REFRESH_STORAGE_KEY), null);
+    assert.deepEqual(calls.at(-1), {
+      path: "auth/password-reset/confirm",
+      body: { email: "lan@example.com", code: "048213", new_password: "mat-khau-moi" },
+    });
+
+    click(host, "auth-flow-enter");
+    await until(() => pushed.length > 0, "navigation");
+    assert.deepEqual(pushed, ["/check-in"]);
+    assert.deepEqual(calls.at(-1), {
+      path: "auth/login",
+      body: { email: "lan@example.com", password: "mat-khau-moi" },
+    });
+    assert.equal(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY), "access");
+  });
+
+  it("keeps the code step across a reload, until the email is changed", async () => {
+    methods = enabled;
+    await toCodeStep("login-email-code");
+    const stored = sessionStorage.getItem(PENDING_KEY)!;
+    root!.unmount();
+
+    await open("mode=email-code", stored);
+    await appears("auth-code-input");
+    assert.match(texts(host), /lan@example\.com/);
+    click(host, "auth-flow-change-email");
+    await appears("auth-flow-email");
+    assert.equal(sessionStorage.getItem(PENDING_KEY), null);
+  });
+});
