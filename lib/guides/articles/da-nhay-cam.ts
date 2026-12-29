@@ -2,44 +2,16 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const hero = figure(
+  const redStop = figure(
     "/guides/da-nhay-cam/hero.svg",
     {
       vi: {
         alt: "Mặt giản lược hơi đỏ nhẹ cạnh chai không nhãn bị gạch — minh họa kích ứng, không phải ảnh bệnh.",
-        caption: "Đỏ sau chai mới là tín hiệu dừng, không phải ‘cố để da quen’.",
+        caption: "Đỏ sau chai mới là tín hiệu dừng, không phải lúc cố cho da quen.",
       },
       en: {
         alt: "A simple slightly flushed face next to a crossed-out unlabeled bottle — irritation, not a medical photo.",
-        caption: "Redness after a new bottle is a stop signal, not a reason to ‘push through’.",
-      },
-    },
-    locale,
-  );
-  const minimal = figure(
-    "/guides/da-nhay-cam/minimal.svg",
-    {
-      vi: {
-        alt: "Ba bước tối giản: rửa dịu, dưỡng ít thành phần, kem chống nắng — không chồng serum.",
-        caption: "Ít chai hơn thì dễ biết chai nào gây chuyện.",
-      },
-      en: {
-        alt: "Three minimal steps: gentle cleanse, a short-ingredient moisturizer, sunscreen — no stacked serums.",
-        caption: "Fewer bottles make it easier to see which one caused trouble.",
-      },
-    },
-    locale,
-  );
-  const patch = figure(
-    "/guides/da-nhay-cam/patch.svg",
-    {
-      vi: {
-        alt: "Vùng sau tai và dọc hàm được khoanh cho patch-test hai đến ba đêm trước khi thoa cả mặt.",
-        caption: "Sau tai hoặc dọc hàm, 2–3 đêm. Cả mặt ngay đêm đầu là cách mất dấu.",
-      },
-      en: {
-        alt: "Behind-the-ear and along-the-jaw zones circled for a two-to-three-night patch test before the full face.",
-        caption: "Behind the ear or along the jaw, 2–3 nights. Full face on night one is how you lose the trail.",
+        caption: "Redness after a new bottle is a stop signal, not a reason to push through.",
       },
     },
     locale,
@@ -52,275 +24,234 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Da dễ đỏ, rát khi đổi sản phẩm? Routine tối giản, thử trước trên vùng nhỏ, chống nắng dịu và không chồng nhiều acid. Gợi ý tham khảo.",
       kicker: "Da nhạy cảm",
       lede:
-        "Mình không chẩn ‘da nhạy cảm’ giúp bạn trên trang này. Nhiều thứ làm da đỏ: hương, acid, nắng, mũ, điều hòa. Việc ít hại: bớt chai, bớt chồng, biết khi nào đi khám. DaDiary gợi ý tham khảo, không phải phòng khám.",
-      heroFigure: hero,
-      sections: [
-        {
-          heading: "Nhạy cảm khác dị ứng như thế nào",
-          paragraphs: [
-            "Trên mạng, ‘nhạy cảm’ hay có nghĩa: dễ đỏ, dễ rát, dễ ngứa. Dị ứng tiếp xúc là chuyện khác — thường cần bác sĩ, đôi khi cần xét nghiệm.",
-            "Bạn không phải tự đặt tên bệnh từ một bài. Mục tiêu ở đây: giảm kích, không đoán chẩn.",
-          ],
-          subsections: [
-            {
-              heading: "Tín hiệu thường gặp — chưa phải chẩn đoán",
-              paragraphs: [
-                "Rát khi thoa, đỏ lan sau chai mới, ngứa dọc má khi máy lạnh. Cũng có thể chỉ là lớp ngoài da đang khô — xem [da khô](/guides/da-kho) trước khi mua ‘serum phục hồi’.",
-              ],
-              checklist: [
-                "Viết ra chai mới trong 2 tuần (kể cả sunscreen).",
-                "Dừng hoạt chất khi đang rát cả ngày.",
-                "Đừng tin review ‘hết đỏ 3 ngày’ — trang này không bịa đánh giá.",
-              ],
-            },
-            {
-              heading: "Mụn, đỏ, và ma sát",
-              paragraphs: [
-                "Da đang nổi vẫn có thể là da dễ kích. Nặn, chà, lót mũ bẩn làm đỏ thêm. Ưu tiên dịu + không nặn — [bài mụn](/guides/mun) nói rõ hơn việc acid.",
-              ],
-            },
-          ],
+        "Da hay đỏ, rát có thể do hương liệu, acid, nắng, mũ bảo hiểm hay máy lạnh. Bớt chai, mỗi lần chỉ đổi một thứ, và đi khám khi có dấu hiệu nặng.",
+      sections: [],
+      visual: {
+        icon: "patch",
+        caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+        summary: {
+          doItems: ["Rửa dịu, dưỡng, chống nắng", "Thử vùng nhỏ trước khi thoa cả mặt", "Ghi lại chai mới và ngày dùng"],
+          avoidItems: ["Chồng AHA, BHA, retinol lúc da đỏ", "Toner cồn, muối, kem đánh răng", "Cố chịu rát cho da quen"],
         },
-        {
-          heading: "Routine tối giản khi da đang kêu",
-          paragraphs: [
-            "Ba bước chịu được thì hãy tính serum. Chồng năm chai ‘cho da nhạy’ vẫn là năm nguồn kích.",
-          ],
-          figure: minimal,
-          subsections: [
-            {
-              heading: "Rửa, dưỡng, SPF — hết",
-              paragraphs: [
-                "Sữa rửa không hạt, ít hương. Dưỡng ngắn thành phần. Kem chống nắng bạn chịu được — gel hoặc lotion, đủ lượng, mỗi sáng.",
-                "Sáng da căng: nước rồi dưỡng + SPF. Tối: sạch SPF/bụi, dưỡng. Makeup sau SPF, mỏng.",
-              ],
-            },
-            {
-              heading: "Hoạt chất để sau",
-              paragraphs: [
-                "Retinol, AHA, BHA, vitamin C mạnh — không phải bước đầu khi da đang đỏ. Rát sau adapalene hoặc BHA: [dừng kích](/guides/kich-ung-adapalene). Xem [retinol cho người mới](/guides/retinol-cho-nguoi-moi) khi da đã êm vài tuần.",
-                "Đang có đơn từ bác sĩ: giữ giờ dặn. Đừng thêm tip mạng lên cùng vùng.",
-              ],
-            },
-          ],
-        },
-        {
-          heading: "Patch-test rồi mới cả mặt",
-          paragraphs: [
-            "Da dễ kích mà thoa cả mặt đêm đầu là cách không biết chai nào gây chuyện.",
-          ],
-          figure: patch,
-          checklist: [
-            "Lượng rất nhỏ sau tai hoặc dọc hàm, 2–3 đêm.",
-            "Ngứa nhẹ thoáng khác với rát, sưng, ban lan.",
-            "Rát hoặc ban: rửa, dừng, dưỡng và SPF. Không ‘cố chịu cho quen’.",
-            "Một sản phẩm mới mỗi lần — kể cả đổi sunscreen.",
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["Ít việc, làm đều, dễ đọc hơn ‘protocol nhạy cảm’ trên mạng."],
-          doAvoid: {
-            doItems: [
-              "Rửa dịu. Dưỡng. SPF mỗi sáng.",
-              "Patch-test. Một thay đổi mỗi lần.",
-              "Ghi chú chai + ngày bắt đầu.",
-              "Ảnh cùng góc theo tuần, cùng cửa sổ.",
+        sections: [
+          {
+            heading: "Da nhạy cảm khác dị ứng thế nào?",
+            cards: [
+              { title: "«Nhạy cảm»", detail: "Cách gọi quen thuộc cho da dễ đỏ, dễ rát, dễ ngứa." },
+              { title: "Dị ứng tiếp xúc", detail: "Là chuyện khác, thường cần bác sĩ, đôi khi cần xét nghiệm." },
             ],
-            avoidItems: [
-              "Toner cồn, muối, kem đánh răng, miếng ráp.",
-              "Chồng AHA + BHA + retinol trong tuần da đang đỏ.",
-              "Mặt nạ đất sét / peel tại nhà ‘cho sạch lỗ’.",
-              "Tin hứa hẹn hết đỏ trong 3 ngày.",
+            checklist: [
+              "Đừng tự đặt tên bệnh từ một bài viết. Mục tiêu ở đây là giảm kích ứng.",
+              "Căng, rát hay ngứa khi ngồi máy lạnh cũng có thể chỉ là da khô: đọc [da khô](/guides/da-kho) trước khi mua serum phục hồi.",
+              "Viết ra mọi chai mới trong 2 tuần qua, kể cả kem chống nắng.",
+              "Đang nổi mụn vẫn có thể là da dễ kích ứng: đừng nặn, đừng chà, giữ lót mũ sạch. Xem [bài về mụn](/guides/mun).",
             ],
           },
-        },
-        {
-          heading: "Nắng, mũ, máy lạnh",
-          paragraphs: [
-            "Da dễ đỏ vẫn bắt nắng. Bỏ SPF vì ‘kem làm rát’ thì chọn kết cấu khác — đừng bỏ cả tuần. Mũ và bóng râm bổ sung, không thay kem.",
-            "Quai mũ và khẩu trang: ma sát. Lót sạch, đừng chà khi đổ mồ hôi. Máy lạnh: dưỡng, đừng rửa thêm giữa giờ.",
+          {
+            heading: "Routine tối giản khi da đang đỏ rát",
+            figure: redStop,
+            intro: "Giữ được ba bước này đã rồi mới tính serum. Năm chai «cho da nhạy cảm» vẫn là năm nguồn kích ứng.",
+            steps: [
+              { title: "Rửa dịu", detail: "Sữa rửa mặt không hạt, ít hương. Sáng da căng thì chỉ rửa nước." },
+              { title: "Dưỡng ẩm", detail: "Chọn loại ít thành phần." },
+              {
+                title: "Chống nắng",
+                detail:
+                  "Gel hoặc kem sữa mà da chịu được, thoa đủ mỗi sáng. Trang điểm sau đó, lớp mỏng. Tối rửa sạch kem và bụi rồi dưỡng.",
+              },
+            ],
+          },
+          {
+            heading: "Hoạt chất để sau",
+            checklist: [
+              "Retinol, AHA, BHA, vitamin C mạnh không phải bước đầu khi da đang đỏ.",
+              "Khoan đắp mặt nạ đất sét, peel ở nhà «cho sạch lỗ chân lông» hay dùng miếng ráp.",
+              "Đừng tin lời hứa hết đỏ trong 3 ngày.",
+              "Rát sau adapalene hoặc BHA: xem cách [dừng kích ứng](/guides/kich-ung-adapalene).",
+              "Da êm vài tuần rồi mới xem [retinol cho người mới](/guides/retinol-cho-nguoi-moi).",
+              "Đang dùng thuốc theo đơn: giữ đúng lịch bác sĩ dặn, đừng thêm mẹo trên mạng lên cùng vùng da.",
+            ],
+          },
+          {
+            heading: "Thử sản phẩm mới trên vùng nhỏ",
+            steps: [
+              { title: "Thoa rất ít sau tai hoặc dọc xương hàm", detail: "Làm 2–3 đêm liền." },
+              { title: "Theo dõi", detail: "Ngứa nhẹ thoáng qua khác với rát, sưng hay ban lan." },
+              {
+                title: "Êm mới thoa cả mặt",
+                detail: "Mỗi lần chỉ thêm một sản phẩm mới, kể cả khi chỉ đổi kem chống nắng.",
+              },
+            ],
+          },
+          {
+            heading: "Nắng, mũ bảo hiểm và máy lạnh",
+            checklist: [
+              "Kem chống nắng làm rát thì đổi loại khác, đừng bỏ cả tuần. Mũ và bóng râm chỉ bổ sung.",
+              "Quai mũ và khẩu trang cọ vào da: giữ lót sạch, đừng chà khi đổ mồ hôi.",
+              "Ngồi máy lạnh: thoa thêm dưỡng, đừng rửa mặt giữa giờ.",
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Rát hoặc nổi ban sau chai mới: rửa đi, ngưng dùng, chỉ dưỡng và chống nắng.",
+            "Rát cả ngày: tạm dừng mọi hoạt chất.",
           ],
-        },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "Sưng mắt, khó thở, ban lan nhanh — cấp cứu, không phải bài blog. DaDiary không chẩn dị ứng hay rosacea.",
+          doctor: [
+            "Sưng mắt, khó thở hoặc ban lan nhanh: đi cấp cứu ngay.",
+            "Nổi ban, mụn nước hoặc sưng mặt sau sản phẩm.",
+            "Đau, có mủ hoặc đang để lại sẹo.",
+            "Đỏ quanh mắt kèm mỏi mắt hay nhìn mờ: đi khám, đừng tự bôi hay nhỏ serum.",
+            "Da không dịu sau vài ngày chỉ rửa, dưỡng và chống nắng.",
           ],
-          checklist: [
-            "Ban lan, mụn nước, mặt sưng sau sản phẩm.",
-            "Đau, mủ, sẹo đang thành.",
-            "Đỏ quanh mắt kèm mỏi mắt / giảm thị lực — khám, đừng tự nhỏ ‘serum’.",
-            "Không dịu sau vài ngày chỉ rửa–dưỡng–SPF.",
-          ],
+          note: "DaDiary chỉ gợi ý tham khảo, không chẩn đoán dị ứng hay đỏ mặt rosacea.",
         },
-        {
-          heading: "Chụp ảnh khi da đang thật, nhận routine nhẹ",
-          paragraphs: [
-            "Một ảnh cùng góc, ánh sáng gần giống — kể cả ngày da đang đỏ. Gợi ý vẫn bắt đầu từ dịu + SPF. Đăng ký khi muốn lưu. Không cần ‘hết nhạy’ mới được dùng app.",
-          ],
+        cta: {
+          heading: "Chụp ảnh cả ngày da đang đỏ",
+          body: "Một ảnh cùng góc, cùng cửa sổ mỗi tuần giúp bạn thấy da đang lắng hay không. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Không cần đợi hết nhạy cảm mới dùng được app.",
         },
-      ],
+      },
       faqs: [
         {
           question: "Da nhạy cảm có dùng được kem chống nắng không?",
           answer:
-            "Nên. Thiếu SPF thường làm đỏ và thâm lâu hơn. Đổi kết cấu, patch-test, thoa đủ — đừng bỏ cả tuần vì một tuýp không hợp.",
+            "Nên dùng. Thiếu chống nắng thường làm đỏ và thâm lâu hơn. Đổi kết cấu, thử vùng nhỏ, thoa đủ. Đừng bỏ cả tuần vì một tuýp không hợp.",
         },
         {
-          question: "Có nên ‘detox’ không thoa gì?",
+          question: "Có nên ngưng hết, không thoa gì cho da nghỉ?",
           answer:
-            "Ngừng hoạt chất thì được. Bỏ luôn dưỡng và SPF dưới máy lạnh và nắng xe máy thường làm da kêu hơn. Nước + dưỡng dịu + SPF là tối giản, không phải bỏ mặc.",
+            "Ngưng hoạt chất thì được. Bỏ luôn dưỡng và chống nắng khi ngồi máy lạnh và chạy xe ngoài nắng thường làm da khó chịu hơn. Tối giản là rửa dịu, dưỡng và chống nắng.",
         },
         {
-          question: "Niacinamide có an toàn cho da nhạy không?",
+          question: "Niacinamide có an toàn cho da nhạy cảm không?",
           answer:
-            "Không có câu ‘an toàn cho mọi da’. Nhiều người chịu được nồng độ thấp; một số vẫn đỏ. Không bắt buộc. Patch-test. Đừng chồng với acid mạnh tuần đầu.",
+            "Không có thứ gì an toàn cho mọi loại da. Nhiều người chịu được nồng độ thấp, một số vẫn đỏ. Không bắt buộc dùng. Thử vùng nhỏ, tuần đầu đừng chồng với acid mạnh.",
         },
         {
-          question: "Bao lâu thì biết da ‘quen’ sản phẩm mới?",
+          question: "Bao lâu thì biết da hợp sản phẩm mới?",
           answer:
-            "Không có số đúng. 2–3 đêm patch, rồi vài tuần cả mặt nếu êm. Rát cả ngày không phải ‘đang quen’. Ảnh theo tuần thật hơn cảm giác từng đêm.",
+            "Không có con số chung. Thử vùng nhỏ 2–3 đêm, êm thì theo dõi cả mặt vài tuần. Rát cả ngày không phải là «đang quen». Ảnh theo tuần đáng tin hơn cảm giác từng đêm.",
         },
       ],
     };
   }
 
   return {
-    title: "Sensitive skin in humid heat: fewer triggers, one change at a time",
+    title: "Sensitive skin in humid heat: fewer triggers, change one thing",
     description:
       "Easily red or stinging after a new product? A minimal routine, patch tests, gentle sunscreen and no stacked acids. Everyday tips.",
     kicker: "Sensitive skin",
     lede:
-      "This page does not diagnose ‘sensitive skin’ for you. Many things flush a face: fragrance, acids, sun, a helmet, air-con. Lower-harm moves: fewer bottles, less stacking, knowing when to get care. DaDiary offers tips, not a clinic.",
-    heroFigure: hero,
-    sections: [
-      {
-        heading: "Sensitive versus an allergy",
-        paragraphs: [
-          "Online, ‘sensitive’ often means: flushes, stings, itches easily. Contact allergy is a different problem — usually a clinician, sometimes tests.",
-          "You do not have to name a disease from an article. The job here: lower irritation, not guess a diagnosis.",
-        ],
-        subsections: [
-          {
-            heading: "Common signals — not a diagnosis",
-            paragraphs: [
-              "Sting on application, spreading red after a new bottle, cheek itch under air-con. It can also just be a dry barrier — read the [dry-skin guide](/guides/da-kho) before you buy a ‘repair serum’.",
-            ],
-            checklist: [
-              "Write down new bottles in the last 2 weeks (including sunscreen).",
-              "Pause actives if you sting all day.",
-              "Don’t trust a ‘redness gone in 3 days’ review — this page does not invent testimonials.",
-            ],
-          },
-          {
-            heading: "Spots, redness, and friction",
-            paragraphs: [
-              "Skin that is breaking out can still be easily irritated. Picking, scrubbing, a dirty helmet liner add red. Calm care and no picking come first — the [acne guide](/guides/mun) covers acids more than this page.",
-            ],
-          },
-        ],
+      "Easy redness and sting can come from fragrance, acids, sun, a helmet or air-con. Use fewer bottles, change one thing at a time, and get care for serious signs.",
+    sections: [],
+    visual: {
+      icon: "patch",
+      caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+      summary: {
+        doItems: ["Gentle wash, moisturizer, SPF", "Patch-test before the full face", "Note new bottles and start dates"],
+        avoidItems: ["AHA, BHA, retinol on a red face", "Alcohol toner, salt, toothpaste", "Enduring sting to “get used”"],
       },
-      {
-        heading: "A minimal routine while skin is loud",
-        paragraphs: [
-          "Keep three wearable steps before any serum. Five ‘sensitive’ bottles are still five triggers.",
-        ],
-        figure: minimal,
-        subsections: [
-          {
-            heading: "Cleanse, moisturize, SPF — stop there",
-            paragraphs: [
-              "A grit-free, fragrance-light cleanser. A short-ingredient moisturizer. A sunscreen you can wear — gel or lotion, enough, every morning.",
-              "Tight in the morning: water, then moisturizer + SPF. Night: remove SPF/dust, moisturize. Makeup after SPF, sheered out.",
-            ],
-          },
-          {
-            heading: "Actives wait",
-            paragraphs: [
-              "Retinol, AHA, BHA, strong vitamin C — not step one on a red face. Sting after adapalene or BHA: [pause irritants](/guides/kich-ung-adapalene). Read the [beginner retinol guide](/guides/retinol-cho-nguoi-moi) once skin has been calm for a few weeks.",
-              "Already on a prescription? Keep that schedule. Don’t add an internet tip on the same area.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Patch-test, then the full face",
-        paragraphs: [
-          "Easily irritated skin plus a full-face first night is how you lose which bottle caused it.",
-        ],
-        figure: patch,
-        checklist: [
-          "A tiny amount behind the ear or along the jaw, 2–3 nights.",
-          "A brief itch is not the same as sting, swelling, or a spreading rash.",
-          "Sting or a rash: wash off, stop, moisturize and wear SPF. Don’t ‘push through’.",
-          "One new product at a time — including a sunscreen swap.",
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: ["Fewer moves, done steadily, beat a ‘sensitive protocol’ from the internet."],
-        doAvoid: {
-          doItems: [
-            "Gentle cleanse. Moisturizer. SPF every morning.",
-            "Patch-test. One change at a time.",
-            "Note the bottle and the start date.",
-            "Same-angle weekly photos, same window.",
+      sections: [
+        {
+          heading: "Sensitive or allergic?",
+          cards: [
+            { title: "“Sensitive”", detail: "Everyday wording for skin that flushes, stings or itches easily." },
+            { title: "Contact allergy", detail: "A different problem, usually for a doctor, sometimes with tests." },
           ],
-          avoidItems: [
-            "Alcohol toner, salt, toothpaste, rough pads.",
-            "Stacking AHA + BHA + retinol in a red week.",
-            "Clay masks / at-home peels ‘to clean pores’.",
-            "A 3-day promise to end redness.",
+          checklist: [
+            "Don’t name a disease from an article. The job here is to lower irritation.",
+            "Tightness, sting or itch under air-con can also just be dry skin: read the [dry-skin guide](/guides/da-kho) before buying a repair serum.",
+            "Write down every new bottle from the last 2 weeks, sunscreen included.",
+            "Breaking out skin can still be easily irritated: don’t pick or scrub, and keep your helmet liner clean. See the [acne guide](/guides/mun).",
           ],
         },
-      },
-      {
-        heading: "Sun, helmets, air-con",
-        paragraphs: [
-          "Easily flushed skin still burns. If SPF stings, change texture — don’t drop a whole week. Hats and shade help; they do not replace cream.",
-          "Helmet straps and masks: friction. A clean liner, no scrubbing when you sweat. Air-con: moisturize, don’t add a midday wash.",
+        {
+          heading: "A minimal routine while skin is red",
+          figure: redStop,
+          intro: "Keep these three steps before any serum. Five “sensitive skin” bottles are still five triggers.",
+          steps: [
+            {
+              title: "Gentle cleanse",
+              detail: "A grit-free, low-fragrance cleanser. If skin feels tight in the morning, just use water.",
+            },
+            { title: "Moisturize", detail: "Pick one with few ingredients." },
+            {
+              title: "Sunscreen",
+              detail:
+                "A gel or lotion you can wear, enough of it, every morning. Makeup after, sheer. At night, remove sunscreen and dust, then moisturize.",
+            },
+          ],
+        },
+        {
+          heading: "Actives wait",
+          checklist: [
+            "Retinol, AHA, BHA and strong vitamin C are not step one on a red face.",
+            "Hold off on clay masks, at-home peels “to clean pores” and rough pads.",
+            "Don’t trust a promise that redness will be gone in 3 days.",
+            "Sting after adapalene or BHA: see how to [pause irritants](/guides/kich-ung-adapalene).",
+            "Read [retinol for beginners](/guides/retinol-cho-nguoi-moi) only after skin has been calm for a few weeks.",
+            "On a prescription: keep your doctor’s schedule and don’t add internet tips on the same area.",
+          ],
+        },
+        {
+          heading: "Patch-test new products",
+          steps: [
+            { title: "A tiny amount behind the ear or along the jaw", detail: "For 2–3 nights." },
+            { title: "Watch", detail: "A brief mild itch is not the same as sting, swelling or a spreading rash." },
+            {
+              title: "Calm? Then the full face",
+              detail: "Add one new product at a time, even when it is only a sunscreen swap.",
+            },
+          ],
+        },
+        {
+          heading: "Sun, helmets and air-con",
+          checklist: [
+            "If a sunscreen stings, switch to another; don’t drop it for a week. Hats and shade only add to it.",
+            "Helmet straps and masks rub: keep liners clean and don’t scrub when you sweat.",
+            "Under air-con: add moisturizer, don’t add a midday wash.",
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Sting or a rash after a new bottle: wash it off, stop, and only moisturize and wear sunscreen.",
+          "All-day sting: pause every active.",
         ],
-      },
-      {
-        heading: "When to see a doctor",
-        paragraphs: [
-          "Swollen eyes, trouble breathing, a rash spreading fast — emergency care, not a blog. DaDiary does not diagnose allergy or rosacea.",
+        doctor: [
+          "Swollen eyes, trouble breathing or a fast-spreading rash: get emergency care now.",
+          "A rash, blisters or a swollen face after a product.",
+          "Pain, pus or scars forming.",
+          "Redness around the eyes with eye strain or blurred vision: get care, don’t dab or drip a serum in.",
+          "No calm after a few days of cleanse, moisturizer and sunscreen.",
         ],
-        checklist: [
-          "A spreading rash, blisters, a swollen face after a product.",
-          "Pain, pus, scars forming.",
-          "Redness around the eyes with eye strain / vision change — get care, don’t drip a ‘serum’ in.",
-          "No calm after a few days of cleanse–moisturize–SPF.",
-        ],
+        note: "DaDiary offers tips and does not diagnose allergy or rosacea.",
       },
-      {
-        heading: "Photograph skin as it is, then a gentle routine",
-        paragraphs: [
-          "One same-angle photo, similar light — even on a red day. The suggestion still starts with calm care + SPF. Sign up when you want to keep it. You do not need to be ‘not sensitive’ to use the app.",
-        ],
+      cta: {
+        heading: "Take a photo, even on a red day",
+        body: "One photo a week, same angle and window, shows whether skin is settling. The suggestion still starts with calm care and sunscreen. You don’t have to stop being sensitive to use the app.",
       },
-    ],
+    },
     faqs: [
       {
         question: "Can sensitive skin wear sunscreen?",
         answer:
-          "It should. Skipping SPF often keeps redness and marks around longer. Change texture, patch-test, wear enough — don’t drop a week because one tube disagreed.",
+          "It should. Skipping sunscreen often keeps redness and marks around longer. Change texture, patch-test, wear enough. Don’t drop it for a week because one tube disagreed.",
       },
       {
-        question: "Should I ‘detox’ and wear nothing?",
+        question: "Should I stop everything and let skin rest?",
         answer:
-          "Pausing actives is fine. Dropping moisturizer and SPF under air-con and motorbike sun often makes skin louder. Water + a gentle moisturizer + SPF is minimal, not neglect.",
+          "Pausing actives is fine. Dropping moisturizer and sunscreen under air-con and on a motorbike in the sun often makes skin more uncomfortable. Minimal means gentle cleanse, moisturizer and sunscreen.",
       },
       {
         question: "Is niacinamide safe for sensitive skin?",
         answer:
-          "There is no ‘safe for every face’. Many people tolerate a low amount; some still flush. It is not required. Patch-test. Don’t stack it with strong acids in week one.",
+          "Nothing is safe for every skin. Many people tolerate a low strength; some still flush. It is not required. Patch-test, and don’t stack it with strong acids in week one.",
       },
       {
-        question: "How long until skin ‘gets used’ to a new product?",
+        question: "How long until I know a new product suits me?",
         answer:
-          "There is no universal number. 2–3 patch nights, then a few weeks on the full face if calm. All-day sting is not ‘getting used to it’. Weekly photos beat a nightly feeling.",
+          "There is no universal number. Patch-test 2–3 nights, then watch the full face for a few weeks if calm. All-day sting is not “getting used to it”. Weekly photos beat a nightly feeling.",
       },
     ],
   };
