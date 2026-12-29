@@ -10,9 +10,11 @@ import { isSignupCta } from "@/lib/analytics/traffic";
 import { getGuideArticle, guideChrome } from "@/lib/guides/catalog";
 import { listGuideFigures } from "@/lib/guides/figures";
 import { guideArticleJsonLd, guideBreadcrumbJsonLd, guideFaqJsonLd } from "@/lib/guides/schema";
-import { LONG_GUIDE_SLUGS, type GuideSlug } from "@/lib/guides/types";
+import { getClimateHub } from "@/lib/guides/hub";
+import { GUIDE_SLUGS, LONG_GUIDE_SLUGS, type GuideSlug } from "@/lib/guides/types";
 import { countGuideWords } from "@/lib/guides/word-count";
 import { absoluteUrl, buildSitemapEntries } from "@/lib/seo";
+import { pairContent } from "@/lib/tools/compatibility/pair-content";
 
 /** Add a slug here when its guide moves to the visual layout. */
 const VISUAL: Partial<
@@ -23,6 +25,8 @@ const VISUAL: Partial<
       modified: string;
       /** In-article guide links the copy had before the rewrite. */
       links: GuideSlug[];
+      /** In-article links into the app, on top of the two signup buttons. */
+      appLinks?: Array<"/onboarding" | "/check-in">;
       /** Safety points that must survive any edit. */
       safety: { vi: RegExp[]; en: RegExp[] };
     }
@@ -71,6 +75,44 @@ const VISUAL: Partial<
     safety: {
       vi: [/2–3 đêm/, /sưng lan/, /để lại sẹo/, /Nổi ban/, /quay về 3 bước/, /Bác sĩ đã kê kem/],
       en: [/2–3 nights/, /spreading swelling/, /scars/, /A rash/, /back to three steps/, /doctor prescribed/],
+    },
+  },
+  "tham-mun": {
+    published: "2026-09-05",
+    modified: "2026-12-30",
+    links: ["tham-vs-nam", "kem-chong-nang"],
+    safety: {
+      vi: [/2–3 đêm/, /không nặn/i, /không chà/i, /theo đơn/, /mụn nang/, /sẹo/, /ngứa nhiều/, /không chẩn đoán/],
+      en: [/2–3 nights/, /no picking/i, /no scrubbing/i, /prescribed/, /cysts/, /scars/i, /itches a lot/, /not a diagnosis/],
+    },
+  },
+  "mun-an": {
+    published: "2026-09-06",
+    modified: "2026-12-30",
+    links: ["mun", "da-dau", "routine-cham-da", "kich-ung-adapalene"],
+    appLinks: ["/onboarding", "/check-in"],
+    safety: {
+      vi: [/2–3 đêm/, /theo đơn/, /ngưng BHA/, /sưng lan/, /sốt/, /[Ss]ẹo/, /thuốc mới/, /isotretinoin/, /đừng nặn/i],
+      en: [/2–3 nights/, /prescri/, /stop BHA/, /spreading swelling/, /fever/, /[Ss]cars/, /new medicine/, /isotretinoin/, /no picking/],
+    },
+  },
+  "kich-ung-adapalene": {
+    published: "2026-09-06",
+    modified: "2026-12-30",
+    links: ["retinol-cho-nguoi-moi", "mun-an", "da-nhay-cam", "routine-cham-da", "kem-chong-nang"],
+    appLinks: ["/onboarding", "/check-in"],
+    safety: {
+      vi: [/là thuốc/i, /hỏi trước khi tự ngưng/, /theo đơn/, /khó thở/, /môi phù/, /cấp cứu/, /sốt/, /Mắt sưng/, /đẩy mụn/],
+      en: [/medicine/, /ask before you pause/, /prescri/, /trouble breathing/, /puffy lips/, /urgent care/, /fever/, /Swollen eyes/, /purg/],
+    },
+  },
+  "da-nhay-cam": {
+    published: "2026-09-05",
+    modified: "2026-12-30",
+    links: ["da-kho", "mun", "kich-ung-adapalene", "retinol-cho-nguoi-moi"],
+    safety: {
+      vi: [/2–3 đêm/, /theo đơn/, /khó thở/, /cấp cứu/, /mụn nước/, /nhìn mờ/, /sẹo/, /ngưng dùng/, /rosacea/, /mặt nạ đất sét/],
+      en: [/2–3 nights/, /prescription/, /trouble breathing/, /emergency/, /blisters/, /blurred vision/, /scars/, /wash it off, stop/, /rosacea/, /clay masks/],
     },
   },
 };
@@ -202,6 +244,9 @@ describe("compact visual guides", () => {
       for (const target of [...VISUAL[slug]!.links, ...article.related, "da-nong-am"]) {
         assert.ok(hrefs.includes(`${prefix}/guides/${target}`), `${slug}/${locale} lost ${target}`);
       }
+      for (const target of VISUAL[slug]!.appLinks ?? []) {
+        assert.ok(hrefs.includes(`${prefix}${target}`), `${slug}/${locale} lost ${target}`);
+      }
       assert.ok(hrefs.includes(`${prefix}/tools/kiem-tra-dung-chung-my-pham`), slug);
       const signups = [...html.matchAll(/<a [^>]*data-signup-cta=""[^>]*>/g)];
       assert.equal(signups.length, 2, `${slug}/${locale} signup CTAs`);
@@ -222,5 +267,54 @@ describe("compact visual guides", () => {
       assert.equal(guideBreadcrumbJsonLd(article, locale, guideChrome(locale)).itemListElement.length, 3);
       assert.doesNotMatch(JSON.stringify([article, ld, faq]), BANNED);
     }
+  });
+});
+
+describe("retinoid pregnancy wording", () => {
+  const RETINOL = {
+    vi: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
+    en: "Pregnant, breastfeeding or planning to be: do not use retinol.",
+  };
+  const ADAPALENE = {
+    vi: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+    en: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+  };
+  /** A slug in a link is not a mention: only words a reader sees count. */
+  const mentionsAdapalene = (copy: unknown) =>
+    /adapalene/i.test(JSON.stringify(copy).replaceAll("kich-ung-adapalene", ""));
+
+  it("tells every guide that names adapalene not to use it in pregnancy", () => {
+    for (const locale of LOCALES) {
+      const named = GUIDE_SLUGS.filter((slug) => mentionsAdapalene(getGuideArticle(slug, locale)));
+      assert.deepEqual(
+        [...named].sort(),
+        ["da-nhay-cam", "kich-ung-adapalene", "mun", "mun-an", "tham-mun", "tham-vs-nam"],
+      );
+      for (const slug of named) {
+        assert.ok(JSON.stringify(getGuideArticle(slug, locale)).includes(ADAPALENE[locale]), `${slug}/${locale}`);
+      }
+      const { clusters, ...hub } = getClimateHub(locale);
+      assert.ok(clusters.length > 0 && mentionsAdapalene(hub));
+      assert.ok(hub.howToPickParagraphs.join(" ").includes(ADAPALENE[locale]), `hub/${locale}`);
+    }
+  });
+
+  it("matches the ingredient check tool's wording", () => {
+    for (const locale of LOCALES) {
+      const tool = pairContent("retinol-va-bha", locale).answer.safety!;
+      assert.equal(tool.replace("Retinol", "retinol"), RETINOL[locale]);
+    }
+  });
+
+  it("says do not use retinol in the beginner guide, with no ask-first variant", () => {
+    for (const locale of LOCALES) {
+      const { visual } = getGuideArticle("retinol-cho-nguoi-moi", locale);
+      assert.ok(visual!.caution!.startsWith(RETINOL[locale]));
+      assert.ok(visual!.safety.stop.includes(RETINOL[locale]));
+      assert.doesNotMatch(visual!.safety.doctor.join(" "), /mang thai|pregnan/i);
+    }
+    const vi = JSON.stringify(getGuideArticle("retinol-cho-nguoi-moi", "vi"));
+    assert.doesNotMatch(vi, /đừng tự bắt đầu|tăng liều|patch test/);
+    assert.match(vi, /tăng nồng độ/);
   });
 });

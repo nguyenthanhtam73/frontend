@@ -2,44 +2,16 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const hero = figure(
+  const markVsScar = figure(
     "/guides/tham-mun/hero.svg",
     {
       vi: {
-        alt: "Hai biểu tượng mặt: vết thâm phẳng bên trái và sẹo đổi địa hình bên phải, minh họa nhẹ không gây sốc.",
-        caption: "Thâm thường phẳng. Sẹo đổi ‘địa hình’. Nhiều người có cả hai — gương không thay khám.",
+        alt: "Hai biểu tượng mặt: vết thâm phẳng bên trái và sẹo làm đổi bề mặt da bên phải.",
+        caption: "Thâm thường phẳng. Sẹo làm bề mặt da lõm hoặc gồ lên.",
       },
       en: {
-        alt: "Two gentle face icons: a flat mark on the left and a terrain-change scar on the right, not graphic.",
-        caption: "A mark is usually flat. A scar changes terrain. Many people have both — a mirror is not a diagnosis.",
-      },
-    },
-    locale,
-  );
-  const protect = figure(
-    "/guides/tham-mun/protect.svg",
-    {
-      vi: {
-        alt: "Ba biểu tượng: tuýp chống nắng, mũ, và miếng chà bị gạch bỏ.",
-        caption: "SPF, bóng râm, không chà. Không chai nào thay ba việc này.",
-      },
-      en: {
-        alt: "Three icons: a sunscreen tube, a hat, and a crossed-out scrub pad.",
-        caption: "SPF, shade, no scrubbing. No bottle replaces these three.",
-      },
-    },
-    locale,
-  );
-  const weekly = figure(
-    "/guides/tham-mun/weekly.svg",
-    {
-      vi: {
-        alt: "Cùng một cửa sổ và cùng góc điện thoại trên lịch hai tuần — so ảnh, không phải trước-sau quảng cáo.",
-        caption: "Cùng cửa sổ thì dễ đọc. Nắng gắt làm ảnh trông đậm hơn — chưa chắc vết đang ‘đi xuống’.",
-      },
-      en: {
-        alt: "The same window and phone angle across two weeks — comparing photos, not an ad before-and-after.",
-        caption: "Same window is easier to read. Harsh sun makes a photo look darker — not always a worse mark.",
+        alt: "Two gentle face icons: a flat mark on the left and a surface-changing scar on the right.",
+        caption: "A mark is usually flat. A scar dips or raises the surface.",
       },
     },
     locale,
@@ -52,115 +24,115 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Chăm vết thâm sau mụn trong khí hậu nắng ẩm: chống nắng đều, không chà, không nặn và theo dõi bằng ảnh theo tuần. Không hứa hẹn thần tốc.",
       kicker: "Thâm mụn",
       lede:
-        "Mình không bán ‘hết thâm 7 ngày’. Vết nâu sau mụn hay gặp trên da dễ sắc tố, càng rõ khi nắng ẩm và hay nặn. Việc ít hại: bảo vệ nắng, để da yên, biết khi nào cần bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
-      heroFigure: hero,
-      sections: [
-        {
-          heading: "Thâm khác sẹo lõm như thế nào",
-          paragraphs: [
-            "Thâm thường phẳng, nâu hoặc xám, chỗ từng có mụn. Sẹo lõm hay lồi là thay đổi địa hình da. Mảng rộng hơn, không nhớ ‘ổ mụn nào’ — phân biệt thận trọng ở [thâm và nám](/guides/tham-vs-nam), không tự chẩn.",
-            "Thâm có thể lắng khi hết viêm và ít nắng. Không ai trên trang này cam kết số tuần.",
-            "Viêm + UV là đôi bạn của sắc tố. Xe máy, sân trường, cửa sổ văn phòng đều tính. Mồ hôi không ‘rửa thâm’, nhưng chà khi đổ mồ hôi làm da thêm kích.",
-          ],
+        "Không có cách nào chắc chắn làm hết thâm mụn trong 7 ngày. Việc ít gây hại: chống nắng mỗi sáng, không nặn, không chà, rồi kiên nhẫn theo dõi bằng ảnh.",
+      sections: [],
+      visual: {
+        icon: "sun",
+        caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+        summary: {
+          doItems: ["Chống nắng mỗi sáng", "Để yên mụn và vết thâm", "Chụp ảnh cùng góc mỗi tuần"],
+          avoidItems: ["Nặn mụn, chà hay peel mạnh ở nhà", "Đắp muối, kem đánh răng, bột C", "Mua năm kem trị thâm một tuần"],
         },
-        {
-          heading: "Việc nên làm trước serum trị thâm",
-          paragraphs: [
-            "Còn mụn viêm: ưu tiên dịu + không nặn + SPF. Serum trị thâm trên da đang rát thường thành chuyện kích ứng.",
-          ],
-          figure: protect,
-          subsections: [
-            {
-              heading: "SPF mỗi sáng là bước rẻ nhất",
-              paragraphs: [
-                "Gel hoặc fluid, hai ngón tay, cổ và tai trước. Thoa lại khi ở ngoài lâu. Bỏ nắng để ‘da thở’ thường là bỏ thời gian thâm đang lắng.",
-              ],
-            },
-            {
-              heading: "Một hoạt chất, chậm — sau khi da êm",
-              paragraphs: [
-                "Nhiều thành phần được nhắc cho thâm (azelaic, niacinamide, vitamin C ổn định, retinoid…). Không thứ nào thay SPF và không nặn.",
-                "Chọn một, patch-test 2–3 đêm, vài buổi tối, dưỡng sau. Đang dùng đơn trị mụn: hỏi bác sĩ trước.",
-              ],
-            },
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: [
-            "Review trên mạng không phải da bạn. Trang này cũng không bịa đánh giá.",
-          ],
-          doAvoid: {
-            doItems: [
-              "Không nặn. Không chà.",
-              "SPF mỗi sáng, kể cả ngày mây và văn phòng có cửa sổ — xem [kem chống nắng](/guides/kem-chong-nang).",
-              "Mũ, bóng râm khi nắng gắt — bổ sung, không thay kem.",
-              "Ảnh cùng góc, cùng khung giờ, mỗi tuần.",
+        sections: [
+          {
+            heading: "Thâm khác sẹo như thế nào?",
+            figure: markVsScar,
+            cards: [
+              { title: "Thâm", detail: "Thường phẳng, màu nâu hoặc xám, ở đúng chỗ từng có mụn." },
+              { title: "Sẹo lõm hoặc lồi", detail: "Bề mặt da đổi: trũng xuống hoặc gồ lên." },
             ],
-            avoidItems: [
-              "Muối, kem đánh răng, bột C tự pha, miếng ráp.",
-              "Hứa hẹn 3–7 ngày.",
-              "Che dày rồi quên SPF.",
-              "Mua năm kem trị thâm trong một tuần.",
+            checklist: [
+              "Nhiều người có cả hai. Mảng rộng, không nhớ từng mọc mụn ở đó: đọc [thâm và nám](/guides/tham-vs-nam), đừng tự kết luận.",
+              "Thâm có thể nhạt dần khi hết viêm và ít bắt nắng. Không ai cam kết được số tuần.",
             ],
           },
-        },
-        {
-          heading: "Checklist 3–4 tuần",
-          paragraphs: ["Rồi hãy đánh giá ảnh. Đừng phóng to một điểm dưới đèn điện thoại."],
-          figure: weekly,
-          checklist: [
-            "Không nặn, không chà, không peel mạnh tại nhà.",
-            "Rửa dịu sau mồ hôi; dưỡng mỏng.",
-            "Một thay đổi sản phẩm mỗi lần, patch-test.",
-            "Vết lõm, đau, lan, hoặc thâm kèm ngứa dữ: gặp bác sĩ.",
+          {
+            heading: "Ba việc trước khi mua serum trị thâm",
+            intro:
+              "Viêm cộng tia UV dễ làm thâm đậm hơn: đi xe máy, ra sân trường, ngồi cạnh cửa sổ văn phòng đều tính.",
+            steps: [
+              {
+                title: "Chống nắng mỗi sáng",
+                detail:
+                  "Khoảng hai ngón tay, dạng gel hoặc sữa lỏng, nhớ cổ và phần trước tai. Ở ngoài lâu thì thoa lại. Ngày mây, ngày mưa vẫn có UV. Xem [kem chống nắng](/guides/kem-chong-nang).",
+              },
+              {
+                title: "Thêm mũ và bóng râm",
+                detail: "Để bổ sung khi nắng gắt, không thay kem chống nắng.",
+              },
+              {
+                title: "Không nặn, không chà",
+                detail:
+                  "Đổ mồ hôi thì rửa dịu rồi dưỡng mỏng. Mồ hôi không rửa trôi thâm, còn chà lúc đó làm da thêm kích ứng.",
+              },
+            ],
+          },
+          {
+            heading: "Da êm rồi mới thêm một hoạt chất",
+            intro:
+              "Còn mụn viêm hoặc da đang rát thì ưu tiên làm dịu, không nặn, chống nắng. Serum trị thâm lúc này dễ gây kích ứng.",
+            cards: [
+              {
+                title: "Hay được nhắc cho thâm",
+                detail: "Azelaic acid, niacinamide, vitamin C dạng ổn định, retinoid. Không thứ nào thay chống nắng.",
+              },
+              {
+                title: "Cách bắt đầu",
+                detail: "Chọn một, thử vùng nhỏ 2–3 đêm, dùng vài tối mỗi tuần rồi dưỡng.",
+              },
+            ],
+            checklist: [
+              "Đang dùng thuốc trị mụn theo đơn: hỏi bác sĩ trước khi thêm.",
+              "Mỗi lần chỉ đổi một sản phẩm, để biết thứ nào gây rát.",
+              "Che khuyết điểm được, nhưng đừng vì trang điểm mà quên chống nắng.",
+            ],
+          },
+          {
+            heading: "Theo dõi 3–4 tuần rồi hãy đánh giá",
+            checklist: [
+              "Mỗi tuần một ảnh, cùng góc, cùng cửa sổ, cùng khung giờ.",
+              "Ảnh dưới nắng gắt trông đậm hơn ảnh trong nhà, chưa chắc vết đã xấu đi.",
+              "Đừng phóng to từng chấm dưới đèn điện thoại.",
+              "Phòng máy lạnh làm da khô: dưỡng thêm, đừng chà chỗ bong.",
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Da rát, đỏ hoặc bong nhiều sau sản phẩm trị thâm: ngưng sản phẩm đó, quay về rửa dịu, dưỡng và chống nắng.",
           ],
-        },
-        {
-          heading: "Nắng, mưa, máy lạnh",
-          paragraphs: [
-            "Đừng ngồi chờ ‘hết thâm rồi hãy chống nắng’. Mưa vẫn có UV. Máy lạnh làm da khô — khô rồi chà cũng làm thâm chậm lắng.",
-            "Ảnh dưới nắng gắt trông đậm hơn ảnh trong nhà. Giữ cùng một cửa sổ khi check-in thì dễ đọc hơn cảm giác từng đêm.",
+          doctor: [
+            "Đang thành sẹo lõm hoặc lồi, hoặc có mụn nang.",
+            "Vết đau, lan bất thường hoặc ngứa nhiều.",
+            "Mảng sậm không giống chỗ từng mọc mụn.",
           ],
+          note: "Laser, peel ở phòng khám và thuốc trị thâm mạnh do bác sĩ quyết định. DaDiary chỉ gợi ý tham khảo, không chẩn đoán và không đo được thâm đã nhạt bao nhiêu phần trăm.",
         },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "Laser, peel phòng khám, thuốc bôi mạnh là việc của bác sĩ — không phải livestream. DaDiary không đo phần trăm hết thâm.",
-          ],
-          checklist: [
-            "Sẹo đang thành, mụn nang.",
-            "Thâm lan bất thường, ngứa nhiều.",
-            "Vết không giống ‘chỗ từng mụn’.",
-          ],
+        cta: {
+          heading: "Chụp một ảnh mỗi tuần, nhận routine nhẹ",
+          body: "Một ảnh cùng góc, ánh sáng gần giống nhau, giúp bạn so theo tuần thay vì soi gương mỗi đêm. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng.",
         },
-        {
-          heading: "Chụp ảnh theo tuần, nhận routine nhẹ",
-          paragraphs: [
-            "Một ảnh cùng góc, ánh sáng gần giống, mỗi tuần. Gợi ý vẫn bắt đầu từ dịu + SPF. Đăng ký khi muốn lưu streak. Thâm cần thời gian; thói quen cần nhẹ.",
-          ],
-        },
-      ],
+      },
       faqs: [
         {
           question: "Thâm mụn bao lâu thì nhạt?",
           answer:
-            "Không có số đúng cho mọi vết. Vài tuần đến nhiều tháng đều gặp. Ảnh cùng góc theo tuần thật hơn mốc 7 ngày trên quảng cáo.",
+            "Không có con số đúng cho mọi vết. Vài tuần đến nhiều tháng đều gặp. Ảnh cùng góc theo tuần đáng tin hơn mốc 7 ngày trên quảng cáo.",
         },
         {
           question: "Vitamin C có bắt buộc không?",
           answer:
-            "Không. SPF và không chà quan trọng hơn một chai C. Nếu dùng: công thức ổn định, patch-test, không chồng acid cùng tuần đầu.",
+            "Không. Chống nắng và không chà quan trọng hơn một chai vitamin C. Nếu dùng: chọn công thức ổn định, thử vùng nhỏ, tuần đầu không chồng thêm acid.",
         },
         {
           question: "Ở trong nhà có cần chống nắng khi đang trị thâm?",
           answer:
-            "Gần cửa sổ hoặc ra ngoài thì nên. Đừng biến một buổi trong nhà thành lý do bỏ cả tuần SPF.",
+            "Ngồi gần cửa sổ hoặc có ra ngoài thì nên. Đừng biến một buổi trong nhà thành lý do bỏ chống nắng cả tuần.",
         },
         {
           question: "Có nên đi peel hoặc laser?",
           answer:
-            "Quyết định với bác sĩ da liễu, sau khi da đủ êm. Tự peel mạnh ở nhà dễ thâm thêm. DaDiary không chỉ định thủ thuật.",
+            "Quyết định cùng bác sĩ da liễu, khi da đã đủ êm. Tự peel mạnh ở nhà dễ làm thâm thêm. DaDiary không chỉ định thủ thuật.",
         },
       ],
     };
@@ -169,98 +141,98 @@ function copy(locale: GuideLocale): GuideArticleCopy {
   return {
     title: "Post-acne marks in humid heat: SPF, patience, no scrubbing",
     description:
-        "Caring for post-acne marks in sun and humidity: steady sunscreen, no scrubbing or picking, weekly photos. No overnight promises.",
+      "Caring for post-acne marks in sun and humidity: steady sunscreen, no scrubbing or picking, weekly photos. No overnight promises.",
     kicker: "Marks",
     lede:
-      "This page does not sell a 7-day fade. Flat brown marks after acne are common on skin that pigments easily, and louder in humid sun if you pick. Lower-harm moves: sun care, leaving skin alone, knowing when to see a doctor. DaDiary offers tips, not a diagnosis.",
-    heroFigure: hero,
-    sections: [
-      {
-        heading: "A mark versus a dented scar",
-        paragraphs: [
-          "A mark is usually flat, brown or grey, where a spot lived. A dented or raised scar is a change in terrain. A wider patch with no remembered spot — the cautious split is in [marks and melasma](/guides/tham-vs-nam); do not self-diagnose.",
-          "Marks may ease when inflammation ends and UV stays lower. Nobody here promises a week count.",
-          "Inflammation plus UV is a familiar pair for pigment. Motorbikes, school yards, and office windows all count. Sweat does not wash a mark off, but rubbing sweaty skin adds irritation.",
-        ],
+      "Nothing reliably fades post-acne marks in seven days. The lower-harm order: sunscreen every morning, no picking, no scrubbing, then patient tracking with photos.",
+    sections: [],
+    visual: {
+      icon: "sun",
+      caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+      summary: {
+        doItems: ["SPF every morning", "Leave spots and marks alone", "Same-angle photo every week"],
+        avoidItems: ["Picking, scrubbing, home peels", "Salt, toothpaste, DIY vit C powder", "Five fade creams in one week"],
       },
-      {
-        heading: "Before a ‘brightening’ serum",
-        paragraphs: [
-          "If spots are still inflamed: calm care, no picking, SPF. A fading serum on stinging skin often becomes an irritation story.",
-        ],
-        figure: protect,
-        subsections: [
-          {
-            heading: "Morning SPF is the cheapest step",
-            paragraphs: [
-              "A gel or fluid, two fingers, neck and the front of the ears. Reapply when you stay outside. Skipping sun care so skin can ‘breathe’ often skips the time a mark was fading.",
-            ],
-          },
-          {
-            heading: "One active, slowly — after skin is calm",
-            paragraphs: [
-              "Many ingredients get mentioned for marks (azelaic, niacinamide, stable vitamin C, retinoids…). None replace SPF and not picking.",
-              "Pick one, patch-test 2–3 nights, a few evenings, moisturizer after. On a prescribed acne cream? Ask first.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: [
-          "Internet reviews are not your face. This page does not invent testimonials.",
-        ],
-        doAvoid: {
-          doItems: [
-            "No picking. No scrubbing.",
-            "SPF every morning, including cloudy days and windowed offices — see the [sunscreen guide](/guides/kem-chong-nang).",
-            "Hat and shade in harsh sun — extras, not a sunscreen replacement.",
-            "Same-angle photos, same time of day, weekly.",
+      sections: [
+        {
+          heading: "A mark or a scar?",
+          figure: markVsScar,
+          cards: [
+            { title: "Mark", detail: "Usually flat, brown or grey, exactly where a spot was." },
+            { title: "Dented or raised scar", detail: "The surface itself changed: a dip or a bump." },
           ],
-          avoidItems: [
-            "Salt, toothpaste, DIY vitamin C powder, rough pads.",
-            "A 3–7 day promise.",
-            "Heavy concealer, forgotten SPF.",
-            "Five fade creams in one week.",
+          checklist: [
+            "Many people have both. A wide patch with no remembered spot: read [marks and melasma](/guides/tham-vs-nam) and don’t self-diagnose.",
+            "Marks may ease once inflammation ends and UV stays low. Nobody can promise a number of weeks.",
           ],
         },
-      },
-      {
-        heading: "3–4 week checklist",
-        paragraphs: ["Then judge photos. Don’t zoom one pixel under phone flash."],
-        figure: weekly,
-        checklist: [
-          "No picking, no scrubbing, no strong at-home peels.",
-          "Gentle cleanse after sweat; thin moisturizer.",
-          "One product change at a time, patch-tested.",
-          "Dents, pain, spreading, or a very itchy mark: see a clinician.",
+        {
+          heading: "Three jobs before a brightening serum",
+          intro:
+            "Inflammation plus UV tends to darken marks: motorbike rides, school yards and office windows all count.",
+          steps: [
+            {
+              title: "Sunscreen every morning",
+              detail:
+                "About two fingers of a gel or fluid, including neck and front of the ears. Reapply when you stay outside. Cloudy and rainy days still have UV. See the [sunscreen guide](/guides/kem-chong-nang).",
+            },
+            {
+              title: "Add a hat and shade",
+              detail: "Extras for harsh sun, not a replacement for sunscreen.",
+            },
+            {
+              title: "No picking, no scrubbing",
+              detail:
+                "After sweating, cleanse gently and use a thin moisturizer. Sweat does not wash a mark off, and rubbing then only adds irritation.",
+            },
+          ],
+        },
+        {
+          heading: "Add one active only once skin is calm",
+          intro:
+            "With inflamed spots or stinging skin, calm care, no picking and sunscreen come first. A fading serum now easily turns into irritation.",
+          cards: [
+            {
+              title: "Often mentioned for marks",
+              detail: "Azelaic acid, niacinamide, stable vitamin C, retinoids. None replaces sunscreen.",
+            },
+            {
+              title: "How to start",
+              detail: "Pick one, patch-test 2–3 nights, use it a few evenings a week, then moisturize.",
+            },
+          ],
+          checklist: [
+            "On a prescribed acne medicine: ask your doctor before adding anything.",
+            "Change one product at a time, so you know what stings.",
+            "Concealer is fine, but don’t let makeup replace sunscreen.",
+          ],
+        },
+        {
+          heading: "Track for 3–4 weeks before judging",
+          checklist: [
+            "One photo a week: same angle, same window, same time of day.",
+            "A photo in harsh sun looks darker than one indoors; the mark may not be worse.",
+            "Don’t zoom into single dots under your phone light.",
+            "Air-con dries skin: add moisturizer, don’t scrub the flakes.",
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Sting, redness or heavy flaking from a fading product: stop it and go back to gentle cleanser, moisturizer and sunscreen.",
         ],
-      },
-      {
-        heading: "Sun, rain, air-con",
-        paragraphs: [
-          "Don’t wait until a mark is ‘gone’ to start sun care. Rain still has UV. Air-con dries skin — tight-then-scrub also slows marks.",
-          "A photo in harsh sun looks darker than a hallway shot. Same window for check-ins is easier to read than a late-night feeling.",
+        doctor: [
+          "Dented or raised scars forming, or cysts.",
+          "A mark that hurts, spreads oddly or itches a lot.",
+          "A dark patch that does not look like an old spot.",
         ],
+        note: "Clinic lasers, peels and strong prescription fading creams are a doctor’s call. DaDiary offers tips, not a diagnosis, and does not quote fade percentages.",
       },
-      {
-        heading: "When to see a doctor",
-        paragraphs: [
-          "Clinic lasers, peels, and strong prescription fade creams belong with a clinician — not a livestream. DaDiary does not quote fade percentages.",
-        ],
-        checklist: [
-          "Scars forming, cysts.",
-          "A mark spreading oddly, a lot of itch.",
-          "A patch that does not look like an old spot.",
-        ],
+      cta: {
+        heading: "One photo a week, then a gentle routine",
+        body: "One same-angle photo in similar light lets you compare weeks instead of checking the mirror every night. The suggestion still starts with calm care and sunscreen.",
       },
-      {
-        heading: "Weekly photos, then a gentle routine",
-        paragraphs: [
-          "One same-angle photo, similar light, each week. The suggestion still starts with calm care + SPF. Sign up when you want to keep a streak. Marks need time; habits need to stay kind.",
-        ],
-      },
-    ],
+    },
     faqs: [
       {
         question: "How long until a post-acne mark fades?",
@@ -270,17 +242,17 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       {
         question: "Is vitamin C required?",
         answer:
-          "No. SPF and not scrubbing matter more than one C bottle. If you use it: a stable formula, patch-test, no extra acids in week one.",
+          "No. Sunscreen and not scrubbing matter more than one vitamin C bottle. If you use it: a stable formula, patch-test, no extra acids in week one.",
       },
       {
         question: "Do I need sunscreen indoors while fading a mark?",
         answer:
-          "Yes if you sit by a window or go out. Don’t turn one indoor afternoon into a week without SPF.",
+          "Yes if you sit by a window or go out. Don’t turn one indoor afternoon into a week without sunscreen.",
       },
       {
         question: "Should I get a peel or laser?",
         answer:
-          "A decision with a dermatologist, after skin is calm enough. Strong peels at home often darken marks. DaDiary does not prescribe procedures.",
+          "Decide with a dermatologist, once skin is calm enough. Strong peels at home often darken marks. DaDiary does not prescribe procedures.",
       },
     ],
   };

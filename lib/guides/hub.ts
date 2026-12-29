@@ -21,7 +21,7 @@ export {
 
 /** Climate-intent hub — not an article, a cluster landing for “da nóng ẩm Việt Nam”. */
 export const GUIDE_CLIMATE_HUB_PUBLISHED = "2026-09-05";
-export const GUIDE_CLIMATE_HUB_MODIFIED = "2026-12-29";
+export const GUIDE_CLIMATE_HUB_MODIFIED = "2026-12-30";
 
 export type ClimateHubCluster = {
   id: GuideClusterId;
@@ -126,7 +126,7 @@ const HUB: Record<
     howToPickHeading: "Nên mở bài nào trước",
     howToPickParagraphs: [
       "Chưa có routine: bắt đầu bài 3–4 bước, rồi kem chống nắng. Đang bóng T-zone: da dầu hoặc da dầu văn phòng. Má căng, nẻ khóe: da khô. Dễ rát sau chai mới: da nhạy cảm — lùi hoạt chất.",
-      "Mụn đang viêm hoặc hay nặn: bài mụn trước bài thâm. Hạt nhỏ, muốn BHA: bài mụn ẩn. Không chắc thâm hay nám: bài phân biệt, rồi SPF. Rát sau adapalene hoặc BHA: bài kích ứng trước khi mở lại acid. Muốn thử retinol: chỉ sau khi rửa–dưỡng–SPF đã giữ được, và da không đang nẻ.",
+      "Mụn đang viêm hoặc hay nặn: bài mụn trước bài thâm. Hạt nhỏ, muốn BHA: bài mụn ẩn. Không chắc thâm hay nám: bài phân biệt, rồi SPF. Rát sau adapalene hoặc BHA: bài kích ứng trước khi mở lại acid. Muốn thử retinol: chỉ sau khi rửa–dưỡng–SPF đã giữ được, và da không đang nẻ. Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
     ],
     faqs: [
       {
@@ -163,7 +163,7 @@ const HUB: Record<
     howToPickHeading: "Which guide to open first",
     howToPickParagraphs: [
       "No routine yet: start with the 3–4 step page, then sunscreen. Shiny T-zone: oily skin or the office oily-skin page. Tight cheeks, cracked corners: dry skin. Sting after a new bottle: sensitive skin — pause actives.",
-      "Inflamed spots or a picking habit: the acne page before the marks page. Small bumps, thinking about BHA: the clogged-pore page. Unsure if a mark or a wider patch: the cautious split, then SPF. Sting after adapalene or BHA: the irritation page before you reopen an acid. Want retinol: only after cleanse–moisturize–SPF already sticks, and skin is not cracked.",
+      "Inflamed spots or a picking habit: the acne page before the marks page. Small bumps, thinking about BHA: the clogged-pore page. Unsure if a mark or a wider patch: the cautious split, then SPF. Sting after adapalene or BHA: the irritation page before you reopen an acid. Want retinol: only after cleanse–moisturize–SPF already sticks, and skin is not cracked. Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
     ],
     faqs: [
       {

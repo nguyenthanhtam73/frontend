@@ -92,7 +92,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
             {
               heading: "Một hoạt chất, chậm — sau khi da êm",
               paragraphs: [
-                "Nhiều thành phần được nhắc cho sắc tố (azelaic, niacinamide, vitamin C ổn định, retinoid…). Không thứ nào thay SPF và không chà. Chọn một, patch-test, vài buổi tối. Đang có đơn trị nám hoặc trị mụn: hỏi bác sĩ trước.",
+                "Nhiều thành phần được nhắc cho sắc tố (azelaic, niacinamide, vitamin C ổn định, retinoid…). Không thứ nào thay SPF và không chà. Chọn một, patch-test, vài buổi tối. Đang có đơn trị nám hoặc trị mụn: hỏi bác sĩ trước. Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
                 "Da còn đỏ vì acid: dịu trước — [kích ứng sau adapalene hoặc BHA](/guides/kich-ung-adapalene). Serum trị thâm trên da đang rát hay thành chuyện kích.",
               ],
             },
@@ -217,7 +217,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           {
             heading: "One active, slowly — after skin is calm",
             paragraphs: [
-              "Many ingredients get mentioned for pigment (azelaic, niacinamide, stable vitamin C, retinoids…). None replace SPF and not scrubbing. Pick one, patch-test, a few evenings. Already on a prescribed fade or acne cream: ask first.",
+              "Many ingredients get mentioned for pigment (azelaic, niacinamide, stable vitamin C, retinoids…). None replace SPF and not scrubbing. Pick one, patch-test, a few evenings. Already on a prescribed fade or acne cream: ask first. Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
               "Still red from an acid: soothe first — [irritation after adapalene or BHA](/guides/kich-ung-adapalene). A fade serum on stinging skin often becomes an irritation story.",
             ],
           },

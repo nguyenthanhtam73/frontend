@@ -133,6 +133,8 @@ export const GUIDE_WAVE4_PUBLISHED = "2026-12-28";
 export const GUIDE_LONG_COPY_REVISED = "2026-12-29";
 /** First batch of long guides rewritten into the compact visual layout. */
 export const GUIDE_VISUAL_BATCH1_REVISED = "2026-12-30";
+/** Second batch of visual rewrites, plus the retinoid pregnancy wording. */
+export const GUIDE_VISUAL_BATCH2_REVISED = "2026-12-30";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
   "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_VISUAL_BATCH1_REVISED },
@@ -147,7 +149,7 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "tham-mun": {
     datePublished: GUIDE_CONTENT_EXPANDED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
   "da-dau-van-phong": {
     datePublished: GUIDE_CONTENT_EXPANDED,
@@ -159,7 +161,7 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "da-nhay-cam": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
   "retinol-cho-nguoi-moi": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
@@ -167,15 +169,15 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "kich-ung-adapalene": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
   "tham-vs-nam": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
   "mun-an": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
   "bao-quan-my-pham": {
     datePublished: GUIDE_WAVE4_PUBLISHED,

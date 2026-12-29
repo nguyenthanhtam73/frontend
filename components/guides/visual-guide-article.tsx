@@ -82,7 +82,9 @@ function SignupBlock({ chrome, cta }: { chrome: GuideChrome; cta?: VisualGuide["
       {cta ? (
         <>
           <h2 className="text-balance text-lg font-semibold tracking-tight">{cta.heading}</h2>
-          <p className="mb-3 mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">{cta.body}</p>
+          <p className="mb-3 mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
+            <GuideRichText text={cta.body} />
+          </p>
         </>
       ) : null}
       <LandingStartCta size="lg" className="h-12 w-full gap-2 text-base">
