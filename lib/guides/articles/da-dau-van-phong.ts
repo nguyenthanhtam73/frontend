@@ -2,44 +2,16 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const hero = figure(
-    "/guides/da-dau-van-phong/hero.svg",
-    {
-      vi: {
-        alt: "Một ngày hai khí hậu: nắng xe máy bên trái, máy lạnh văn phòng bên phải.",
-        caption: "Ngoài đường nóng ẩm. Trong phòng khô lạnh. Da vừa bóng T-zone vừa căng má là chuyện thường.",
-      },
-      en: {
-        alt: "One day, two climates: motorbike heat on the left, office air-con on the right.",
-        caption: "Humid heat outside. Dry air-con inside. A shiny T-zone and tight cheeks can share one face.",
-      },
-    },
-    locale,
-  );
   const desk = figure(
     "/guides/da-dau-van-phong/desk.svg",
     {
       vi: {
         alt: "Ngăn kéo văn phòng: giấy thấm, nước, không để sữa rửa mặt trên bàn.",
-        caption: "Giấy thấm được. Sữa rửa giữa giờ thì dễ thủng SPF lúc ra ăn trưa.",
+        caption: "Giấy thấm thì được. Rửa mặt giữa giờ dễ trôi mất chống nắng trước lúc ra ăn trưa.",
       },
       en: {
         alt: "An office drawer kit: blotting papers, water, and no cleanser at the desk.",
-        caption: "Blotting is fine. A midday wash is an easy SPF gap at lunch.",
-      },
-    },
-    locale,
-  );
-  const lunch = figure(
-    "/guides/da-dau-van-phong/lunch.svg",
-    {
-      vi: {
-        alt: "Người thấm dầu tại bàn thay vì rửa mặt nhà vệ sinh công ty trước giờ ăn trưa nắng.",
-        caption: "Bóng lúc 3 giờ chưa chắc routine sai. Thấm. Giữ lớp nắng.",
-      },
-      en: {
-        alt: "Someone blotting at a desk instead of washing in the office bathroom before a sunny lunch.",
-        caption: "Shine at 3 p.m. is not automatically a failed routine. Blot. Keep the sun layer.",
+        caption: "Blotting is fine. A midday wash is an easy sunscreen gap at lunch.",
       },
     },
     locale,
@@ -52,225 +24,191 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Sáng nắng xe máy, cả ngày máy lạnh, chiều bóng dầu? Cách rửa, dưỡng mỏng, chống nắng và thấm dầu cho ngày đi làm. Gợi ý tham khảo.",
       kicker: "Da dầu văn phòng",
       lede:
-        "Bạn sống hai khí hậu một ngày. Mục tiêu không phải hết bóng. Mục tiêu: da chịu được, ít rát, SPF còn đó, thói quen còn sống sau 17h. DaDiary gợi ý tham khảo, không chẩn bệnh.",
-      heroFigure: hero,
-      sections: [
-        {
-          heading: "Một ngày, hai khí hậu",
-          paragraphs: [
-            "Sáng: nắng, mũ, kem chống nắng. Ngày: điều hòa. Trưa: ra đường vài phút. Chiều: T-zone bóng. Tối: muốn ‘tẩy sạch cả ngày’ nên rửa mạnh.",
-            "Máy lạnh không có nghĩa bỏ dưỡng. Da dầu vẫn mất nước rồi tiết dầu bù — nền ở [da dầu nóng ẩm](/guides/da-dau); má căng xem [da khô](/guides/da-kho).",
-            "Nếu da đang trị theo đơn, giữ giờ bác sĩ dặn. Đừng thay bằng tip văn phòng trên mạng.",
-          ],
+        "Ngoài đường nóng ẩm, trong phòng khô lạnh: trán mũi bóng mà má căng là chuyện thường. Mục tiêu không phải hết bóng, mà là da dễ chịu, còn chống nắng và giữ được thói quen.",
+      sections: [],
+      visual: {
+        icon: "blot",
+        summary: {
+          doItems: ["Chống nắng đủ lượng trước khi đi", "Thấm dầu khi bóng, đừng cọ", "Tối rửa sạch kem, dưỡng mỏng"],
+          avoidItems: ["Rửa mặt giữa giờ dù chỉ hơi bóng", "Thấm dầu liên tục đến căng da", "Mặt nạ giấy mỗi ngày dưới máy lạnh"],
         },
-        {
-          heading: "Khung cho ngày 8 tiếng",
-          paragraphs: ["Giữ ngắn để thứ Hai bận vẫn làm được. Serum để tối hoặc cuối tuần."],
-          subsections: [
-            {
-              heading: "Trước khi ra khỏi nhà",
-              paragraphs: [
-                "Rửa dịu hoặc nước → lotion/gel mỏng → kem chống nắng đủ lượng, cổ và tai trước. Makeup sau, mỏng. Patch-test sản phẩm mới ở nhà, không phải sáng họp lớn.",
-              ],
-            },
-            {
-              heading: "Trên bàn",
-              paragraphs: ["Không biến ngăn kéo thành phòng lab."],
-              figure: desk,
-              checklist: [
-                "Giấy thấm, nước, hạn chế chạm mặt.",
-                "Xịt khoáng nếu thích — không thay dưỡng hay SPF.",
-                "Có cửa sổ: bạn đã thoa nắng buổi sáng.",
-              ],
-            },
-            {
-              heading: "Về nhà",
-              paragraphs: [
-                "Tẩy trang / rửa sạch SPF và bụi đường. Dưỡng mỏng. Má khô: lotion hơn một chút ở má. Hoạt chất: tối, vài buổi — không phải lúc da đang rát vì điều hòa.",
-              ],
-            },
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["So da với đồng nghiệp dưới đèn LED không công bằng. Chỉ so bạn với ảnh bạn."],
-          figure: lunch,
-          doAvoid: {
-            doItems: [
-              "SPF sáng, kể cả ngày ‘chỉ ngồi máy lạnh’ nếu có cửa sổ hoặc ra trưa.",
-              "Thấm dầu khi bóng nhìn thấy.",
-              "Tối: rửa sạch, dưỡng. Đừng trừng phạt da vì bóng chiều.",
-              "Ảnh cùng góc cuối tuần.",
-            ],
-            avoidItems: [
-              "Rửa mặt toilet công ty trừ khi mồ hôi nhiều hoặc tràn kem.",
-              "Giấy thấm 10 lần đến da căng.",
-              "Tẩy trang loại mạnh ở bàn rồi ra nắng.",
-              "Mask giấy dưới máy lạnh mỗi ngày.",
+        sections: [
+          {
+            heading: "Sáng, ở công ty, về nhà",
+            intro: "Giữ thật ngắn để thứ Hai bận vẫn làm được. Serum để buổi tối hoặc cuối tuần.",
+            steps: [
+              {
+                title: "Trước khi ra khỏi nhà",
+                detail:
+                  "Rửa dịu hoặc rửa nước, thoa gel hoặc sữa dưỡng mỏng, rồi kem chống nắng đủ lượng, nhớ cả cổ và trước tai. Trang điểm sau, lớp mỏng.",
+              },
+              {
+                title: "Ở bàn làm việc",
+                detail:
+                  "Bóng thì ấn nhẹ giấy thấm, hạn chế chạm mặt. Thích thì xịt khoáng, nhưng xịt khoáng không thay dưỡng hay chống nắng.",
+              },
+              {
+                title: "Về nhà",
+                detail:
+                  "Tẩy trang hoặc rửa sạch kem chống nắng và bụi đường, dưỡng mỏng; má khô thì thêm chút sữa dưỡng. Hoạt chất để buổi tối, vài buổi một tuần, không bôi lúc da đang rát vì máy lạnh.",
+              },
             ],
           },
-        },
-        {
-          heading: "Checklist ngăn kéo",
-          paragraphs: ["Gói nhỏ. Patch-test mọi thứ trước khi để ở công ty."],
-          checklist: [
-            "Giấy thấm (thấm, không cọ).",
-            "Không bắt buộc: phấn hoặc xịt có SPF để dặm — không thay lớp sáng.",
-            "Không: sữa rửa, muối, toner cồn ‘cho tỉnh’ giữa giờ.",
-            "Trưa nắng: mũ/khẩu trang + nhớ đã có SPF sáng.",
+          {
+            heading: "Trong ngăn kéo cần gì?",
+            figure: desk,
+            checklist: [
+              "Nên có: giấy thấm dầu (thấm, không cọ) và nước uống.",
+              "Tùy chọn: phấn hoặc xịt có SPF để dặm, không thay lớp chống nắng buổi sáng.",
+              "Đừng dùng giữa giờ: sữa rửa mặt, muối, nước hoa hồng nhiều cồn «cho tỉnh», tẩy trang mạnh rồi lại ra nắng.",
+              "Thử sản phẩm mới trên vùng nhỏ ở nhà, không phải sáng họp lớn; thử ổn rồi mới để ở công ty.",
+            ],
+          },
+          {
+            heading: "Có nên rửa mặt buổi trưa?",
+            cards: [
+              { title: "Chỉ hơi bóng", detail: "Giấy thấm là đủ, lớp chống nắng vẫn còn đó." },
+              {
+                title: "Đổ nhiều mồ hôi hoặc kem bị lem",
+                detail: "Rửa nhẹ được, rồi thoa lại chống nắng nếu còn ra ngoài.",
+              },
+            ],
+          },
+          {
+            heading: "Xe máy, ăn trưa và máy lạnh",
+            checklist: [
+              "Đội mũ đổ mồ hôi: đến nơi thì thấm, đừng chà.",
+              "Trưa nắng: thêm mũ, khẩu trang, và đừng rửa trôi lớp chống nắng buổi sáng. Trời mưa vẫn có tia UV.",
+              "Họp online cả buổi: bóng khó chịu thì thấm, đừng chạm mặt, đừng chồng phấn lên chỗ đang mụn.",
+              "Máy lạnh không phải lý do bỏ dưỡng: da dầu thiếu nước vẫn tiết dầu bù. Nền chung ở [da dầu nóng ẩm](/guides/da-dau); má căng thì xem [da khô](/guides/da-kho).",
+              "Đang bôi thuốc theo đơn: giữ đúng giờ bác sĩ dặn, đừng thay bằng mẹo văn phòng trên mạng.",
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Nổi ban sau kem mới: ngưng dùng; không dịu thì hỏi bác sĩ.",
+            "Da đang rát: tạm ngưng hoạt chất, chỉ rửa dịu, dưỡng và chống nắng.",
           ],
-        },
-        {
-          heading: "Xe máy, ăn trưa, ngày mưa",
-          paragraphs: [
-            "Mũ + SPF + mồ hôi: tới nơi thì thấm, đừng chà. Ăn trưa nắng: lớp sáng vẫn làm việc nếu bạn không rửa giữa giờ. Mưa vẫn có UV.",
-            "Họp online cả buổi: vẫn thấm nếu bóng khó chịu, vẫn đừng chạm mặt. Camera không phải lý do chồng phấn lên vùng đang mụn.",
+          doctor: [
+            "Mụn nang dọc hàm, đau, có mủ hoặc sưng lan.",
+            "Da đang để lại sẹo: đi khám sớm, đừng đợi hết bận.",
+            "Da nẻ rát, ngồi máy lạnh không chịu nổi và không dịu.",
           ],
+          note: "DaDiary chỉ gợi ý tham khảo, không chẩn đoán bệnh và không kê thuốc.",
         },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "Ngày bận không phải lý do trì khám khi da đang để sẹo. DaDiary không kê thuốc.",
-          ],
-          checklist: [
-            "Mụn nang dọc hàm, đau, mủ, sưng lan.",
-            "Da nẻ rát không chịu nổi điều hòa.",
-            "Ban sau kem mới — dừng, hỏi bác sĩ nếu không dịu.",
-          ],
+        cta: {
+          heading: "Chụp ảnh một ngày bình thường",
+          body: "Một ảnh cuối tuần, cùng góc, không chỉnh màu. Gợi ý vẫn tính đến da dầu và bước chống nắng, với thói quen đủ ngắn để giữa tuần vẫn làm được.",
         },
-        {
-          heading: "Chụp ảnh ngày thường, nhận routine",
-          paragraphs: [
-            "Một ảnh cuối tuần, cùng góc, không filter. Gợi ý vẫn tính da dầu và bước nắng. Văn phòng cần thói quen chịu được thứ Tư.",
-          ],
-        },
-      ],
+      },
       faqs: [
         {
           question: "Ngồi máy lạnh cả ngày có cần kem chống nắng?",
           answer:
-            "Có cửa sổ hoặc ra ngoài lúc trưa thì nên thoa buổi sáng. Đừng biến một ngày trong nhà thành cả tuần không SPF.",
+            "Có cửa sổ hoặc ra ngoài lúc trưa thì nên thoa từ buổi sáng. Đừng biến một ngày trong nhà thành cả tuần không chống nắng.",
         },
         {
           question: "Có nên rửa mặt buổi trưa ở công ty?",
           answer:
-            "Chỉ khi đổ mồ hôi nhiều hoặc bẩn kem. Rửa xong phải thoa lại SPF nếu còn ra ngoài. Thấm dầu thường đủ cho bóng chiều.",
+            "Chỉ khi đổ nhiều mồ hôi hoặc kem bị lem. Rửa xong nhớ thoa lại chống nắng nếu còn ra ngoài. Bóng dầu buổi chiều thì thấm thường là đủ.",
         },
         {
-          question: "Da vừa dầu vừa khô vì điều hòa thì dưỡng lên đâu?",
-          answer:
-            "Cả mặt một lớp mỏng; má thêm chút nếu căng. Đừng cream đặc cả mặt buổi sáng dưới nắng ẩm.",
+          question: "Da vừa dầu vừa khô vì máy lạnh thì dưỡng ở đâu?",
+          answer: "Cả mặt một lớp mỏng; má thêm chút nếu căng. Đừng bôi kem đặc khắp mặt buổi sáng khi trời nắng ẩm.",
         },
         {
-          question: "Makeup văn phòng có thay được kem chống nắng?",
-          answer:
-            "Ít khi, nếu tán mỏng. Thoa SPF riêng buổi sáng, makeup sau.",
+          question: "Trang điểm đi làm có thay được kem chống nắng?",
+          answer: "Ít khi, nhất là khi tán mỏng. Thoa chống nắng riêng buổi sáng, trang điểm sau.",
         },
       ],
     };
   }
 
   return {
-    title: "Oily skin in an air-conditioned office: thin morning, no extra midday wash",
+    title: "Oily skin in an air-con office: thin mornings, no midday wash",
     description:
       "Scooter sun, air-con all day, shine by 3 p.m.? How to cleanse, hydrate lightly, wear sunscreen and blot at work. Everyday tips.",
     kicker: "Office oily skin",
     lede:
-      "You live two climates in one day. The aim is not zero shine. The aim: skin you can tolerate, less sting, SPF still on, a habit that survives 5 p.m. DaDiary offers tips, not a diagnosis.",
-    heroFigure: hero,
-    sections: [
-      {
-        heading: "One day, two climates",
-        paragraphs: [
-          "Morning: sun, a helmet, sunscreen. Day: air-con. Lunch: a few minutes outside. Afternoon: shiny T-zone. Night: the urge to punish-wash.",
-          "Air-con is not a reason to skip moisturizer. Oily skin still loses water, then makes more oil — base care in the [oily-skin guide](/guides/da-dau); tight cheeks in the [dry-skin guide](/guides/da-kho).",
-          "If you already have a prescribed cream, keep that schedule. Don’t swap it for an office tip from the internet.",
-        ],
+      "Humid heat outside, dry air-con inside: a shiny T-zone with tight cheeks is common. The aim is not zero shine, but comfortable skin, sunscreen still on and a habit you keep.",
+    sections: [],
+    visual: {
+      icon: "blot",
+      summary: {
+        doItems: ["Enough sunscreen before you leave", "Blot shine, don’t rub", "At night, wash off, moisturize"],
+        avoidItems: ["A desk-day wash for light shine", "Blotting until skin feels tight", "A daily sheet mask under air-con"],
       },
-      {
-        heading: "A frame for an eight-hour day",
-        paragraphs: ["Keep it short so a busy Monday still happens. Serums wait for night or the weekend."],
-        subsections: [
-          {
-            heading: "Before you leave home",
-            paragraphs: [
-              "Gentle cleanse or water → thin gel/lotion → enough sunscreen, neck and the front of the ears. Makeup after, sheered out. Patch-test new products at home, not on a high-stakes morning.",
-            ],
-          },
-          {
-            heading: "At the desk",
-            paragraphs: ["Don’t turn the drawer into a lab."],
-            figure: desk,
-            checklist: [
-              "Blotting papers, water, hands off the face.",
-              "A mist if you like — it does not replace moisturizer or SPF.",
-              "A window: you already wore morning sun care.",
-            ],
-          },
-          {
-            heading: "After work",
-            paragraphs: [
-              "Remove sunscreen and street dust. Thin moisturizer. Dry cheeks: a little more lotion there. Actives: at night, a few times — not the moment air-con left you stinging.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: [
-          "Comparing faces under LED panels is unfair. Compare you to your photos.",
-        ],
-        figure: lunch,
-        doAvoid: {
-          doItems: [
-            "Morning SPF, even on ‘just air-con’ days if you have a window or go out at lunch.",
-            "Blot when shine is visible.",
-            "Night: cleanse, moisturize. Don’t punish skin for afternoon shine.",
-            "Same-angle photos on the weekend.",
-          ],
-          avoidItems: [
-            "Washing in the office bathroom unless you sweated heavily or spilled product.",
-            "Ten blots until skin feels tight.",
-            "A strong makeup wipe at the desk, then walking into sun.",
-            "A sheet mask under air-con every day.",
+      sections: [
+        {
+          heading: "Morning, at work, back home",
+          intro: "Keep it short so a busy Monday still happens. Serums wait for night or the weekend.",
+          steps: [
+            {
+              title: "Before you leave home",
+              detail:
+                "Gentle cleanse or water, a thin gel or lotion, then enough sunscreen, including neck and the front of the ears. Makeup after, sheered out.",
+            },
+            {
+              title: "At the desk",
+              detail:
+                "Press blotting paper on shine and keep hands off your face. A mist is fine if you like it, but it does not replace moisturizer or SPF.",
+            },
+            {
+              title: "After work",
+              detail:
+                "Remove sunscreen and street dust, then a thin moisturizer; a little more lotion on dry cheeks. Actives go at night, a few times a week, not while air-con has left skin stinging.",
+            },
           ],
         },
-      },
-      {
-        heading: "Office-drawer checklist",
-        paragraphs: ["A small kit. Patch-test anything before it lives at work."],
-        checklist: [
-          "Blotting papers (press, don’t scrub).",
-          "Optional: powder or a spray with SPF to top up — not a replacement for the morning layer.",
-          "Skip: cleanser, salt, high-alcohol toner ‘to wake up’ at noon.",
-          "Sunny lunch: hat/mask + remember morning SPF.",
+        {
+          heading: "What belongs in the drawer?",
+          figure: desk,
+          checklist: [
+            "Do keep: blotting papers (press, don’t scrub) and drinking water.",
+            "Optional: powder or a spray with SPF to top up, not a replacement for the morning layer.",
+            "Skip at midday: cleanser, salt, high-alcohol toner “to wake up”, a strong makeup wipe before walking into sun.",
+            "Patch-test new products at home, not on a high-stakes morning; only then keep them at work.",
+          ],
+        },
+        {
+          heading: "Should you wash at lunch?",
+          cards: [
+            { title: "Only a bit shiny", detail: "Blotting is enough, and your sunscreen stays on." },
+            {
+              title: "Heavy sweat or a product spill",
+              detail: "A gentle wash is fine, then put sunscreen back on if you are going outside.",
+            },
+          ],
+        },
+        {
+          heading: "Motorbikes, lunch and air-con",
+          checklist: [
+            "Sweaty under a helmet: blot when you arrive, don’t scrub.",
+            "Sunny lunch: add a hat or mask and don’t wash off the morning sunscreen. Rain still has UV.",
+            "Back-to-back video calls: blot if shine bothers you, keep hands off, and don’t pile powder on active spots.",
+            "Air-con is no reason to skip moisturizer: oily skin short of water still makes oil. Basics in the [oily-skin guide](/guides/da-dau); tight cheeks, see the [dry-skin guide](/guides/da-kho).",
+            "On a prescribed cream: keep your doctor’s schedule; don’t swap it for an office tip from the internet.",
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "A rash after a new cream: stop it, and ask a doctor if it doesn’t calm.",
+          "Stinging skin: pause actives and only cleanse gently, moisturize and wear sunscreen.",
         ],
-      },
-      {
-        heading: "Motorbikes, lunch, rain",
-        paragraphs: [
-          "Helmet + SPF + sweat: when you arrive, blot, don’t scrub. A sunny lunch: the morning layer is still working if you didn’t wash it off. Rain still has UV.",
-          "A long video-call block: blot if shine bothers you, still keep hands off the face. The camera is not a reason to pile powder on active spots.",
+        doctor: [
+          "Cystic spots along the jaw, pain, pus or spreading swelling.",
+          "Scars are forming: go early, don’t wait for a quieter week.",
+          "Air-con cracks that sting badly and won’t settle.",
         ],
+        note: "DaDiary offers tips. It does not diagnose or prescribe.",
       },
-      {
-        heading: "When to see a doctor",
-        paragraphs: [
-          "A busy week is not a reason to delay care if scars are forming. DaDiary does not prescribe.",
-        ],
-        checklist: [
-          "Cystic spots along the jaw, pain, pus, spreading swelling.",
-          "Air-con cracks that won’t settle.",
-          "A rash after a new cream — stop, ask if it doesn’t calm.",
-        ],
+      cta: {
+        heading: "Take a photo on an ordinary day",
+        body: "One weekend photo, same angle, no filter. The suggestion still counts oily skin and morning sunscreen, with a habit short enough for midweek.",
       },
-      {
-        heading: "A weekday photo, then a routine",
-        paragraphs: [
-          "One weekend photo, same angle, no filter. The suggestion should still count oily skin and morning SPF. Offices need a Wednesday-proof habit.",
-        ],
-      },
-    ],
+    },
     faqs: [
       {
         question: "If I sit in air-con all day, do I still need sunscreen?",
@@ -283,14 +221,13 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           "Only after heavy sweat or a product spill. If you wash, put SPF back on before you go outside. Blotting is usually enough for afternoon shine.",
       },
       {
-        question: "Oily and dry from air-con — where does moisturizer go?",
+        question: "Oily and dry from air-con: where does moisturizer go?",
         answer:
           "A thin layer on the whole face; a little more on tight cheeks. Don’t use a heavy cream on the full face under humid morning sun.",
       },
       {
         question: "Does office makeup replace sunscreen?",
-        answer:
-          "Rarely, if you sheer it out. Wear a real SPF in the morning, makeup after.",
+        answer: "Rarely, if you sheer it out. Wear a real SPF in the morning, makeup after.",
       },
     ],
   };

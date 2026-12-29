@@ -9,22 +9,27 @@ import { guideReadingMinutes } from "@/lib/guides/word-count";
 export function GuideCard({
   article,
   readLabel,
+  compact = false,
 }: {
   article: GuideArticle;
   readLabel: string;
+  /** One-row link for every guide, not only the quick ones. */
+  compact?: boolean;
 }) {
-  if (article.quick) {
+  const icon = article.quick?.icon ?? article.visual?.icon;
+  if (icon && (compact || article.quick)) {
+    const minutes = quickGuideCopy(article.locale).minutes(guideReadingMinutes(article));
     return (
       <Link
         href={article.path}
         className="flex h-full items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 transition-colors hover:border-primary/35"
       >
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <GuideIcon icon={article.quick.icon} className="size-5" />
+          <GuideIcon icon={icon} className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted-foreground">
-            {quickGuideCopy(article.locale).minutes(guideReadingMinutes(article))}
+            {article.quick ? minutes : `${article.kicker} · ${minutes}`}
           </span>
           <h3 className="text-sm font-semibold leading-snug tracking-tight">{article.title}</h3>
         </span>

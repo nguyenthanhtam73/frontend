@@ -99,7 +99,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         },
         cta: {
           heading: "Chụp ảnh theo tuần, khỏi soi từng hạt",
-          body: "Một ảnh cùng góc, ánh sáng gần giống nhau, giúp thấy hạt đang lắng hay thành đỏ. Chưa có routine thì [bắt đầu bằng ảnh](/onboarding); đã dùng app thì [check-in](/check-in) cạnh cùng cửa sổ.",
+          body: "Một ảnh cùng góc, ánh sáng gần giống nhau, giúp thấy hạt đang lắng hay thành đỏ. Chưa có routine thì [bắt đầu bằng ảnh](/onboarding); đã dùng app thì [chụp ảnh da cạnh cùng một cửa sổ](/check-in).",
         },
       },
       faqs: [
@@ -208,7 +208,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       cta: {
         heading: "Track weekly, don’t zoom every bump",
-        body: "One same-angle photo in similar light shows whether bumps are settling or turning red. No routine yet? [Start with a photo](/onboarding). Already use the app? [Check in](/check-in) by the same window.",
+        body: "One same-angle photo in similar light shows whether bumps are settling or turning red. No routine yet? [Start with a photo](/onboarding). Already use the app? [Take a skin photo by the same window](/check-in).",
       },
     },
     faqs: [

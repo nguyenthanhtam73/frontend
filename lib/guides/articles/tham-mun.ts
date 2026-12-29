@@ -90,7 +90,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           {
             heading: "Theo dõi 3–4 tuần rồi hãy đánh giá",
             checklist: [
-              "Mỗi tuần một ảnh, cùng góc, cùng cửa sổ, cùng khung giờ.",
+              "Mỗi tuần chụp ảnh da một lần: cùng góc, cạnh cùng một cửa sổ, cùng khung giờ.",
               "Ảnh dưới nắng gắt trông đậm hơn ảnh trong nhà, chưa chắc vết đã xấu đi.",
               "Đừng phóng to từng chấm dưới đèn điện thoại.",
               "Phòng máy lạnh làm da khô: dưỡng thêm, đừng chà chỗ bong.",
@@ -210,7 +210,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         {
           heading: "Track for 3–4 weeks before judging",
           checklist: [
-            "One photo a week: same angle, same window, same time of day.",
+            "One skin photo a week: same angle, by the same window, same time of day.",
             "A photo in harsh sun looks darker than one indoors; the mark may not be worse.",
             "Don’t zoom into single dots under your phone light.",
             "Air-con dries skin: add moisturizer, don’t scrub the flakes.",

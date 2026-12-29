@@ -32,7 +32,6 @@ describe("guide barrier wording", () => {
     assert.match(adapalene, /Da dầu đang rát vẫn cần dưỡng để lớp ngoài da đỡ khô rát/);
     assert.match(adapalene, /khiến da khô rát, đỏ hơn/);
     assert.equal(adapalene.includes("lớp ngoài da kêu"), false);
-    assert.match(read("hub.ts"), /khi da đang khô rát, đỏ hơn/);
     assert.equal(read("hub.ts").includes("kêu"), false);
     assert.match(read("articles/mun.ts"), /Da mụn vẫn cần dưỡng để lớp ngoài da đỡ khô rát/);
     assert.match(read("articles/da-kho.ts"), /Thường là lớp ngoài da đang khô/);

@@ -108,7 +108,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         },
         cta: {
           heading: "Chụp ảnh cả ngày da đang đỏ",
-          body: "Một ảnh cùng góc, cùng cửa sổ mỗi tuần giúp bạn thấy da đang lắng hay không. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Không cần đợi hết nhạy cảm mới dùng được app.",
+          body: "Mỗi tuần chụp ảnh da cùng góc, cạnh cùng một cửa sổ, giúp bạn thấy da đang lắng hay không. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Không cần đợi hết nhạy cảm mới dùng được app.",
         },
       },
       faqs: [
@@ -229,7 +229,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       cta: {
         heading: "Take a photo, even on a red day",
-        body: "One photo a week, same angle and window, shows whether skin is settling. The suggestion still starts with calm care and sunscreen. You don’t have to stop being sensitive to use the app.",
+        body: "A weekly photo from the same angle, by the same window, shows whether skin is settling. The suggestion still starts with calm care and sunscreen. You don’t have to stop being sensitive to use the app.",
       },
     },
     faqs: [

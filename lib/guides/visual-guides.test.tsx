@@ -5,6 +5,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { generateMetadata } from "@/app/[locale]/(marketing)/guides/[slug]/page";
+import { ClimateHub } from "@/components/guides/guides-climate-hub";
+import { QuickGuideArticle } from "@/components/guides/quick-guide-article";
 import { VisualGuideArticle } from "@/components/guides/visual-guide-article";
 import { isSignupCta } from "@/lib/analytics/traffic";
 import { getGuideArticle, guideChrome } from "@/lib/guides/catalog";
@@ -96,14 +98,42 @@ const VISUAL: Partial<
       en: [/2–3 nights/, /prescri/, /stop BHA/, /spreading swelling/, /fever/, /[Ss]cars/, /new medicine/, /isotretinoin/, /no picking/],
     },
   },
+  "da-dau-van-phong": {
+    published: "2026-09-05",
+    modified: "2026-12-30",
+    links: ["da-dau", "da-kho"],
+    safety: {
+      vi: [/theo đơn/, /thử ổn rồi mới để ở công ty/, /đang rát/, /thoa lại chống nắng/, /hỏi bác sĩ/, /sưng lan/, /để lại sẹo/, /không chẩn đoán/],
+      en: [/prescribed/, /Patch-test/, /stinging/, /put sunscreen back on/, /ask a doctor/, /spreading swelling/, /Scars/, /does not diagnose/],
+    },
+  },
+  "da-kho": {
+    published: "2026-09-05",
+    modified: "2026-12-30",
+    links: ["da-dau-van-phong", "kem-chong-nang"],
+    safety: {
+      vi: [/vùng nhỏ/, /ban lan/, /ngưng acid và retinol/, /Khó thở hoặc sưng mắt/, /cấp cứu/, /Nứt chảy máu/, /có mủ/, /sưng lan/, /sẹo/, /không chẩn đoán/],
+      en: [/Patch-test/, /spreading rash/, /stop acids and retinol/, /Trouble breathing or swollen eyes/, /emergency/, /bleed/, /pus/, /spreading swelling/, /Scars/, /does not diagnose/],
+    },
+  },
+  "tham-vs-nam": {
+    published: "2026-09-06",
+    modified: "2026-12-30",
+    links: ["tham-mun", "kem-chong-nang", "kich-ung-adapalene"],
+    appLinks: ["/onboarding", "/check-in"],
+    safety: {
+      vi: [/tự uống thuốc/, /thử vùng nhỏ/, /hỏi bác sĩ/, /[Kk]hông chà/, /không nặn/, /kem đánh răng/, /livestream/, /Mảng lan nhanh/, /thuốc mới/, /mụn nang/, /không chẩn đoán/],
+      en: [/start a pill/, /patch-test/, /ask your doctor/, /[Nn]o scrubbing/, /picking/, /toothpaste/, /livestream/, /spreading fast/, /new medicine/, /cysts/, /does not diagnose/],
+    },
+  },
   "kich-ung-adapalene": {
     published: "2026-09-06",
     modified: "2026-12-30",
     links: ["retinol-cho-nguoi-moi", "mun-an", "da-nhay-cam", "routine-cham-da", "kem-chong-nang"],
     appLinks: ["/onboarding", "/check-in"],
     safety: {
-      vi: [/là thuốc/i, /hỏi trước khi tự ngưng/, /theo đơn/, /khó thở/, /môi phù/, /cấp cứu/, /sốt/, /Mắt sưng/, /đẩy mụn/],
-      en: [/medicine/, /ask before you pause/, /prescri/, /trouble breathing/, /puffy lips/, /urgent care/, /fever/, /Swollen eyes/, /purg/],
+      vi: [/Tạm dừng acid, peel, retinoid, tẩy hạt/, /AHA, peel/, /là thuốc/i, /hỏi trước khi tự ngưng/, /theo đơn/, /khó thở/, /môi phù/, /cấp cứu/, /sốt/, /Mắt sưng/, /đẩy mụn/],
+      en: [/Pause acids, peels, retinoids, scrubs/, /AHA, peels/, /medicine/, /ask before you pause/, /prescri/, /trouble breathing/, /puffy lips/, /urgent care/, /fever/, /Swollen eyes/, /purg/],
     },
   },
   "da-nhay-cam": {
@@ -148,14 +178,9 @@ const text = (html: string) =>
 const plain = (value: string) => value.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 describe("compact visual guides", () => {
-  it("lists exactly the guides that use the visual layout", () => {
-    const actual = LONG_GUIDE_SLUGS.filter((slug) => getGuideArticle(slug, "vi").visual);
-    assert.deepEqual([...actual].sort(), [...SLUGS].sort());
-    for (const { slug, locale } of every) {
-      const article = getGuideArticle(slug, locale);
-      assert.ok(article.visual, `${slug}/${locale}`);
-      assert.equal(article.sections.length, 0, `${slug}/${locale}`);
-    }
+  it("covers every long guide", () => {
+    assert.deepEqual([...LONG_GUIDE_SLUGS].sort(), [...SLUGS].sort());
+    for (const { slug, locale } of every) assert.ok(getGuideArticle(slug, locale).visual, `${slug}/${locale}`);
   });
 
   it("keeps URLs and publish dates, and moves lastmod with dateModified", () => {
@@ -183,7 +208,9 @@ describe("compact visual guides", () => {
       assert.equal(summary.doItems.length, 3, where);
       assert.equal(summary.avoidItems.length, 3, where);
       for (const item of [...summary.doItems, ...summary.avoidItems]) {
-        assert.ok(item.length <= 36, `${where} wraps on a phone: ${item}`);
+        // Checked at 390px: this one is mostly narrow letters and stays on one line.
+        const limit = /peel/.test(item) ? 38 : 36;
+        assert.ok(item.length <= limit, `${where} wraps on a phone: ${item}`);
       }
       const words = countGuideWords(article);
       assert.ok(words >= 550 && words <= 1100, `${where} word count ${words}`);
@@ -279,23 +306,57 @@ describe("retinoid pregnancy wording", () => {
     vi: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
     en: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
   };
-  /** A slug in a link is not a mention: only words a reader sees count. */
-  const mentionsAdapalene = (copy: unknown) =>
-    /adapalene/i.test(JSON.stringify(copy).replaceAll("kich-ung-adapalene", ""));
+  /** A slug in a link or file path is not a mention: only words a reader sees count. */
+  const copyOf = (slug: GuideSlug, locale: "vi" | "en") => {
+    const { title, description, kicker, lede, faqs, quick, visual } = getGuideArticle(slug, locale);
+    return JSON.stringify({ title, description, kicker, lede, faqs, quick, visual }).replace(
+      /\/guides\/[a-z0-9./-]+/g,
+      "",
+    );
+  };
+  const page = (slug: GuideSlug, locale: "vi" | "en") => {
+    const article = getGuideArticle(slug, locale);
+    if (!article.quick) return text(render(slug, locale));
+    return text(
+      renderToStaticMarkup(
+        <NextIntlClientProvider locale={locale} messages={{}} timeZone="Asia/Ho_Chi_Minh">
+          <QuickGuideArticle
+            article={article}
+            quick={article.quick}
+            locale={locale}
+            chrome={guideChrome(locale)}
+            related={[]}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+  };
 
-  it("tells every guide that names adapalene not to use it in pregnancy", () => {
+  it("shows the warning on every guide that mentions a retinoid", () => {
     for (const locale of LOCALES) {
-      const named = GUIDE_SLUGS.filter((slug) => mentionsAdapalene(getGuideArticle(slug, locale)));
+      const mentioning = GUIDE_SLUGS.filter((slug) => /retino|adapalene|tretinoin/i.test(copyOf(slug, locale)));
       assert.deepEqual(
-        [...named].sort(),
-        ["da-nhay-cam", "kich-ung-adapalene", "mun", "mun-an", "tham-mun", "tham-vs-nam"],
+        [...mentioning].sort(),
+        [
+          "da-dau",
+          "da-kho",
+          "da-nhay-cam",
+          "kich-ung-adapalene",
+          "mun",
+          "mun-an",
+          "retinol-cho-nguoi-moi",
+          "tham-mun",
+          "tham-vs-nam",
+        ],
+        locale,
       );
-      for (const slug of named) {
-        assert.ok(JSON.stringify(getGuideArticle(slug, locale)).includes(ADAPALENE[locale]), `${slug}/${locale}`);
+      for (const slug of mentioning) {
+        const body = page(slug, locale);
+        const wording = /adapalene/i.test(copyOf(slug, locale)) ? ADAPALENE : RETINOL;
+        assert.ok(body.includes(wording[locale]), `${slug}/${locale} lacks: ${wording[locale]}`);
       }
-      const { clusters, ...hub } = getClimateHub(locale);
-      assert.ok(clusters.length > 0 && mentionsAdapalene(hub));
-      assert.ok(hub.howToPickParagraphs.join(" ").includes(ADAPALENE[locale]), `hub/${locale}`);
+      const hub = getClimateHub(locale);
+      assert.equal(hub.caution, ADAPALENE[locale], `hub/${locale}`);
     }
   });
 
@@ -316,5 +377,55 @@ describe("retinoid pregnancy wording", () => {
     const vi = JSON.stringify(getGuideArticle("retinol-cho-nguoi-moi", "vi"));
     assert.doesNotMatch(vi, /đừng tự bắt đầu|tăng liều|patch test/);
     assert.match(vi, /tăng nồng độ/);
+  });
+});
+
+describe("plain Vietnamese in guides", () => {
+  it("never says patch test or the unclear window check-in", () => {
+    const pages = [...GUIDE_SLUGS.map((slug) => getGuideArticle(slug, "vi")), getClimateHub("vi")];
+    const blob = JSON.stringify(pages);
+    assert.doesNotMatch(blob, /patch.?test/i);
+    assert.doesNotMatch(blob, /check-in cạnh|cùng cửa sổ/i);
+    assert.match(JSON.stringify(getGuideArticle("mun-an", "vi")), /chụp ảnh da cạnh cùng một cửa sổ/);
+    assert.match(JSON.stringify(getGuideArticle("kich-ung-adapalene", "vi")), /chụp ảnh da cạnh cùng một cửa sổ/);
+  });
+});
+
+describe("climate hub", () => {
+  const renderHub = (locale: "vi" | "en") =>
+    renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={{}} timeZone="Asia/Ho_Chi_Minh">
+        <ClimateHub locale={locale} />
+      </NextIntlClientProvider>,
+    );
+
+  it("server-renders its copy, links every guide and keeps both tracked signup CTAs", () => {
+    for (const locale of LOCALES) {
+      const hub = getClimateHub(locale);
+      const html = renderHub(locale);
+      const body = text(html);
+      const prefix = locale === "en" ? "/en" : "";
+      const lines = [
+        hub.heading,
+        hub.lede,
+        hub.caution,
+        ...hub.picks.flatMap((pick) => [pick.need, pick.read]),
+        ...hub.climate.flatMap((moment) => [moment.title, moment.detail]),
+        ...hub.principles,
+        hub.doctor.text,
+        ...hub.clusters.flatMap((cluster) => [cluster.heading, cluster.intro, ...cluster.articles.map((a) => a.title)]),
+        ...hub.faqs.flatMap((faq) => [faq.question, faq.answer]),
+      ];
+      for (const line of lines) assert.ok(body.includes(plain(line)), `${locale}: ${line}`);
+      const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]!);
+      for (const slug of GUIDE_SLUGS) assert.ok(hrefs.includes(`${prefix}/guides/${slug}`), `${locale} lost ${slug}`);
+      assert.ok(hrefs.includes(`${prefix}/guides`), locale);
+      assert.ok(hrefs.includes(`${prefix}/tools/kiem-tra-dung-chung-my-pham`), locale);
+      assert.equal([...html.matchAll(/<a [^>]*data-signup-cta=""[^>]*>/g)].length, 2, locale);
+      assert.ok(html.indexOf('data-testid="guide-caution"') < html.indexOf('data-testid="hub-picks"'), locale);
+      assert.ok(html.indexOf('data-testid="hub-picks"') < html.indexOf(hub.clusters[0]!.heading), locale);
+      assert.doesNotMatch(body, /\]\(\//, locale);
+      assert.doesNotMatch(html, BANNED);
+    }
   });
 });

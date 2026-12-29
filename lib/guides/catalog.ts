@@ -129,12 +129,12 @@ export const GUIDE_WAVE2_PUBLISHED = "2026-09-05";
 export const GUIDE_WAVE3_PUBLISHED = "2026-09-06";
 /** Quick everyday-habit guides (wave 4). */
 export const GUIDE_WAVE4_PUBLISHED = "2026-12-28";
-/** Last copy change to the long guides. Shown on the page, in JSON-LD and in the sitemap. */
-export const GUIDE_LONG_COPY_REVISED = "2026-12-29";
 /** First batch of long guides rewritten into the compact visual layout. */
 export const GUIDE_VISUAL_BATCH1_REVISED = "2026-12-30";
 /** Second batch of visual rewrites, plus the retinoid pregnancy wording. */
 export const GUIDE_VISUAL_BATCH2_REVISED = "2026-12-30";
+/** Last batch of visual rewrites and the climate hub layout. */
+export const GUIDE_VISUAL_BATCH3_REVISED = "2026-12-30";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
   "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_VISUAL_BATCH1_REVISED },
@@ -153,11 +153,11 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "da-dau-van-phong": {
     datePublished: GUIDE_CONTENT_EXPANDED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH3_REVISED,
   },
   "da-kho": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
-    dateModified: GUIDE_LONG_COPY_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH3_REVISED,
   },
   "da-nhay-cam": {
     datePublished: GUIDE_WAVE2_PUBLISHED,
@@ -173,7 +173,7 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
   },
   "tham-vs-nam": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
-    dateModified: GUIDE_VISUAL_BATCH2_REVISED,
+    dateModified: GUIDE_VISUAL_BATCH3_REVISED,
   },
   "mun-an": {
     datePublished: GUIDE_WAVE3_PUBLISHED,
