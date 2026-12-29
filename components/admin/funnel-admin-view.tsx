@@ -5,6 +5,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { TrafficStatsSection } from "@/components/admin/traffic-stats-section";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -249,6 +250,8 @@ export function FunnelAdminView() {
         ) : null}
       </p>
       <p className="text-xs text-muted-foreground">{t("calendarNote")}</p>
+
+      <TrafficStatsSection />
     </div>
   );
 }
