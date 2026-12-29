@@ -13,7 +13,7 @@
   },
   "metadata": {
     "beDaIntroPage": {
-      "title": "Bé Da — bạn nhỏ lớn lên khi bạn chăm da · DaDiary",
+      "title": "Bé Da — bạn nhỏ cùng bạn chăm da mỗi ngày · DaDiary",
       "description": "Chăm da mỗi ngày để Bé Da sáng lên, thay đồ, trồng cây cùng bạn bè, dạo Sảnh chung và xếp Tủ mỹ phẩm."
     },
     "aboutPage": {
@@ -4607,7 +4607,7 @@
   },
   "aboutBeDa": {
     "pill": "Bé Da",
-    "title": "Chăm da mỗi ngày, Bé Da lớn theo",
+    "title": "Chăm da mỗi ngày cùng Bé Da",
     "sub": "Bạn nhỏ trong DaDiary, sáng lên cùng nhật ký da của bạn.",
     "heroAlt": "Bé Da đứng trong phòng của mình",
     "cta": "Tạo tài khoản, gặp Bé Da",
@@ -4622,23 +4622,23 @@
     },
     "outfit": {
       "title": "Thay đồ cho Bé Da",
-      "body": "Làm nhiệm vụ trong ngày để nhận xu, mặc thử rồi đổi món bạn thích. Hộp quà từ cây cũng có thể ra đồ mới.",
-      "spa": "Spa Sáng Sớm",
-      "lohoi": "Vườn Lô Hội",
-      "nang": "Nắng Hè Xinh",
-      "dem": "Đêm Ngủ Ngon"
+      "body": "Nhiệm vụ trong ngày cho bạn một ít xu. Để dành lâu thì đổi được phụ kiện, cả bộ còn lâu hơn nhiều.",
+      "bow": "Nơ lụa",
+      "clip": "Kẹp ngọc trai",
+      "glasses": "Kính tim",
+      "spa": "Bộ Spa Sáng Sớm"
     },
     "tree": {
       "title": "Trồng Cây chung",
-      "body": "Vào Phòng bạn bè, soi da rồi tưới, mỗi người một lượt mỗi ngày. Cây lớn qua 7 bậc và cả phòng cùng nhận quà.",
+      "body": "Vào Phòng bạn bè, soi da rồi tưới, mỗi người một lượt mỗi ngày. Cây lên bậc thì ai đang ở trong phòng đều nhận quà. Riêng Cây lá xanh, khi lên tới bậc 7, mỗi người được một hộp quà: xu, phụ kiện hoặc một bộ đồ.",
       "sprout": "Mầm non",
       "bud": "Có nụ",
       "bloom": "Nở rực rỡ"
     },
     "lobby": {
       "title": "Dạo Sảnh chung",
-      "body": "Đi dạo, vẫy tay chào, rủ bạn vào phòng. Sảnh có cả bạn đồng hành AI, được ghi rõ là AI.",
-      "alt": "Ba Bé Da đứng trong công viên ở Sảnh chung"
+      "body": "Đi dạo, vẫy tay chào, rủ bạn vào phòng. Bạn có thể gặp cả bạn đồng hành AI, được ghi rõ là AI.",
+      "alt": "Các Bé Da trong công viên ở Sảnh chung"
     },
     "cabinet": {
       "title": "Tủ mỹ phẩm",
@@ -4691,7 +4691,7 @@
       },
       "beda": {
         "title": "Bé Da",
-        "body": "Bạn nhỏ lớn lên khi bạn chăm da đều."
+        "body": "Bạn nhỏ sáng lên khi bạn chăm da đều."
       }
     },
     "privacyLink": "Đọc Chính sách quyền riêng tư",

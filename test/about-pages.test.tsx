@@ -15,6 +15,7 @@ import { AccountCta } from "@/components/about/account-cta";
 import {
   BeDaIntroView,
   CARE_LOOKS,
+  LOBBY_LOOKS,
   OUTFIT_LOOKS,
   TREE_STAGES,
 } from "@/components/about/be-da-intro-view";
@@ -124,9 +125,26 @@ describe("Bé Da intro page", () => {
     assert.ok(beDaHtml("vi").includes('href="/ve-dadiary"'));
   });
 
+  it("shows the three cheapest wearable accessories and only one premium set", () => {
+    const accessories = OUTFIT_LOOKS.filter((entry) => entry.closeUp);
+    assert.deepEqual(
+      accessories.map(({ look }) => look),
+      [{ hairAcc: "acc_no_lua" }, { hairAcc: "acc_kep_ngoc_trai" }, { glasses: "acc_kinh_tim" }],
+    );
+    for (const { key, look } of accessories) {
+      const id = look.hairAcc ?? look.glasses!;
+      assert.ok(beDaLayers(look, "vi").some((layer) => layer.src.includes(id)), key);
+    }
+    assert.deepEqual(OUTFIT_LOOKS.filter((entry) => !entry.closeUp).map((entry) => entry.key), ["spa"]);
+    const elsewhere = [...CARE_LOOKS, ...LOBBY_LOOKS].flatMap(({ look }) => [look.outfit, look.hat, look.held]);
+    assert.deepEqual(elsewhere.filter(Boolean), []);
+  });
+
   it("draws Bé Da only from art that exists, without admin or streak-locked pieces", () => {
     const srcs = [
-      ...[...CARE_LOOKS, ...OUTFIT_LOOKS].flatMap(({ look }) => beDaLayers(look, "vi").map((layer) => layer.src)),
+      ...[...CARE_LOOKS, ...OUTFIT_LOOKS, ...LOBBY_LOOKS].flatMap(({ look }) =>
+        beDaLayers(look, "vi").map((layer) => layer.src),
+      ),
       ...beDaLayers({ gender: "male" }, "vi").map((layer) => layer.src),
       ...TREE_STAGES.map(({ stage }) => treePlantSrc(stage)),
       treePotSrc(),
@@ -134,6 +152,18 @@ describe("Bé Da intro page", () => {
     for (const src of srcs) assert.ok(existsSync(`public${mascotAssetPath(src)}`), src);
     assert.doesNotMatch(srcs.join(" "), /ngoctrai|ao_thu\./);
     assert.doesNotMatch(beDaHtml("vi"), /ngoctrai|ao_thu\./);
+  });
+
+  it("says only what the game does: she glows, one tree gives boxes, AI is labelled", () => {
+    const viCopy = strings([vi.aboutBeDa, vi.aboutDaDiary, vi.metadata.beDaIntroPage]).join("\n");
+    const enCopy = strings([en.aboutBeDa, en.aboutDaDiary, en.metadata.beDaIntroPage]).join("\n");
+    assert.doesNotMatch(viCopy, /lớn theo|lớn lên|cả phòng cùng nhận/iu);
+    assert.doesNotMatch(enCopy, /grows with|who grows|Bé Da grows|whole room gets/i);
+    assert.match(vi.aboutBeDa.tree.body, /Cây lá xanh.*bậc 7.*hộp quà/u);
+    assert.match(en.aboutBeDa.tree.body, /leaf tree.*stage 7.*gift box/i);
+    assert.doesNotMatch(vi.aboutBeDa.outfit.body + en.aboutBeDa.outfit.body, /hộp quà|gift box/i);
+    assert.match(vi.aboutBeDa.lobby.body, /ghi rõ là AI/u);
+    assert.match(en.aboutBeDa.lobby.body, /labelled AI/);
   });
 
   it("keeps the copy rules: no «routine», betting, rankings, player counts, or price talk", () => {

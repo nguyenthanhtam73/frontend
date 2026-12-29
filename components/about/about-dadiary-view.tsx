@@ -63,9 +63,7 @@ export function AboutDaDiaryView({
           <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h1>
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">{t("sub")}</p>
         </div>
-        <div className="flex justify-center rounded-3xl border border-border/70 bg-primary/[0.05] py-3 dark:bg-primary/10">
-          <StaticBeDa locale={locale} look={{ glowLevel: 4 }} eager breathe className="w-40 sm:w-52" />
-        </div>
+        <StaticBeDa locale={locale} look={{ glowLevel: 4 }} eager breathe className="mx-auto w-20 sm:w-24" />
         {cta}
       </header>
 

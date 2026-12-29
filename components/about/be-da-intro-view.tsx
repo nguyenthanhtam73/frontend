@@ -17,12 +17,15 @@ export const CARE_LOOKS: { key: string; look: BeDaLook }[] = [
   { key: "back", look: { mood: "hug_return" } },
 ];
 
-/** One full set each from the xu shop. The streak-locked pearl set stays out. */
-export const OUTFIT_LOOKS: { key: string; look: BeDaLook }[] = [
+/**
+ * The three cheapest xu-shop pieces that show on Bé Da, then one full set.
+ * Prices are the backend's (`internal/domain/xu_shop.go`) and stay off the page.
+ */
+export const OUTFIT_LOOKS: { key: string; look: BeDaLook; closeUp?: boolean }[] = [
+  { key: "bow", look: { hairAcc: "acc_no_lua" }, closeUp: true },
+  { key: "clip", look: { hairAcc: "acc_kep_ngoc_trai" }, closeUp: true },
+  { key: "glasses", look: { glasses: "acc_kinh_tim" }, closeUp: true },
   { key: "spa", look: { outfit: "spa_01", hat: "spa_02", held: "spa_04" } },
-  { key: "lohoi", look: { outfit: "lohoi_01", hat: "lohoi_03", held: "lohoi_02" } },
-  { key: "nang", look: { outfit: "nang_01", hat: "nang_02", glasses: "nang_04" } },
-  { key: "dem", look: { outfit: "dem_01", hat: "dem_03", held: "dem_02" } },
 ];
 
 export const TREE_STAGES: { key: string; stage: number }[] = [
@@ -31,8 +34,8 @@ export const TREE_STAGES: { key: string; stage: number }[] = [
   { key: "bloom", stage: 7 },
 ];
 
-const LOBBY_LOOKS: { look: BeDaLook; position: string }[] = [
-  { look: { outfit: "nang_01", hat: "nang_02" }, position: "left-[8%] bottom-[14%]" },
+export const LOBBY_LOOKS: { look: BeDaLook; position: string }[] = [
+  { look: { hairAcc: "acc_no_lua" }, position: "left-[8%] bottom-[14%]" },
   { look: {}, position: "left-[36%] bottom-[30%]" },
   { look: { gender: "male" }, position: "right-[8%] bottom-[10%]" },
 ];
@@ -110,9 +113,15 @@ export function BeDaIntroView({ t, locale }: { t: (key: string) => string; local
 
       <Section id="outfit" title={t("outfit.title")} body={t("outfit.body")}>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {OUTFIT_LOOKS.map(({ key, look }) => (
+          {OUTFIT_LOOKS.map(({ key, look, closeUp }) => (
             <li key={key} className={`${TILE} flex flex-col items-center gap-1 p-2 text-center`}>
-              <StaticBeDa locale={locale} look={look} className="w-full" />
+              <span className="block aspect-square w-full overflow-hidden">
+                <StaticBeDa
+                  locale={locale}
+                  look={look}
+                  className={closeUp ? "-ml-[25%] -mt-[12%] w-[150%]" : "mx-auto w-[86%]"}
+                />
+              </span>
               <span className="text-xs font-medium">{t(`outfit.${key}`)}</span>
             </li>
           ))}
@@ -165,7 +174,7 @@ export function BeDaIntroView({ t, locale }: { t: (key: string) => string; local
           className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-border/70 bg-no-repeat dark:brightness-90"
           style={{ backgroundImage: `url("${ROOM_ART}")`, backgroundSize: "260%", backgroundPosition: "47% 22%" }}
         >
-          <StaticBeDa locale={locale} look={{ outfit: "spa_01" }} className="absolute bottom-[2%] right-[3%] w-[36%]" />
+          <StaticBeDa locale={locale} look={{ glasses: "acc_kinh_tim" }} className="absolute bottom-[2%] right-[3%] w-[36%]" />
         </div>
         <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {CABINET_CHIPS.map(({ key, icon: Icon }) => (

@@ -13,7 +13,7 @@
   },
   "metadata": {
     "beDaIntroPage": {
-      "title": "Bé Da — a little friend who grows as you care for your skin · DaDiary",
+      "title": "Bé Da — your little friend for daily skin care · DaDiary",
       "description": "Care for your skin daily to brighten Bé Da, change outfits, grow a tree with friends, visit the shared lobby, and keep your cosmetic cabinet."
     },
     "aboutPage": {
@@ -4607,7 +4607,7 @@
   },
   "aboutBeDa": {
     "pill": "Bé Da",
-    "title": "Care for your skin daily and Bé Da grows with you",
+    "title": "Care for your skin every day with Bé Da",
     "sub": "A little friend in DaDiary who brightens along with your skin diary.",
     "heroAlt": "Bé Da standing in her room",
     "cta": "Create an account and meet Bé Da",
@@ -4622,23 +4622,23 @@
     },
     "outfit": {
       "title": "Dress Bé Da up",
-      "body": "Do the daily tasks to earn xu, try pieces on, then trade for the ones you like. Tree gift boxes can hold new pieces too.",
-      "spa": "Early Morning Spa",
-      "lohoi": "Aloe Garden",
-      "nang": "Summer Sunshine",
-      "dem": "Sweet Dreams"
+      "body": "Daily tasks earn you a little xu. Save up over a long stretch for an accessory; a full set takes much longer.",
+      "bow": "Silk bow",
+      "clip": "Pearl clip",
+      "glasses": "Heart glasses",
+      "spa": "Early Morning Spa set"
     },
     "tree": {
       "title": "Grow a shared tree",
-      "body": "Join a friends room, check your skin, then water: one turn per person per day. The tree grows through 7 stages and the whole room gets the gifts.",
+      "body": "Join a friends room, check your skin, then water: one turn per person per day. When the tree levels up, everyone in the room at that moment gets a reward. With the leaf tree, reaching stage 7 gives each of them a gift box: xu, an accessory or an outfit.",
       "sprout": "Sprout",
       "bud": "In bud",
       "bloom": "Full bloom"
     },
     "lobby": {
       "title": "Stroll the shared lobby",
-      "body": "Walk around, wave hello, invite friends to your room. AI companions are there too, clearly marked as AI.",
-      "alt": "Three Bé Das in the shared lobby park"
+      "body": "Walk around, wave hello, invite friends to your room. You may also meet AI companions, clearly labelled AI.",
+      "alt": "Bé Das in the shared lobby park"
     },
     "cabinet": {
       "title": "Cosmetic cabinet",
@@ -4691,7 +4691,7 @@
       },
       "beda": {
         "title": "Bé Da",
-        "body": "A little friend who grows with steady care."
+        "body": "A little friend who glows with steady care."
       }
     },
     "privacyLink": "Read the Privacy Policy",
