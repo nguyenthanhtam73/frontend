@@ -88,6 +88,12 @@ const NO_FACE = new Set(["back_turned"]);
 
 const REACTIONS = new Set(["laugh", "startled", "pouty"]);
 
+/**
+ * The idle yawn opens her mouth and floats a z over the face, so it only plays
+ * on these faces. Every other mood or tap reaction keeps its own mouth.
+ */
+const YAWNING = new Set(["normal", "happy", "sleepy"]);
+
 function equipped(
   item: WornItem,
   layer: MascotItemLayer,
@@ -233,8 +239,7 @@ export function mascotStack(
 
   if (showFace && !crowd) {
     push("fx-eyelids", "/mascot/fx/eyelids.svg", 1);
-    // A yawn would cover the sad mouth.
-    if (mood !== "sad_pillow") push("fx-yawn", "/mascot/fx/yawn.svg", 1);
+    if (YAWNING.has(expression) && !view.neglected) push("fx-yawn", "/mascot/fx/yawn.svg", 1);
   }
   if (view.flies) push("fx-flies", "/mascot/fx/flies/flies.svg", 1);
 
@@ -243,23 +248,32 @@ export function mascotStack(
   const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
   const gendered = view.gender === "male" ? applyMaleArt(posed, options.dress) : posed;
   const worn = applyShopWear(gendered, view.loadout, options.dress?.pose ?? null);
-  return worn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
+  const drawn = mood === "pouty_arms_crossed" ? worn.map(hideRestingHands) : worn;
+  return drawn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
 }
 
 /**
  * Folded sleeves over the chest, in the colour of the top being worn. They
  * replace every other arm layer, including the gift chin rest and bracelet.
+ * A shop outfit and the Nam cut are swapped in by the later passes.
  */
 function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): StackLayer[] {
   const next = layers.filter(
     (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",
   );
+  // Home pajamas, and the pajama top kept over a lone gift bottom, have no closet id.
+  const closet = next.find((layer) => layer.slot === "outfit")?.src.match(/\/outfits\/outfit_([a-z0-9_]+)\.svg$/)?.[1];
   const src = giftTop
     ? `/mascot/gift/top/arms_crossed__${giftFileId(giftTop)}.svg`
-    : "/mascot/outfits/arms_crossed__pajamas.svg";
+    : `/mascot/outfits/arms_crossed__${closet ?? "pajamas"}.svg`;
   const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
   next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
   return next;
+}
+
+/** The top without its resting hands, which would show beside the folded arms. */
+function hideRestingHands(layer: StackLayer): StackLayer {
+  return { ...layer, src: layer.src.replace(/\/(outfit_|top_|base_top__)([a-z0-9_]+\.svg)$/, "/armless__$1$2") };
 }
 
 const MALE_HAIR = "/mascot/hair/hair_boy_short.svg";

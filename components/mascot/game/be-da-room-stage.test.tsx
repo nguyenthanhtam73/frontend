@@ -213,6 +213,33 @@ describe("Bé Da /be-da neglect stages", () => {
     });
   }
 
+  // The walking figure is DOM. `roomStageArt` only feeds the Pixi preload, so filtering there hides nothing.
+  for (const row of SCHEDULE) {
+    const yawns = row.stage === "normal" || row.stage === "sleepy";
+    it(`${yawns ? "lets her yawn" : "keeps the yawn off"} in the ${row.stage} room`, () => {
+      const { figure } = hero(render(view("female", row.mood, row.missedDays)));
+      assert.equal(figure.includes("fx/yawn.svg"), yawns);
+      assert.equal(figure.includes("be-da-yawn"), yawns);
+    });
+  }
+
+  it("folds her arms in the colour of what she is wearing in the private room", () => {
+    for (const gender of ["female", "male"] as const) {
+      const sulking = view(gender, "pouty_arms_crossed", 4);
+      const wearing = (loadout: Partial<BeDaView["loadout"]>, extra: Parameters<typeof render>[1] = {}) => {
+        const html = render({ ...sulking, loadout: { ...sulking.loadout, ...loadout } }, extra);
+        return art(hero(html).figure).filter((src) => src.includes("arms_crossed__"));
+      };
+      assert.deepEqual(wearing({ top: "top_ao_len_suong_som" }), ["gift/top/arms_crossed__top_ao_len_suong_som.svg"]);
+      assert.deepEqual(wearing({ outfit: { id: "nang_01", expiresAt: null } }), [
+        "shop/layers/outfits/arms_crossed__xu_nang_ao_khoac.svg",
+      ]);
+      assert.deepEqual(wearing({}, { closetAdmin: true, look: { ...DEFAULT_GAME_LOOK, outfit: "outfit_ao_thu" } }), [
+        "outfits/arms_crossed__ao_thu.svg",
+      ]);
+    }
+  });
+
   it("speaks its own sad line in English over the pillow line from the API", () => {
     const player = resolveBeDaView({
       snapshot: {

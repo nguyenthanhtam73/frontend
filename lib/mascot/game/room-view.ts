@@ -27,6 +27,7 @@ export function gameRoomView(view: BeDaView): BeDaView {
   return {
     ...view,
     mood: neglect ? "sleepy" : view.mood,
+    ...(neglect && { neglected: true }),
     lineKey: neglect ? "sleepy" : view.lineKey,
     useServerLine: neglect ? false : view.useServerLine,
     // The room draws its own furniture, so home stickers (moon, plant, pillow) stay off.
