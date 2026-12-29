@@ -38,11 +38,11 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 12. `faces/<mood>/eyes.svg`
 13. `faces/<mood>/mouth.svg`
 14. `accessory/<other>` — star clip (from glow level 4, or sooner with a shop grant) and later shop clips
-15. `outfits/arms_crossed__<pajamas>.svg` or `gift/top/arms_crossed__<top>.svg` — `pouty_arms_crossed` only. Written by `scripts/generate-arms-crossed.mjs`; run it after adding a gift top
+15. `outfits/arms_crossed__<outfit>.svg`, `shop/layers/outfits/arms_crossed__<outfit>.svg`, or `gift/top/arms_crossed__<top>.svg` — `pouty_arms_crossed` only, in the colour of the top being worn. Shop gloves and bracelets are left off. Written by `scripts/generate-arms-crossed.mjs`; run it after adding an outfit or a gift top, then bump `MASCOT_ASSET_VERSION`
 16. `glow/level_N_front.svg` — sparkles over the mouth and clips, under foreground props. Back view keeps this layer
 17. Foreground props (`mirror`, `suitcase`, `pot`, `door`, `sign_*`, `zzz`, `sparkles`, `pose_*`)
 18. `fx/eyelids.svg` — blink
-19. `fx/yawn.svg` — idle yawn
+19. `fx/yawn.svg` — idle yawn with a `z`. `normal` and `sleepy` only
 20. `fx/flies/flies.svg` — from missed day 14; flies leave on hug or a finished routine
 
 Face parts for one expression are `eyes`, `brows`, `mouth`, and `cheeks`. A photo face replaces all four files under `faces/items/<id>/` and does not change outfit or accessory paths.

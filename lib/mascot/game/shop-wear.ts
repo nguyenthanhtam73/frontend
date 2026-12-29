@@ -83,7 +83,7 @@ export function applyShopWear<T extends Layer>(
       if (layer.slot === "outfit") return { ...layer, src: outfit };
       if (layer.slot !== "arms") return layer;
       const src = layer.src.replace(
-        /\/mascot\/outfits\/(arm_wave_right|arms_up|arm_chin)__[a-z0-9_]+\.svg$/,
+        /\/mascot\/outfits\/(arm_wave_right|arms_up|arm_chin|arms_crossed)__[a-z0-9_]+\.svg$/,
         (_, arm: string) => `${OUTFIT_DIR}/${arm}__${sleeve}.svg`,
       );
       return { ...layer, src };
@@ -105,7 +105,9 @@ export function applyShopWear<T extends Layer>(
     }
     add(slot, src);
   }
-  for (const id of [loadout.gloves, loadout.bracelet]) {
+  // Gloves and bracelets have no folded-arm drawing, and the chin-rest one would float.
+  const crossed = next.some((layer) => layer.slot === "arms" && layer.src.includes("/arms_crossed__"));
+  for (const id of crossed ? [] : [loadout.gloves, loadout.bracelet]) {
     if (!id || !ARM_PIECES.has(id)) continue;
     add("shop-arms", `/mascot/shop/layers/arms/${giftPoseName(pose)}__${id}__${giftSleeveLength(loadout.top ?? "")}.svg`);
   }

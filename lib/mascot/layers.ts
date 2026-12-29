@@ -249,14 +249,17 @@ export function mascotStack(
 /**
  * Folded sleeves over the chest, in the colour of the top being worn. They
  * replace every other arm layer, including the gift chin rest and bracelet.
+ * A shop outfit and the Nam cut are swapped in by the later passes.
  */
 function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): StackLayer[] {
   const next = layers.filter(
     (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",
   );
+  // Home pajamas, and the pajama top kept over a lone gift bottom, have no closet id.
+  const closet = next.find((layer) => layer.slot === "outfit")?.src.match(/\/outfits\/outfit_([a-z0-9_]+)\.svg$/)?.[1];
   const src = giftTop
     ? `/mascot/gift/top/arms_crossed__${giftFileId(giftTop)}.svg`
-    : "/mascot/outfits/arms_crossed__pajamas.svg";
+    : `/mascot/outfits/arms_crossed__${closet ?? "pajamas"}.svg`;
   const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
   next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
   return next;
