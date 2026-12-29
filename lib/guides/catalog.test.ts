@@ -42,6 +42,8 @@ const WAVE2_SLUGS = ["da-kho", "da-nhay-cam", "retinol-cho-nguoi-moi"] as const;
 const WAVE3_SLUGS = ["kich-ung-adapalene", "tham-vs-nam", "mun-an"] as const;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OG_DIR = path.join(ROOT, "public/og/guides");
+/** Long guides still in the sectioned layout; the visual ones are covered in visual-guides.test.tsx. */
+const SECTIONED_SLUGS = LONG_GUIDE_SLUGS.filter((slug) => !getGuideArticle(slug, "vi").visual);
 
 describe("guide catalog", () => {
   it("exposes the long and quick slugs and matching public paths", () => {
@@ -87,7 +89,7 @@ describe("guide catalog", () => {
   });
 
   it("has vi and en copy, H3s, FAQs, dates, and unique og paths", () => {
-    for (const slug of LONG_GUIDE_SLUGS) {
+    for (const slug of SECTIONED_SLUGS) {
       assert.equal(isGuideSlug(slug), true);
       for (const locale of ["vi", "en"] as const) {
         const article = getGuideArticle(slug, locale);
@@ -134,7 +136,7 @@ describe("guide catalog", () => {
   });
 
   it("keeps Vietnamese pillar and new guides in the useful-length band", () => {
-    for (const slug of LONG_GUIDE_SLUGS) {
+    for (const slug of SECTIONED_SLUGS) {
       const vi = getGuideArticle(slug, "vi");
       const en = getGuideArticle(slug, "en");
       const viWords = countGuideWords(vi);

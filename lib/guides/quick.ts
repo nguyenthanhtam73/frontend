@@ -13,6 +13,10 @@ const COPY = {
     ctaTool: "Kiểm tra dùng chung mỹ phẩm",
     ctaHome: "DaDiary — nhật ký ảnh da",
     faqHeading: "Hỏi nhanh",
+    safetyHeading: "Khi nào dừng, khi nào đi khám",
+    stopHeading: "Dừng lại khi",
+    doctorHeading: "Gặp bác sĩ khi",
+    pairsHeading: "Có dùng chung được không?",
   },
   en: {
     minutes: (n: number) => `${n} min read`,
@@ -26,6 +30,10 @@ const COPY = {
     ctaTool: "Check if your products mix",
     ctaHome: "DaDiary — your skin photo diary",
     faqHeading: "Quick questions",
+    safetyHeading: "When to stop, when to see a doctor",
+    stopHeading: "Stop if",
+    doctorHeading: "Ask a doctor if",
+    pairsHeading: "Can you use them together?",
   },
 } as const;
 

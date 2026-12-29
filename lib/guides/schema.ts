@@ -36,7 +36,8 @@ export function guideFaqJsonLd(article: GuideArticle) {
       name: faq.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: faq.answer,
+        // Visual guides may link from an answer; structured data gets the label only.
+        text: article.visual ? faq.answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") : faq.answer,
       },
     })),
   };

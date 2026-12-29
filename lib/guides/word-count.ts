@@ -1,4 +1,10 @@
-import type { GuideArticleCopy, GuideSection, GuideSubsection, QuickGuide } from "./types";
+import type {
+  GuideArticleCopy,
+  GuideSection,
+  GuideSubsection,
+  QuickGuide,
+  VisualGuide,
+} from "./types";
 
 function subsectionWords(sub: GuideSubsection): string[] {
   return [
@@ -41,6 +47,26 @@ function quickWords(quick: QuickGuide): string[] {
   ];
 }
 
+function visualWords(visual: VisualGuide): string[] {
+  return [
+    visual.caution ?? "",
+    ...visual.summary.doItems,
+    ...visual.summary.avoidItems,
+    ...visual.sections.flatMap((section) => [
+      section.heading,
+      section.intro ?? "",
+      ...(section.figure ? [section.figure.alt, section.figure.caption ?? ""] : []),
+      ...[...(section.steps ?? []), ...(section.cards ?? [])].flatMap((item) => [item.title, item.detail]),
+      ...(section.checklist ?? []),
+    ]),
+    ...visual.safety.stop,
+    ...visual.safety.doctor,
+    visual.safety.note ?? "",
+    visual.cta.heading,
+    visual.cta.body,
+  ];
+}
+
 /** Space-separated token count for catalog copy (vi and en). */
 export function countGuideWords(article: GuideArticleCopy): number {
   const parts = [
@@ -53,6 +79,7 @@ export function countGuideWords(article: GuideArticleCopy): number {
       : []),
     ...article.sections.flatMap(sectionWords),
     ...(article.quick ? quickWords(article.quick) : []),
+    ...(article.visual ? visualWords(article.visual) : []),
     ...article.faqs.flatMap((faq) => [faq.question, faq.answer]),
   ];
   return parts.join(" ").split(/\s+/).filter(Boolean).length;

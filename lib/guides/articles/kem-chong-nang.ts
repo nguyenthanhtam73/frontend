@@ -2,58 +2,16 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const amount = figure(
-    "/guides/kem-chong-nang/amount.svg",
-    {
-      vi: {
-        alt: "Hai ngón tay với một dải kem chống nắng cạnh tuýp không nhãn hiệu.",
-        caption: "Hai ngón tay cho mặt nghe nhiều. Đó là lượng để số trên vỏ còn ý nghĩa.",
-      },
-      en: {
-        alt: "Two fingers with a ribbon of sunscreen next to an unlabeled tube.",
-        caption: "Two fingers sounds like a lot. That is the amount that keeps the label number honest.",
-      },
-    },
-    locale,
-  );
   const zones = figure(
     "/guides/kem-chong-nang/zones.svg",
     {
       vi: {
         alt: "Bản đồ mặt: trán, má, mũi, cằm, tai trước và cổ cần được thoa kem chống nắng.",
-        caption: "Chia nhỏ, tán đều. Đừng quên cổ và tai trước.",
+        caption: "Chia nhỏ, tán đều. Đừng quên cổ và phần trước tai.",
       },
       en: {
         alt: "A face map: forehead, cheeks, nose, chin, front of the ears, and neck.",
-        caption: "Split it up. Blend. Don’t skip the neck and the front of the ears.",
-      },
-    },
-    locale,
-  );
-  const where = figure(
-    "/guides/kem-chong-nang/where.svg",
-    {
-      vi: {
-        alt: "Cửa sổ văn phòng và người đi xe máy — hai chỗ nắng thường ngày.",
-        caption: "Văn phòng có kính và đường phố đều tính. Không chỉ đi biển.",
-      },
-      en: {
-        alt: "An office window and a motorbike commuter — everyday sun.",
-        caption: "Window glass and the street count. Not only the beach.",
-      },
-    },
-    locale,
-  );
-  const textures = figure(
-    "/guides/kem-chong-nang/textures.svg",
-    {
-      vi: {
-        alt: "Hai tuýp không nhãn: fluid/gel mỏng và kem đặc hơn để so kết cấu.",
-        caption: "Đổi kết cấu trước khi bỏ thói quen. Không có logo hãng trên hình.",
-      },
-      en: {
-        alt: "Two unlabeled tubes: a thin fluid or gel and a thicker cream.",
-        caption: "Change texture before you drop the habit. No brand logos here.",
+        caption: "Split it up and blend. Don’t skip the neck and the front of the ears.",
       },
     },
     locale,
@@ -66,119 +24,106 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Chọn và thoa kem chống nắng cho da Việt: đủ lượng, ít bí, giữ được mỗi sáng để vết thâm đỡ đậm thêm. Gợi ý tham khảo hằng ngày.",
       kicker: "Kem chống nắng",
       lede:
-        "Bạn bỏ SPF vì bí, trắng, hoặc sợ mụn? Thường là kết cấu và lượng thoa — không phải ‘da dầu không cần nắng’. Mình viết để bạn giữ được mỗi sáng. DaDiary gợi ý tham khảo, không chẩn bệnh.",
-      heroFigure: amount,
-      sections: [
-        {
-          heading: "SPF làm gì — và không làm gì",
-          paragraphs: [
-            "Kem chống nắng giúp da ít nhận thêm tia UV. Nó không trị mụn, không xóa thâm trong một tuần, không thay mũ.",
-            "Với vết thâm sau mụn, thoa đều mỗi sáng là thói quen rẻ để vết đỡ đậm thêm.",
-            "Ảnh check-in theo tuần dễ đọc hơn khi nắng không đổi màu da mỗi chiều. Đó là lý do mình nhắc SPF — không phải để bán tuýp.",
-          ],
-          subsections: [
-            {
-              heading: "Trong nhà có cửa sổ vẫn tính",
-              paragraphs: [
-                "Ngồi sát kính cả buổi, tia UV vẫn tới. Màn hình điện thoại không thay nắng.",
-              ],
-            },
-            {
-              heading: "SPF 30 thoa đều hơn SPF 50 thoa nháy",
-              paragraphs: [
-                "Số trên vỏ giả định lượng đủ. Mặt khoảng hai ngón tay. Thoa mỏng quá thì số đó không còn ý nghĩa.",
-              ],
-            },
-            {
-              heading: "Giữa ngày: thấm, đừng rửa rồi bỏ trống",
-              paragraphs: [
-                "Bóng giữa buổi họp: giấy thấm, rồi phấn hoặc xịt có SPF nếu bạn mang theo. Rửa mặt giữa giờ rồi ra nắng trưa dễ thâm hơn là chịu một lớp mỏng — xem [da dầu văn phòng](/guides/da-dau-van-phong).",
-              ],
-            },
-          ],
+        "Bỏ chống nắng vì bí, trắng mặt hay sợ nổi mụn? Thường là do kết cấu và lượng thoa, không phải vì da dầu không cần chống nắng.",
+      sections: [],
+      visual: {
+        icon: "sun",
+        summary: {
+          doItems: ["Hai ngón tay cho mặt, nhớ cả cổ", "Chọn loại dùng được mỗi sáng", "Buổi tối rửa sạch kem chống nắng"],
+          avoidItems: ["Chấm vài điểm như kem dưỡng", "Chỉ thoa khi đi biển", "Bỏ SPF vì một công thức gây bí"],
         },
-        {
-          heading: "Thoa đủ, thoa hết vùng",
-          paragraphs: ["Chia trán, má, mũi, cằm — rồi tai trước và cổ."],
-          figure: zones,
-          checklist: [
-            "Dưỡng mỏng trước nếu da cần, rồi SPF.",
-            "Makeup sau SPF, lớp mỏng.",
-            "Cushion ‘có SPF’ ít khi đủ một mình nếu bạn tán rất mỏng.",
-          ],
-        },
-        {
-          heading: "Da dầu / da mụn chọn kết cấu nào",
-          paragraphs: [
-            "Gel, fluid, sữa, hoặc ‘oil control’ thường chịu được hơn cream dày. Nhãn ‘không nhờn’ không đảm bảo hợp bạn — patch-test nếu da dễ mẫn.",
-          ],
-          figure: textures,
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["Một lần bí không có nghĩa bỏ cả thói quen. Đổi texture trước."],
-          figure: where,
-          doAvoid: {
-            doItems: [
-              "Hai ngón tay mỗi sáng, cổ luôn.",
-              "Ra ngoài lâu / mồ hôi nhiều: thấm, thoa lại khi có thể.",
-              "Tối: rửa sạch SPF. Đừng ngủ với lớp nắng cả ngày.",
-              "Sản phẩm mới: patch-test 2–3 ngày.",
-            ],
-            avoidItems: [
-              "Chấm vài điểm như kem dưỡng.",
-              "Chỉ thoa khi đi biển.",
-              "Rửa mặt giữa ngày cho ‘thoáng’ rồi quên thoa lại.",
-              "Bỏ SPF vì một công thức bí.",
+        sections: [
+          {
+            heading: "Thoa bao nhiêu là đủ?",
+            intro:
+              "Số SPF trên vỏ chỉ đúng khi thoa đủ lượng. SPF 30 thoa đều và đủ tốt hơn SPF 50 chấm qua loa.",
+            figure: zones,
+            steps: [
+              { title: "Dưỡng mỏng trước", detail: "Nếu da cần." },
+              {
+                title: "Lấy đủ hai ngón tay",
+                detail: "Cho riêng khuôn mặt, khoảng 1/4 thìa cà phê.",
+              },
+              { title: "Chia đều rồi tán", detail: "Trán, má, mũi, cằm, rồi phần trước tai và cổ." },
+              {
+                title: "Trang điểm sau, lớp mỏng",
+                detail: "Phấn nước (cushion) có SPF hiếm khi đủ một mình nếu bạn tán rất mỏng.",
+              },
             ],
           },
-        },
-        {
-          heading: "Checklist giữ được SPF",
-          paragraphs: ["Làm đủ hai tuần rồi hãy kết luận ‘không hợp’."],
-          checklist: [
-            "Sáng: rửa hoặc nước → dưỡng mỏng nếu cần → SPF hai ngón tay.",
-            "Văn phòng có cửa sổ hoặc ra trưa: vẫn thoa buổi sáng.",
-            "Xe máy: mũ và khẩu trang không thay kem ở chỗ vải không che.",
-            "Mùa mưa: những ngày có đoạn ngoài đường, giữ bước sáng.",
-            "Rát kéo dài, sưng, mụn nước: dừng, rửa, gặp bác sĩ — không phải da ‘đang quen’.",
+          {
+            heading: "Văn phòng, xe máy, ngày mưa",
+            cards: [
+              {
+                title: "Ngồi cạnh cửa sổ",
+                detail: "Tia UV vẫn xuyên qua kính, nên vẫn thoa từ sáng. Màn hình điện thoại không phải là nắng.",
+              },
+              {
+                title: "Bóng dầu giữa giờ",
+                detail:
+                  "Thấm bằng giấy, rồi dặm phấn hoặc xịt có SPF nếu mang theo. Đừng rửa mặt rồi ra nắng trưa mà không thoa lại. Xem [da dầu văn phòng](/guides/da-dau-van-phong).",
+              },
+              { title: "Ở ngoài lâu, nhiều mồ hôi", detail: "Thấm mồ hôi, thoa lại khi có thể." },
+              { title: "Đi xe máy", detail: "Mũ và khẩu trang không che hết. Chỗ hở vẫn cần kem." },
+              { title: "Mùa mưa", detail: "Ngày có đoạn ra đường thì vẫn thoa buổi sáng." },
+            ],
+          },
+          {
+            heading: "Da dầu, da mụn nên chọn loại nào?",
+            intro:
+              "Gel, sữa lỏng (fluid), sữa chống nắng hoặc loại ghi «kiềm dầu» thường dễ chịu hơn kem đặc. Chữ «không nhờn» trên vỏ không đảm bảo hợp với bạn.",
+            checklist: [
+              "Sản phẩm mới: thử vùng nhỏ 2–3 ngày, nhất là khi da dễ kích ứng.",
+              "Thấy bí thì đổi kết cấu trước, đừng bỏ thói quen.",
+              "Không có phản ứng xấu thì dùng đủ hai tuần rồi hãy kết luận là không hợp.",
+            ],
+          },
+          {
+            heading: "Kem chống nắng làm được và không làm được gì?",
+            cards: [
+              {
+                title: "Làm được",
+                detail: "Giảm lượng tia UV da phải nhận, giúp thâm sau mụn đỡ đậm thêm, ảnh theo dõi hằng tuần dễ so hơn.",
+              },
+              { title: "Không làm được", detail: "Không trị mụn, không xóa thâm trong một tuần, không thay được mũ." },
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Rát kéo dài không phải da đang «làm quen»: ngưng dùng và rửa sạch.",
+            "Mụn nổi hàng loạt sau công thức mới: ngưng chai đó, đừng đắp acid lên vùng da vừa phản ứng.",
+          ],
+          doctor: [
+            "Nổi ban, sưng, rát kéo dài, nổi mụn nước hoặc khó thở: ngưng ngay và đi khám.",
+            "Trẻ em hoặc da đang bôi thuốc theo đơn: hỏi bác sĩ hoặc dược sĩ trước.",
           ],
         },
-        {
-          heading: "Khi nào hỏi bác sĩ",
-          paragraphs: ["Dị ứng kem chống nắng không phải chuyện ‘cố thêm vài ngày’."],
-          checklist: [
-            "Ban, sưng, rát kéo dài, mụn nước, khó thở — dừng ngay, gặp bác sĩ.",
-            "Mụn tăng hàng loạt sau công thức mới: dừng chai đó. Đừng đắp acid lên vùng vừa dị ứng.",
-          ],
+        cta: {
+          heading: "Thêm bước chống nắng vào routine",
+          body: "Chụp một ảnh để nhận gợi ý, trong đó nên có chống nắng buổi sáng. Thoa đều vài tuần đáng giá hơn một tuýp đắt tiền chỉ dùng hai lần.",
         },
-        {
-          heading: "Routine có bước nắng, rồi chụp ảnh",
-          paragraphs: [
-            "Gợi ý từ ảnh luôn nên kể SPF buổi sáng. Chụp một ảnh, xem routine, đăng ký khi muốn lưu. Thói quen đều vài tuần đáng hơn tuýp đắt dùng hai lần.",
-          ],
-        },
-      ],
+      },
       faqs: [
         {
           question: "Kem chống nắng có gây mụn không?",
           answer:
-            "Một số công thức bí với da dầu. Đổi kết cấu mỏng hơn, thoa đủ, rửa sạch tối. Đừng bỏ SPF hẳn — thâm chậm hết.",
+            "Một số công thức dễ gây bí với da dầu. Đổi sang kết cấu mỏng hơn, thoa đủ, tối rửa sạch. Đừng bỏ hẳn chống nắng vì vết thâm sẽ lâu mờ hơn.",
         },
         {
-          question: "Ở văn phòng có cần không?",
+          question: "Ngồi văn phòng có cần chống nắng không?",
           answer:
-            "Có cửa sổ hoặc ra ngoài lúc trưa thì nên. SPF sáng là thói quen đơn giản để bảo vệ thâm đang lắng.",
+            "Nên, nếu ngồi gần cửa sổ hoặc ra ngoài buổi trưa. Thoa buổi sáng là cách đơn giản để vết thâm đang mờ không đậm lại.",
         },
         {
-          question: "Nên chọn kem hóa học hay vật lý?",
+          question: "Nên chọn kem chống nắng hóa học hay vật lý?",
           answer:
-            "Cả hai đều là chống nắng khi thoa đủ. Chọn cái bạn chịu được mỗi sáng. Patch-test. Không có loại ‘đúng hơn’ cho mọi da dầu Việt.",
+            "Cả hai đều chống nắng khi thoa đủ. Chọn loại bạn dùng được mỗi sáng và thử vùng nhỏ trước. Không có loại nào đúng nhất cho mọi làn da dầu.",
         },
         {
-          question: "Trẻ em hoặc da đang dùng thuốc bôi có làm giống mình không?",
+          question: "Trẻ em hoặc da đang bôi thuốc có làm như vậy được không?",
           answer:
-            "Không tự ý. Hỏi bác sĩ hoặc dược sĩ. Bài này viết cho người lớn muốn giữ thói quen SPF — không thay lời trên đơn.",
+            "Đừng tự quyết, hãy hỏi bác sĩ hoặc dược sĩ. Bài này dành cho người lớn muốn giữ thói quen chống nắng, không thay hướng dẫn trên đơn thuốc.",
         },
       ],
     };
@@ -190,119 +135,106 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Choosing and wearing sunscreen in humid heat: enough product, a light feel, every morning, so marks don't deepen. Everyday tips.",
     kicker: "Sunscreen",
     lede:
-      "Skipping SPF because it feels heavy, white, or ‘breakout-y’ is usually texture and amount — not ‘oily skin doesn’t need sun’. This page is about a habit you can keep. DaDiary offers tips, not a diagnosis.",
-    heroFigure: amount,
-    sections: [
-      {
-        heading: "What SPF does — and does not do",
-          paragraphs: [
-            "Sunscreen lowers how much UV skin takes in. It does not treat acne, erase a mark in a week, or replace a hat.",
-            "For marks after spots, even morning wear is a cheap habit that helps them stay lighter.",
-            "Weekly check-in photos are easier to read when afternoon sun isn’t recoloring skin. That’s why we mention SPF — not to sell a tube.",
-          ],
-        subsections: [
-          {
-            heading: "A window still counts",
-            paragraphs: [
-              "Sitting against glass all morning, UV still arrives. A phone screen is not the sun.",
-            ],
-          },
+      "Skipping sunscreen because it feels heavy, looks white or seems to break you out? It is usually texture and amount, not that oily skin can go without.",
+    sections: [],
+    visual: {
+      icon: "sun",
+      summary: {
+        doItems: ["Two fingers for face, plus neck", "Pick one you’ll wear every day", "Wash sunscreen off at night"],
+        avoidItems: ["Dabbing it on like moisturizer", "Wearing it only at the beach", "Quitting SPF over one bad formula"],
+      },
+      sections: [
+        {
+          heading: "How much is enough?",
+          intro:
+            "The SPF number assumes you use enough. SPF 30 applied evenly and fully beats SPF 50 dabbed on.",
+          figure: zones,
+          steps: [
+            { title: "Thin moisturizer first", detail: "If your skin needs it." },
+            { title: "Take two finger lengths", detail: "For the face alone, about a quarter teaspoon." },
             {
-              heading: "SPF 30 worn well beats SPF 50 dabbed on",
-              paragraphs: [
-                "The number assumes enough product. About two fingers for the face. A smear too thin makes the label meaningless.",
-              ],
+              title: "Split it up and blend",
+              detail: "Forehead, cheeks, nose, chin, then the front of the ears and the neck.",
             },
             {
-              heading: "Midday: blot, don’t wash and go bare",
-              paragraphs: [
-                "Shine in a meeting: blot, then powder or a spray with SPF if you brought it. Washing at noon and walking into sun marks more easily than a thin layer you can feel — see the [office oily-skin guide](/guides/da-dau-van-phong).",
-              ],
+              title: "Makeup after, sheer",
+              detail: "A cushion with SPF rarely does the job alone if you sheer it out.",
             },
-        ],
-      },
-      {
-        heading: "Enough product, every zone",
-        paragraphs: ["Split forehead, cheeks, nose, chin — then the front of the ears and the neck."],
-        figure: zones,
-        checklist: [
-          "Thin moisturizer first if you need it, then SPF.",
-          "Makeup after SPF, sheered out.",
-          "An ‘SPF cushion’ rarely replaces a real layer if you sheer it out.",
-        ],
-      },
-      {
-        heading: "Textures oily / acne-prone skin often tolerate",
-        paragraphs: [
-          "Gels, fluids, milks, or oil-control labels usually beat a thick cream. ‘Non-greasy’ on the pack is not a guarantee — patch-test if you react easily.",
-        ],
-        figure: textures,
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: ["One heavy day is not a reason to drop the habit. Change texture first."],
-        figure: where,
-        doAvoid: {
-          doItems: [
-            "Two fingers every morning, neck too.",
-            "Long outdoor time / heavy sweat: blot, reapply when you can.",
-            "Night: wash SPF off. Don’t sleep in a full day’s layer.",
-            "New product: patch-test 2–3 days.",
-          ],
-          avoidItems: [
-            "Dabbing it like moisturizer.",
-            "Only wearing it at the beach.",
-            "Washing at midday ‘to breathe’, then forgetting to reapply.",
-            "Dropping SPF because one formula felt heavy.",
           ],
         },
-      },
-      {
-        heading: "Checklist to actually keep SPF",
-        paragraphs: ["Give a formula two weeks before you call it a mismatch."],
-        checklist: [
-          "Morning: cleanse or water → thin moisturizer if needed → two-finger SPF.",
-          "Office windows or lunch outside: still wear it in the morning.",
-          "On a bike: helmet and mask do not replace cream where cloth does not sit.",
-          "Rainy days with outdoor stretches: keep the morning step.",
-          "Lasting sting, swelling, blisters: stop, wash, see a doctor — that is not skin ‘getting used to it’.",
+        {
+          heading: "Office, motorbike, rainy days",
+          cards: [
+            {
+              title: "Sitting by a window",
+              detail: "UV still comes through glass, so apply in the morning. A phone screen is not the sun.",
+            },
+            {
+              title: "Midday shine",
+              detail:
+                "Blot, then powder or an SPF spray if you carry one. Don’t wash and walk into noon sun without reapplying. See the [office oily-skin guide](/guides/da-dau-van-phong).",
+            },
+            { title: "Long outdoors, heavy sweat", detail: "Blot and reapply when you can." },
+            { title: "Riding a motorbike", detail: "Helmet and mask don’t cover everything. Bare skin still needs cream." },
+            { title: "Rainy season", detail: "If you will be out at all, still apply in the morning." },
+          ],
+        },
+        {
+          heading: "What suits oily, acne-prone skin?",
+          intro:
+            "Gels, fluids, milks or oil-control formulas usually feel better than thick creams. “Non-greasy” on the pack does not guarantee it suits you.",
+          checklist: [
+            "New product: patch-test 2–3 days, especially if you react easily.",
+            "Feels heavy? Change texture before dropping the habit.",
+            "With no bad reaction, give it two weeks before calling it a mismatch.",
+          ],
+        },
+        {
+          heading: "What sunscreen can and cannot do",
+          cards: [
+            {
+              title: "Can",
+              detail: "Lower the UV your skin takes in, help post-acne marks stay lighter, make weekly photos easier to compare.",
+            },
+            { title: "Cannot", detail: "Treat acne, erase a mark in a week or replace a hat." },
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Lasting sting is not your skin “getting used to it”: stop and wash it off.",
+          "A sudden crop of spots after a new formula: stop that product and don’t put acids on skin that just reacted.",
+        ],
+        doctor: [
+          "Rash, swelling, lasting burning, blisters or trouble breathing: stop right away and see a doctor.",
+          "For children, or skin on a prescribed cream: ask a doctor or pharmacist first.",
         ],
       },
-      {
-        heading: "When to ask a doctor",
-        paragraphs: ["A sunscreen reaction is not a ‘push through a few more days’ project."],
-        checklist: [
-          "Rash, swelling, lasting burn, blisters, trouble breathing — stop, see a clinician.",
-          "A sudden breakout after a new formula: stop that product. Don’t put acids on skin that just reacted.",
-        ],
+      cta: {
+        heading: "Add sunscreen to your routine",
+        body: "Take a photo for a suggestion, which should include morning sunscreen. A few weeks of steady use beats an expensive tube used twice.",
       },
-      {
-        heading: "A routine with sun care — then a photo",
-        paragraphs: [
-          "A photo-based suggestion should include morning SPF. Take one picture, see the routine, sign up when you want to save it. Even wear for a few weeks beats an expensive tube used twice.",
-        ],
-      },
-    ],
+    },
     faqs: [
       {
         question: "Can sunscreen cause breakouts?",
         answer:
-          "Some formulas clog oily skin. Switch to a thinner texture, use the right amount, wash it off at night. Don’t drop SPF entirely — marks fade slower without it.",
+          "Some formulas feel heavy on oily skin. Switch to a thinner texture, use enough and wash it off at night. Don’t drop sunscreen entirely, or marks fade more slowly.",
       },
       {
-        question: "Do I need it in an office?",
+        question: "Do I need sunscreen in an office?",
         answer:
-          "Yes if you sit by a window or go out at lunch. Morning SPF is a simple habit that protects fading marks.",
+          "Yes, if you sit by a window or go out at lunch. Morning sunscreen is a simple way to keep fading marks from darkening again.",
       },
       {
-        question: "Chemical or mineral — which is ‘right’?",
+        question: "Chemical or mineral sunscreen?",
         answer:
-          "Both count when you apply enough. Pick what you will wear every morning. Patch-test. There is no single winner for every oily face in Vietnam.",
+          "Both protect when you apply enough. Pick the one you will wear every morning and patch-test it. No single type is right for every oily face.",
       },
       {
-        question: "Should children or someone on prescription cream copy this?",
+        question: "Can children or skin on prescription cream do the same?",
         answer:
-          "Don’t decide for them from this page. Ask a clinician or pharmacist. This guide is for adults building an SPF habit — not a substitute for a label or prescription.",
+          "Don’t decide from this page; ask a doctor or pharmacist. This guide is for adults building a sunscreen habit and does not replace prescription instructions.",
       },
     ],
   };

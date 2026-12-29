@@ -7,39 +7,11 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     {
       vi: {
         alt: "Lịch một tuần: hai đêm retinol có dấu, các đêm còn lại chỉ dưỡng — minh họa bắt đầu chậm.",
-        caption: "Hai đêm/tuần đã là bắt đầu. Không cần ‘mỗi đêm từ tuần đầu’.",
+        caption: "Hai đêm một tuần đã là bắt đầu.",
       },
       en: {
         alt: "A one-week calendar: two retinol nights marked, the rest moisturizer-only — a slow start.",
-        caption: "Two nights a week is a start. You do not need ‘every night from week one’.",
-      },
-    },
-    locale,
-  );
-  const sandwich = figure(
-    "/guides/retinol-cho-nguoi-moi/sandwich.svg",
-    {
-      vi: {
-        alt: "Thứ tự tối: dưỡng mỏng, một lớp retinol nhỏ, dưỡng lại — không nhãn thương hiệu.",
-        caption: "Dưỡng → một lớp mỏng → dưỡng. Không phải càng nhiều càng nhanh.",
-      },
-      en: {
-        alt: "Night order: a thin moisturizer, a small retinol layer, moisturizer again — no brand labels.",
-        caption: "Moisturizer → a thin layer → moisturizer. More product is not faster.",
-      },
-    },
-    locale,
-  );
-  const daytime = figure(
-    "/guides/retinol-cho-nguoi-moi/daytime.svg",
-    {
-      vi: {
-        alt: "Buổi sáng sau đêm retinol: tuýp chống nắng và mũ, không thoa thêm acid.",
-        caption: "Sáng hôm sau: SPF đủ lượng. Bỏ nắng là cách thâm và rát kéo dài.",
-      },
-      en: {
-        alt: "The morning after a retinol night: a sunscreen tube and a hat, no extra acid.",
-        caption: "Next morning: enough SPF. Skipping sun care is how marks and sting linger.",
+        caption: "Two nights a week is a start.",
       },
     },
     locale,
@@ -47,270 +19,242 @@ function copy(locale: GuideLocale): GuideArticleCopy {
 
   if (locale === "vi") {
     return {
-      title: "Retinol cho người mới: chậm, SPF, dừng khi rát",
+      title: "Retinol cho người mới: dùng chậm, dừng khi rát",
       description:
         "Mới dùng retinol trên da Việt: giữ nền rửa–dưỡng–chống nắng, thử vùng nhỏ, bắt đầu vài tối mỗi tuần và không chồng acid.",
       kicker: "Retinol người mới",
       lede:
-        "Retinol kệ không phải đơn tretinoin. Mình không bảo bạn ‘phải dùng’. Nếu vẫn muốn thử: chậm, SPF mỗi sáng, dừng khi rát — không ‘cố cho da quen’ khi đang nẻ. DaDiary không chẩn bệnh, không thay bác sĩ.",
-      heroFigure: calendar,
-      sections: [
-        {
-          heading: "Retinol kệ khác thuốc kê đơn",
-          paragraphs: [
-            "Retinol trên kệ là mỹ phẩm. Tretinoin và một số retinoid khác là thuốc — liều và cách dùng thuộc bác sĩ.",
-            "Trang này không bảo bạn đổi đơn, không so ‘mạnh bằng thuốc’, không hứa hết mụn hay hết thâm trong 7 ngày.",
-          ],
-          subsections: [
-            {
-              heading: "Việc retinol không làm",
-              paragraphs: [
-                "Không thay kem chống nắng. Không thay việc không nặn. Không phải bước đầu khi da đang đỏ, nẻ, hay mụn nang đau — xem [da nhạy cảm](/guides/da-nhay-cam) và [bài mụn](/guides/mun).",
-              ],
-            },
-            {
-              heading: "Ai nên hỏi bác sĩ trước",
-              paragraphs: [
-                "Đang mang thai, cho con bú, hoặc có kế hoạch: hỏi bác sĩ, đừng tự bắt đầu vì một bài. Đang trị theo đơn: hỏi trước khi thêm retinol kệ lên cùng vùng.",
-              ],
-            },
-          ],
+        "Bạn không bắt buộc phải dùng retinol. Nếu muốn thử: bắt đầu chậm, chống nắng mỗi sáng, dừng khi da rát, đừng cố dùng tiếp khi da đang nẻ.",
+      sections: [],
+      visual: {
+        icon: "night",
+        caution:
+          "Đang mang thai, cho con bú hoặc định có thai: hỏi bác sĩ trước, đừng tự bắt đầu. Đang bôi thuốc theo đơn: cũng hỏi trước khi thêm retinol lên cùng vùng da.",
+        summary: {
+          doItems: ["Thử vùng nhỏ 2–3 đêm trước", "Bắt đầu với 2 đêm mỗi tuần", "Chống nắng đủ lượng mỗi sáng"],
+          avoidItems: ["Thoa mỗi đêm hoặc thoa lớp dày", "Chồng AHA, BHA, vitamin C mạnh", "Cố dùng tiếp khi da rát, nẻ"],
         },
-        {
-          heading: "Điều kiện trước khi mở nắp",
-          paragraphs: [
-            "Nếu nền 3 bước còn chưa giữ được, retinol chỉ thêm biến. Ổn định rửa dịu–dưỡng–SPF khoảng hai tuần — [routine người mới](/guides/routine-cham-da) nói rõ khung này.",
-          ],
-          checklist: [
-            "Da không đang rát cả ngày, không nẻ chảy.",
-            "Bạn chịu được kem chống nắng mỗi sáng.",
-            "Sẵn sàng chỉ thêm một thay đổi — không kèm peel, AHA, BHA mạnh cùng tuần.",
-            "Patch-test 2–3 đêm sau tai hoặc dọc hàm.",
-          ],
-        },
-        {
-          heading: "Cách bắt đầu chậm",
-          paragraphs: [
-            "Mục tiêu tuần đầu: da còn chịu được sáng hôm sau. Không phải ‘thấy bong là đang chạy’.",
-          ],
-          figure: sandwich,
-          subsections: [
-            {
-              heading: "Hai đêm một tuần đã đủ để học",
-              paragraphs: [
-                "Lượng rất nhỏ, tối, trên da khô. Nhiều người chịu hơn nếu dưỡng mỏng trước và sau (sandwich). Đêm còn lại: chỉ dưỡng.",
-                "Êm 2–3 tuần mới nghĩ tới đêm thứ ba. Không tăng vì một video hứa ‘30 ngày’.",
-              ],
-            },
-            {
-              heading: "Sáng hôm sau: SPF, không thêm acid",
-              paragraphs: [
-                "Hai ngón tay, cổ, tai trước. Mũ khi nắng gắt. Thâm sau mụn dễ đậm nếu vừa kích vừa bỏ nắng — [bài thâm mụn](/guides/tham-mun) nói rõ việc này.",
-              ],
-              figure: daytime,
-            },
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["Không có review bịa trên trang này. Da bạn không phải trước-sau trên ads."],
-          doAvoid: {
-            doItems: [
-              "Patch-test. Hai đêm/tuần. Dưỡng sau.",
-              "SPF đủ lượng mỗi sáng, kể cả ngày mây.",
-              "Một thay đổi mỗi lần. Ảnh cùng góc theo tuần.",
-              "Dừng khi rát, nẻ, ban — lùi về rửa–dưỡng–SPF.",
+        sections: [
+          {
+            heading: "Retinol mỹ phẩm khác thuốc kê đơn",
+            cards: [
+              { title: "Retinol bán sẵn", detail: "Là mỹ phẩm, không phải đơn tretinoin." },
+              {
+                title: "Tretinoin và một số retinoid khác",
+                detail: "Là thuốc. Liều và cách dùng do bác sĩ quyết định.",
+              },
             ],
-            avoidItems: [
-              "Mỗi đêm từ tuần đầu, ‘lớp dày cho nhanh’.",
-              "Chồng AHA / BHA / vitamin C mạnh cùng đêm.",
-              "Dùng quanh mắt, môi, cánh mũi nếu đang rát — vùng đó mỏng.",
-              "Tiếp tục khi da nẻ chảy vì sợ ‘mất công’.",
+            checklist: [
+              "Retinol không thay kem chống nắng, không thay việc không nặn mụn.",
+              "Không ai hứa được hết mụn hay hết thâm trong 7 ngày.",
             ],
           },
-        },
-        {
-          heading: "Bong da, ‘purge’, và kích ứng",
-          paragraphs: [
-            "Bong nhẹ có thể gặp. Rát cả ngày, ban, sưng, mụn hàng loạt đau — đó không phải lúc ‘cố thêm’. Dừng. DaDiary không phân biệt purge và kích từ một bài hay một ảnh.",
-            "Tự gọi là purge rồi tăng lượng là cách hay gặp khiến da khô rát, đỏ hơn. Ảnh cùng cửa sổ giúp bạn (và gợi ý sau này) đọc thật hơn cảm giác 2 giờ sáng.",
+          {
+            heading: "Trước khi mở nắp",
+            intro:
+              "Rửa, dưỡng, chống nắng còn chưa đều thì retinol chỉ làm rối thêm. Giữ ổn 3 bước khoảng hai tuần theo [routine cho người mới](/guides/routine-cham-da).",
+            checklist: [
+              "Da không rát cả ngày, không nẻ hay rỉ nước.",
+              "Da không đang đỏ, không có mụn nang đau. Xem [da nhạy cảm](/guides/da-nhay-cam) và [bài về mụn](/guides/mun).",
+              "Bạn chịu được kem chống nắng mỗi sáng.",
+              "Chỉ thêm đúng một thứ mới: không peel, AHA hay BHA mạnh trong cùng tuần.",
+              "Đã thử sau tai hoặc dọc xương hàm 2–3 đêm (patch test).",
+            ],
+          },
+          {
+            heading: "Cách dùng: 2 đêm một tuần",
+            figure: calendar,
+            steps: [
+              { title: "Rửa mặt, để da khô hẳn", detail: "Chỉ dùng retinol vào buổi tối." },
+              { title: "Dưỡng một lớp mỏng", detail: "Lớp đệm giúp nhiều người dễ chịu hơn." },
+              {
+                title: "Thoa lượng retinol rất nhỏ",
+                detail: "Tránh quanh mắt, môi, cánh mũi nếu những vùng da mỏng này đang rát.",
+              },
+              {
+                title: "Dưỡng thêm một lớp",
+                detail: "Cách kẹp retinol giữa hai lớp dưỡng này thường gọi là sandwich.",
+              },
+              {
+                title: "Sáng hôm sau: chống nắng",
+                detail:
+                  "Khoảng hai ngón tay, nhớ cổ và phần trước tai; đội mũ khi nắng gắt; không thêm acid. Vừa kích ứng vừa bỏ nắng thì [thâm sau mụn](/guides/tham-mun) dễ đậm thêm.",
+              },
+            ],
+            checklist: [
+              "Những đêm còn lại chỉ rửa và dưỡng.",
+              "Da êm 2–3 tuần mới nghĩ tới đêm thứ ba. Đừng tăng vì một video hứa hẹn «30 ngày».",
+            ],
+          },
+          {
+            heading: "Bong da, đẩy mụn hay kích ứng?",
+            intro:
+              "Tự cho là đẩy mụn (purging) rồi tăng lượng là lý do hay gặp khiến da càng khô rát, đỏ hơn. Một bài viết hay một tấm ảnh không phân biệt được đẩy mụn với kích ứng.",
+            cards: [
+              { title: "Có thể gặp", detail: "Bong da nhẹ." },
+              { title: "Phải dừng", detail: "Rát cả ngày, nổi ban, sưng, mụn đau nổi hàng loạt." },
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Rát, nẻ hoặc nổi ban: ngưng retinol, quay về rửa, dưỡng và chống nắng.",
+            "Rát cả ngày, sưng, mụn đau nổi hàng loạt: dừng, đừng cố thêm.",
           ],
-        },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "Retinoid kê đơn, mụn nang, sẹo đang thành — việc của phòng khám. Đừng tự tăng nồng độ kệ cho ‘bằng thuốc’.",
+          doctor: [
+            "Mang thai, cho con bú, định có thai hoặc đang dùng thuốc theo đơn: hỏi trước khi bắt đầu.",
+            "Sưng, có mủ, đau, sốt hoặc đang để lại sẹo.",
+            "Ban lan rộng, sưng mắt hoặc khó thở sau khi dùng sản phẩm: ngưng và đi khám ngay.",
+            "Da nẻ không dịu sau vài ngày chỉ rửa, dưỡng và chống nắng.",
           ],
-          checklist: [
-            "Mang thai, cho con bú, hoặc đang có đơn — hỏi trước.",
-            "Sưng, mủ, đau, sốt, sẹo đang thành.",
-            "Ban lan, mắt sưng, khó thở sau sản phẩm — dừng, đi khám.",
-            "Nẻ không dịu sau vài ngày chỉ rửa–dưỡng–SPF.",
-          ],
+          note: "Mụn nang, sẹo và retinoid kê đơn là việc của phòng khám. Đừng tự tăng nồng độ retinol mỹ phẩm cho «bằng thuốc».",
         },
-        {
-          heading: "Chụp ảnh nền êm, rồi hãy hỏi routine",
-          paragraphs: [
-            "Một ảnh cùng góc khi da đang dùng nền — chưa cần đêm retinol đầu. Gợi ý có thể bảo bạn chờ. Xem routine rồi đăng ký. Retinol không phải vé vào cửa DaDiary.",
-          ],
+        cta: {
+          heading: "Chụp một ảnh khi da đang êm",
+          body: "Chụp cùng góc khi mới dùng 3 bước cơ bản, chưa cần đợi đêm retinol đầu tiên. Gợi ý có thể khuyên bạn chờ thêm. Không cần dùng retinol mới dùng được DaDiary.",
         },
-      ],
+      },
       faqs: [
         {
           question: "Retinol có trị hết mụn không?",
           answer:
-            "Không có lời hứa đó ở đây. Một số người thấy ít mụn theo thời gian; một số không hợp. Mụn nang, đau, sẹo — gặp bác sĩ, đừng tự tăng chai kệ.",
+            "Không ai hứa được. Có người ít mụn dần theo thời gian, có người không hợp. Mụn nang, đau, để sẹo thì đi khám, đừng tự tăng liều.",
         },
         {
           question: "Ban ngày có được thoa retinol không?",
           answer:
-            "Người mới: để tối cho dễ nhớ SPF sáng hôm sau. Retinol không thay kem chống nắng. Nắng ẩm Việt Nam không phải lúc bỏ SPF.",
+            "Người mới nên để dành cho buổi tối và nhớ chống nắng sáng hôm sau. Retinol không thay kem chống nắng, và trời nắng ẩm ở Việt Nam không phải lúc bỏ SPF.",
         },
         {
-          question: "Nên chọn nồng độ nào?",
+          question: "Người mới nên chọn retinol nồng độ nào?",
           answer:
-            "Trang này không kê phần trăm. Nguyên tắc ít hại: thấp, ít đêm, patch-test. ‘Mạnh hơn’ không phải nhanh hơn nếu da đang rát.",
+            "Bài này không kê phần trăm. Cách ít gây hại: nồng độ thấp, ít đêm, thử vùng nhỏ trước. Mạnh hơn không có nghĩa là nhanh hơn khi da đang rát.",
         },
         {
-          question: "Đang dùng niacinamide thì có thêm retinol được không?",
+          question: "Đang dùng niacinamide thì thêm retinol được không?",
           answer:
-            "Có người chồng được khi da êm; không bắt buộc. Người mới: đứng yên một hoạt chất đã. Muốn thêm: một thay đổi, vài tuần, SPF vẫn mỗi sáng.",
+            "Có người dùng chung được khi da đang êm, nhưng không bắt buộc. Người mới nên quen một hoạt chất trước; muốn thêm thì đổi một thứ, theo dõi vài tuần và vẫn chống nắng mỗi sáng.",
         },
       ],
     };
   }
 
   return {
-    title: "Retinol for beginners: go slow, wear SPF, stop if it stings",
+    title: "Retinol for beginners: go slow, stop if it stings",
     description:
       "New to retinol in humid heat: keep cleanse–moisturize–sunscreen steady, patch-test, start a few nights a week, skip extra acids.",
     kicker: "Beginner retinol",
     lede:
-      "Shelf retinol is not a tretinoin prescription. This page does not say you ‘must’ use it. If you still want to try: go slow, SPF every morning, stop if it stings — don’t ‘push through’ on cracked skin. DaDiary does not diagnose; it is not a doctor visit.",
-    heroFigure: calendar,
-    sections: [
-      {
-        heading: "Shelf retinol is not a prescription",
-        paragraphs: [
-          "Retinol on a shelf is a cosmetic. Tretinoin and some other retinoids are medicines — dose and use belong with a clinician.",
-          "This page does not tell you to change a prescription, does not compare ‘strength to a drug’, and does not promise clear skin or faded marks in 7 days.",
-        ],
-        subsections: [
-          {
-            heading: "What retinol does not replace",
-            paragraphs: [
-              "It does not replace sunscreen. It does not replace leaving spots alone. It is not step one while skin is red, cracked, or holding painful cysts — see the [sensitive-skin](/guides/da-nhay-cam) and [acne](/guides/mun) guides.",
-            ],
-          },
-          {
-            heading: "Who should ask first",
-            paragraphs: [
-              "Pregnant, breastfeeding, or planning to be: ask a clinician, don’t start because of an article. Already on a prescribed cream: ask before adding shelf retinol on the same area.",
-            ],
-          },
-        ],
+      "You do not have to use retinol. If you want to try: start slowly, wear sunscreen every morning, stop if it stings, and don’t push through on cracked skin.",
+    sections: [],
+    visual: {
+      icon: "night",
+      caution:
+        "Pregnant, breastfeeding or planning to be: ask a doctor first, don’t start on your own. Using a prescribed cream: ask before adding retinol on the same area.",
+      summary: {
+        doItems: ["Patch-test 2–3 nights first", "Start with two nights a week", "Enough SPF every morning"],
+        avoidItems: ["Nightly use or a thick layer", "Stacking AHA, BHA, strong vit C", "Pushing on when skin splits"],
       },
-      {
-        heading: "Before you open the bottle",
-        paragraphs: [
-          "If the 3-step base is not keepable yet, retinol only adds noise. Hold a gentle cleanse–moisturizer–SPF for about two weeks — the [beginner routine](/guides/routine-cham-da) spells out that frame.",
-        ],
-        checklist: [
-          "You are not stinging all day or splitting.",
-          "You can wear sunscreen every morning.",
-          "You will add only one change — no peel, AHA, or strong BHA in the same week.",
-          "Patch-test 2–3 nights behind the ear or along the jaw.",
-        ],
-      },
-      {
-        heading: "A slow start",
-        paragraphs: [
-          "Week one’s job: you can still face the next morning. It is not ‘flakes mean it is working’.",
-        ],
-        figure: sandwich,
-        subsections: [
-          {
-            heading: "Two nights a week is enough to learn",
-            paragraphs: [
-              "A very small amount, at night, on dry skin. Many people tolerate it better with a thin moisturizer before and after (a sandwich). Other nights: moisturizer only.",
-              "Calm for 2–3 weeks before you even think about a third night. Don’t raise it because a video promised ‘30 days’.",
-            ],
-          },
-          {
-            heading: "Next morning: SPF, no extra acid",
-            paragraphs: [
-              "Two fingers, neck, the front of the ears. A hat in harsh sun. Post-acne marks darken if you irritate and skip sun care — the [marks guide](/guides/tham-mun) covers that job.",
-            ],
-            figure: daytime,
-          },
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: [
-          "No invented reviews here. Your face is not an ad before-and-after.",
-        ],
-        doAvoid: {
-          doItems: [
-            "Patch-test. Two nights a week. Moisturizer after.",
-            "Enough SPF every morning, including cloudy days.",
-            "One change at a time. Same-angle photos weekly.",
-            "Stop if it stings, cracks, or rashes — return to cleanse–moisturize–SPF.",
+      sections: [
+        {
+          heading: "Shelf retinol is not a prescription",
+          cards: [
+            { title: "Retinol on the shelf", detail: "A cosmetic, not a tretinoin prescription." },
+            {
+              title: "Tretinoin and some other retinoids",
+              detail: "Medicines. A doctor decides the dose and how to use them.",
+            },
           ],
-          avoidItems: [
-            "Every night from week one, a ‘thick layer to go faster’.",
-            "Stacking AHA / BHA / strong vitamin C the same night.",
-            "Using it around eyes, lips, or nose wings if you already sting — those areas are thin.",
-            "Pushing through splits because you ‘already started’.",
+          checklist: [
+            "Retinol does not replace sunscreen or leaving spots alone.",
+            "Nobody can promise clear skin or faded marks in seven days.",
           ],
         },
-      },
-      {
-        heading: "Flakes, ‘purge’, and irritation",
-        paragraphs: [
-          "Light flaking can happen. All-day sting, a rash, swelling, a crop of painful spots — that is not the moment to push. Stop. DaDiary cannot tell purge from irritation from a blog or one photo.",
-          "Calling it a purge and raising the amount is a common way to break the barrier. Same-window photos help you (and a later suggestion) read better than a 2 a.m. feeling.",
+        {
+          heading: "Before you open the bottle",
+          intro:
+            "If cleanse, moisturizer and sunscreen are not steady yet, retinol only adds noise. Hold them for about two weeks, as in the [beginner routine](/guides/routine-cham-da).",
+          checklist: [
+            "You are not stinging all day, splitting or oozing.",
+            "Your skin is not red and you have no painful cysts. See the [sensitive-skin](/guides/da-nhay-cam) and [acne](/guides/mun) guides.",
+            "You can wear sunscreen every morning.",
+            "You are adding only one new thing: no peel, AHA or strong BHA in the same week.",
+            "You patch-tested behind the ear or along the jaw for 2–3 nights.",
+          ],
+        },
+        {
+          heading: "How to use it: two nights a week",
+          figure: calendar,
+          steps: [
+            { title: "Cleanse, let skin dry fully", detail: "Use retinol at night only." },
+            { title: "A thin layer of moisturizer", detail: "A buffer makes it easier for many people." },
+            {
+              title: "A very small amount of retinol",
+              detail: "If you already sting, avoid around the eyes, lips and sides of the nose; skin is thin there.",
+            },
+            {
+              title: "Another layer of moisturizer",
+              detail: "Putting retinol between two layers is often called the sandwich method.",
+            },
+            {
+              title: "Next morning: sunscreen",
+              detail:
+                "About two fingers, including neck and front of the ears; a hat in harsh sun; no extra acid. Irritation plus sun darkens [post-acne marks](/guides/tham-mun).",
+            },
+          ],
+          checklist: [
+            "Other nights: just cleanse and moisturize.",
+            "Stay calm for 2–3 weeks before even thinking about a third night. Don’t raise it because a video promised “30 days”.",
+          ],
+        },
+        {
+          heading: "Flakes, purging or irritation?",
+          intro:
+            "Calling it a purge and using more is a common way to end up drier, stinging and redder. An article or one photo cannot tell purging from irritation.",
+          cards: [
+            { title: "Can happen", detail: "Light flaking." },
+            { title: "Stop", detail: "All-day sting, a rash, swelling, a crop of painful spots." },
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Sting, cracks or a rash: stop retinol and go back to cleanse, moisturizer and sunscreen.",
+          "All-day sting, swelling or a crop of painful spots: stop, don’t push on.",
         ],
-      },
-      {
-        heading: "When to see a doctor",
-        paragraphs: [
-          "Prescription retinoids, cysts, scars that are forming — clinic work. Don’t raise a shelf percentage to ‘match a drug’.",
+        doctor: [
+          "Pregnant, breastfeeding, planning to be, or on a prescription: ask before you start.",
+          "Swelling, pus, pain, fever or scars forming.",
+          "A spreading rash, swollen eyes or trouble breathing after a product: stop and get care right away.",
+          "Cracks that do not settle after a few days of cleanse, moisturizer and sunscreen.",
         ],
-        checklist: [
-          "Pregnant, breastfeeding, or already on a prescription — ask first.",
-          "Swelling, pus, pain, fever, scars forming.",
-          "A spreading rash, swollen eyes, or trouble breathing after a product — stop, get care.",
-          "Cracks that do not settle after a few days of cleanse–moisturize–SPF.",
-        ],
+        note: "Cysts, scars and prescription retinoids are clinic work. Don’t raise a shelf retinol strength to “match a drug”.",
       },
-      {
-        heading: "Photograph a calm base, then ask for a routine",
-        paragraphs: [
-          "One same-angle photo on the base — you do not need the first retinol night first. The suggestion may tell you to wait. See the routine, then sign up. Retinol is not the ticket into DaDiary.",
-        ],
+      cta: {
+        heading: "Take a photo while skin is calm",
+        body: "Same angle, while you are only on the three basic steps; no need to wait for your first retinol night. The suggestion may tell you to wait. You do not need retinol to use DaDiary.",
       },
-    ],
+    },
     faqs: [
       {
         question: "Will retinol clear all my acne?",
         answer:
-          "There is no promise like that here. Some people see fewer spots over time; some do not get along with it. Cysts, pain, scars — see a clinician, don’t raise a shelf bottle on your own.",
+          "There is no such promise. Some people see fewer spots over time; some do not get along with it. Cysts, pain or scars need a clinician, not a stronger bottle.",
       },
       {
         question: "Can I wear retinol in the morning?",
         answer:
-          "For beginners: keep it at night so morning SPF is easier to remember. Retinol is not a sunscreen. Humid Vietnamese sun is not when you drop SPF.",
+          "Beginners should keep it for night and remember sunscreen the next morning. Retinol is not a sunscreen, and humid Vietnamese sun is not the time to drop SPF.",
       },
       {
-        question: "Which strength should I pick?",
+        question: "Which retinol strength should a beginner pick?",
         answer:
-          "This page does not prescribe a percentage. Lower-harm: low, few nights, patch-tested. ‘Stronger’ is not faster if you are already stinging.",
+          "This page does not prescribe a percentage. The lower-harm way: low strength, few nights, patch-tested. Stronger is not faster if skin already stings.",
       },
       {
-        question: "I already use niacinamide — can I add retinol?",
+        question: "I use niacinamide. Can I add retinol?",
         answer:
-          "Some people layer both when skin is calm; it is not required. Beginners: stay with one active first. If you add: one change, a few weeks, SPF still every morning.",
+          "Some people use both when skin is calm, but it is not required. Get used to one active first; if you add another, change one thing, watch for a few weeks and keep morning sunscreen.",
       },
     ],
   };

@@ -1,71 +1,19 @@
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Clock,
-  FlaskConical,
-  Lightbulb,
-  Stethoscope,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+import { ArrowRight, Clock, FlaskConical, Lightbulb, Stethoscope, TriangleAlert } from "lucide-react";
 
+import {
+  DoAvoidList,
+  FaqList,
+  GuideBreadcrumbs,
+  NumberedSteps,
+  RelatedGuideLinks,
+} from "@/components/guides/guide-blocks";
+import { GuideIcon } from "@/components/guides/guide-icon";
 import { GuideRichText } from "@/components/guides/guide-rich-text";
-import { QuickGuideIcon } from "@/components/guides/quick-guide-icon";
 import { Link } from "@/i18n/navigation";
 import type { GuideArticle, GuideChrome, QuickGuide } from "@/lib/guides/catalog";
 import { quickGuideCopy } from "@/lib/guides/quick";
-import { GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/types";
 import { guideReadingMinutes } from "@/lib/guides/word-count";
 import { COMPATIBILITY_TOOL_PATH } from "@/lib/tools/compatibility/copy";
-
-function SummaryList({
-  tone,
-  heading,
-  items,
-}: {
-  tone: "do" | "avoid";
-  heading: string;
-  items: string[];
-}) {
-  const Icon = tone === "do" ? Check : X;
-  return (
-    <div
-      data-testid={`quick-${tone}`}
-      className={
-        tone === "do"
-          ? "rounded-2xl border border-emerald-600/30 bg-emerald-50/80 px-4 py-3 dark:border-emerald-400/25 dark:bg-emerald-950/30"
-          : "rounded-2xl border border-rose-400/40 bg-rose-50/80 px-4 py-3 dark:border-rose-400/25 dark:bg-rose-950/30"
-      }
-    >
-      <h2
-        className={
-          tone === "do"
-            ? "text-sm font-semibold text-emerald-800 dark:text-emerald-200"
-            : "text-sm font-semibold text-rose-800 dark:text-rose-200"
-        }
-      >
-        {heading}
-      </h2>
-      <ul className="mt-2 space-y-2">
-        {items.map((item) => (
-          <li key={item} className="flex items-start gap-2.5 text-sm leading-5">
-            <span
-              className={
-                tone === "do"
-                  ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
-                  : "flex size-5 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white"
-              }
-            >
-              <Icon className="size-3.5" strokeWidth={3} aria-hidden />
-            </span>
-            <span className="min-w-0">{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export function QuickGuideArticle({
   article,
@@ -81,30 +29,15 @@ export function QuickGuideArticle({
   related: GuideArticle[];
 }) {
   const copy = quickGuideCopy(locale);
-  const crumbClass = "underline-offset-4 hover:text-foreground hover:underline";
 
   return (
     <article data-testid="quick-guide" className="mx-auto w-full max-w-2xl px-4 py-5 sm:px-6 sm:py-14">
-      <nav aria-label="Breadcrumb" className="mb-3 text-xs text-muted-foreground sm:mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          <li>
-            <Link href="/" className={crumbClass}>
-              {chrome.breadcrumbHome}
-            </Link>
-          </li>
-          <li aria-hidden>/</li>
-          <li>
-            <Link href="/guides" className={crumbClass}>
-              {chrome.breadcrumbGuides}
-            </Link>
-          </li>
-        </ol>
-      </nav>
+      <GuideBreadcrumbs chrome={chrome} />
 
       <header>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
-            <QuickGuideIcon icon={quick.icon} className="size-4" />
+            <GuideIcon icon={quick.icon} className="size-4" />
             {article.kicker}
           </span>
           <span className="inline-flex items-center gap-1 text-muted-foreground">
@@ -121,8 +54,8 @@ export function QuickGuideArticle({
       </header>
 
       <section aria-label={copy.summaryLabel} className="mt-4 grid gap-3 sm:grid-cols-2">
-        <SummaryList tone="do" heading={copy.doHeading} items={quick.summary.doItems} />
-        <SummaryList tone="avoid" heading={copy.avoidHeading} items={quick.summary.avoidItems} />
+        <DoAvoidList tone="do" testId="quick-do" heading={copy.doHeading} items={quick.summary.doItems} />
+        <DoAvoidList tone="avoid" testId="quick-avoid" heading={copy.avoidHeading} items={quick.summary.avoidItems} />
       </section>
 
       <section className="mt-8 flex gap-3 rounded-2xl bg-muted/50 px-4 py-4">
@@ -136,22 +69,7 @@ export function QuickGuideArticle({
       {quick.stepGroups.map((group) => (
         <section key={group.heading} className="mt-8">
           <h2 className="text-lg font-semibold tracking-tight">{group.heading}</h2>
-          <ol className="mt-3 space-y-2">
-            {group.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3">
-                <span
-                  aria-hidden
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-                >
-                  {index + 1}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-semibold">{step.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{step.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <NumberedSteps steps={group.steps} />
         </section>
       ))}
 
@@ -203,40 +121,11 @@ export function QuickGuideArticle({
         </Link>
       </aside>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold tracking-tight">{copy.faqHeading}</h2>
-        <div className="mt-3 divide-y divide-border/60 rounded-2xl border border-border/70">
-          {article.faqs.map((faq) => (
-            <details key={faq.question} className="group px-4">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <p className="pb-3 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <FaqList heading={copy.faqHeading} faqs={article.faqs} />
 
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{chrome.disclaimer}</p>
 
-      <nav className="mt-6 border-t border-border/60 pt-6" aria-label={chrome.relatedHeading}>
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          {chrome.relatedHeading}
-        </p>
-        <ul className="mt-2">
-          {[...related, { path: GUIDE_CLIMATE_HUB_PATH, title: chrome.climateHubLabel }].map((link) => (
-            <li key={link.path}>
-              <Link
-                href={link.path}
-                className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {link.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <RelatedGuideLinks chrome={chrome} related={related} />
     </article>
   );
 }

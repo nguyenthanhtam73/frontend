@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-import { QuickGuideIcon } from "@/components/guides/quick-guide-icon";
+import { GuideIcon } from "@/components/guides/guide-icon";
 import { Link } from "@/i18n/navigation";
 import type { GuideArticle } from "@/lib/guides/catalog";
 import { quickGuideCopy } from "@/lib/guides/quick";
@@ -20,7 +20,7 @@ export function GuideCard({
         className="flex h-full items-center gap-3 rounded-2xl border border-border/70 bg-card p-3 transition-colors hover:border-primary/35"
       >
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <QuickGuideIcon icon={article.quick.icon} className="size-5" />
+          <GuideIcon icon={article.quick.icon} className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted-foreground">

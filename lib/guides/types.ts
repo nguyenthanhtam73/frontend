@@ -1,4 +1,4 @@
-/** Long-form articles: sections, figures and FAQs. */
+/** Long-form articles. Those with `visual` set use the compact layout; the rest use sections. */
 export const LONG_GUIDE_SLUGS = [
   "da-dau",
   "mun",
@@ -90,20 +90,56 @@ export type GuideSection = {
   subsections?: GuideSubsection[];
 };
 
-export type QuickGuideIcon = "storage" | "helmet" | "dropper" | "patch" | "blot";
+export type GuideIconId =
+  | "storage"
+  | "helmet"
+  | "dropper"
+  | "patch"
+  | "blot"
+  | "oil"
+  | "spot"
+  | "night"
+  | "sun"
+  | "routine";
+
+export type GuideStep = { title: string; detail: string };
 
 export type QuickGuideStepGroup = {
   heading: string;
-  steps: { title: string; detail: string }[];
+  steps: GuideStep[];
 };
 
 export type QuickGuide = {
-  icon: QuickGuideIcon;
+  icon: GuideIconId;
   /** Do/avoid answer shown right under the hero. Keep each item to one phone line. */
   summary: { doItems: string[]; avoidItems: string[] };
   why: string;
   stepGroups: QuickGuideStepGroup[];
   warning: { signs: string[]; action: string };
+};
+
+/** One scannable block, rendered in field order. Text fields accept `[label](/guides/slug)` links. */
+export type VisualSection = {
+  heading: string;
+  intro?: string;
+  figure?: GuideFigure;
+  /** Numbered, for things done in order. */
+  steps?: GuideStep[];
+  /** Unnumbered, for things to compare or pick from. */
+  cards?: GuideStep[];
+  checklist?: string[];
+};
+
+export type VisualGuide = {
+  icon: GuideIconId;
+  /** Must not be missed, so it sits above everything else (pregnancy, prescriptions). */
+  caution?: string;
+  /** Same rule as quick guides: three items a side, each one phone line. */
+  summary: { doItems: string[]; avoidItems: string[] };
+  sections: VisualSection[];
+  safety: { stop: string[]; doctor: string[]; note?: string };
+  /** Words above the closing signup button. */
+  cta: { heading: string; body: string };
 };
 
 export type GuideArticleCopy = {
@@ -116,6 +152,8 @@ export type GuideArticleCopy = {
   faqs: GuideFaq[];
   /** Set for quick guides, which leave `sections` empty. `lede` is the one-line takeaway. */
   quick?: QuickGuide;
+  /** Set for compact visual guides, which also leave `sections` empty. */
+  visual?: VisualGuide;
 };
 
 export type GuideOgImage = {
