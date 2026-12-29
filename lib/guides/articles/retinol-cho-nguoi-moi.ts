@@ -29,7 +29,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       visual: {
         icon: "night",
         caution:
-          "Đang mang thai, cho con bú hoặc định có thai: hỏi bác sĩ trước, đừng tự bắt đầu. Đang bôi thuốc theo đơn: cũng hỏi trước khi thêm retinol lên cùng vùng da.",
+          "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol. Đang bôi thuốc theo đơn: hỏi bác sĩ trước khi thêm retinol lên cùng vùng da.",
         summary: {
           doItems: ["Thử vùng nhỏ 2–3 đêm trước", "Bắt đầu với 2 đêm mỗi tuần", "Chống nắng đủ lượng mỗi sáng"],
           avoidItems: ["Thoa mỗi đêm hoặc thoa lớp dày", "Chồng AHA, BHA, vitamin C mạnh", "Cố dùng tiếp khi da rát, nẻ"],
@@ -58,7 +58,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
               "Da không đang đỏ, không có mụn nang đau. Xem [da nhạy cảm](/guides/da-nhay-cam) và [bài về mụn](/guides/mun).",
               "Bạn chịu được kem chống nắng mỗi sáng.",
               "Chỉ thêm đúng một thứ mới: không peel, AHA hay BHA mạnh trong cùng tuần.",
-              "Đã thử sau tai hoặc dọc xương hàm 2–3 đêm (patch test).",
+              "Đã thử sau tai hoặc dọc xương hàm 2–3 đêm.",
             ],
           },
           {
@@ -100,9 +100,10 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           stop: [
             "Rát, nẻ hoặc nổi ban: ngưng retinol, quay về rửa, dưỡng và chống nắng.",
             "Rát cả ngày, sưng, mụn đau nổi hàng loạt: dừng, đừng cố thêm.",
+            "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
           ],
           doctor: [
-            "Mang thai, cho con bú, định có thai hoặc đang dùng thuốc theo đơn: hỏi trước khi bắt đầu.",
+            "Đang dùng thuốc theo đơn: hỏi trước khi bắt đầu.",
             "Sưng, có mủ, đau, sốt hoặc đang để lại sẹo.",
             "Ban lan rộng, sưng mắt hoặc khó thở sau khi dùng sản phẩm: ngưng và đi khám ngay.",
             "Da nẻ không dịu sau vài ngày chỉ rửa, dưỡng và chống nắng.",
@@ -118,7 +119,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         {
           question: "Retinol có trị hết mụn không?",
           answer:
-            "Không ai hứa được. Có người ít mụn dần theo thời gian, có người không hợp. Mụn nang, đau, để sẹo thì đi khám, đừng tự tăng liều.",
+            "Không ai hứa được. Có người ít mụn dần theo thời gian, có người không hợp. Mụn nang, đau, để sẹo thì đi khám, đừng tự tăng nồng độ.",
         },
         {
           question: "Ban ngày có được thoa retinol không?",
@@ -150,7 +151,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     visual: {
       icon: "night",
       caution:
-        "Pregnant, breastfeeding or planning to be: ask a doctor first, don’t start on your own. Using a prescribed cream: ask before adding retinol on the same area.",
+        "Pregnant, breastfeeding or planning to be: do not use retinol. Using a prescribed cream: ask a doctor before adding retinol on the same area.",
       summary: {
         doItems: ["Patch-test 2–3 nights first", "Start with two nights a week", "Enough SPF every morning"],
         avoidItems: ["Nightly use or a thick layer", "Stacking AHA, BHA, strong vit C", "Pushing on when skin splits"],
@@ -221,9 +222,10 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         stop: [
           "Sting, cracks or a rash: stop retinol and go back to cleanse, moisturizer and sunscreen.",
           "All-day sting, swelling or a crop of painful spots: stop, don’t push on.",
+          "Pregnant, breastfeeding or planning to be: do not use retinol.",
         ],
         doctor: [
-          "Pregnant, breastfeeding, planning to be, or on a prescription: ask before you start.",
+          "On a prescription: ask before you start.",
           "Swelling, pus, pain, fever or scars forming.",
           "A spreading rash, swollen eyes or trouble breathing after a product: stop and get care right away.",
           "Cracks that do not settle after a few days of cleanse, moisturizer and sunscreen.",

@@ -28,6 +28,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       sections: [],
       visual: {
         icon: "spot",
+        caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
         summary: {
           doItems: ["Rửa dịu, dưỡng mỏng, chống nắng", "Một hoạt chất, vài tối mỗi tuần", "Giữ tay, gối, lót mũ sạch"],
           avoidItems: ["Nặn mụn, kể cả trước sự kiện", "Ngưng hết, kể cả kem chống nắng", "Chà mạnh cho mụn ẩn «tróc» ra"],
@@ -167,6 +168,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     sections: [],
     visual: {
       icon: "spot",
+      caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
       summary: {
         doItems: ["Gentle wash, thin cream, SPF", "One active, a few nights a week", "Clean hands, pillow and liner"],
         avoidItems: ["Picking, even before an event", "Stopping everything, even SPF", "Scrubbing clogged pores hard"],
