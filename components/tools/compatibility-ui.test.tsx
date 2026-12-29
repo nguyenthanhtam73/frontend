@@ -93,7 +93,7 @@ describe("compatibility result card", () => {
     assert.ok(cautions.startsWith("Ai cần tránh?"));
     assert.ok(result.safety.kind === "rows");
     for (const section of result.safety.sections) {
-      for (const line of [section.caption, ...section.rows.flatMap((row) => [row.group, row.note])]) {
+      for (const line of [section.title, section.caption, ...section.rows.flatMap((row) => [row.group, ...(row.notes ?? [])])]) {
         if (line) assert.ok(cautions.includes(line), line);
       }
     }
@@ -101,35 +101,57 @@ describe("compatibility result card", () => {
     const comfort = text(element(html, "compatibility-comfort"));
     assert.ok(comfort.startsWith("Thời tiết VN & mẹo giảm kích ứng"));
     assert.ok(Array.isArray(result.weather));
-    for (const line of [...result.weather.flatMap((tile) => [tile.title, tile.text]), ...result.tips]) {
+    for (const line of [...result.weather.flatMap((tile) => [tile.title, tile.text]), ...result.tips.map((tip) => tip.text)]) {
       assert.ok(comfort.includes(line), line);
     }
 
     assert.ok(text(element(html, "compatibility-why")).includes(result.why));
   });
 
-  it("gives each warning its own row with a severity label, «không dùng» first", () => {
+  it("gives each group one row with a severity label, «không dùng» first", () => {
     const rows = element(html, "compatibility-cautions").match(/<li data-testid="compatibility-caution".*?<\/li>/g)!;
     const read = rows.map((row) => [/data-severity="([a-z]+)"/.exec(row)![1], text(row)]);
     assert.deepEqual(read, [
-      ["avoid", "Đang mang thai, cho con bú hoặc chuẩn bị có thai Retinol / Adapalene Không dùng"],
+      [
+        "avoid",
+        "Đang mang thai, cho con bú hoặc chuẩn bị có thai Không dùng Retinol / Adapalene Đang mang thai hoặc cho con bú: hỏi bác sĩ trước khi dùng BHA Không dùng",
+      ],
       ["avoid", "Từng dị ứng aspirin hoặc salicylate BHA Không dùng"],
       ["avoid", "Da đang đỏ rát, bong tróc Không dùng"],
       ["avoid", "Chàm hoặc viêm da cơ địa đang bùng phát Không dùng"],
       ["avoid", "Có vết thương hở Không dùng"],
       ["avoid", "Đang dùng thuốc bôi kê toa Không dùng"],
-      ["doctor", "Đang mang thai hoặc cho con bú Trước khi dùng BHA Hỏi bác sĩ"],
       ["doctor", "Đang điều trị bệnh da liễu Trước khi kết hợp Hỏi bác sĩ"],
     ]);
     assert.ok(rows.every((row) => /<svg/.test(row)));
-    assert.match(text(html), /Chưa nên dùng BHA và Retinol \/ Adapalene khi:/);
     assert.ok(text(html).includes(copy.medicalNote));
   });
 
-  it("splits the weather into two tiles and lists one tip per line", () => {
-    const tiles = element(html, "compatibility-weather").match(/data-testid="compatibility-weather-tile"/g);
-    assert.equal(tiles?.length, 2);
-    assert.equal(element(html, "compatibility-tips").match(/<li/g)?.length, result.tips.length);
+  it("boxes each group under its own heading, the doctor group last", () => {
+    const cautions = element(html, "compatibility-cautions");
+    assert.deepEqual(
+      [...cautions.matchAll(/data-tone="([a-z]+)"[^>]*><h3[^>]*>([^<]+)<\/h3>/g)].map((match) => [match[1], match[2]]),
+      [
+        ["avoid", "Theo hoạt chất"],
+        ["avoid", "Tạm ngưng"],
+        ["doctor", "Hỏi bác sĩ trước"],
+      ],
+    );
+    assert.match(text(cautions), /Tạm ngưng Chưa nên dùng BHA và Retinol \/ Adapalene khi: Da đang đỏ rát/);
+  });
+
+  it("splits the weather into two tiles with no heading repeating the section title", () => {
+    const weather = element(html, "compatibility-weather");
+    assert.equal(weather.match(/data-testid="compatibility-weather-tile"/g)?.length, 2);
+    assert.doesNotMatch(weather, /<h3|Thời tiết Việt Nam/);
+  });
+
+  it("lists five tips, each with a different icon", () => {
+    const tips = element(html, "compatibility-tips").match(/<li.*?<\/li>/g)!;
+    assert.equal(tips.length, 5);
+    const icons = tips.map((tip) => /class="lucide (lucide-[a-z0-9-]+)/.exec(tip)![1]);
+    assert.equal(new Set(icons).size, 5, icons.join());
+    assert.ok(!icons.includes("lucide-circle-check"));
   });
 
   it("uses the English labels", () => {
@@ -142,8 +164,10 @@ describe("compatibility result card", () => {
         />,
       ),
     );
-    assert.match(english, /Pregnant, breastfeeding or planning to be Retinol \/ Adapalene Do not use/);
-    assert.match(english, /Pregnant or breastfeeding Before using BHA Ask a doctor/);
+    assert.match(english, /Pregnant, breastfeeding or planning to be Do not use Retinol \/ Adapalene If pregnant or breastfeeding: ask a doctor before using BHA Do not use/);
+    assert.match(english, /Pause for now Hold off on BHA and Retinol \/ Adapalene/);
+    assert.match(english, /Check with a doctor first Being treated for a skin condition Before combining these Ask a doctor/);
+    assert.doesNotMatch(english, /Vietnam weather(?! &)/);
   });
 
   it("drops the weather from the heading when there is no weather note", () => {
@@ -178,6 +202,9 @@ describe("compatibility result card for an AI answer", () => {
       "Đang điều trị bệnh da liễu Trước khi kết hợp Hỏi bác sĩ",
     ]);
     for (const row of rows.slice(0, -1)) assert.doesNotMatch(row, /data-severity|Không dùng|Hỏi bác sĩ/);
+    const doctor = element(card(analysis), "compatibility-caution-section");
+    assert.match(doctor, /data-tone="doctor"/);
+    assert.doesNotMatch(doctor, /Da nhạy cảm/);
   });
 
   it("shows the weather sentence in one tile", () => {

@@ -4,21 +4,29 @@ import {
   Baby,
   Ban,
   Bandage,
+  CalendarClock,
   CalendarDays,
   ChevronDown,
   CircleCheck,
+  Citrus,
   ClipboardPlus,
   CloudSun,
   Droplets,
   Flame,
+  Hand,
   Info,
   Link2,
+  Lock,
   Moon,
   Pill,
+  Pipette,
+  Shirt,
   ShieldAlert,
   Stethoscope,
   Sun,
   SunMoon,
+  TriangleAlert,
+  Umbrella,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +43,8 @@ import type {
   OrderBlock,
   RoutineTime,
   Safety,
+  Tip,
+  TipIcon,
   WeatherTile,
 } from "@/lib/tools/compatibility/engine";
 import { cn } from "@/lib/utils";
@@ -83,6 +93,28 @@ const CAUTION_ICON: Record<CautionIcon, LucideIcon> = {
 const SEVERITY_STYLE: Record<CautionSeverity, string> = {
   avoid: "bg-rose-100 text-rose-900 dark:bg-rose-400/15 dark:text-rose-200",
   doctor: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+};
+
+const SECTION_STYLE: Record<CautionSeverity, { box: string; title: string }> = {
+  avoid: {
+    box: "border-rose-200 dark:border-rose-400/25",
+    title: "text-rose-800 dark:text-rose-200",
+  },
+  doctor: {
+    box: "border-amber-300 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-400/5",
+    title: "text-amber-900 dark:text-amber-200",
+  },
+};
+
+const TIP_ICON: Record<TipIcon, LucideIcon> = {
+  start: CalendarClock,
+  seal: Lock,
+  patch: Hand,
+  retinoid: Pipette,
+  "vitamin-c": Citrus,
+  bpo: Shirt,
+  sun: Umbrella,
+  stop: TriangleAlert,
 };
 
 const TILE_STYLE: Record<WeatherTile["condition"], { icon: LucideIcon; tone: string }> = {
@@ -183,20 +215,8 @@ export function CompatibilityResultCard({ title, result, copy, actives, share }:
             title={result.weather ? copy.comfortHeading : copy.tipsHeading}
             icon={<CloudSun className="size-4 shrink-0 text-primary" aria-hidden />}
           >
-            {result.weather ? <Weather weather={result.weather} heading={copy.weatherHeading} /> : null}
-            {result.tips.length > 0 ? (
-              <section data-testid="compatibility-tips">
-                {result.weather ? <h3 className="text-xs font-semibold text-muted-foreground">{copy.tipsHeading}</h3> : null}
-                <ul className="divide-y divide-border/50">
-                  {result.tips.map((tip, index) => (
-                    <li key={index} className="flex gap-2 py-1.5">
-                      <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                      <span className="min-w-0">{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+            {result.weather ? <Weather weather={result.weather} /> : null}
+            {result.tips.length > 0 ? <Tips tips={result.tips} heading={result.weather ? copy.tipsHeading : null} /> : null}
           </Accordion>
         ) : null}
 
@@ -282,30 +302,56 @@ function Cautions({ safety, labels }: { safety: Safety; labels: CompatibilityToo
       <>
         {safety.lead ? <p className="text-muted-foreground">{safety.lead}</p> : null}
         {safety.sections.map((section, index) => (
-          <div key={index} data-testid="compatibility-caution-section">
-            {section.caption ? <p className="pt-1 text-xs font-semibold">{section.caption}</p> : null}
-            <ul className="divide-y divide-border/50">
-              {section.rows.map((row, rowIndex) => (
-                <Row key={rowIndex} row={row} label={labels[row.severity]} />
-              ))}
-            </ul>
-          </div>
+          <Section key={index} tone={section.tone} title={section.title} caption={section.caption}>
+            {section.rows.map((row, rowIndex) => (
+              <Row key={rowIndex} row={row} label={labels[row.severity]} />
+            ))}
+          </Section>
         ))}
       </>
     );
   }
   return (
-    <ul className="divide-y divide-border/50">
-      {safety.lines.map((line, index) => (
-        <li key={index} className="flex items-start gap-2.5 py-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-            <Info className="size-4 text-muted-foreground" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1 self-center break-words">{line}</span>
-        </li>
-      ))}
-      {safety.doctor ? <Row row={safety.doctor} label={labels[safety.doctor.severity]} /> : null}
-    </ul>
+    <>
+      {safety.lines.length > 0 ? (
+        <ul className="divide-y divide-border/50">
+          {safety.lines.map((line, index) => (
+            <li key={index} className="flex items-start gap-2.5 py-2">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                <Info className="size-4 text-muted-foreground" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 self-center break-words">{line}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {safety.doctor ? (
+        <Section tone="doctor" title={safety.doctorTitle}>
+          <Row row={safety.doctor} label={labels[safety.doctor.severity]} />
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function Section({
+  tone,
+  title,
+  caption,
+  children,
+}: {
+  tone: CautionSeverity;
+  title?: string;
+  caption?: string;
+  children: ReactNode;
+}) {
+  const style = SECTION_STYLE[tone];
+  return (
+    <div data-testid="compatibility-caution-section" data-tone={tone} className={cn("rounded-xl border px-2.5", style.box)}>
+      {title ? <h3 className={cn("pt-2 text-[13px] font-bold", style.title)}>{title}</h3> : null}
+      {caption ? <p className="text-xs font-semibold leading-snug">{caption}</p> : null}
+      <ul className="divide-y divide-border/50">{children}</ul>
+    </div>
   );
 }
 
@@ -319,7 +365,11 @@ function Row({ row, label }: { row: CautionRow; label: string }) {
       </span>
       <p className="min-w-0 flex-1 leading-snug">
         <span className="block font-semibold">{row.group}</span>
-        {row.note ? <span className="block pt-0.5 text-xs text-muted-foreground">{row.note}</span> : null}
+        {row.notes?.map((note) => (
+          <span key={note} className="block pt-0.5 text-xs text-muted-foreground">
+            {note}
+          </span>
+        ))}
       </p>
       <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold", tone)}>{label}</span>
     </li>
@@ -327,10 +377,9 @@ function Row({ row, label }: { row: CautionRow; label: string }) {
 }
 
 /** Table answers come as tiles; an AI sentence stays whole in a single one. */
-function Weather({ weather, heading }: { weather: WeatherTile[] | string; heading: string }) {
+function Weather({ weather }: { weather: WeatherTile[] | string }) {
   return (
-    <section data-testid="compatibility-weather" className="space-y-1.5">
-      <h3 className="text-xs font-semibold text-muted-foreground">{heading}</h3>
+    <section data-testid="compatibility-weather">
       {typeof weather === "string" ? (
         <p className="flex gap-2 rounded-xl bg-muted/60 p-2.5">
           <CloudSun className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -350,6 +399,31 @@ function Weather({ weather, heading }: { weather: WeatherTile[] | string; headin
           })}
         </ul>
       )}
+    </section>
+  );
+}
+
+function Tips({ tips, heading }: { tips: Tip[]; heading: string | null }) {
+  return (
+    <section data-testid="compatibility-tips">
+      {heading ? <h3 className="text-xs font-semibold text-muted-foreground">{heading}</h3> : null}
+      <ul className="divide-y divide-border/50">
+        {tips.map((tip, index) => {
+          const Icon = tip.icon ? TIP_ICON[tip.icon] : CircleCheck;
+          return (
+            <li key={index} data-tip={tip.icon} className="flex gap-2 py-1.5">
+              <Icon
+                className={cn(
+                  "mt-0.5 size-4 shrink-0",
+                  tip.icon === "stop" ? "text-amber-600 dark:text-amber-300" : "text-primary",
+                )}
+                aria-hidden
+              />
+              <span className="min-w-0 break-words">{tip.text}</span>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

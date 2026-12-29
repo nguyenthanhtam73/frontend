@@ -14,6 +14,7 @@ import {
   withPairParams,
   type CautionRow,
   type IngredientId,
+  type TipIcon,
   type WeatherTile,
 } from "./engine";
 import { PAIR_RULES } from "./pairs";
@@ -32,13 +33,16 @@ function cautions(a: IngredientId, b: IngredientId, locale: Locale = "vi"): (Cau
   return safety.sections.flatMap((section) =>
     section.rows.map((row) => ({
       ...row,
-      text: [section.caption, row.group, row.note].filter(Boolean).join(" | "),
+      text: [section.caption, row.group, ...(row.notes ?? [])].filter(Boolean).join(" | "),
     })),
   );
 }
 
 const tilesOf = (a: IngredientId, b: IngredientId, locale: Locale = "vi") =>
   checkCompatibility(a, b, locale).weather as WeatherTile[] | null;
+
+const tipsOf = (a: IngredientId, b: IngredientId, locale: Locale = "vi"): Partial<Record<TipIcon, string>> =>
+  Object.fromEntries(checkCompatibility(a, b, locale).tips.map((tip) => [tip.icon, tip.text]));
 
 const stepsOf = (a: IngredientId, b: IngredientId, label: string) =>
   checkCompatibility(a, b, "vi").order.find((block) => block.label === label)?.steps ?? [];
@@ -176,25 +180,53 @@ describe("compatibility matrix", () => {
 });
 
 describe("compatibility safety notes", () => {
-  it("warns about pregnancy exactly when a retinoid is picked", () => {
-    for (const [a, b] of ALL_PAIRS) {
-      const found = cautions(a, b).filter((row) => /mang thai, cho con bú hoặc chuẩn bị/.test(row.group));
-      const retinoid = a === "retinol" || b === "retinol";
-      assert.deepEqual(
-        found.map((row) => [row.severity, row.note]),
-        retinoid ? [["avoid", "Retinol / Adapalene"]] : [],
-        `${a}+${b}`,
-      );
+  it("warns about pregnancy in one row per pair, with the strictest label", () => {
+    for (const locale of LOCALES) {
+      const pregnancy = locale === "vi" ? /mang thai/i : /pregnant/i;
+      for (const [a, b] of ALL_PAIRS) {
+        const found = cautions(a, b, locale).filter((row) => pregnancy.test(row.group));
+        const retinoid = a === "retinol" || b === "retinol";
+        const bha = a === "bha" || b === "bha";
+        assert.deepEqual(
+          found.map((row) => row.severity),
+          retinoid ? ["avoid"] : bha ? ["doctor"] : [],
+          `${locale} ${a}+${b}`,
+        );
+      }
     }
   });
 
-  it("keeps every pair warning and its severity, naming the active it is about", () => {
+  it("never lists the same group twice", () => {
+    for (const locale of LOCALES) {
+      for (const [a, b] of ALL_PAIRS) {
+        const groups = cautions(a, b, locale).map((row) => row.group);
+        assert.equal(new Set(groups).size, groups.length, `${locale} ${a}+${b}`);
+      }
+    }
+  });
+
+  it("keeps «chuẩn bị có thai» for retinoids only, and BHA's ask-a-doctor inside the merged row", () => {
+    const merged = cautions("bha", "retinol").find((row) => row.icon === "pregnancy")!;
+    assert.equal(merged.group, "Đang mang thai, cho con bú hoặc chuẩn bị có thai");
+    assert.deepEqual(merged.notes, [
+      "Không dùng Retinol / Adapalene",
+      "Đang mang thai hoặc cho con bú: hỏi bác sĩ trước khi dùng BHA",
+    ]);
+    assert.deepEqual(cautions("bha", "retinol", "en").find((row) => row.icon === "pregnancy")!.notes, [
+      "Do not use Retinol / Adapalene",
+      "If pregnant or breastfeeding: ask a doctor before using BHA",
+    ]);
+    const bhaOnly = cautions("bha", "niacinamide").find((row) => row.icon === "pregnancy")!;
+    assert.equal(bhaOnly.text, "Đang mang thai hoặc cho con bú | Trước khi dùng BHA");
+    assert.equal(bhaOnly.severity, "doctor");
+    const retinolOnly = cautions("retinol", "niacinamide").find((row) => row.icon === "pregnancy")!;
+    assert.equal(retinolOnly.text, "Đang mang thai, cho con bú hoặc chuẩn bị có thai | Retinol / Adapalene");
+    assert.equal(retinolOnly.severity, "avoid");
+  });
+
+  it("keeps every other pair warning and its severity, naming the active it is about", () => {
     const expected: Partial<Record<IngredientId, [string, "avoid" | "doctor"][]>> = {
-      retinol: [["Đang mang thai, cho con bú hoặc chuẩn bị có thai | Retinol / Adapalene", "avoid"]],
-      bha: [
-        ["Từng dị ứng aspirin hoặc salicylate | BHA", "avoid"],
-        ["Đang mang thai hoặc cho con bú | Trước khi dùng BHA", "doctor"],
-      ],
+      bha: [["Từng dị ứng aspirin hoặc salicylate | BHA", "avoid"]],
       aha: [
         ["Da đang cháy nắng | Chờ da lành rồi mới dùng AHA", "avoid"],
         ["Vừa peel, laser hoặc lăn kim | Chờ da lành rồi mới dùng AHA", "avoid"],
@@ -212,13 +244,27 @@ describe("compatibility safety notes", () => {
     }
   });
 
-  it("lists every «không dùng» row before the first «hỏi bác sĩ» row", () => {
+  it("keeps «hỏi bác sĩ» rows in their own last group, apart from «tạm ngưng»", () => {
     for (const locale of LOCALES) {
       for (const [a, b] of ALL_PAIRS) {
-        const order = cautions(a, b, locale).map((row) => row.severity);
-        assert.ok(order.lastIndexOf("avoid") < order.indexOf("doctor"), `${a}+${b}`);
+        const { safety } = checkCompatibility(a, b, locale);
+        assert.ok(safety.kind === "rows");
+        for (const [index, section] of safety.sections.entries()) {
+          assert.equal(section.tone, index === safety.sections.length - 1 ? "doctor" : "avoid", `${a}+${b}`);
+          assert.ok(section.rows.every((row) => row.severity === section.tone), `${locale} ${a}+${b}`);
+        }
       }
     }
+    const { safety } = checkCompatibility("bha", "retinol", "vi");
+    assert.ok(safety.kind === "rows");
+    assert.deepEqual(
+      safety.sections.map((section) => [section.title, section.caption]),
+      [
+        ["Theo hoạt chất", undefined],
+        ["Tạm ngưng", "Chưa nên dùng BHA và Retinol / Adapalene khi:"],
+        ["Hỏi bác sĩ trước", undefined],
+      ],
+    );
   });
 
   it("keeps an ingredient allergy warning when the pair has no group of its own", () => {
@@ -262,7 +308,7 @@ describe("compatibility safety notes", () => {
       icon: "treatment",
       group: "Đang điều trị bệnh da liễu",
       severity: "doctor",
-      note: "Trước khi kết hợp",
+      notes: ["Trước khi kết hợp"],
     });
   });
 
@@ -286,29 +332,53 @@ describe("compatibility safety notes", () => {
 
   it("keeps sunscreen mandatory in strong sun for retinoids and AHA", () => {
     for (const id of ["retinol", "aha"] as const) {
-      assert.match(tilesOf(id, "bha")![1]!.text, /bắt buộc/);
-      assert.match(tilesOf(id, "bha", "en")![1]!.text, /every morning is a must/);
+      assert.match(tilesOf(id, "bha")![1]!.text, /Bắt buộc bôi đủ/);
+      assert.match(tilesOf(id, "bha", "en")![1]!.text, /Full sunscreen is a must/);
+      assert.match(tipsOf(id, "bha").sun!, /^Chống nắng mỗi ngày là bắt buộc/);
+      assert.match(tipsOf(id, "bha", "en").sun!, /^Sunscreen every day is a must/);
     }
   });
 
-  it("says daytime sunscreen once: in the sun tile, or in a tip when there is no tile", () => {
+  it("says daily sunscreen on every pair, so a mild day is covered too", () => {
     for (const locale of LOCALES) {
-      const sunscreen = locale === "vi" ? /Chống nắng kỹ ban ngày/ : /Protect skin well by day/;
+      const daily = locale === "vi" ? /^Chống nắng( kỹ)? mỗi ngày/ : /^Sunscreen every day/;
       const motorbike = locale === "vi" ? /đi xe máy/ : /motorbike/;
       for (const [a, b] of ALL_PAIRS) {
         const { tips } = checkCompatibility(a, b, locale);
         const tiles = tilesOf(a, b, locale) ?? [];
-        const everywhere = [...tiles.map((tile) => tile.text), ...tips];
-        assert.equal(tips.some((tip) => sunscreen.test(tip)), tiles.length === 0, `${locale} ${a}+${b}`);
+        assert.equal(tips.filter((tip) => daily.test(tip.text)).length, 1, `${locale} ${a}+${b}`);
+        const everywhere = [...tiles.map((tile) => tile.text), ...tips.map((tip) => tip.text)];
         assert.equal(everywhere.filter((line) => motorbike.test(line)).length, 1, `${locale} ${a}+${b}`);
       }
     }
+    assert.match(tipsOf("spf", "retinol").sun!, /bôi lại sau 2–3 giờ/);
   });
 
-  it("keeps the stop and see-a-doctor tips for every pair", () => {
+  it("joins related tips into a few lines, each with its own icon", () => {
+    for (const locale of LOCALES) {
+      for (const [a, b] of ALL_PAIRS) {
+        const { tips } = checkCompatibility(a, b, locale);
+        const icons = tips.map((tip) => tip.icon);
+        assert.equal(new Set(icons).size, icons.length, `${locale} ${a}+${b}`);
+        assert.ok(tips.length >= 3 && tips.length <= 6, `${locale} ${a}+${b}: ${tips.length}`);
+      }
+    }
+    assert.equal(checkCompatibility("bha", "retinol", "vi").tips.length, 5);
+    assert.equal(tipsOf("bha", "retinol").start, "Bắt đầu 2–3 tối/tuần, da êm vài tuần rồi mới tăng.");
+  });
+
+  it("keeps the handling notes of vitamin C and BPO when they share a line", () => {
+    const line = tipsOf("vitamin-c", "bpo")["vitamin-c"]!;
+    assert.match(line, /ngả vàng nâu thì bỏ/);
+    assert.match(line, /Benzoyl Peroxide làm bạc màu khăn, áo gối/);
+  });
+
+  it("keeps the stop and see-a-doctor tip last for every pair", () => {
     for (const [a, b] of ALL_PAIRS) {
-      const { tips } = checkCompatibility(a, b, "vi");
-      assert.deepEqual(tips.slice(-2), ["Ngưng nếu châm chích, đỏ kéo dài.", "Sưng hoặc nổi mụn nước thì đi khám."]);
+      assert.deepEqual(checkCompatibility(a, b, "vi").tips.at(-1), {
+        icon: "stop",
+        text: "Châm chích, đỏ lâu thì ngưng; sưng hoặc nổi mụn nước thì đi khám.",
+      });
     }
   });
 

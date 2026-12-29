@@ -216,7 +216,12 @@ describe("AI check parsing", () => {
       const card = toResultCard(response.analysis, "vi");
       assert.equal(card.level, level);
       assert.equal(card.summary, VALID.headline);
-      assert.deepEqual(card.safety, { kind: "text", lines: VALID.who_should_avoid, doctor: doctorRow("vi") });
+      assert.deepEqual(card.safety, {
+        kind: "text",
+        lines: VALID.who_should_avoid,
+        doctor: doctorRow("vi"),
+        doctorTitle: "Hỏi bác sĩ trước",
+      });
       assert.deepEqual(card.order, [{ ...VALID.order_steps[0], time: "pm" }]);
     }
   });
@@ -241,6 +246,7 @@ describe("AI check parsing", () => {
       kind: "text",
       lines: ["Hỏi bác sĩ trước khi dùng."],
       doctor: null,
+      doctorTitle: "Hỏi bác sĩ trước",
     });
   });
 
