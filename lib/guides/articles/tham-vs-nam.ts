@@ -52,7 +52,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Thâm sau mụn khác nám thế nào? Cách quan sát, chống nắng và theo dõi bằng ảnh, cùng lúc nên đi khám. Không chẩn đoán y khoa.",
       kicker: "Thâm và nám",
       lede:
-        "Mình không nhìn ảnh rồi ghi ‘nám’ hay ‘thâm’ giúp bạn. Hai việc hay bị gọi chung, càng dễ lẫn trên nắng ẩm và điện thoại. Việc ít hại giống nhau: chống nắng, không chà, biết khi nào gặp bác sĩ. DaDiary đang Beta: gợi ý, không chẩn bệnh.",
+        "Mình không nhìn ảnh rồi ghi ‘nám’ hay ‘thâm’ giúp bạn. Hai việc hay bị gọi chung, càng dễ lẫn trên nắng ẩm và điện thoại. Việc ít hại giống nhau: chống nắng, không chà, biết khi nào gặp bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
       heroFigure: hero,
       sections: [
         {
@@ -177,7 +177,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Post-acne mark or melasma? What to observe, how sunscreen and weekly photos help, and when to get care. Not a medical diagnosis.",
     kicker: "Marks and melasma",
     lede:
-      "This page will not look at a photo and write ‘melasma’ or ‘a mark’ for you. The two get one nickname, and they blur more in humid sun and on a phone. The shared lower-harm jobs: sun care, no scrubbing, knowing when to see a clinician. DaDiary is in Beta: tips, not a diagnosis.",
+      "This page will not look at a photo and write ‘melasma’ or ‘a mark’ for you. The two get one nickname, and they blur more in humid sun and on a phone. The shared lower-harm jobs: sun care, no scrubbing, knowing when to see a clinician. DaDiary offers tips, not a diagnosis.",
     heroFigure: hero,
     sections: [
       {

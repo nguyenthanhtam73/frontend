@@ -62,11 +62,11 @@
     },
     "feedbackPage": {
       "title": "Send feedback · DaDiary",
-      "description": "Share opinions, report bugs, or suggest features during Beta."
+      "description": "Share opinions, report bugs, or suggest features to help improve DaDiary."
     },
     "adminFeedbacks": {
       "title": "Manage feedback · DaDiary Admin",
-      "description": "Review and triage user feedback during Beta."
+      "description": "Review and triage user feedback."
     },
     "adminUsers": {
       "title": "Manage Premium plans · DaDiary Admin",
@@ -102,7 +102,7 @@
     },
     "termsPage": {
       "title": "Terms of use · DaDiary",
-      "description": "Short Beta terms: your account, payments, and skincare suggestions that are not medical treatment."
+      "description": "Short terms: your account, payments, and skincare suggestions that are not medical treatment."
     },
     "paymentSuccess": {
       "title": "Payment successful · DaDiary",
@@ -142,7 +142,7 @@
     "registerSubUpgrade": "Keep the plan you just picked — check the price summary below, then create an account to pay.",
     "registerCtaUpgrade": "Create account & continue to payment",
     "loginSubUpgrade": "Sign in to continue upgrading the plan you just picked.",
-    "legalConsent": "Creating an account means you agree to DaDiary’s privacy notice and terms (Beta).",
+    "legalConsent": "Creating an account means you agree to DaDiary’s privacy notice and terms.",
     "loginSubSaveRoutine": "Sign in to attach the routine you just saw to your account.",
     "email": "Email",
     "password": "Password (min 8 characters)",
@@ -212,12 +212,12 @@
     },
     "footer": {
       "tagline": "Skin diary · Your own assistant",
-      "copyright": "© {year} DaDiary. Currently in Beta.",
+      "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
       "disclaimer": "DaDiary offers skincare suggestions for reference only and does not replace professional medical advice.",
       "privacy": "Privacy",
       "terms": "Terms",
-      "betaContact": "Join Beta: create a free account to try it first.",
+      "betaContact": "Create a free account to start your skin diary.",
       "navAria": "Footer links",
       "privacy": "Privacy",
       "terms": "Terms",
@@ -280,7 +280,7 @@
     "offlineCheckInBody": "Uploading check-in photos and getting AI feedback need a connection. You can still prepare your entry and submit it later."
   },
   "androidBeta": {
-    "title": "Try the DaDiary app first 🎁",
+    "title": "Try the DaDiary app early 🎁",
     "group": "Google Group",
     "optIn": "Play opt-in",
     "dismiss": "Dismiss"
@@ -298,7 +298,7 @@
     "guideClose": "Close"
   },
   "hero": {
-    "badge": "Beta open · Free",
+    "badge": "Free to use",
     "slogan": "DaDiary — Skin diary · Your own assistant",
     "titleLead": "Track your skin daily —",
     "titleGradient": "AI tells you what to do next.",
@@ -306,7 +306,7 @@
     "ctaPrimary": "Take a photo, get a routine",
     "ctaSecondary": "See how it works",
     "ctaEmailLink": "Or just leave your email →",
-    "betaNote": "Free core in Beta · Premium when you need it · Card optional",
+    "betaNote": "Free essentials · Premium when you need it · Card optional",
     "stat1k": "< 1 min",
     "stat1v": "daily check-in",
     "stat2k": "AI Coach",
@@ -385,7 +385,7 @@
       },
       "routine": {
         "title": "AM/PM routine suggestions",
-        "desc": "AI starter routine (Free: 3 suggestions/month UTC), 5 manual edits/month UTC, and daily ticks so you know every step is done."
+        "desc": "AI starter routine (free: 3 suggestions/month), 5 manual edits/month, and daily ticks so you know every step is done."
       },
       "cabinet": {
         "title": "Skincare shelf",
@@ -446,8 +446,8 @@
   "cta": {
     "eyebrow": "Get started",
     "heading": "Ready to see what AI reads on your skin?",
-    "body": "Take one photo for a starter routine — no account yet. Try a check-in without an account — saving needs a sign-up. Free in Beta: 3 AI suggestions/month UTC, 5 routine edits/month UTC.",
-    "betaFree": "Free core in Beta · Premium optional",
+    "body": "Take one photo for a starter routine — no account yet. Try a check-in without an account — saving needs a sign-up. Free plan: 3 AI suggestions/month, 5 routine edits/month.",
+    "betaFree": "Free essentials · Premium optional",
     "primary": "Take a photo, get a routine",
     "secondary": "Just leave your email",
     "trustNote": "DaDiary offers reference tips only, not medical advice. Always patch test new products.",
@@ -464,7 +464,7 @@
     },
     "q2": {
       "question": "What does Free include?",
-      "answer": "Photo check-ins, streaks, routine ticks, and AI Coach notes after each log. AI routine suggestions: 3/month (UTC). Manual routine edits: 5/month (UTC). Shelf: view and add up to 3 products; edit/delete needs Premium. Progress: about the last 3 months."
+      "answer": "Photo check-ins, streaks, routine ticks, and AI Coach notes after each log. AI routine suggestions: 3/month. Manual routine edits: 5/month. Shelf: view and add up to 3 products; edit/delete needs Premium. Progress: about the last 3 months."
     },
     "q3": {
       "question": "Does the AI Coach replace a dermatologist?",
@@ -480,11 +480,11 @@
     }
   },
   "betaSignup": {
-    "sectionTitle": "Beta signup",
-    "heading": "Get Beta updates — start Free when you're ready",
-    "sub": "Leave your email for Beta links and feature news. Use Free first (monthly caps on AI suggestions and routine edits); Premium only if you want to unlock more.",
+    "sectionTitle": "DaDiary updates",
+    "heading": "Get DaDiary news and updates",
+    "sub": "Leave your email for DaDiary news and feature updates. Use Free first (monthly caps on AI suggestions and routine edits); Premium only if you want to unlock more.",
     "benefits": {
-      "b1": "Check-ins, streaks & coach in Beta",
+      "b1": "Check-ins, streaks, and coach on DaDiary",
       "b2": "Priority when new features launch",
       "b3": "One email — Premium not required"
     },
@@ -495,17 +495,17 @@
     },
     "emailLabel": "Your email",
     "emailPlaceholder": "you@email.com",
-    "submit": "Get Beta updates now",
+    "submit": "Subscribe to updates",
     "submitting": "Sending…",
-    "privacy": "We only send Beta-related updates. No spam, no sharing with third parties.",
-    "formAria": "DaDiary Beta email signup form",
+    "privacy": "We only send DaDiary-related updates. No spam, no sharing with third parties.",
+    "formAria": "DaDiary email updates signup form",
     "requiredEmail": "Please enter your email.",
     "invalidEmail": "Please enter a valid email address.",
-    "emailAlreadyRegistered": "This email is already on the Beta waitlist.",
+    "emailAlreadyRegistered": "This email is already subscribed.",
     "errorGeneric": "Something went wrong. Please try again in a moment.",
     "errorServer": "The server is temporarily unavailable. Please try again later.",
     "successTitle": "You're on the list!",
-    "successBody": "Thanks for your interest in DaDiary. We'll reach out when Beta updates are ready."
+    "successBody": "Thanks for your interest in DaDiary. We'll email you when there's news."
   },
   "activation": {
     "reminder": {
@@ -1044,8 +1044,8 @@
   },
   "premium": {
     "cta": "Upgrade to Premium now",
-    "betaCta": "See Beta pricing",
-    "betaBody": "Beta runs on Free. Premium comes from the team if you're invited — you can't pay on this page yet.",
+    "betaCta": "See pricing",
+    "betaBody": "You're on Free. Premium comes from the team if you're invited — you can't pay on this page yet.",
     "dismiss": "Dismiss",
     "quotaSuggestTitle": "Out of AI suggestions this month",
     "quotaSuggestBody": "You're out of AI suggestions this month. Check-in, streak, and ticking routines stay free. Premium unlocks unlimited suggestions.",
@@ -1088,10 +1088,10 @@
       "advanced_skin_analysis": "Analysis from more than one photo angle is only on Premium+ (not included in Premium). A single check-in photo still works on Free."
     },
     "heroSub": "Free already covers check-ins, streaks, and coach notes after each log. Premium (most popular) unlocks unlimited AI, a full shelf, and 12 months of history. Premium+ only adds analysis from more than one photo angle and unlimited history.",
-    "heroSubBeta": "Beta is open: Free covers the core. Premium (unlimited AI, full shelf, longer history) comes from the team if you're invited — you can't pay on this page yet.",
-    "betaInviteBanner": "Payments are not open on this page during Beta. Want Premium? Send a note or contact the team for an invite.",
-    "betaInviteCta": "Premium — invite in Beta",
-    "betaInviteCtaPlus": "Premium+ — invite in Beta",
+    "heroSubBeta": "Free covers the core. Premium (unlimited AI, full shelf, longer history) comes from the team if you're invited — you can't pay on this page yet.",
+    "betaInviteBanner": "Payments are not open on this page yet. Want Premium? Send a note or contact the team for an invite.",
+    "betaInviteCta": "Premium — granted by the team",
+    "betaInviteCtaPlus": "Premium+ — granted by the team",
     "mostPopular": "Most popular",
     "plusBadge": "Add-on",
     "plusNote": "Not sure? Pick Premium. Premium+ doesn't replace Premium — it only adds analysis from more than one photo angle and all-time history.",
@@ -1124,9 +1124,9 @@
     "yearlyHint": "Yearly pricing — about {percent}% off.",
     "monthlyHint": "Switch to yearly billing to save about {percent}%.",
     "trustLine": "Pay via SePay — your plan activates automatically after a successful payment.",
-    "trustLineBeta": "Beta: no charges. Free is fully usable; Premium is granted by the team.",
+    "trustLineBeta": "No charges on this page. Free is fully usable; Premium is granted by the team.",
     "legalNote": "Prices shown in VND. Payments run through SePay. After a successful payment, Premium activates automatically.",
-    "legalNoteBeta": "Prices in VND are for reference. Payments are not open on this page in Beta — Premium comes from the team if you're invited.",
+    "legalNoteBeta": "Prices in VND are for reference. Payments are not open on this page yet — Premium comes from the team if you're invited.",
     "summary": {
       "eyebrow": "Plan you picked",
       "planLine": "{plan} · {interval}",
@@ -1180,7 +1180,7 @@
           "f2": "Full shelf — add and manage products",
           "f3": "12 months of Progress + full milestones",
           "f4": "Data export & an ad-free experience",
-          "f5": "We prioritize what Beta users tell us"
+          "f5": "We prioritize what users tell us"
         }
       },
       "premium_plus": {
@@ -2828,7 +2828,7 @@
   "appFeedback": {
     "sectionLabel": "Feedback",
     "pageTitle": "Send feedback to DaDiary",
-    "pageSub": "Your input helps us improve the AI Coach, fix bugs, and prioritize features during Beta.",
+    "pageSub": "Your input helps us improve the AI Coach, fix bugs, and prioritize features.",
     "typeLabel": "Feedback type",
     "commentLabel": "Message",
     "commentPlaceholder": "Describe your feedback, bug, or feature idea in detail…",
@@ -2837,7 +2837,7 @@
     "privacy": "Your feedback is only used to improve DaDiary. We do not share it with third parties.",
     "success": "Feedback sent — thank you!",
     "successTitle": "Thanks for your feedback!",
-    "successBody": "We've received your message and will review it during the Beta period.",
+    "successBody": "We've received your message and will review it soon.",
     "sendAnother": "Send another",
     "backHome": "Back to home",
     "backDashboard": "Go to check-in",
@@ -2866,7 +2866,7 @@
   "adminFeedbacks": {
     "sectionLabel": "Admin",
     "title": "User feedback inbox",
-    "sub": "Track Beta feedback — filter by type and status, update directly from the table.",
+    "sub": "Track user feedback — filter by type and status, update directly from the table.",
     "needAuth": "Sign in to access the admin page.",
     "signIn": "Sign in",
     "forbidden": "You do not have permission to access this page.",
@@ -3123,7 +3123,7 @@
     "photoErrorMax": "Maximum {max} photos.",
     "photoErrorGeneric": "Could not add that photo.",
     "titleLabel": "Title (optional)",
-    "titlePlaceholder": "e.g. Beta tester — oily forehead–nose–chin",
+    "titlePlaceholder": "e.g. Office oily skin — forehead–nose–chin",
     "notesLabel": "Admin notes (optional)",
     "notesPlaceholder": "Internal notes — not sent to the model as care advice.",
     "userQuestionLabel": "User question (optional)",
@@ -3396,7 +3396,7 @@
     "privacy": {
       "title": "Privacy Policy",
       "updated": "Updated: October 2026",
-      "intro": "DaDiary is in Beta. This page says, in plain language, what we collect, why, who processes it, how long we keep it, and how you can delete it. It is not a legal certification.",
+      "intro": "DaDiary is a skin diary and AI suggestions app. This page says, in plain language, what we collect, why, who processes it, how long we keep it, and how you can delete it. It is not a legal certification.",
       "collect": {
         "title": "What we collect",
         "body": "Your email and password, to create an account. Skin photos you take or upload yourself. Check-in notes (how your skin feels, tags, and your diary). Your skincare shelf: the products you say you use. A display name, if you type one. If you turn on notifications, we also store the push token, the reminder time you pick, and that time’s time zone. We do not sell your email, photos, token, or reminder time."
@@ -3447,11 +3447,11 @@
     },
     "terms": {
       "title": "Terms of use",
-      "updated": "Updated: September 2026 · Beta",
-      "intro": "Using DaDiary means you agree to these short terms. The product is in Beta — features and prices may change.",
+      "updated": "Updated: September 2026",
+      "intro": "Using DaDiary means you agree to these short terms. Features and prices may change over time.",
       "product": {
-        "title": "Beta product",
-        "body": "DaDiary is a skin diary plus AI suggestions. Some features may break, pause, or change during Beta. We’ll try to say so clearly in the app."
+        "title": "DaDiary service",
+        "body": "DaDiary is a skin diary plus AI suggestions. Some features may break, pause, or change. We’ll try to say so clearly in the app."
       },
       "account": {
         "title": "Your account",

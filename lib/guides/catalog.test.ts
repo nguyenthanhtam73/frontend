@@ -98,7 +98,7 @@ describe("guide catalog", () => {
         assert.equal(article.path, `/guides/${slug}`);
         assert.ok(article.related.every((r) => r !== slug && isGuideSlug(r)));
         assert.doesNotMatch(article.description, /Beta/i);
-        assert.match(article.lede, /Beta/i);
+        assert.doesNotMatch(article.lede, /Beta/i);
         assert.match(JSON.stringify(article), /\]\(\/guides\/[a-z0-9-]+\)/);
         assert.match(article.datePublished, /^\d{4}-\d{2}-\d{2}$/);
         assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
@@ -157,8 +157,8 @@ describe("guide catalog", () => {
       assert.equal(vi.path, `/guides/${slug}`);
       assert.notEqual(vi.title, en.title);
       assert.ok(vi.datePublished <= vi.dateModified);
-      assert.match(vi.lede, /Beta/i);
-      assert.match(en.lede, /Beta/i);
+      assert.doesNotMatch(vi.lede, /Beta/i);
+      assert.doesNotMatch(en.lede, /Beta/i);
     }
   });
 
@@ -199,8 +199,8 @@ describe("guide catalog", () => {
       assert.equal(vi.path, `/guides/${slug}`);
       assert.notEqual(vi.title, en.title);
       assert.ok(vi.datePublished <= vi.dateModified);
-      assert.match(vi.lede, /Beta/i);
-      assert.match(en.lede, /Beta/i);
+      assert.doesNotMatch(vi.lede, /Beta/i);
+      assert.doesNotMatch(en.lede, /Beta/i);
       assert.match(JSON.stringify(vi), /\]\(\/(check-in|onboarding)\)/);
       assert.match(JSON.stringify(en), /\]\(\/(check-in|onboarding)\)/);
     }
@@ -222,7 +222,7 @@ describe("guide catalog", () => {
       assert.equal(hub.path, GUIDE_CLIMATE_HUB_PATH);
       assert.ok(hub.heading.length > 10);
       assert.doesNotMatch(hub.description, /Beta/i);
-      assert.match(hub.lede, /Beta/i);
+      assert.doesNotMatch(hub.lede, /Beta/i);
       assert.equal(hub.clusters.length, 5);
       assert.ok(hub.faqs.length >= 3);
       assert.equal(

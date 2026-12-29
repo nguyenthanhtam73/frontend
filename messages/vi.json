@@ -62,11 +62,11 @@
     },
     "feedbackPage": {
       "title": "Gửi góp ý · DaDiary",
-      "description": "Chia sẻ ý kiến, báo lỗi hoặc đề xuất tính năng — giúp DaDiary tốt hơn trong giai đoạn Beta."
+      "description": "Chia sẻ ý kiến, báo lỗi hoặc đề xuất tính năng — giúp DaDiary tốt hơn mỗi ngày."
     },
     "adminFeedbacks": {
       "title": "Quản lý góp ý · DaDiary Admin",
-      "description": "Xem và xử lý feedback từ người dùng Beta."
+      "description": "Xem và xử lý góp ý từ người dùng."
     },
     "adminUsers": {
       "title": "Quản lý gói Premium · DaDiary Admin",
@@ -102,7 +102,7 @@
     },
     "termsPage": {
       "title": "Điều khoản sử dụng · DaDiary",
-      "description": "Điều khoản ngắn cho DaDiary Beta: tài khoản, thanh toán, và gợi ý chăm da không phải điều trị."
+      "description": "Điều khoản sử dụng DaDiary, viết ngắn gọn: gợi ý chăm da mang tính tham khảo, tài khoản và thanh toán."
     },
     "paymentSuccess": {
       "title": "Thanh toán thành công · DaDiary",
@@ -142,7 +142,7 @@
     "registerSubUpgrade": "Giữ gói bạn vừa chọn — xem tóm tắt giá bên dưới, rồi tạo tài khoản để thanh toán.",
     "registerCtaUpgrade": "Tạo tài khoản & tiếp tục thanh toán",
     "loginSubUpgrade": "Đăng nhập để tiếp tục nâng cấp gói bạn vừa chọn.",
-    "legalConsent": "Tạo tài khoản nghĩa là bạn đồng ý với quyền riêng tư và điều khoản của DaDiary (Beta).",
+    "legalConsent": "Tạo tài khoản nghĩa là bạn đồng ý với quyền riêng tư và điều khoản của DaDiary.",
     "loginSubSaveRoutine": "Đăng nhập để gắn lịch chăm da vừa xem vào tài khoản của bạn.",
     "email": "Email",
     "password": "Mật khẩu (tối thiểu 8 ký tự)",
@@ -212,12 +212,12 @@
     },
     "footer": {
       "tagline": "Nhật ký da · Trợ lý của riêng bạn",
-      "copyright": "© {year} DaDiary. Đang trong giai đoạn Beta.",
+      "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
       "disclaimer": "DaDiary đưa ra gợi ý chăm da mang tính tham khảo, không thay thế tư vấn y tế chuyên môn.",
       "privacy": "Quyền riêng tư",
       "terms": "Điều khoản",
-      "betaContact": "Tham gia Beta: đăng ký tài khoản miễn phí để trải nghiệm sớm nhất.",
+      "betaContact": "Tạo tài khoản miễn phí để bắt đầu ghi nhật ký da.",
       "navAria": "Liên kết chân trang",
       "privacy": "Quyền riêng tư",
       "terms": "Điều khoản",
@@ -298,7 +298,7 @@
     "guideClose": "Đóng"
   },
   "hero": {
-    "badge": "Đang mở Beta · Free",
+    "badge": "Miễn phí · Dùng ngay",
     "slogan": "DaDiary — Nhật ký da · Trợ lý của riêng bạn",
     "titleLead": "Theo dõi da hằng ngày —",
     "titleGradient": "AI gợi ý đúng việc cần làm.",
@@ -306,7 +306,7 @@
     "ctaPrimary": "Chụp ảnh nhận routine",
     "ctaSecondary": "Xem cách hoạt động",
     "ctaEmailLink": "Hoặc chỉ để lại email →",
-    "betaNote": "Core Free trong Beta · Premium khi cần · Không bắt buộc thẻ",
+    "betaNote": "Miễn phí phần cơ bản · Premium khi cần · Không bắt buộc thẻ",
     "stat1k": "< 1 phút",
     "stat1v": "check-in mỗi ngày",
     "stat2k": "AI Coach",
@@ -385,7 +385,7 @@
       },
       "routine": {
         "title": "Gợi ý routine sáng–tối",
-        "desc": "Routine khởi đầu từ AI (Free: 3 gợi ý/tháng UTC), chỉnh tay 5 lần/tháng UTC, tick hoàn thành mỗi ngày."
+        "desc": "Routine khởi đầu từ AI (miễn phí: 3 gợi ý/tháng), chỉnh tay 5 lần/tháng, tick hoàn thành mỗi ngày."
       },
       "cabinet": {
         "title": "Tủ đồ chăm da",
@@ -446,8 +446,8 @@
   "cta": {
     "eyebrow": "Bắt đầu ngay",
     "heading": "Sẵn sàng xem AI đọc da bạn?",
-    "body": "Chụp một ảnh để nhận routine khởi đầu — chưa cần tạo tài khoản. Check-in thử không cần tài khoản — lưu thì cần đăng ký. Free trong Beta: gợi ý AI 3/tháng UTC, chỉnh routine 5/tháng UTC.",
-    "betaFree": "Free core trong Beta · Premium tùy chọn",
+    "body": "Chụp một ảnh để nhận routine khởi đầu — chưa cần tạo tài khoản. Check-in thử không cần tài khoản — lưu thì cần đăng ký. Miễn phí: gợi ý AI 3/tháng, chỉnh routine 5/tháng.",
+    "betaFree": "Miễn phí phần cơ bản · Premium tùy chọn",
     "primary": "Chụp ảnh nhận routine",
     "secondary": "Chỉ để lại email",
     "trustNote": "DaDiary đưa ra gợi ý tham khảo, không thay thế tư vấn y tế. Luôn patch test sản phẩm mới.",
@@ -464,7 +464,7 @@
     },
     "q2": {
       "question": "Gói Free dùng được những gì?",
-      "answer": "Check-in ảnh, giữ streak, tick routine và nhận AI Coach sau mỗi lần ghi. Gợi ý routine AI: 3 lần/tháng (UTC). Chỉnh tay routine: 5 lần/tháng (UTC). Tủ đồ: xem và thêm tối đa 3 sản phẩm; sửa/xóa cần Premium. Progress: khoảng 3 tháng gần nhất."
+      "answer": "Check-in ảnh, giữ streak, tick routine và nhận AI Coach sau mỗi lần ghi. Gợi ý routine AI: 3 lần/tháng. Chỉnh tay routine: 5 lần/tháng. Tủ đồ: xem và thêm tối đa 3 sản phẩm; sửa/xóa cần Premium. Progress: khoảng 3 tháng gần nhất."
     },
     "q3": {
       "question": "AI Coach có thay thế bác sĩ da liễu không?",
@@ -480,11 +480,11 @@
     }
   },
   "betaSignup": {
-    "sectionTitle": "Đăng ký Beta",
-    "heading": "Nhận cập nhật Beta — bắt đầu Free khi sẵn sàng",
-    "sub": "Để lại email để nhận link mở Beta và tin tính năng mới. Dùng Free trước (có hạn mức AI/chỉnh routine mỗi tháng); Premium chỉ khi bạn muốn mở khóa thêm.",
+    "sectionTitle": "Nhận tin DaDiary",
+    "heading": "Nhận tin từ DaDiary",
+    "sub": "Để lại email để nhận tin tính năng và cập nhật từ DaDiary. Dùng miễn phí trước (có hạn mức AI/chỉnh routine mỗi tháng); Premium chỉ khi bạn muốn mở khóa thêm.",
     "benefits": {
-      "b1": "Check-in, streak & coach trong Beta",
+      "b1": "Check-in, streak và coach trên DaDiary",
       "b2": "Ưu tiên khi mở tính năng mới",
       "b3": "Chỉ 1 email — Premium không bắt buộc"
     },
@@ -495,17 +495,17 @@
     },
     "emailLabel": "Email của bạn",
     "emailPlaceholder": "tenban@email.com",
-    "submit": "Nhận thông tin Beta ngay",
+    "submit": "Đăng ký nhận tin",
     "submitting": "Đang gửi…",
-    "privacy": "Chúng tôi chỉ gửi thông tin liên quan đến Beta DaDiary. Không spam, không chia sẻ email cho bên thứ ba.",
-    "formAria": "Form đăng ký nhận thông tin Beta DaDiary",
+    "privacy": "Chúng tôi chỉ gửi tin liên quan đến DaDiary. Không spam, không chia sẻ email cho bên thứ ba.",
+    "formAria": "Form đăng ký nhận tin DaDiary",
     "requiredEmail": "Vui lòng nhập email.",
     "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
     "emailAlreadyRegistered": "Email này đã được đăng ký trước đó.",
     "errorGeneric": "Có lỗi xảy ra. Vui lòng thử lại sau giây lát.",
     "errorServer": "Máy chủ tạm thời không phản hồi. Vui lòng thử lại sau.",
     "successTitle": "Đã ghi nhận email!",
-    "successBody": "Cảm ơn bạn đã quan tâm DaDiary. Chúng tôi sẽ liên hệ khi có cập nhật Beta."
+    "successBody": "Cảm ơn bạn đã quan tâm DaDiary. Chúng tôi sẽ gửi tin khi có cập nhật mới."
   },
   "activation": {
     "reminder": {
@@ -1044,8 +1044,8 @@
   },
   "premium": {
     "cta": "Nâng cấp Premium ngay",
-    "betaCta": "Xem bảng giá Beta",
-    "betaBody": "Beta đang dùng Free. Premium do team cấp khi bạn được mời — chưa mở thanh toán trên trang này.",
+    "betaCta": "Xem bảng giá",
+    "betaBody": "Đang dùng miễn phí. Premium do team cấp khi bạn được mời — chưa mở thanh toán trên trang này.",
     "dismiss": "Đóng",
     "quotaSuggestTitle": "Đã hết gợi ý AI tháng này",
     "quotaSuggestBody": "Bạn đã hết lượt gợi ý AI tháng này. Ghi nhật ký da, chuỗi ngày và đánh dấu hoàn thành vẫn miễn phí. Premium mở gợi ý AI không giới hạn.",
@@ -1088,10 +1088,10 @@
       "advanced_skin_analysis": "Phân tích nhiều góc chỉ có trên Premium+ (không nằm trong Premium). Check-in 1 ảnh vẫn dùng được trên Free."
     },
     "heroSub": "Free đủ check-in, streak và coach sau mỗi lần ghi. Premium (phổ biến nhất) mở AI không giới hạn, tủ đồ đầy đủ và lịch sử 12 tháng. Premium+ chỉ thêm phân tích nhiều góc và lịch sử không giới hạn.",
-    "heroSubBeta": "Đang mở Beta: Free dùng đầy đủ. Premium (AI không giới hạn, tủ đồ, lịch sử dài) do team cấp khi bạn được mời — chưa mở thanh toán trên trang này.",
-    "betaInviteBanner": "Trong Beta chưa mở thanh toán trên trang này. Muốn thử Premium? Gửi góp ý hoặc liên hệ team để được cấp gói.",
-    "betaInviteCta": "Premium — cấp trong Beta",
-    "betaInviteCtaPlus": "Premium+ — cấp trong Beta",
+    "heroSubBeta": "Gói miễn phí dùng đầy đủ. Premium (AI không giới hạn, tủ đồ, lịch sử dài) do team cấp khi bạn được mời — chưa mở thanh toán trên trang này.",
+    "betaInviteBanner": "Trang này chưa mở thanh toán. Muốn thử Premium? Gửi góp ý hoặc liên hệ team để được cấp gói.",
+    "betaInviteCta": "Premium — do team cấp",
+    "betaInviteCtaPlus": "Premium+ — do team cấp",
     "mostPopular": "Phổ biến nhất",
     "plusBadge": "Gói bổ sung",
     "plusNote": "Không chắc? Chọn Premium. Premium+ không thay thế Premium — chỉ thêm phân tích đa góc và lịch sử đầy đủ.",
@@ -1124,9 +1124,9 @@
     "yearlyHint": "Đang xem giá năm — tiết kiệm khoảng {percent}%.",
     "monthlyHint": "Chuyển sang Thanh toán năm để tiết kiệm khoảng {percent}%.",
     "trustLine": "Thanh toán qua SePay — gói kích hoạt tự động sau khi trả thành công.",
-    "trustLineBeta": "Beta: chưa thu tiền. Free đủ dùng; Premium do team cấp khi bạn được mời.",
+    "trustLineBeta": "Chưa thu tiền trên trang này. Miễn phí đủ dùng; Premium do team cấp khi bạn được mời.",
     "legalNote": "Giá hiển thị bằng VND. Thanh toán qua SePay. Sau khi trả thành công, gói Premium được kích hoạt tự động.",
-    "legalNoteBeta": "Giá tham khảo bằng VND. Trong Beta chưa mở thanh toán trên trang này — Premium chỉ cấp khi team mời.",
+    "legalNoteBeta": "Giá tham khảo bằng VND. Trang này chưa mở thanh toán — Premium chỉ cấp khi team mời.",
     "summary": {
       "eyebrow": "Gói bạn đang chọn",
       "planLine": "{plan} · {interval}",
@@ -1180,7 +1180,7 @@
           "f2": "Tủ đồ đầy đủ — thêm & quản lý sản phẩm",
           "f3": "Progress 12 tháng + cột mốc đầy đủ",
           "f4": "Xuất dữ liệu & trải nghiệm không quảng cáo",
-          "f5": "Ưu tiên cải tiến từ góp ý Beta"
+          "f5": "Ưu tiên cải tiến từ góp ý người dùng"
         }
       },
       "premium_plus": {
@@ -2828,7 +2828,7 @@
   "appFeedback": {
     "sectionLabel": "Góp ý",
     "pageTitle": "Gửi góp ý cho DaDiary",
-    "pageSub": "Ý kiến của bạn giúp chúng tôi cải thiện AI Coach, sửa lỗi và ưu tiên tính năng trong giai đoạn Beta.",
+    "pageSub": "Ý kiến của bạn giúp chúng tôi cải thiện AI Coach, sửa lỗi và ưu tiên tính năng.",
     "typeLabel": "Loại góp ý",
     "commentLabel": "Nội dung",
     "commentPlaceholder": "Mô tả chi tiết góp ý, lỗi gặp phải hoặc ý tưởng tính năng…",
@@ -2837,7 +2837,7 @@
     "privacy": "Góp ý của bạn chỉ dùng để cải thiện DaDiary. Chúng tôi không chia sẻ nội dung cho bên thứ ba.",
     "success": "Đã gửi góp ý — cảm ơn bạn!",
     "successTitle": "Cảm ơn bạn đã gửi góp ý!",
-    "successBody": "Chúng tôi đã nhận được ý kiến của bạn và sẽ xem xét trong giai đoạn Beta.",
+    "successBody": "Chúng tôi đã nhận được ý kiến của bạn và sẽ xem xét sớm.",
     "sendAnother": "Gửi góp ý khác",
     "backHome": "Về trang chủ",
     "backDashboard": "Về nhật ký da",
@@ -2866,7 +2866,7 @@
   "adminFeedbacks": {
     "sectionLabel": "Admin",
     "title": "Quản lý góp ý người dùng",
-    "sub": "Theo dõi feedback Beta — lọc theo loại và trạng thái, cập nhật trực tiếp từ bảng.",
+    "sub": "Theo dõi góp ý — lọc theo loại và trạng thái, cập nhật trực tiếp từ bảng.",
     "needAuth": "Đăng nhập để truy cập trang quản trị.",
     "signIn": "Đăng nhập",
     "forbidden": "Bạn không có quyền truy cập trang này.",
@@ -3123,7 +3123,7 @@
     "photoErrorMax": "Tối đa {max} ảnh.",
     "photoErrorGeneric": "Không thêm được ảnh này.",
     "titleLabel": "Tiêu đề (tuỳ chọn)",
-    "titlePlaceholder": "vd. Tester Beta — trán mũi cằm dầu",
+    "titlePlaceholder": "vd. Da dầu văn phòng — trán mũi cằm",
     "notesLabel": "Ghi chú admin (tuỳ chọn)",
     "notesPlaceholder": "Ghi chú nội bộ — không dùng làm hướng dẫn chăm sóc.",
     "userQuestionLabel": "Câu hỏi của user (tuỳ chọn)",
@@ -3396,7 +3396,7 @@
     "privacy": {
       "title": "Chính sách quyền riêng tư",
       "updated": "Cập nhật: tháng 10/2026",
-      "intro": "DaDiary đang ở giai đoạn Beta. Trang này nói dễ hiểu: mình lấy dữ liệu gì, dùng để làm gì, ai xử lý, giữ bao lâu, và bạn xoá thế nào. Đây không phải chứng nhận pháp lý.",
+      "intro": "DaDiary là nhật ký da và gợi ý AI. Trang này nói dễ hiểu: mình lấy dữ liệu gì, dùng để làm gì, ai xử lý, giữ bao lâu, và bạn xoá thế nào. Đây không phải chứng nhận pháp lý.",
       "collect": {
         "title": "Mình thu thập gì",
         "body": "Email và mật khẩu để tạo tài khoản. Ảnh da bạn tự chụp hoặc tự tải lên. Ghi chú check-in (da hôm nay, tag, nhật ký). Tủ đồ chăm da: tên sản phẩm bạn đang dùng. Tên hiển thị nếu bạn nhập. Khi bạn bật thông báo, mình còn lưu token thông báo đẩy, giờ nhắc bạn chọn, và múi giờ của giờ đó. Mình không bán email, ảnh, token hay giờ nhắc."
@@ -3447,11 +3447,11 @@
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "updated": "Cập nhật: tháng 9/2026 · Beta",
-      "intro": "Dùng DaDiary nghĩa là bạn đồng ý với các điều khoản ngắn dưới đây. Sản phẩm đang Beta — tính năng và giá có thể đổi.",
+      "updated": "Cập nhật: tháng 9/2026",
+      "intro": "Dùng DaDiary nghĩa là bạn đồng ý với các điều khoản ngắn dưới đây. Tính năng và giá có thể thay đổi theo thời gian.",
       "product": {
-        "title": "Sản phẩm Beta",
-        "body": "DaDiary là nhật ký da + gợi ý AI. Một số tính năng có thể lỗi, tạm tắt, hoặc thay đổi trong Beta. Mình cố gắng thông báo rõ trên app."
+        "title": "Dịch vụ DaDiary",
+        "body": "DaDiary là nhật ký da + gợi ý AI. Một số tính năng có thể lỗi, tạm tắt hoặc thay đổi. Mình cố gắng thông báo rõ trên app."
       },
       "account": {
         "title": "Tài khoản của bạn",

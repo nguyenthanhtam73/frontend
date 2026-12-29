@@ -66,7 +66,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Vì sao mụn cứ kéo dài và cách chăm da mụn dịu hơn: hạn chế nặn, giữ nền routine gọn, biết khi nào nên đi khám. Không chẩn đoán y khoa.",
       kicker: "Mụn",
       lede:
-        "Mình không chẩn loại mụn giúp bạn trên trang này. Chỉ nhắc việc ít hại: đừng nặn, giữ da dịu, SPF mỗi sáng, rồi mới tính một hoạt chất. DaDiary đang Beta: gợi ý, không phải phòng khám.",
+        "Mình không chẩn loại mụn giúp bạn trên trang này. Chỉ nhắc việc ít hại: đừng nặn, giữ da dịu, SPF mỗi sáng, rồi mới tính một hoạt chất. DaDiary gợi ý tham khảo, không phải phòng khám.",
       heroFigure: hero,
       sections: [
         {
@@ -215,7 +215,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Why breakouts linger and how to care gently: less picking, a simple base routine, and when to see a clinician. Not a medical diagnosis.",
     kicker: "Acne",
     lede:
-      "This page does not name your acne type. It lists lower-harm moves: don’t pick, keep skin calm, wear morning SPF, then consider one active. DaDiary is in Beta: tips, not a clinic.",
+      "This page does not name your acne type. It lists lower-harm moves: don’t pick, keep skin calm, wear morning SPF, then consider one active. DaDiary offers tips, not a clinic.",
     heroFigure: hero,
     sections: [
       {
