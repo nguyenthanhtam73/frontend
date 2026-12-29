@@ -16,6 +16,7 @@ import { OfflineIndicator } from "@/components/site/offline-indicator";
 import { PwaRegister } from "@/components/site/pwa-register";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { TrafficTracker } from "@/components/site/traffic-tracker";
 import { routing } from "@/i18n/routing";
 import { SHELL_MESSAGE_NAMESPACES, pickMessages } from "@/lib/i18n/client-messages";
 import { DEFAULT_OG_IMAGE, SITE_NAME, ogLocale } from "@/lib/seo";
@@ -100,6 +101,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <MetaPixel />
           <TikTokPixel />
           <AdAttributionCapture />
+          <TrafficTracker />
           <AppProviders>
             <OfflineIndicator />
             <NavigationBlockListener />

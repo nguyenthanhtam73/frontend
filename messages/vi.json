@@ -3395,7 +3395,7 @@
   "legal": {
     "privacy": {
       "title": "Chính sách quyền riêng tư",
-      "updated": "Cập nhật: tháng 10/2026",
+      "updated": "Cập nhật: tháng 12/2026",
       "intro": "DaDiary là nhật ký da và gợi ý AI. Trang này nói dễ hiểu: mình lấy dữ liệu gì, dùng để làm gì, ai xử lý, giữ bao lâu, và bạn xoá thế nào. Đây không phải chứng nhận pháp lý.",
       "collect": {
         "title": "Mình thu thập gì",
@@ -3420,6 +3420,10 @@
       "reminders": {
         "title": "Thông báo đẩy và giờ nhắc",
         "body": "Khi bạn bật Thông báo đẩy, mình lưu trên máy chủ đăng ký thông báo của thiết bị đó: token (địa chỉ để gửi) và khoá đi kèm, để nhắc tới đúng máy. Nếu bạn chọn giờ trong mục Nhắc mình chụp da mỗi ngày, mình lưu giờ đó và múi giờ đi cùng (giờ Việt Nam, hoặc giờ trên máy bạn nếu khác). Chỉ để nhắc chụp da: nhiều nhất một lần mỗi ngày, và không nhắc ngày bạn đã check-in. Mình không bán token, giờ nhắc hay múi giờ. Trong Cài đặt, tắt Thông báo đẩy để xoá token trên máy chủ. Bấm Tắt nhắc để ngừng gửi theo giờ đã chọn; giờ và múi giờ vẫn được giữ cho tới khi bạn xoá tài khoản. Xoá tài khoản thì xoá luôn token, giờ nhắc và múi giờ."
+      },
+      "visits": {
+        "title": "Thống kê lượt ghé trang",
+        "body": "Để biết người đọc tìm thấy DaDiary từ đâu, trang web lưu trong trình duyệt của bạn trang đầu tiên bạn mở và tên miền đã dẫn bạn tới (ví dụ google.com), không gồm phần sau dấu ? hoặc #. Mục này nằm trên máy bạn cho tới khi bạn xoá dữ liệu trang web trong trình duyệt; dấu ghi rằng lượt ghé đã được đếm thì mất khi bạn đóng thẻ. Trên máy chủ, lượt ghé, lượt đọc hướng dẫn, lượt kiểm tra dùng chung mỹ phẩm (kèm cặp hoạt chất) và lượt bấm nút đăng ký được cộng vào số đếm theo ngày, nguồn và trang. Số đếm không có tên, email hay mã người dùng, và được giữ không thời hạn. Khi bạn tạo tài khoản, mình lưu cùng tài khoản loại nguồn, tên miền giới thiệu, trang đầu tiên đó và thời điểm đăng ký, cho tới khi bạn xoá tài khoản (xoá dữ liệu da không xoá mục này). Để đếm lượt, địa chỉ IP chỉ được giữ trong bộ nhớ khoảng một phút nhằm giới hạn số lượt gửi, còn User-Agent của trình duyệt chỉ dùng để bỏ qua bot; cả hai không được lưu vào số liệu này."
       },
       "retention": {
         "title": "Giữ bao lâu",

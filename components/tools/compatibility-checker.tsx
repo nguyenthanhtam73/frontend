@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CompatibilityCta } from "@/components/tools/compatibility-cta";
 import { IngredientIcon } from "@/components/tools/compatibility-ingredient-icon";
 import { CompatibilityResultCard } from "@/components/tools/compatibility-result-card";
+import { trackToolUse } from "@/lib/analytics/traffic";
 import { compatibilityToolCopy, ingredientCopy } from "@/lib/tools/compatibility/copy";
 import {
   INGREDIENT_IDS,
@@ -37,6 +38,7 @@ export function CompatibilityChecker({ locale }: { locale: string }) {
     const search = withPairParams(window.location.search, next.a, next.b);
     window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
     if (reveal && next.a && next.b) setScrollRequest((n) => n + 1);
+    if (next.a && next.b) trackToolUse(next.a, next.b);
   }, []);
 
   // Read a shared link after hydration so the page itself stays statically rendered.

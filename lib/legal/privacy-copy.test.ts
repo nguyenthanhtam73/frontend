@@ -92,8 +92,8 @@ describe("privacy policy copy", () => {
     assert.equal(viFooter.deleteAccount, "Xoá tài khoản");
     assert.equal(enFooter.deleteAccount, "Delete account");
 
-    assert.match(viText, /Cập nhật: tháng 10\/2026/);
-    assert.match(enText, /Updated: October 2026/);
+    assert.match(viText, /Cập nhật: tháng 12\/2026/);
+    assert.match(enText, /Updated: December 2026/);
     assert.doesNotMatch(viText, /Ảnh không được đăng công khai/);
     assert.doesNotMatch(viText, /Hiện mình dùng OpenAI/);
     assert.doesNotMatch(viText, /dạy AI|huấn luyện/);

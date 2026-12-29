@@ -21,7 +21,7 @@ export {
 
 /** Climate-intent hub — not an article, a cluster landing for “da nóng ẩm Việt Nam”. */
 export const GUIDE_CLIMATE_HUB_PUBLISHED = "2026-09-05";
-export const GUIDE_CLIMATE_HUB_MODIFIED = "2026-09-06";
+export const GUIDE_CLIMATE_HUB_MODIFIED = "2026-12-29";
 
 export type ClimateHubCluster = {
   id: GuideClusterId;

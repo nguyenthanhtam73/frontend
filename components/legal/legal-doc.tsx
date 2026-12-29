@@ -14,6 +14,7 @@ const PRIVACY_SECTIONS = [
   "ai",
   "storage",
   "reminders",
+  "visits",
   "retention",
   "deletion",
   "choices",

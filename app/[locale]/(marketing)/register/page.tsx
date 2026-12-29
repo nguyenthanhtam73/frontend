@@ -40,6 +40,7 @@ import {
   buildRegisterAttribution,
   readStoredAdAttribution,
 } from "@/lib/analytics/ad-attribution";
+import { withFirstTouch } from "@/lib/analytics/first-touch";
 import {
   FUNNEL_EVENTS,
   trackFunnelEvent,
@@ -262,7 +263,9 @@ function RegisterPageInner() {
                   password,
                   display_name: displayName.trim() || undefined,
                 };
-                const attribution = buildRegisterAttribution(readStoredAdAttribution());
+                const attribution = withFirstTouch(
+                  buildRegisterAttribution(readStoredAdAttribution()),
+                );
                 if (attribution) body.attribution = attribution;
                 if (captchaEnabled && turnstileToken) {
                   body.turnstile_token = turnstileToken;
