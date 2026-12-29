@@ -6,7 +6,6 @@ export const miengDanMun: Record<GuideLocale, GuideArticleCopy> = {
     description: "Dán miếng dán mụn từ sáng tới tối không thay? Cách dán lên da sạch khô, thay khi trắng đục hoặc sau 6–8 tiếng và gỡ nhẹ để da đỡ rát.",
     kicker: "Miếng dán mụn",
     lede: "Dán lên da sạch khô, thay đúng lúc và gỡ nhẹ từ mép.",
-    sections: [],
     quick: {
       icon: "patch",
       summary: {
@@ -62,7 +61,6 @@ export const miengDanMun: Record<GuideLocale, GuideArticleCopy> = {
     description: "Wearing one pimple patch from morning to night? Apply to clean dry skin, swap when it turns cloudy or after 6–8 hours, and peel gently.",
     kicker: "Pimple patches",
     lede: "Apply to clean dry skin, swap on time, peel gently from the edge.",
-    sections: [],
     quick: {
       icon: "patch",
       summary: {

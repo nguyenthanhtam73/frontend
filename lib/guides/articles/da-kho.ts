@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da khô",
       lede:
         "Trời nóng ẩm mà da vẫn khô là chuyện hay gặp: máy lạnh, rửa mạnh, bỏ dưỡng vì sợ bí. Bắt đầu bằng rửa dịu, dưỡng khi da còn ẩm và chống nắng mỗi sáng.",
-      sections: [],
       visual: {
         icon: "dropper",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
@@ -144,7 +143,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Dry skin",
     lede:
       "Still dry in humid heat? It is common: air-con, a harsh wash, skipping moisturizer to avoid heaviness. Start with a gentle cleanse, moisturizer on damp skin and morning SPF.",
-    sections: [],
     visual: {
       icon: "dropper",
       caution: "Pregnant, breastfeeding or planning to be: do not use retinol.",

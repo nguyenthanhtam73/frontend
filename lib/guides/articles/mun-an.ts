@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Mụn ẩn",
       lede:
         "Mụn ẩn là những hạt nhỏ gần màu da, sờ hơi cứng, hay gặp trên da dầu ngày nóng ẩm. Việc ít gây hại: giữ routine gọn, thử BHA từ từ nếu da chịu được, và đừng nặn.",
-      sections: [],
       visual: {
         icon: "spot",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -134,7 +133,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Clogged pores",
     lede:
       "Clogged pores are small, near-skin-colored, slightly firm bumps, common on oily skin in humid heat. Lower-harm: a simple routine, BHA introduced slowly if skin can take it, and no picking.",
-    sections: [],
     visual: {
       icon: "spot",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",

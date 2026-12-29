@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da nhạy cảm",
       lede:
         "Da hay đỏ, rát có thể do hương liệu, acid, nắng, mũ bảo hiểm hay máy lạnh. Bớt chai, mỗi lần chỉ đổi một thứ, và đi khám khi có dấu hiệu nặng.",
-      sections: [],
       visual: {
         icon: "patch",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -143,7 +142,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Sensitive skin",
     lede:
       "Easy redness and sting can come from fragrance, acids, sun, a helmet or air-con. Use fewer bottles, change one thing at a time, and get care for serious signs.",
-    sections: [],
     visual: {
       icon: "patch",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",

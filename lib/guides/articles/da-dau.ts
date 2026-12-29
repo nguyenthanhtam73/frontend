@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da dầu",
       lede:
         "Bạn chưa cần đến 8 bước. Rửa dịu, dưỡng mỏng và chống nắng mỗi sáng là đủ để bắt đầu. Rửa quá mạnh rồi bỏ dưỡng thường khiến da vừa bóng vừa căng.",
-      sections: [],
       visual: {
         icon: "oil",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
@@ -150,7 +149,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Oily skin",
     lede:
       "You do not need eight steps. A gentle cleanse, a thin moisturizer and morning sunscreen are enough to start. A harsh wash with no moisturizer often leaves skin shiny and tight.",
-    sections: [],
     visual: {
       icon: "oil",
       caution: "Pregnant, breastfeeding or planning to be: do not use retinol.",

@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Kích ứng da",
       lede:
         "Da rát cả ngày, nẻ, nổi ban hay sưng sau adapalene hoặc BHA: đừng cố chịu cho quen. Tạm dừng chất gây rát, chỉ rửa dịu, dưỡng và chống nắng.",
-      sections: [],
       visual: {
         icon: "patch",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -147,7 +146,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Skin irritation",
     lede:
       "All-day sting, splits, a rash or swelling after adapalene or BHA: don’t push through. Pause the irritants and keep only a gentle cleanse, moisturizer and sunscreen.",
-    sections: [],
     visual: {
       icon: "patch",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",

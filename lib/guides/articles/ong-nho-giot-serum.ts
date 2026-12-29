@@ -6,7 +6,6 @@ export const ongNhoGiotSerum: Record<GuideLocale, GuideArticleCopy> = {
     description: "Hay chấm thẳng đầu ống nhỏ giọt tinh chất lên má, trán cho tiện? Dầu và bụi dễ bị kéo ngược vào chai. Cách nhỏ serum sạch hơn mỗi ngày.",
     kicker: "Vệ sinh ống nhỏ giọt",
     lede: "Nhỏ serum ra tay sạch, đừng để đầu ống chạm mặt.",
-    sections: [],
     quick: {
       icon: "dropper",
       summary: {
@@ -67,7 +66,6 @@ export const ongNhoGiotSerum: Record<GuideLocale, GuideArticleCopy> = {
     description: "Dabbing the serum dropper straight onto cheeks and forehead? Oil and dirt can travel back into the bottle. A cleaner everyday way to apply.",
     kicker: "Serum dropper hygiene",
     lede: "Drop serum into a clean palm and keep the tip off your face.",
-    sections: [],
     quick: {
       icon: "dropper",
       summary: {

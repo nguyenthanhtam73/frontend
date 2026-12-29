@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Thâm mụn",
       lede:
         "Không có cách nào chắc chắn làm hết thâm mụn trong 7 ngày. Việc ít gây hại: chống nắng mỗi sáng, không nặn, không chà, rồi kiên nhẫn theo dõi bằng ảnh.",
-      sections: [],
       visual: {
         icon: "sun",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -145,7 +144,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Marks",
     lede:
       "Nothing reliably fades post-acne marks in seven days. The lower-harm order: sunscreen every morning, no picking, no scrubbing, then patient tracking with photos.",
-    sections: [],
     visual: {
       icon: "sun",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",

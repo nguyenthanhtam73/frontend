@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Thâm và nám",
       lede:
         "Thâm sau mụn thường là vết phẳng đúng chỗ từng mụn; nám hay được gọi khi mảng rộng hơn trên má, trán, mép. Ảnh không đủ để chẩn đoán, nhưng việc nên làm trước thì giống nhau: chống nắng, không chà.",
-      sections: [],
       visual: {
         icon: "spot",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -136,7 +135,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Marks and melasma",
     lede:
       "A post-acne mark is usually flat, right where a spot was; “melasma” is used for a wider patch on cheeks, forehead or lip. A photo cannot diagnose, but first steps match: SPF, no scrubbing.",
-    sections: [],
     visual: {
       icon: "spot",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",

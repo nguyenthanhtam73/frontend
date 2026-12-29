@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Routine",
       lede:
         "Routine dài dễ khiến người mới bỏ cuộc. Bắt đầu với 3–4 bước đúng thứ tự, giữ được cả những ngày mệt, rồi mới thêm serum.",
-      sections: [],
       visual: {
         icon: "routine",
         summary: {
@@ -147,7 +146,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Routine",
     lede:
       "Long routines are how beginners quit. Start with three or four steps in the right order, keep them on tired days too, then add a serum.",
-    sections: [],
     visual: {
       icon: "routine",
       summary: {

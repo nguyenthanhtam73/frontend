@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Retinol người mới",
       lede:
         "Bạn không bắt buộc phải dùng retinol. Nếu muốn thử: bắt đầu chậm, chống nắng mỗi sáng, dừng khi da rát, đừng cố dùng tiếp khi da đang nẻ.",
-      sections: [],
       visual: {
         icon: "night",
         caution:
@@ -147,7 +146,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Beginner retinol",
     lede:
       "You do not have to use retinol. If you want to try: start slowly, wear sunscreen every morning, stop if it stings, and don’t push through on cracked skin.",
-    sections: [],
     visual: {
       icon: "night",
       caution:

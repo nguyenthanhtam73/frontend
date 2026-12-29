@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da dầu văn phòng",
       lede:
         "Ngoài đường nóng ẩm, trong phòng khô lạnh: trán mũi bóng mà má căng là chuyện thường. Mục tiêu không phải hết bóng, mà là da dễ chịu, còn chống nắng và giữ được thói quen.",
-      sections: [],
       visual: {
         icon: "blot",
         summary: {
@@ -132,7 +131,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Office oily skin",
     lede:
       "Humid heat outside, dry air-con inside: a shiny T-zone with tight cheeks is common. The aim is not zero shine, but comfortable skin, sunscreen still on and a habit you keep.",
-    sections: [],
     visual: {
       icon: "blot",
       summary: {
