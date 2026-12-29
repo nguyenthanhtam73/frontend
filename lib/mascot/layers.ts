@@ -88,6 +88,12 @@ const NO_FACE = new Set(["back_turned"]);
 
 const REACTIONS = new Set(["laugh", "startled", "pouty"]);
 
+/**
+ * The idle yawn opens her mouth and floats a z over the face, so it only plays
+ * on these. Every other mood or tap reaction keeps its own mouth.
+ */
+const YAWNING = new Set(["normal", "sleepy"]);
+
 function equipped(
   item: WornItem,
   layer: MascotItemLayer,
@@ -233,8 +239,7 @@ export function mascotStack(
 
   if (showFace && !crowd) {
     push("fx-eyelids", "/mascot/fx/eyelids.svg", 1);
-    // A yawn would cover the sad mouth.
-    if (mood !== "sad_pillow") push("fx-yawn", "/mascot/fx/yawn.svg", 1);
+    if (YAWNING.has(expression)) push("fx-yawn", "/mascot/fx/yawn.svg", 1);
   }
   if (view.flies) push("fx-flies", "/mascot/fx/flies/flies.svg", 1);
 
