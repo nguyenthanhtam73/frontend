@@ -42,7 +42,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 16. `glow/level_N_front.svg` — sparkles over the mouth and clips, under foreground props. Back view keeps this layer
 17. Foreground props (`mirror`, `suitcase`, `pot`, `door`, `sign_*`, `zzz`, `sparkles`, `pose_*`)
 18. `fx/eyelids.svg` — blink
-19. `fx/yawn.svg` — idle yawn with a `z`. `normal` and `sleepy` only
+19. `fx/yawn.svg` — idle yawn with a `z`. `normal`, `happy` and `sleepy` faces only, never a neglect stage or `hug_return`
 20. `fx/flies/flies.svg` — from missed day 14; flies leave on hug or a finished routine
 
 Face parts for one expression are `eyes`, `brows`, `mouth`, and `cheeks`. A photo face replaces all four files under `faces/items/<id>/` and does not change outfit or accessory paths.

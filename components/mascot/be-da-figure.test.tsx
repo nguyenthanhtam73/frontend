@@ -57,7 +57,7 @@ describe("Bé Da backend payload", () => {
     const lids = html.match(/<img[^>]*\/mascot\/fx\/eyelids\.svg[^>]*>/)?.[0] ?? "";
     assert.match(lids, /bd-lids/);
     assert.equal(lids.includes("opacity"), false);
-    assert.equal(html.includes("be-da-yawn"), false);
+    assert.match(html, /be-da-yawn/);
     assert.equal(html.includes("accessory_pink_headband"), false);
     assert.equal(html.includes("accessory_star_clip"), false);
     assert.equal(MASCOT_CATALOG.some((item) => item.id === "accessory_pink_headband"), true);

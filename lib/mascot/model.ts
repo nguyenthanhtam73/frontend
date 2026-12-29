@@ -249,6 +249,8 @@ export type BeDaView = {
   flies: boolean;
   sign: "comeBack" | "abandoned";
   missedDays: number;
+  /** Set where a neglected day is drawn with the sleepy face (`gameRoomView`). */
+  neglected?: boolean;
   bars: ConcernBar[];
   glowLevel: number;
   glowProgress: number | null;

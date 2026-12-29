@@ -273,8 +273,8 @@ function CarePage({ copy, locale, gender }: { copy: IntroCopy; locale: string; g
   );
 }
 
-/** The art has wide side margins, so it is drawn larger than the card and clipped. */
-const COMPARE_FIGURE = "w-[164%] max-w-none shrink-0 md:w-[140%]";
+/** The art has wide side margins, so it is drawn larger than the card and clipped. The yawn stays off. */
+const COMPARE_FIGURE = "w-[164%] max-w-none shrink-0 md:w-[140%] [&_[data-slot=fx-yawn]]:hidden";
 
 function CompareCard({
   testId,

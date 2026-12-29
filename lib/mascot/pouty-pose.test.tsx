@@ -7,6 +7,7 @@ import { BeDaFigure } from "@/components/mascot/be-da-figure";
 import { mascotAssetPath } from "@/lib/mascot/asset-url";
 import { BOY_OUTFITS, DEFAULT_GAME_LOOK, GAME_OUTFITS, gameDress, type GameOutfitId } from "@/lib/mascot/game/look";
 import artMap from "@/lib/mascot/game/xu-shop-art.json";
+import { gameRoomView } from "@/lib/mascot/game/room-view";
 import { mascotStack } from "@/lib/mascot/layers";
 import { defaultSnapshot, resolveBeDaView, type BeDaGender, type BeDaView, type MascotLoadout } from "@/lib/mascot/model";
 
@@ -141,7 +142,7 @@ describe("idle yawn", () => {
     ["suitcase_leaving", false],
     ["waiting_door_sign", false],
     ["hug_return", false],
-    ["happy", false],
+    ["happy", true],
     ["sparkle", false],
     ["acne", false],
     ["oily", false],
@@ -159,6 +160,29 @@ describe("idle yawn", () => {
       }
     });
   }
+
+  it("stays off when a neglected day is drawn with the sleepy face", () => {
+    for (const gender of GENDERS) {
+      for (const mood of [
+        "sad_pillow",
+        "pouty_arms_crossed",
+        "back_turned",
+        "note_on_mirror",
+        "pot_on_head_corner",
+        "suitcase_leaving",
+        "waiting_door_sign",
+      ]) {
+        const cosy = gameRoomView(view(gender, mood));
+        assert.equal(cosy.mood, "sleepy");
+        for (const shown of [cosy, gameRoomView(cosy)]) {
+          const html = renderToStaticMarkup(<BeDaFigure view={shown} locale="vi" />);
+          assert.equal(html.includes("fx/yawn.svg"), false, `${gender} ${mood}`);
+        }
+      }
+      const sleepy = renderToStaticMarkup(<BeDaFigure view={gameRoomView(view(gender, "sleepy"))} locale="vi" />);
+      assert.equal(sleepy.includes("fx/yawn.svg"), true, gender);
+    }
+  });
 
   it("stops while a tap reaction holds her face", () => {
     const yawning = (reaction: string) =>
