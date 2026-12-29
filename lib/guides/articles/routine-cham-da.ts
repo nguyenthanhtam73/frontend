@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Routine",
       lede:
         "Routine dài dễ khiến người mới bỏ cuộc. Bắt đầu với 3–4 bước đúng thứ tự, giữ được cả những ngày mệt, rồi mới thêm serum.",
-      sections: [],
       visual: {
         icon: "routine",
         summary: {
@@ -112,7 +111,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         },
         cta: {
           heading: "Chụp ảnh để nhận routine riêng",
-          body: "Khung 3–4 bước là điểm xuất phát. Một ảnh cùng góc, cùng cửa sổ, không cần chỉnh màu, giúp gợi ý thứ tự và kết cấu hợp với bạn. Đều đặn quan trọng hơn hoàn hảo.",
+          body: "Khung 3–4 bước là điểm xuất phát. Một ảnh chụp cùng góc, cạnh cùng một cửa sổ, không cần chỉnh màu, giúp gợi ý thứ tự và kết cấu hợp với bạn. Đều đặn quan trọng hơn hoàn hảo.",
         },
       },
       faqs: [
@@ -147,7 +146,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Routine",
     lede:
       "Long routines are how beginners quit. Start with three or four steps in the right order, keep them on tired days too, then add a serum.",
-    sections: [],
     visual: {
       icon: "routine",
       summary: {
@@ -237,7 +235,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       cta: {
         heading: "Take a photo for your own routine",
-        body: "Three or four steps are the starting point. A photo from the same angle and window, unfiltered, helps suggest order and textures. Steady beats perfect.",
+        body: "Three or four steps are the starting point. A photo from the same angle by the same window, unfiltered, helps suggest order and textures. Steady beats perfect.",
       },
     },
     faqs: [

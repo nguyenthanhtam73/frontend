@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da nhạy cảm",
       lede:
         "Da hay đỏ, rát có thể do hương liệu, acid, nắng, mũ bảo hiểm hay máy lạnh. Bớt chai, mỗi lần chỉ đổi một thứ, và đi khám khi có dấu hiệu nặng.",
-      sections: [],
       visual: {
         icon: "patch",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -108,7 +107,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         },
         cta: {
           heading: "Chụp ảnh cả ngày da đang đỏ",
-          body: "Một ảnh cùng góc, cùng cửa sổ mỗi tuần giúp bạn thấy da đang lắng hay không. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Không cần đợi hết nhạy cảm mới dùng được app.",
+          body: "Mỗi tuần chụp ảnh da cùng góc, cạnh cùng một cửa sổ, giúp bạn thấy da đang lắng hay không. Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Không cần đợi hết nhạy cảm mới dùng được app.",
         },
       },
       faqs: [
@@ -143,7 +142,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Sensitive skin",
     lede:
       "Easy redness and sting can come from fragrance, acids, sun, a helmet or air-con. Use fewer bottles, change one thing at a time, and get care for serious signs.",
-    sections: [],
     visual: {
       icon: "patch",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
@@ -229,7 +227,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       cta: {
         heading: "Take a photo, even on a red day",
-        body: "One photo a week, same angle and window, shows whether skin is settling. The suggestion still starts with calm care and sunscreen. You don’t have to stop being sensitive to use the app.",
+        body: "A weekly photo from the same angle, by the same window, shows whether skin is settling. The suggestion still starts with calm care and sunscreen. You don’t have to stop being sensitive to use the app.",
       },
     },
     faqs: [

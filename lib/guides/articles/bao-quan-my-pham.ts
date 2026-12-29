@@ -6,7 +6,6 @@ export const baoQuanMyPham: Record<GuideLocale, GuideArticleCopy> = {
     description: "Hay để kem dưỡng, tinh chất trong nhà tắm ẩm hoặc sát cửa sổ nắng? Cách cất cho đúng và dấu hiệu nên bỏ sản phẩm, đọc lướt là nắm được.",
     kicker: "Bảo quản mỹ phẩm",
     lede: "Cất kem và tinh chất chỗ khô, mát, tránh nắng. Thấy lạ thì bỏ.",
-    sections: [],
     quick: {
       icon: "storage",
       summary: {
@@ -58,7 +57,6 @@ export const baoQuanMyPham: Record<GuideLocale, GuideArticleCopy> = {
     description: "Creams and serums in a humid bathroom or beside a sunny window? Where to keep them and when to throw a product out, in a quick skim.",
     kicker: "Product storage",
     lede: "Keep creams and serums dry, cool and out of the sun. Odd? Bin it.",
-    sections: [],
     quick: {
       icon: "storage",
       summary: {

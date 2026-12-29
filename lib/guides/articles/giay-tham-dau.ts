@@ -6,7 +6,6 @@ export const giayThamDau: Record<GuideLocale, GuideArticleCopy> = {
     description: "Trưa nóng, mặt bóng dầu? Dùng giấy thấm dầu đúng cách: áp nhẹ lên trán, mũi, cằm rồi nhấc ra, một đến hai lần mỗi ngày để da đỡ khô rát.",
     kicker: "Da đổ dầu buổi trưa",
     lede: "Áp nhẹ rồi nhấc ra, mỗi ngày một đến hai lần là đủ.",
-    sections: [],
     quick: {
       icon: "blot",
       summary: {
@@ -62,7 +61,6 @@ export const giayThamDau: Record<GuideLocale, GuideArticleCopy> = {
     description: "Shiny by noon? Press blotting paper gently on forehead, nose and chin, lift it off, once or twice a day so skin doesn’t end up dry and sore.",
     kicker: "Midday oily skin",
     lede: "Press, lift, and stop at once or twice a day.",
-    sections: [],
     quick: {
       icon: "blot",
       summary: {

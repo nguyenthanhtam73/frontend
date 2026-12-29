@@ -6,7 +6,6 @@ export const munCamMuBaoHiem: Record<GuideLocale, GuideArticleCopy> = {
     description: "Chăm da kỹ mà cằm, quai hàm vẫn nổi mụn li ti? Dây quai mũ bảo hiểm dính mồ hôi, bụi đường có thể là chỗ cần xem lại. Cách vệ sinh mỗi tuần.",
     kicker: "Mụn cằm đi xe máy",
     lede: "Giữ dây quai sạch, khô và đừng cài quá chặt để cằm đỡ bí.",
-    sections: [],
     quick: {
       icon: "helmet",
       summary: {
@@ -75,7 +74,6 @@ export const munCamMuBaoHiem: Record<GuideLocale, GuideArticleCopy> = {
     description: "Careful routine but tiny bumps along the chin and jaw? A helmet strap holding sweat and road dust is worth checking. A simple weekly clean.",
     kicker: "Helmet chin breakouts",
     lede: "A clean, dry strap that isn’t too tight is kinder to your chin.",
-    sections: [],
     quick: {
       icon: "helmet",
       summary: {

@@ -1,37 +1,4 @@
-import type {
-  GuideArticleCopy,
-  GuideSection,
-  GuideSubsection,
-  QuickGuide,
-  VisualGuide,
-} from "./types";
-
-function subsectionWords(sub: GuideSubsection): string[] {
-  return [
-    sub.heading,
-    ...sub.paragraphs,
-    ...(sub.checklist ?? []),
-    ...(sub.figure ? [sub.figure.alt, sub.figure.caption ?? ""] : []),
-  ];
-}
-
-function sectionWords(section: GuideSection): string[] {
-  return [
-    section.heading,
-    ...section.paragraphs,
-    ...(section.checklist ?? []),
-    ...(section.doAvoid
-      ? [
-          section.doAvoid.doHeading ?? "",
-          ...section.doAvoid.doItems,
-          section.doAvoid.avoidHeading ?? "",
-          ...section.doAvoid.avoidItems,
-        ]
-      : []),
-    ...(section.figure ? [section.figure.alt, section.figure.caption ?? ""] : []),
-    ...(section.subsections ?? []).flatMap(subsectionWords),
-  ];
-}
+import type { GuideArticleCopy, QuickGuide, VisualGuide } from "./types";
 
 function quickWords(quick: QuickGuide): string[] {
   return [
@@ -74,10 +41,6 @@ export function countGuideWords(article: GuideArticleCopy): number {
     article.description,
     article.kicker,
     article.lede,
-    ...(article.heroFigure
-      ? [article.heroFigure.alt, article.heroFigure.caption ?? ""]
-      : []),
-    ...article.sections.flatMap(sectionWords),
     ...(article.quick ? quickWords(article.quick) : []),
     ...(article.visual ? visualWords(article.visual) : []),
     ...article.faqs.flatMap((faq) => [faq.question, faq.answer]),

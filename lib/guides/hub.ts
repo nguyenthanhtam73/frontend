@@ -6,6 +6,7 @@ import type {
   GuideLocale,
   GuideOgImage,
   GuideSlug,
+  GuideStep,
 } from "./types";
 import {
   GUIDE_CLIMATE_HUB_PATH,
@@ -37,10 +38,15 @@ export type ClimateHubCopy = {
   heading: string;
   kicker: string;
   lede: string;
+  /** Must not be missed, so it sits above the links. */
+  caution: string;
+  pickHeading: string;
+  /** `read` accepts `[label](/guides/slug)` links. */
+  picks: { need: string; read: string }[];
   climateHeading: string;
-  climateParagraphs: string[];
-  howToPickHeading: string;
-  howToPickParagraphs: string[];
+  climate: GuideStep[];
+  principles: string[];
+  doctor: { heading: string; text: string };
   clusters: ClimateHubCluster[];
   faqs: GuideFaq[];
   datePublished: string;
@@ -58,23 +64,19 @@ const CLUSTER: Record<GuideLocale, ClusterCopy> = {
     },
     skinTypes: {
       heading: "Loại da hay gặp ở khí hậu này",
-      intro:
-        "Dầu, khô, và dễ đỏ có thể sống cùng một ngày nắng–máy lạnh. Đọc theo cảm giác da tuần này, không theo nhãn trên mạng.",
+      intro: "Chọn theo cảm giác da tuần này, không theo nhãn trên mạng.",
     },
     concerns: {
       heading: "Mụn, thâm, nám, và kích ứng sau acid",
-      intro:
-        "Nặn, chồng acid, và bỏ SPF làm mụn và thâm kéo dài hơn tip mới. Bài dưới đây nói mụn ẩn, thâm khác nám, và khi da rát sau adapalene hoặc BHA. Việc ít hại trước; bác sĩ khi đau, mủ, hoặc sẹo.",
+      intro: "Mụn ẩn, thâm khác nám, da rát sau adapalene hoặc BHA. Đau, mủ, sẹo: gặp bác sĩ.",
     },
     sunOffice: {
       heading: "Nắng, máy lạnh, ngày làm việc",
-      intro:
-        "Xe máy buổi sáng và điều hòa cả chiều là hai khí hậu. SPF đủ lượng; giữa giờ thấm, đừng rửa rồi bỏ trống.",
+      intro: "Chống nắng đủ lượng; giữa giờ thấm dầu, đừng rửa rồi để da trần.",
     },
     startHere: {
       heading: "Bắt đầu routine — retinol chỉ khi da đã êm",
-      intro:
-        "Ba–bốn bước giữ được thứ Tư mệt. Retinol kệ không phải đơn thuốc, và không phải bước đầu khi da đang rát.",
+      intro: "Retinol bán sẵn không phải thuốc kê đơn, và không phải bước đầu khi da đang rát.",
     },
   },
   en: {
@@ -84,23 +86,19 @@ const CLUSTER: Record<GuideLocale, ClusterCopy> = {
     },
     skinTypes: {
       heading: "Skin types this climate often shows",
-      intro:
-        "Oily, dry, and easily flushed skin can share one sun-then-air-con day. Read for how skin feels this week, not a label from a comment.",
+      intro: "Pick by how skin feels this week, not by a label from a comment.",
     },
     concerns: {
       heading: "Acne, marks, melasma, and acid irritation",
-      intro:
-        "Picking, stacked acids, and skipped SPF keep spots and marks around longer than a new tip. These reads cover clogged pores, marks versus a wider patch people call melasma, and sting after adapalene or BHA. Lower-harm moves first; a clinician for pain, pus, or scarring.",
+      intro: "Clogged pores, marks versus melasma, sting after adapalene or BHA. Pain, pus or scars: see a doctor.",
     },
     sunOffice: {
       heading: "Sun, air-con, workdays",
-      intro:
-        "A motorbike morning and an air-conditioned afternoon are two climates. Wear enough SPF; blot at midday instead of washing and going bare.",
+      intro: "Wear enough sunscreen; blot at midday instead of washing and going bare.",
     },
     startHere: {
       heading: "Start a routine — retinol only once skin is calm",
-      intro:
-        "Three or four steps that survive a tired Wednesday. Shelf retinol is not a prescription, and not step one on stinging skin.",
+      intro: "Shelf retinol is not a prescription, and not step one on stinging skin.",
     },
   },
 };
@@ -116,18 +114,51 @@ const HUB: Record<
     heading: "Chăm da nóng ẩm ở Việt Nam",
     kicker: "Nắng ẩm Việt Nam",
     lede:
-      "Da sống nắng ẩm hay gặp dầu, khô, dễ đỏ, mụn, thâm, hoặc rát sau chai mới. Các bài dưới đây nói từng việc: kem chống nắng, routine ngắn, retinol chậm, mụn ẩn, thâm khác nám, và khi da đang khô rát, đỏ hơn. Đọc xong, chụp một ảnh để nhận routine khởi đầu. Đăng ký sau khi thấy gợi ý. DaDiary chỉ tham khảo, không phải phòng khám.",
+      "Nắng, mồ hôi và máy lạnh trong cùng một ngày dễ làm da dầu, khô, đỏ, nổi mụn hay thâm. Chọn bài đúng với da bạn tuần này. DaDiary chỉ gợi ý tham khảo, không phải phòng khám.",
+    caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+    pickHeading: "Nên mở bài nào trước",
+    picks: [
+      {
+        need: "Chưa có routine",
+        read: "[Routine 3–4 bước](/guides/routine-cham-da), rồi [kem chống nắng](/guides/kem-chong-nang)",
+      },
+      {
+        need: "Bóng vùng chữ T",
+        read: "[Da dầu nóng ẩm](/guides/da-dau) hoặc [da dầu văn phòng](/guides/da-dau-van-phong)",
+      },
+      { need: "Má căng, nẻ khóe miệng", read: "[Da khô](/guides/da-kho)" },
+      { need: "Dễ rát sau chai mới", read: "[Da nhạy cảm](/guides/da-nhay-cam), tạm lùi hoạt chất" },
+      {
+        need: "Mụn đang viêm hoặc hay nặn",
+        read: "[Chăm da mụn](/guides/mun) trước, rồi [thâm mụn](/guides/tham-mun)",
+      },
+      { need: "Hạt nhỏ sần, muốn thử BHA", read: "[Mụn ẩn](/guides/mun-an)" },
+      { need: "Không chắc là thâm hay nám", read: "[Phân biệt thâm và nám](/guides/tham-vs-nam), rồi chống nắng" },
+      {
+        need: "Rát sau adapalene hoặc BHA",
+        read: "[Dừng kích ứng](/guides/kich-ung-adapalene) trước khi bôi acid lại",
+      },
+      {
+        need: "Muốn thử retinol",
+        read: "[Retinol cho người mới](/guides/retinol-cho-nguoi-moi), chỉ khi đã rửa, dưỡng, chống nắng đều và da không nẻ",
+      },
+    ],
     climateHeading: "Một ngày có thể đủ ba khí hậu",
-    climateParagraphs: [
-      "Sáng: mũ, nắng, kem chống nắng. Trưa: vài phút ra đường. Chiều: máy lạnh, T-zone bóng hoặc má căng. Tối: muốn ‘tẩy sạch cả ngày’ nên rửa mạnh.",
-      "Dầu không phải da bẩn. Khô không phải phải rửa đến kít. Đỏ không tự thành chẩn đoán. Mục tiêu chung: thói quen ngắn chịu được thứ Tư mệt, SPF còn đó, biết khi nào đi khám.",
-      "Trang này không kê đơn, không hứa hết mụn hay hết thâm trong bảy ngày, không bịa review. Nếu da đau, có mủ, sưng lan — gặp bác sĩ. Một trang hướng dẫn không thay được khám.",
+    climate: [
+      { title: "Sáng", detail: "Mũ bảo hiểm, nắng, kem chống nắng." },
+      { title: "Trưa và chiều", detail: "Ra đường vài phút, rồi máy lạnh: vùng chữ T bóng hoặc má căng." },
+      { title: "Tối", detail: "Muốn «tẩy sạch cả ngày» nên dễ rửa quá mạnh." },
     ],
-    howToPickHeading: "Nên mở bài nào trước",
-    howToPickParagraphs: [
-      "Chưa có routine: bắt đầu bài 3–4 bước, rồi kem chống nắng. Đang bóng T-zone: da dầu hoặc da dầu văn phòng. Má căng, nẻ khóe: da khô. Dễ rát sau chai mới: da nhạy cảm — lùi hoạt chất.",
-      "Mụn đang viêm hoặc hay nặn: bài mụn trước bài thâm. Hạt nhỏ, muốn BHA: bài mụn ẩn. Không chắc thâm hay nám: bài phân biệt, rồi SPF. Rát sau adapalene hoặc BHA: bài kích ứng trước khi mở lại acid. Muốn thử retinol: chỉ sau khi rửa–dưỡng–SPF đã giữ được, và da không đang nẻ. Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+    principles: [
+      "Dầu không có nghĩa là da bẩn.",
+      "Khô không có nghĩa là phải rửa đến kít.",
+      "Đỏ không tự thành một chẩn đoán.",
+      "Mục tiêu chung: thói quen ngắn làm được cả ngày mệt, không bỏ chống nắng, biết khi nào đi khám.",
     ],
+    doctor: {
+      heading: "Khi nào đi khám",
+      text: "Da đau, có mủ, sưng lan: gặp bác sĩ. Trang này không kê đơn, không hứa hết mụn hay hết thâm trong bảy ngày, và không thay được việc khám.",
+    },
     faqs: [
       {
         question: "Da nóng ẩm ở Việt Nam có cần routine khác nước ôn đới không?",
@@ -153,18 +184,51 @@ const HUB: Record<
     heading: "Skincare for humid heat in Vietnam",
     kicker: "Humid heat",
     lede:
-      "Humid-heat skin often means oil, dryness, easy flush, acne, marks, or sting after a new bottle. These reads cover sunscreen, a short routine, slow retinol, clogged pores, marks versus a wider patch, and a paused barrier. Then take one photo for a starter routine. Sign up after you see it. DaDiary offers reference tips, not a clinic.",
+      "Sun, sweat and air-con in one day can leave skin oily, dry, flushed, spotty or marked. Pick the guide that matches your skin this week. DaDiary offers reference tips, not a clinic.",
+    caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+    pickHeading: "Which guide to open first",
+    picks: [
+      {
+        need: "No routine yet",
+        read: "[The 3–4 step routine](/guides/routine-cham-da), then [sunscreen](/guides/kem-chong-nang)",
+      },
+      {
+        need: "Shiny T-zone",
+        read: "[Oily skin](/guides/da-dau) or [office oily skin](/guides/da-dau-van-phong)",
+      },
+      { need: "Tight cheeks, cracked corners", read: "[Dry skin](/guides/da-kho)" },
+      { need: "Sting after a new bottle", read: "[Sensitive skin](/guides/da-nhay-cam), and pause actives" },
+      {
+        need: "Inflamed spots or picking",
+        read: "[Acne care](/guides/mun) first, then [post-acne marks](/guides/tham-mun)",
+      },
+      { need: "Small bumps, thinking about BHA", read: "[Clogged pores](/guides/mun-an)" },
+      { need: "A mark or melasma?", read: "[The cautious split](/guides/tham-vs-nam), then sunscreen" },
+      {
+        need: "Sting after adapalene or BHA",
+        read: "[Pause the irritation](/guides/kich-ung-adapalene) before you reopen an acid",
+      },
+      {
+        need: "Want to try retinol",
+        read: "[Retinol for beginners](/guides/retinol-cho-nguoi-moi), only once cleanse, moisturizer and SPF are steady and skin is not cracked",
+      },
+    ],
     climateHeading: "One day can hold three climates",
-    climateParagraphs: [
-      "Morning: a helmet, sun, sunscreen. Midday: a few minutes outside. Afternoon: air-con, a shiny T-zone or tight cheeks. Night: the urge to punish-wash the whole day off.",
-      "Oil is not dirt. Dry is not a reason to wash until it squeaks. Redness is not a diagnosis. The shared aim: a light habit that survives a tired Wednesday, SPF still on, and a clear line for when to see a clinician.",
-      "This page does not prescribe, does not promise clear skin or faded marks in seven days, and does not invent reviews. Pain, pus, spreading swelling — see a clinician. This page is not a substitute.",
+    climate: [
+      { title: "Morning", detail: "A helmet, sun, sunscreen." },
+      { title: "Midday and afternoon", detail: "A few minutes outside, then air-con: a shiny T-zone or tight cheeks." },
+      { title: "Night", detail: "The urge to scrub the whole day off makes washing too harsh." },
     ],
-    howToPickHeading: "Which guide to open first",
-    howToPickParagraphs: [
-      "No routine yet: start with the 3–4 step page, then sunscreen. Shiny T-zone: oily skin or the office oily-skin page. Tight cheeks, cracked corners: dry skin. Sting after a new bottle: sensitive skin — pause actives.",
-      "Inflamed spots or a picking habit: the acne page before the marks page. Small bumps, thinking about BHA: the clogged-pore page. Unsure if a mark or a wider patch: the cautious split, then SPF. Sting after adapalene or BHA: the irritation page before you reopen an acid. Want retinol: only after cleanse–moisturize–SPF already sticks, and skin is not cracked. Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+    principles: [
+      "Oil does not mean dirty skin.",
+      "Dry is not a reason to wash until it squeaks.",
+      "Redness is not a diagnosis by itself.",
+      "The shared aim: a short habit that survives a tired day, sunscreen still on, and knowing when to see a doctor.",
     ],
+    doctor: {
+      heading: "When to see a doctor",
+      text: "Pain, pus or spreading swelling: see a doctor. This page does not prescribe, does not promise clear skin or faded marks in seven days, and is no substitute for a visit.",
+    },
     faqs: [
       {
         question: "Does Vietnamese humid heat need a different routine than a temperate climate?",

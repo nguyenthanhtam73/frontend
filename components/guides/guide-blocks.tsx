@@ -1,5 +1,5 @@
 /** Pieces shared by the quick and the visual guide layouts. */
-import { Check, ChevronDown, CircleCheck, X } from "lucide-react";
+import { Check, ChevronDown, CircleCheck, TriangleAlert, X } from "lucide-react";
 
 import { GuideRichText } from "@/components/guides/guide-rich-text";
 import { Link } from "@/i18n/navigation";
@@ -67,6 +67,18 @@ export function GuideBreadcrumbs({ chrome }: { chrome: GuideChrome }) {
         </li>
       </ol>
     </nav>
+  );
+}
+
+export function GuideCaution({ text }: { text: string }) {
+  return (
+    <p
+      data-testid="guide-caution"
+      className="mt-4 flex gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-50/80 px-4 py-3 text-sm font-medium leading-relaxed dark:border-amber-400/25 dark:bg-amber-950/30"
+    >
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-800 dark:text-amber-200" aria-hidden />
+      <span>{text}</span>
+    </p>
   );
 }
 

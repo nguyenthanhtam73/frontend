@@ -1,4 +1,4 @@
-/** Long-form articles. Those with `visual` set use the compact layout; the rest use sections. */
+/** The longer guides, in the compact visual layout. */
 export const LONG_GUIDE_SLUGS = [
   "da-dau",
   "mun",
@@ -67,29 +67,6 @@ export type GuideFigure = {
   caption?: string;
 };
 
-export type GuideDoAvoid = {
-  doItems: string[];
-  avoidItems: string[];
-  doHeading?: string;
-  avoidHeading?: string;
-};
-
-export type GuideSubsection = {
-  heading: string;
-  paragraphs: string[];
-  checklist?: string[];
-  figure?: GuideFigure;
-};
-
-export type GuideSection = {
-  heading: string;
-  paragraphs: string[];
-  checklist?: string[];
-  doAvoid?: GuideDoAvoid;
-  figure?: GuideFigure;
-  subsections?: GuideSubsection[];
-};
-
 export type GuideIconId =
   | "storage"
   | "helmet"
@@ -146,15 +123,10 @@ export type GuideArticleCopy = {
   title: string;
   description: string;
   kicker: string;
+  /** For quick guides this is the one-line takeaway. */
   lede: string;
-  heroFigure?: GuideFigure;
-  sections: GuideSection[];
   faqs: GuideFaq[];
-  /** Set for quick guides, which leave `sections` empty. `lede` is the one-line takeaway. */
-  quick?: QuickGuide;
-  /** Set for compact visual guides, which also leave `sections` empty. */
-  visual?: VisualGuide;
-};
+} & ({ quick: QuickGuide; visual?: never } | { visual: VisualGuide; quick?: never });
 
 export type GuideOgImage = {
   url: string;
@@ -188,6 +160,4 @@ export type GuideChrome = {
   breadcrumbGuides: string;
   breadcrumbHub: string;
   climateHubLabel: string;
-  doLabel: string;
-  avoidLabel: string;
 };

@@ -4,6 +4,7 @@ import {
   DoAvoidList,
   FaqList,
   GuideBreadcrumbs,
+  GuideCaution,
   GuideChecklist,
   GuideFigureBlock,
   NumberedSteps,
@@ -142,15 +143,7 @@ export function VisualGuideArticle({
         </p>
       </header>
 
-      {visual.caution ? (
-        <p
-          data-testid="guide-caution"
-          className="mt-4 flex gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-50/80 px-4 py-3 text-sm font-medium leading-relaxed dark:border-amber-400/25 dark:bg-amber-950/30"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-800 dark:text-amber-200" aria-hidden />
-          <span>{visual.caution}</span>
-        </p>
-      ) : null}
+      {visual.caution ? <GuideCaution text={visual.caution} /> : null}
 
       <section aria-label={copy.summaryLabel} className="mt-4 grid gap-3 sm:grid-cols-2">
         <DoAvoidList tone="do" testId="guide-do" heading={copy.doHeading} items={visual.summary.doItems} />

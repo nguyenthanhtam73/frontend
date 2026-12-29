@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Kem chống nắng",
       lede:
         "Bỏ chống nắng vì bí, trắng mặt hay sợ nổi mụn? Thường là do kết cấu và lượng thoa, không phải vì da dầu không cần chống nắng.",
-      sections: [],
       visual: {
         icon: "sun",
         summary: {
@@ -136,7 +135,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Sunscreen",
     lede:
       "Skipping sunscreen because it feels heavy, looks white or seems to break you out? It is usually texture and amount, not that oily skin can go without.",
-    sections: [],
     visual: {
       icon: "sun",
       summary: {

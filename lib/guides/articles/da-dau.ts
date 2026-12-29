@@ -25,9 +25,9 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Da dầu",
       lede:
         "Bạn chưa cần đến 8 bước. Rửa dịu, dưỡng mỏng và chống nắng mỗi sáng là đủ để bắt đầu. Rửa quá mạnh rồi bỏ dưỡng thường khiến da vừa bóng vừa căng.",
-      sections: [],
       visual: {
         icon: "oil",
+        caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
         summary: {
           doItems: ["Rửa dịu sáng và tối", "Dưỡng gel hoặc sữa dưỡng mỏng", "Chống nắng đủ lượng mỗi sáng"],
           avoidItems: ["Rửa đến kít da, tẩy hạt mỗi ngày", "Bỏ dưỡng hay chống nắng vì sợ bí", "Chồng AHA, BHA, retinol tuần đầu"],
@@ -78,7 +78,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           {
             heading: "Giữ 7–14 ngày trước khi thêm acid",
             checklist: [
-              "Sản phẩm mới: thử sau tai hoặc dọc xương hàm 2–3 đêm (patch test).",
+              "Sản phẩm mới: thử sau tai hoặc dọc xương hàm 2–3 đêm.",
               "Mỗi lần chỉ đổi một thứ. Chụp ảnh cùng góc hằng tuần để so.",
               "Đang nổi mụn thì giữ gối, khăn, lót mũ sạch hơn.",
             ],
@@ -149,9 +149,9 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Oily skin",
     lede:
       "You do not need eight steps. A gentle cleanse, a thin moisturizer and morning sunscreen are enough to start. A harsh wash with no moisturizer often leaves skin shiny and tight.",
-    sections: [],
     visual: {
       icon: "oil",
+      caution: "Pregnant, breastfeeding or planning to be: do not use retinol.",
       summary: {
         doItems: ["Cleanse gently morning and night", "Use a thin gel or lotion", "Enough SPF every morning"],
         avoidItems: ["Squeaky washing and daily scrubs", "Skipping moisturizer or SPF", "AHA, BHA and retinol in week one"],

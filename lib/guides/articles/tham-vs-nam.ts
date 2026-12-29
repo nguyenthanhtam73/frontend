@@ -2,7 +2,7 @@ import { figure } from "../media";
 import type { GuideArticleCopy, GuideLocale } from "../types";
 
 function copy(locale: GuideLocale): GuideArticleCopy {
-  const hero = figure(
+  const sizes = figure(
     "/guides/tham-vs-nam/hero.svg",
     {
       vi: {
@@ -16,34 +16,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     },
     locale,
   );
-  const sun = figure(
-    "/guides/tham-vs-nam/sun.svg",
-    {
-      vi: {
-        alt: "Tuýp chống nắng, mũ, và cửa sổ có nắng — ba việc chung cho thâm lẫn mảng sắc tố.",
-        caption: "SPF, mũ, bóng râm. Việc này không chẩn bạn đang thâm hay nám.",
-      },
-      en: {
-        alt: "A sunscreen tube, a hat, and a sunny window — shared jobs for a mark or a pigment patch.",
-        caption: "SPF, a hat, shade. These do not diagnose a mark versus melasma.",
-      },
-    },
-    locale,
-  );
-  const weekly = figure(
-    "/guides/tham-vs-nam/weekly.svg",
-    {
-      vi: {
-        alt: "Cùng một cửa sổ trên lịch hai tuần — so ảnh, không phải trước-sau quảng cáo trị nám.",
-        caption: "Cùng cửa sổ thì dễ đọc. Nắng gắt làm ảnh trông đậm hơn — chưa chắc vết đang ‘đi xuống’.",
-      },
-      en: {
-        alt: "The same window across two weeks on a calendar — comparing photos, not a fade-ad before-and-after.",
-        caption: "Same window is easier to read. Harsh sun makes a photo look darker — not always a worse patch.",
-      },
-    },
-    locale,
-  );
 
   if (locale === "vi") {
     return {
@@ -52,120 +24,105 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         "Thâm sau mụn khác nám thế nào? Cách quan sát, chống nắng và theo dõi bằng ảnh, cùng lúc nên đi khám. Không chẩn đoán y khoa.",
       kicker: "Thâm và nám",
       lede:
-        "Mình không nhìn ảnh rồi ghi ‘nám’ hay ‘thâm’ giúp bạn. Hai việc hay bị gọi chung, càng dễ lẫn trên nắng ẩm và điện thoại. Việc ít hại giống nhau: chống nắng, không chà, biết khi nào gặp bác sĩ. DaDiary gợi ý tham khảo, không chẩn bệnh.",
-      heroFigure: hero,
-      sections: [
-        {
-          heading: "Hai việc hay bị gọi một tên — chưa phải chẩn đoán",
-          paragraphs: [
-            "Thâm sau mụn người ta hay mô tả: vết phẳng, nâu hoặc xám, đúng chỗ từng đỏ hoặc từng nặn. Nám trên mạng hay được gọi khi mảng rộng hơn, đối xứng má–trán–mép, không nhớ ‘ổ mụn nào’.",
-            "Nhiều người có cả vết nhỏ và mảng. Ánh sáng, máy lạnh, lớp nền làm ảnh đổi màu. Một bài không đủ để đặt tên. Nếu không chắc — đó là lý do gặp bác sĩ, không phải lý do mua năm kem trị nám.",
-          ],
-          subsections: [
-            {
-              heading: "Thâm sau mụn thường gắn với một chỗ cũ",
-              paragraphs: [
-                "Hay gặp sau mụn viêm, sau nặn, sau một tuần nắng. Vết thường khu trú. Thời gian lắng không có số đúng — vài tuần đến nhiều tháng đều gặp. Việc ít hại nằm ở [thâm mụn](/guides/tham-mun): SPF, không chà, không hứa 7 ngày.",
-              ],
-            },
-            {
-              heading: "Nám không phải việc tự đặt tên từ TikTok",
-              paragraphs: [
-                "Mảng sắc tố rộng, tái đi tái lại, đậm hơn sau nắng hoặc sau thay đổi nội tiết — nhiều bác sĩ gọi là nám khi khám. Trang này không khám. Đừng tự uống thuốc, đừng tự peel mạnh vì một video.",
-              ],
-            },
-          ],
+        "Thâm sau mụn thường là vết phẳng đúng chỗ từng mụn; nám hay được gọi khi mảng rộng hơn trên má, trán, mép. Ảnh không đủ để chẩn đoán, nhưng việc nên làm trước thì giống nhau: chống nắng, không chà.",
+      visual: {
+        icon: "spot",
+        caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
+        summary: {
+          doItems: ["Chống nắng đủ lượng mỗi sáng", "Chụp ảnh da mỗi tuần để so", "Không chắc thì hỏi bác sĩ"],
+          avoidItems: ["Chà, nặn, peel mạnh tại nhà", "Tin lời hết nám trong 3–7 ngày", "Mua nhiều kem trị nám một lúc"],
         },
-        {
-          heading: "Việc chung: nắng, không chà — trước serum ‘trị nám’",
-          paragraphs: [
-            "Dù bạn đang nghĩ thâm hay nám, UV làm sắc tố dễ đậm. Xe máy, sân trường, cửa sổ văn phòng đều tính. Mồ hôi không ‘rửa nám’, nhưng chà khi đổ mồ hôi làm da thêm kích.",
-          ],
-          figure: sun,
-          subsections: [
-            {
-              heading: "SPF mỗi sáng là bước rẻ nhất",
-              paragraphs: [
-                "Gel hoặc fluid, hai ngón tay, cổ và tai trước. Thoa lại khi ở ngoài lâu. Bỏ nắng để ‘da thở’ thường là bỏ thời gian vết đang lắng. Cách thoa ở [kem chống nắng](/guides/kem-chong-nang).",
-              ],
-            },
-            {
-              heading: "Một hoạt chất, chậm — sau khi da êm",
-              paragraphs: [
-                "Nhiều thành phần được nhắc cho sắc tố (azelaic, niacinamide, vitamin C ổn định, retinoid…). Không thứ nào thay SPF và không chà. Chọn một, patch-test, vài buổi tối. Đang có đơn trị nám hoặc trị mụn: hỏi bác sĩ trước. Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
-                "Da còn đỏ vì acid: dịu trước — [kích ứng sau adapalene hoặc BHA](/guides/kich-ung-adapalene). Serum trị thâm trên da đang rát hay thành chuyện kích.",
-              ],
-            },
-          ],
-        },
-        {
-          heading: "Nên làm / nên tránh",
-          paragraphs: ["Review trên mạng không phải da bạn. Trang này cũng không bịa đánh giá."],
-          doAvoid: {
-            doItems: [
-              "SPF mỗi sáng, kể cả ngày mây và gần cửa sổ.",
-              "Mũ, bóng râm khi nắng gắt — bổ sung, không thay kem.",
-              "Ảnh cùng góc, cùng khung giờ, mỗi tuần.",
-              "Không chắc là thâm hay nám: hỏi bác sĩ, đừng tự chẩn.",
+        sections: [
+          {
+            heading: "Thâm sau mụn và nám khác nhau thế nào?",
+            figure: sizes,
+            cards: [
+              {
+                title: "Thâm sau mụn hay được tả",
+                detail:
+                  "Vết phẳng, nâu hoặc xám, đúng chỗ từng đỏ hoặc từng nặn. Hay gặp sau mụn viêm, sau một tuần nắng. Vài tuần đến nhiều tháng mới mờ, không có con số chung.",
+              },
+              {
+                title: "Nám thường được nhắc khi",
+                detail:
+                  "Mảng rộng hơn, hay đối xứng ở má, trán, mép, không nhớ mụn nào ở đó; tái lại, đậm hơn sau nắng hoặc khi nội tiết thay đổi. Gọi tên được hay không là việc bác sĩ khám.",
+              },
             ],
-            avoidItems: [
-              "Muối, bột C tự pha, kem đánh răng, miếng ráp.",
-              "Hứa hẹn hết nám 3–7 ngày.",
-              "Mua năm kem trị nám trong một tuần.",
-              "Laser hoặc peel nhà vì một livestream.",
+            checklist: [
+              "Nhiều người có cả vết nhỏ lẫn mảng rộng. Ánh sáng, máy lạnh, lớp nền đều làm ảnh đổi màu.",
+              "Đừng tự đặt tên theo một video TikTok, đừng tự uống thuốc hay peel mạnh vì video đó.",
+              "Cách chăm vết thâm: [thâm mụn](/guides/tham-mun).",
             ],
           },
-        },
-        {
-          heading: "Checklist 3–4 tuần",
-          paragraphs: ["Rồi hãy nhìn ảnh. Đừng phóng to một điểm dưới đèn điện thoại."],
-          figure: weekly,
-          checklist: [
-            "Không chà, không nặn, không peel mạnh tại nhà.",
-            "SPF đủ lượng mỗi sáng. Mũ khi nắng gắt.",
-            "Một thay đổi sản phẩm mỗi lần, patch-test.",
-            "Mảng lan lạ, ngứa nhiều, hoặc không giống chỗ từng mụn: gặp bác sĩ.",
+          {
+            heading: "Việc chung: chống nắng, không chà",
+            steps: [
+              {
+                title: "Chống nắng mỗi sáng",
+                detail:
+                  "Gel hoặc sữa lỏng, hai ngón tay, cả cổ và trước tai; ở ngoài lâu thì thoa lại, ngày mây cũng thoa. Chạy xe, sân trường, cửa sổ văn phòng đều làm sắc tố dễ đậm. Cách thoa: [kem chống nắng](/guides/kem-chong-nang).",
+              },
+              {
+                title: "Che thêm khi nắng gắt",
+                detail: "Mũ và bóng râm bổ sung chứ không thay kem. Đổ mồ hôi thì thấm, đừng chà.",
+              },
+              {
+                title: "Da êm rồi mới thêm một hoạt chất",
+                detail:
+                  "Azelaic acid, niacinamide, vitamin C dạng ổn định, retinoid hay được nhắc cho sắc tố; không thứ nào thay chống nắng. Chọn một, thử vùng nhỏ, dùng vài tối mỗi tuần. Đang có đơn trị nám hoặc trị mụn thì hỏi bác sĩ trước.",
+              },
+            ],
+            checklist: ["Da còn đỏ, rát vì acid thì làm dịu trước: [kích ứng sau adapalene hoặc BHA](/guides/kich-ung-adapalene)."],
+          },
+          {
+            heading: "Theo dõi 3–4 tuần",
+            checklist: [
+              "Mỗi tuần chụp ảnh da cạnh cùng một cửa sổ, cùng góc, cùng khung giờ.",
+              "Đừng phóng to một điểm dưới đèn điện thoại. Nắng gắt làm ảnh trông đậm hơn, chưa chắc vết đã đậm thêm.",
+              "Mỗi lần chỉ đổi một sản phẩm, thử vùng nhỏ trước.",
+              "Tránh muối, bột vitamin C tự pha, kem đánh răng, miếng ráp.",
+              "Đừng tự laser hay peel ở nhà chỉ vì xem một livestream.",
+            ],
+          },
+        ],
+        safety: {
+          stop: [
+            "Da rát, đỏ sau sản phẩm trị thâm: ngưng, làm dịu da trước.",
+            "Không chà, không nặn, không peel mạnh: da dễ thâm thêm.",
           ],
-        },
-        {
-          heading: "Khi nào gặp bác sĩ",
-          paragraphs: [
-            "Thuốc bôi mạnh, thủ thuật, và việc đặt tên nám thuộc phòng khám. DaDiary không đo phần trăm hết thâm hay hết nám.",
-          ],
-          checklist: [
-            "Mảng lan nhanh, đổi màu lạ, ngứa hoặc đau.",
-            "Vết không gắn với chỗ từng mụn — và bạn muốn một tên, không phải đoán.",
+          doctor: [
+            "Mảng lan nhanh, đổi màu lạ, ngứa nhiều hoặc đau.",
+            "Vết không nằm ở chỗ từng mụn, hoặc bạn muốn biết tên chứ không muốn đoán.",
             "Đang mang thai, cho con bú, hoặc sắc tố đổi sau thuốc mới.",
-            "Sẹo đang thành, mụn nang — ưu tiên khám hơn serum trị thâm.",
+            "Sẹo đang hình thành hay mụn nang: đi khám trước khi mua serum trị thâm.",
           ],
+          note: "DaDiary không chẩn đoán thâm hay nám, không đo phần trăm mờ và không chỉ định thủ thuật. Thuốc bôi mạnh và thủ thuật là việc của phòng khám.",
         },
-        {
-          heading: "Chụp ảnh theo tuần — không phải để ‘chẩn nám’",
-          paragraphs: [
-            "Một ảnh cùng góc, ánh sáng gần giống, mỗi tuần. Gợi ý vẫn bắt đầu từ dịu + SPF, không ghi chẩn đoán lên mặt bạn. [Bắt đầu bằng ảnh](/onboarding) nếu chưa có routine; đã vào app thì [check-in cùng cửa sổ](/check-in). Đăng ký khi muốn lưu streak. Sắc tố cần thời gian; thói quen cần nhẹ.",
-          ],
+        cta: {
+          heading: "Chụp ảnh theo tuần, không phải để «chẩn nám»",
+          body: "Gợi ý vẫn bắt đầu từ làm dịu và chống nắng. Chưa có routine thì [bắt đầu bằng ảnh](/onboarding); đã vào app thì [chụp ảnh da cạnh cùng một cửa sổ](/check-in). Sắc tố cần thời gian, da cần được nhẹ tay.",
         },
-      ],
+      },
       faqs: [
         {
           question: "Nhìn gương có biết mình bị nám hay chỉ thâm mụn không?",
           answer:
-            "Không chắc. Vết nhỏ chỗ từng mụn khác mảng rộng trên má — nhưng ánh sáng và lớp nền đánh lừa. Bài này không chẩn. Không chắc thì hỏi bác sĩ.",
+            "Không chắc. Vết nhỏ đúng chỗ từng mụn khác mảng rộng trên má, nhưng ánh sáng và lớp nền dễ đánh lừa. Không chắc thì hỏi bác sĩ.",
         },
         {
           question: "Chống nắng có hết nám không?",
           answer:
-            "Không có lời hứa hết nám ở đây. SPF giúp sắc tố ít đậm thêm vì nắng. Đó là việc ít hại, không phải đơn trị nám.",
+            "Không ai hứa được. Chống nắng giúp sắc tố đỡ đậm thêm vì nắng. Đó là việc ít rủi ro nên làm trước, không phải đơn trị nám.",
         },
         {
-          question: "Vitamin C hoặc tranexamic mua kệ có phải thuốc nám không?",
+          question: "Vitamin C hoặc tranexamic acid mua ngoài có phải thuốc trị nám không?",
           answer:
-            "Mỹ phẩm kệ không phải đơn. Một số người dùng được khi da êm; không bắt buộc. Người mới: SPF và không chà trước. Đang có đơn: hỏi trước khi chồng thêm.",
+            "Mỹ phẩm bán sẵn không phải đơn thuốc. Có người dùng được khi da êm, không bắt buộc. Người mới: chống nắng và không chà trước. Đang có đơn thì hỏi trước khi thêm.",
         },
         {
           question: "Có nên đi laser vì sợ nám?",
           answer:
-            "Quyết định với bác sĩ da liễu, sau khi da đủ êm. Tự peel mạnh ở nhà dễ thâm thêm. DaDiary không chỉ định thủ thuật.",
+            "Quyết định cùng bác sĩ da liễu, khi da đã êm. Tự peel mạnh ở nhà dễ làm thâm thêm. DaDiary không chỉ định thủ thuật.",
         },
       ],
     };
@@ -177,120 +134,105 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       "Post-acne mark or melasma? What to observe, how sunscreen and weekly photos help, and when to get care. Not a medical diagnosis.",
     kicker: "Marks and melasma",
     lede:
-      "This page will not look at a photo and write ‘melasma’ or ‘a mark’ for you. The two get one nickname, and they blur more in humid sun and on a phone. The shared lower-harm jobs: sun care, no scrubbing, knowing when to see a clinician. DaDiary offers tips, not a diagnosis.",
-    heroFigure: hero,
-    sections: [
-      {
-        heading: "Two jobs, one nickname — not a diagnosis",
-        paragraphs: [
-          "A post-acne mark is often described as flat, brown or grey, exactly where a red spot or a pick lived. Melasma is the word people use online for a wider patch, often on the cheeks, forehead, or upper lip, with no remembered ‘which pimple’.",
-          "Many people have both small marks and a wider patch. Light, air-con, and makeup shift a photo. An article is not enough to name it. If you are unsure — that is a reason to see a clinician, not a reason to buy five fade creams.",
-        ],
-        subsections: [
-          {
-            heading: "A post-acne mark usually sits on an old spot",
-            paragraphs: [
-              "Common after an inflamed spot, after picking, after a sunny week. The mark is usually local. Fade time has no universal number — weeks to many months are all common. Lower-harm care is in the [marks guide](/guides/tham-mun): SPF, no scrubbing, no 7-day promise.",
-            ],
-          },
-          {
-            heading: "Melasma is not a name you give yourself from TikTok",
-            paragraphs: [
-              "A wider pigment patch that comes and goes, darker after sun or after a hormone shift — clinicians may call that melasma in a visit. This page is not a visit. Don’t self-start a pill or a strong peel because of a video.",
-            ],
-          },
-        ],
+      "A post-acne mark is usually flat, right where a spot was; “melasma” is used for a wider patch on cheeks, forehead or lip. A photo cannot diagnose, but first steps match: SPF, no scrubbing.",
+    visual: {
+      icon: "spot",
+      caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
+      summary: {
+        doItems: ["Enough sunscreen every morning", "Take a weekly photo to compare", "Unsure? Ask a doctor"],
+        avoidItems: ["Scrubbing, picking, strong peels", "Trusting a 3–7 day melasma cure", "Buying many fade creams at once"],
       },
-      {
-        heading: "The shared job: sun, no scrub — before a ‘melasma’ serum",
-        paragraphs: [
-          "Whether you are thinking mark or melasma, UV makes pigment easier to darken. Motorbikes, school yards, office windows all count. Sweat does not wash a patch off, but rubbing sweaty skin adds irritation.",
-        ],
-        figure: sun,
-        subsections: [
-          {
-            heading: "Morning SPF is the cheapest step",
-            paragraphs: [
-              "A gel or fluid, two fingers, neck and the front of the ears. Reapply when you stay outside. Skipping sun care so skin can ‘breathe’ often skips the time a mark was fading. How to wear it is in the [sunscreen guide](/guides/kem-chong-nang).",
-            ],
-          },
-          {
-            heading: "One active, slowly — after skin is calm",
-            paragraphs: [
-              "Many ingredients get mentioned for pigment (azelaic, niacinamide, stable vitamin C, retinoids…). None replace SPF and not scrubbing. Pick one, patch-test, a few evenings. Already on a prescribed fade or acne cream: ask first. Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
-              "Still red from an acid: soothe first — [irritation after adapalene or BHA](/guides/kich-ung-adapalene). A fade serum on stinging skin often becomes an irritation story.",
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Do this / skip this",
-        paragraphs: ["Internet reviews are not your face. This page does not invent testimonials."],
-        doAvoid: {
-          doItems: [
-            "SPF every morning, including cloudy days and near windows.",
-            "Hat and shade in harsh sun — extras, not a sunscreen replacement.",
-            "Same-angle photos, same time of day, weekly.",
-            "Unsure if it is a mark or melasma: ask a clinician, don’t self-diagnose.",
+      sections: [
+        {
+          heading: "How do marks and melasma differ?",
+          figure: sizes,
+          cards: [
+            {
+              title: "A post-acne mark, as described",
+              detail:
+                "Flat, brown or grey, exactly where a red spot or a pick was. Common after inflamed acne or a sunny week. Fading takes weeks to many months, with no universal number.",
+            },
+            {
+              title: "Melasma, when the word comes up",
+              detail:
+                "A wider patch, often even on both cheeks, forehead or upper lip, with no remembered pimple; it returns or darkens after sun or a hormone shift. Naming it takes a doctor’s visit.",
+            },
           ],
-          avoidItems: [
-            "Salt, DIY vitamin C powder, toothpaste, rough pads.",
-            "A 3–7 day ‘melasma gone’ promise.",
-            "Five fade creams in one week.",
-            "A home laser or peel because of a livestream.",
+          checklist: [
+            "Many people have both small marks and a wider patch. Light, air-con and makeup shift how a photo looks.",
+            "Don’t name it from a TikTok video, and don’t start a pill or a strong peel because of one.",
+            "Caring for marks: the [marks guide](/guides/tham-mun).",
           ],
         },
-      },
-      {
-        heading: "3–4 week checklist",
-        paragraphs: ["Then look at photos. Don’t zoom one pixel under phone flash."],
-        figure: weekly,
-        checklist: [
-          "No scrubbing, no picking, no strong at-home peels.",
-          "Enough SPF every morning. A hat in harsh sun.",
-          "One product change at a time, patch-tested.",
-          "A patch spreading oddly, a lot of itch, or not like an old spot: see a clinician.",
+        {
+          heading: "The shared job: sun care, no scrubbing",
+          steps: [
+            {
+              title: "Sunscreen every morning",
+              detail:
+                "A gel or fluid, two fingers, including neck and the front of the ears; reapply when outside for long, and wear it on cloudy days too. Riding, school yards and office windows all darken pigment. See the [sunscreen guide](/guides/kem-chong-nang).",
+            },
+            {
+              title: "Add cover in harsh sun",
+              detail: "A hat and shade add to sunscreen, they don’t replace it. Blot sweat, don’t scrub.",
+            },
+            {
+              title: "One active, only once skin is calm",
+              detail:
+                "Azelaic acid, niacinamide, stable vitamin C and retinoids get mentioned for pigment; none replaces sunscreen. Pick one, patch-test, use it a few evenings a week. On a melasma or acne prescription: ask your doctor first.",
+            },
+          ],
+          checklist: ["Still red or stinging from an acid: soothe first. See [irritation after adapalene or BHA](/guides/kich-ung-adapalene)."],
+        },
+        {
+          heading: "Track it for 3–4 weeks",
+          checklist: [
+            "Each week, take a photo by the same window, same angle, same time of day.",
+            "Don’t zoom in on one spot under phone light. Harsh sun makes a photo look darker, not always the mark.",
+            "Change one product at a time, patch-tested.",
+            "Skip salt, DIY vitamin C powder, toothpaste and rough pads.",
+            "No home laser or peel just because of a livestream.",
+          ],
+        },
+      ],
+      safety: {
+        stop: [
+          "Sting or redness after a fade product: stop and soothe skin first.",
+          "No scrubbing, picking or strong peels: they can darken marks.",
         ],
-      },
-      {
-        heading: "When to see a doctor",
-        paragraphs: [
-          "Strong prescription creams, procedures, and the name ‘melasma’ belong in a clinic. DaDiary does not quote fade percentages.",
-        ],
-        checklist: [
-          "A patch spreading fast, an odd color change, itch or pain.",
-          "A mark that does not sit on an old spot — and you want a name, not a guess.",
+        doctor: [
+          "A patch spreading fast, an odd colour change, a lot of itch or pain.",
+          "A mark that is not on an old spot, or you want a name rather than a guess.",
           "Pregnant, breastfeeding, or pigment that changed after a new medicine.",
-          "Scars forming, cysts — a visit before a fade serum.",
+          "Scars forming or cysts: see a doctor before buying a fade serum.",
         ],
+        note: "DaDiary does not diagnose marks or melasma, quote fade percentages or recommend procedures. Strong creams and procedures belong in a clinic.",
       },
-      {
-        heading: "Weekly photos — not to ‘diagnose melasma’",
-        paragraphs: [
-          "One same-angle photo, similar light, each week. The suggestion still starts with calm care + SPF, and does not stamp a diagnosis on your face. [Start with a photo](/onboarding) if you have no routine yet; if you already use the app, [check in at the same window](/check-in). Sign up when you want a streak. Pigment needs time; habits need to stay kind.",
-        ],
+      cta: {
+        heading: "Weekly photos, not to “diagnose melasma”",
+        body: "The suggestion still starts with calm care and sunscreen. No routine yet? [Start with a photo](/onboarding). Already use the app? [Take a skin photo by the same window](/check-in). Pigment needs time, and skin needs a gentle hand.",
       },
-    ],
+    },
     faqs: [
       {
         question: "Can I tell melasma from a post-acne mark in the mirror?",
         answer:
-          "Not for sure. A small mark on an old spot is different from a wide cheek patch — but light and makeup lie. This page does not diagnose. If you are unsure, ask a clinician.",
+          "Not for sure. A small mark on an old spot differs from a wide cheek patch, but light and makeup mislead. If you are unsure, ask a doctor.",
       },
       {
         question: "Will sunscreen clear melasma?",
         answer:
-          "There is no ‘melasma gone’ promise here. SPF helps pigment darken less from the sun. That is a lower-harm job, not a melasma prescription.",
+          "Nobody can promise that. Sunscreen helps pigment darken less from the sun. It is the low-risk step to take first, not a melasma prescription.",
       },
       {
-        question: "Are shelf vitamin C or tranexamic a melasma drug?",
+        question: "Are shelf vitamin C or tranexamic acid a melasma drug?",
         answer:
-          "Shelf cosmetics are not a prescription. Some people use them when skin is calm; they are not required. Beginners: SPF and no scrubbing first. Already on a prescription: ask before you layer more.",
+          "Shelf cosmetics are not a prescription. Some people use them when skin is calm; they are not required. Beginners: SPF and no scrubbing first. On a prescription: ask before you add more.",
       },
       {
         question: "Should I get a laser because I fear melasma?",
         answer:
-          "A decision with a dermatologist, after skin is calm enough. Strong peels at home often darken marks. DaDiary does not prescribe procedures.",
+          "Decide with a dermatologist, once skin is calm. Strong peels at home often darken marks. DaDiary does not prescribe procedures.",
       },
     ],
   };

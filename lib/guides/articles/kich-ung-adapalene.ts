@@ -25,12 +25,11 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Kích ứng da",
       lede:
         "Da rát cả ngày, nẻ, nổi ban hay sưng sau adapalene hoặc BHA: đừng cố chịu cho quen. Tạm dừng chất gây rát, chỉ rửa dịu, dưỡng và chống nắng.",
-      sections: [],
       visual: {
         icon: "patch",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
         summary: {
-          doItems: ["Tạm dừng acid, retinoid, tẩy hạt", "Rửa dịu, dưỡng mỏng", "Chống nắng mỗi sáng"],
+          doItems: ["Tạm dừng acid, peel, retinoid, tẩy hạt", "Rửa dịu, dưỡng mỏng", "Chống nắng mỗi sáng"],
           avoidItems: ["Cố thoa tiếp cho da quen", "Đổi ngay sang một acid «dịu hơn»", "Bỏ cả dưỡng và chống nắng"],
         },
         sections: [
@@ -49,7 +48,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
             figure: stopSign,
             intro: "Dừng cả nhóm, đừng chỉ đổi chai này sang chai khác.",
             checklist: [
-              "Adapalene, retinol, BHA, AHA, vitamin C mạnh.",
+              "Adapalene, retinol, BHA, AHA, peel, vitamin C mạnh.",
               "Tẩy hạt, mặt nạ đất sét, toner nhiều cồn, máy rửa mặt.",
               "Muối, kem đánh răng, miếng ráp, chà đá lạnh.",
             ],
@@ -112,7 +111,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         },
         cta: {
           heading: "Chụp ảnh khi da đã êm",
-          body: "Khi da chịu được rửa, dưỡng, chống nắng, chụp một ảnh cùng góc; gợi ý có thể khuyên bạn chờ thêm. Chưa vào app thì [bắt đầu bằng ảnh](/onboarding); đã có nhật ký thì [check-in cạnh cùng cửa sổ](/check-in). Không cần dùng adapalene mới dùng được DaDiary.",
+          body: "Khi da chịu được rửa, dưỡng, chống nắng, chụp một ảnh cùng góc; gợi ý có thể khuyên bạn chờ thêm. Chưa vào app thì [bắt đầu bằng ảnh](/onboarding); đã có nhật ký thì [chụp ảnh da cạnh cùng một cửa sổ](/check-in). Không cần dùng adapalene mới dùng được DaDiary.",
         },
       },
       faqs: [
@@ -147,12 +146,11 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Skin irritation",
     lede:
       "All-day sting, splits, a rash or swelling after adapalene or BHA: don’t push through. Pause the irritants and keep only a gentle cleanse, moisturizer and sunscreen.",
-    sections: [],
     visual: {
       icon: "patch",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
       summary: {
-        doItems: ["Pause acids, retinoids, scrubs", "Gentle cleanse, thin moisturizer", "Sunscreen every morning"],
+        doItems: ["Pause acids, peels, retinoids, scrubs", "Gentle cleanse, thin moisturizer", "Sunscreen every morning"],
         avoidItems: ["Pushing on so skin “gets used”", "Swapping to a “gentler” acid", "Dropping moisturizer and SPF"],
       },
       sections: [
@@ -171,7 +169,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           figure: stopSign,
           intro: "Pause the whole group, don’t just swap one bottle for another.",
           checklist: [
-            "Adapalene, retinol, BHA, AHA, strong vitamin C.",
+            "Adapalene, retinol, BHA, AHA, peels, strong vitamin C.",
             "Gritty scrubs, clay masks, high-alcohol toner, cleansing devices.",
             "Salt, toothpaste, rough pads, ice scrubs.",
           ],
@@ -234,7 +232,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       cta: {
         heading: "Take a photo once skin is calm",
-        body: "When skin can stand cleanse, moisturizer and sunscreen, take one same-angle photo; the suggestion may tell you to wait. New here? [Start with a photo](/onboarding). Keeping a diary? [Check in at the same window](/check-in). You do not need adapalene to use DaDiary.",
+        body: "When skin can stand cleanse, moisturizer and sunscreen, take one same-angle photo; the suggestion may tell you to wait. New here? [Start with a photo](/onboarding). Keeping a diary? [Take a skin photo by the same window](/check-in). You do not need adapalene to use DaDiary.",
       },
     },
     faqs: [

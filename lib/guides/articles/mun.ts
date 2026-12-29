@@ -25,7 +25,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       kicker: "Mụn",
       lede:
         "Cách ít gây hại nhất: đừng nặn, giữ da dịu, chống nắng mỗi sáng, rồi mới tính đến một hoạt chất. Bài này không chẩn đoán loại mụn thay bác sĩ.",
-      sections: [],
       visual: {
         icon: "spot",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng adapalene hay retinol.",
@@ -165,7 +164,6 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     kicker: "Acne",
     lede:
       "Lowest-harm order: don’t pick, keep skin calm, wear sunscreen every morning, and only then consider one active. This page cannot diagnose your type of acne.",
-    sections: [],
     visual: {
       icon: "spot",
       caution: "Pregnant, breastfeeding or planning to be: do not use adapalene or retinol.",
