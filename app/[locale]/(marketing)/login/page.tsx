@@ -12,7 +12,11 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { apiBaseUrl } from "@/lib/api";
 import { getApiErrorMessage, type ApiEnvelope } from "@/lib/api-envelope";
 import { setAuthTokens } from "@/lib/auth-token";
-import { directAuthReturnPath, readAuthReturnPathFromSearch } from "@/lib/auth/return-path";
+import {
+  BE_DA_PATH,
+  directAuthReturnPath,
+  readAuthReturnPathFromSearch,
+} from "@/lib/auth/return-path";
 import {
   clearLoginPrefillEmail,
   readLoginPrefillEmail,
@@ -193,6 +197,8 @@ function LoginPageInner() {
                       : claimed || hadClaimableGuest
                         ? GUEST_CLAIM_RETURN_PATH
                         : resolveAuthReturnDestination(json.data?.user, returnPath);
+                // Login answers without `features`; /be-da reads them from GET /me.
+                if (nextPath === BE_DA_PATH) await useAuthStore.getState().refresh();
                 // Keep loading until navigation replaces this screen — avoids an
                 // idle login form while Next.js still loads the next route.
                 startTransition(() => {

@@ -29,7 +29,7 @@ import {
   buildPricingCheckoutHref,
 } from "@/lib/premium/checkout-intent";
 import { useCheckoutIntent } from "@/lib/premium/use-checkout-intent";
-import { readAuthReturnPathFromSearch } from "@/lib/auth/return-path";
+import { BE_DA_PATH, readAuthReturnPathFromSearch } from "@/lib/auth/return-path";
 import {
   accountEmailKey,
   isRegisterEmailTakenResponse,
@@ -383,6 +383,8 @@ function RegisterPageInner() {
                       user: json.data?.user,
                       returnPath,
                     });
+                // Register answers without `features`; /be-da reads them from GET /me.
+                if (nextPath === BE_DA_PATH) await useAuthStore.getState().refresh();
                 // Keep loading until navigation replaces this screen.
                 startTransition(() => {
                   router.push(nextPath);
