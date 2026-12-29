@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 
 import { CompatibilityTool } from "@/components/tools/compatibility-tool";
+import { PairPageLinks } from "@/components/tools/pair-page-links";
 import { Link } from "@/i18n/navigation";
 import { getGuideArticle, guideChrome } from "@/lib/guides/catalog";
 import { DEFAULT_OG_IMAGE, pageSocialMetadata } from "@/lib/seo";
@@ -10,6 +11,7 @@ import {
   TOOLS_INDEX_PATH,
   compatibilityToolCopy,
 } from "@/lib/tools/compatibility/copy";
+import { listPairPages } from "@/lib/tools/compatibility/pair-pages";
 import {
   compatibilityBreadcrumbJsonLd,
   compatibilityFaqJsonLd,
@@ -45,6 +47,7 @@ export default async function CompatibilityToolPage({ params }: Props) {
       return { href: article.path, label: article.title };
     }),
   ];
+  const pairsHeading = locale === "en" ? "Popular pairs, explained" : "Giải thích từng cặp phổ biến";
   const jsonLd = [
     compatibilityWebAppJsonLd(locale),
     compatibilityFaqJsonLd(locale),
@@ -92,6 +95,11 @@ export default async function CompatibilityToolPage({ params }: Props) {
       <div className="mt-4 sm:mt-8">
         <CompatibilityTool locale={locale} />
       </div>
+
+      <nav className="mt-12" aria-label={pairsHeading}>
+        <h2 className="text-xl font-semibold tracking-tight">{pairsHeading}</h2>
+        <PairPageLinks pages={listPairPages()} locale={locale} className="mt-4" />
+      </nav>
 
       <section className="mt-12 space-y-4 border-t border-border/60 pt-10">
         <h2 className="text-xl font-semibold tracking-tight">{copy.faqHeading}</h2>

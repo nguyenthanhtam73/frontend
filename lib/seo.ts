@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { guidePublicPaths, listGuideArticles } from "@/lib/guides/catalog";
 import { GUIDE_CLIMATE_HUB_MODIFIED, GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/hub";
 import { COMPATIBILITY_TOOL_PATH, TOOLS_INDEX_PATH } from "@/lib/tools/compatibility/copy";
+import { listPairPages } from "@/lib/tools/compatibility/pair-pages";
 
 /**
  * Canonical site origin for absolute OG/Twitter URLs.
@@ -216,6 +217,7 @@ export const SITEMAP_PUBLIC_PATHS = [
   ...guidePublicPaths(),
   TOOLS_INDEX_PATH,
   COMPATIBILITY_TOOL_PATH,
+  ...listPairPages().map((page) => page.path),
   "/privacy",
   "/terms",
   "/delete-account",
@@ -230,7 +232,7 @@ const STATIC_PAGE_MODIFIED: Record<string, string> = {
   "": "2026-12-29",
   "/pricing": "2026-12-29",
   [TOOLS_INDEX_PATH]: "2026-12-28",
-  [COMPATIBILITY_TOOL_PATH]: "2026-12-28",
+  [COMPATIBILITY_TOOL_PATH]: "2026-12-29",
   "/privacy": "2026-12-29",
   "/terms": "2026-12-29",
   "/delete-account": "2026-10-23",
@@ -241,7 +243,11 @@ function sitemapLastModified(path: string): string | undefined {
   // The index changes when a guide is added.
   if (path === "/guides") return articles.map((a) => a.datePublished).sort().at(-1);
   if (path === GUIDE_CLIMATE_HUB_PATH) return GUIDE_CLIMATE_HUB_MODIFIED;
-  return articles.find((a) => a.path === path)?.dateModified ?? STATIC_PAGE_MODIFIED[path];
+  return (
+    articles.find((a) => a.path === path)?.dateModified ??
+    listPairPages().find((page) => page.path === path)?.dateModified ??
+    STATIC_PAGE_MODIFIED[path]
+  );
 }
 
 function sitemapPriority(path: string, locale: string): number {
