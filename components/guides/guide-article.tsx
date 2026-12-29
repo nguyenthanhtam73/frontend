@@ -5,6 +5,7 @@ import { GuideRichText } from "@/components/guides/guide-rich-text";
 import { QuickGuideArticle } from "@/components/guides/quick-guide-article";
 import { LandingStartCta } from "@/components/landing/landing-start-cta";
 import { CompatibilityToolBanner } from "@/components/tools/compatibility-tool-banner";
+import { PairPageLinks } from "@/components/tools/pair-page-links";
 import { Link } from "@/i18n/navigation";
 import {
   formatGuideDate,
@@ -18,6 +19,7 @@ import {
   type GuideSubsection,
 } from "@/lib/guides/catalog";
 import { GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/catalog";
+import { pairPagesForGuide } from "@/lib/tools/compatibility/pair-pages";
 
 function GuideFigureBlock({ figure }: { figure: GuideFigure }) {
   return (
@@ -153,6 +155,8 @@ export async function GuideArticleView({ slug }: { slug: GuideSlug }) {
     );
   }
   const updated = formatGuideDate(article.dateModified, locale);
+  const pairPages = pairPagesForGuide(slug);
+  const pairsHeading = locale === "en" ? "Can you use them together?" : "Có dùng chung được không?";
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
@@ -231,6 +235,13 @@ export async function GuideArticleView({ slug }: { slug: GuideSlug }) {
       </div>
 
       <CompatibilityToolBanner locale={locale} className="mt-10" />
+
+      {pairPages.length > 0 ? (
+        <nav className="mt-6" aria-label={pairsHeading}>
+          <h2 className="text-base font-semibold">{pairsHeading}</h2>
+          <PairPageLinks pages={pairPages} locale={locale} className="mt-3" />
+        </nav>
+      ) : null}
 
       <nav className="mt-12 border-t border-border/60 pt-8" aria-label={chrome.relatedHeading}>
         <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
