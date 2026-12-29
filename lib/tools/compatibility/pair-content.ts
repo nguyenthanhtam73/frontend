@@ -137,7 +137,7 @@ const CONTENT: Record<PairPageSlug, Record<ToolLocale, PairContent>> = {
       points: [
         {
           icon: Sun,
-          title: "Hợp buổi sáng",
+          title: "Bôi sáng thì chống nắng",
           text: "Kết thúc bằng kem chống nắng. Vitamin C hỗ trợ thêm, không thay được chống nắng.",
         },
         {
@@ -177,7 +177,7 @@ const CONTENT: Record<PairPageSlug, Record<ToolLocale, PairContent>> = {
       points: [
         {
           icon: Sun,
-          title: "A morning pair",
+          title: "Mornings need SPF",
           text: "Finish with sunscreen. Vitamin C backs it up but never replaces it.",
         },
         {
