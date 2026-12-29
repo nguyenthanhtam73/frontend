@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   experimental: {
     viewTransition: true,
+    // Next.js turns the build worker off when the config has a `webpack` hook,
+    // which the next-intl plugin adds. Without it, compiler memory is still held
+    // while type checking runs, and 8 GB Vercel builds get OOM-killed.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
   },
   // Same-origin /uploads/* → API. Lets canvas/html-to-image read photos without
   // depending on cross-origin CORS (api.dadiary.vn ↔ dadiary.vn).
