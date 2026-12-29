@@ -16,5 +16,6 @@ export function listGuideFigures(article: GuideArticleCopy): GuideFigure[] {
   return [
     ...(article.heroFigure ? [article.heroFigure] : []),
     ...article.sections.flatMap(sectionFigures),
+    ...(article.visual?.sections.flatMap((section) => (section.figure ? [section.figure] : [])) ?? []),
   ];
 }

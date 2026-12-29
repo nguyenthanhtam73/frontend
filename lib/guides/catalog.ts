@@ -33,14 +33,17 @@ export type {
   GuideDoAvoid,
   GuideFaq,
   GuideFigure,
+  GuideIconId,
   GuideLocale,
   GuideOgImage,
   GuideSection,
   GuideSlug,
+  GuideStep,
   GuideSubsection,
   QuickGuide,
-  QuickGuideIcon,
   QuickGuideStepGroup,
+  VisualGuide,
+  VisualSection,
 } from "./types";
 export {
   GUIDE_CLIMATE_HUB_PATH,

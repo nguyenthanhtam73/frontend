@@ -1,8 +1,10 @@
 import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
 import { getLocale } from "next-intl/server";
 
+import { GuideChecklist, GuideFigureBlock } from "@/components/guides/guide-blocks";
 import { GuideRichText } from "@/components/guides/guide-rich-text";
 import { QuickGuideArticle } from "@/components/guides/quick-guide-article";
+import { VisualGuideArticle } from "@/components/guides/visual-guide-article";
 import { LandingStartCta } from "@/components/landing/landing-start-cta";
 import { CompatibilityToolBanner } from "@/components/tools/compatibility-tool-banner";
 import { PairPageLinks } from "@/components/tools/pair-page-links";
@@ -13,50 +15,12 @@ import {
   guideChrome,
   type GuideChrome,
   type GuideDoAvoid,
-  type GuideFigure,
   type GuideSection,
   type GuideSlug,
   type GuideSubsection,
 } from "@/lib/guides/catalog";
 import { GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/catalog";
 import { pairPagesForGuide } from "@/lib/tools/compatibility/pair-pages";
-
-function GuideFigureBlock({ figure }: { figure: GuideFigure }) {
-  return (
-    <figure className="overflow-hidden rounded-2xl border border-border/60 bg-muted/20">
-      {/* Native <img>: SVG diagrams must render in the article body. next/image can omit or break them. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={figure.src}
-        alt={figure.alt}
-        width={figure.width}
-        height={figure.height}
-        className="h-auto w-full"
-        decoding="async"
-      />
-      {figure.caption ? (
-        <figcaption className="px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          {figure.caption}
-        </figcaption>
-      ) : null}
-    </figure>
-  );
-}
-
-function GuideChecklist({ items }: { items: string[] }) {
-  return (
-    <ul className="space-y-2 rounded-2xl border border-border/70 bg-card px-4 py-4 sm:px-5">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2.5 text-sm leading-relaxed text-foreground/90 sm:text-base">
-          <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-          <span>
-            <GuideRichText text={item} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function GuideDoAvoidBlock({
   box,
@@ -148,6 +112,17 @@ export async function GuideArticleView({ slug }: { slug: GuideSlug }) {
       <QuickGuideArticle
         article={article}
         quick={article.quick}
+        locale={locale}
+        chrome={chrome}
+        related={article.related.map((relatedSlug) => getGuideArticle(relatedSlug, locale))}
+      />
+    );
+  }
+  if (article.visual) {
+    return (
+      <VisualGuideArticle
+        article={article}
+        visual={article.visual}
         locale={locale}
         chrome={chrome}
         related={article.related.map((relatedSlug) => getGuideArticle(relatedSlug, locale))}
