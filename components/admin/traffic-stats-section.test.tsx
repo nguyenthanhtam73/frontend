@@ -9,7 +9,7 @@ import { FunnelAdminView } from "@/components/admin/funnel-admin-view";
 import { setAuthTokens } from "@/lib/auth-token";
 import vi from "@/messages/vi.json";
 import { byTestId, click, installMiniDom, type MiniNode } from "@/test/mini-dom";
-import { textOf, until } from "@/test/routine-harness";
+import { until } from "@/test/routine-harness";
 
 const router = { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} };
 const copy = vi.adminFunnel.traffic;
@@ -84,6 +84,12 @@ function fakeAdminApi(traffic: Traffic) {
 
 let root: Root | null = null;
 
+/** React updates an existing text node through `nodeValue`, not `textContent`. */
+function textOf(node: MiniNode): string {
+  if (node.childNodes.length > 0) return node.childNodes.map(textOf).join("");
+  return String(node.nodeValue ?? node.textContent ?? "");
+}
+
 function mount(): MiniNode {
   const host = installMiniDom();
   setAuthTokens("access", "refresh", { emit: false });
@@ -135,12 +141,23 @@ describe("traffic section on /admin/funnel", { concurrency: false }, () => {
     assert.deepEqual(row("Retinol + Chống nắng"), ["7", "1", "8"]);
     assert.ok(textOf(host).includes("23/12/2026 – 29/12/2026"));
 
-    api.traffic = (days) => ok(report(days));
+    const busy = () => (byTestId(host, "traffic-body") as Record<string, unknown>)["aria-busy"];
     click(host, "traffic-days-30");
+    await until(() => api.requested.length === 2, "30-day request");
+    assert.equal(busy(), true);
+    assert.ok(byTestId(host, "traffic-report"), "keeps the report while the next range loads");
+
+    release(ok(report(30)));
     await until(() => textOf(host).includes("30/11/2026 – 29/12/2026"), "30 days");
+    assert.equal(busy(), false);
     assert.deepEqual(api.requested, ["?days=7", "?days=30"]);
     assert.equal((byTestId(host, "traffic-days-30") as Record<string, unknown>)["aria-pressed"], true);
     assert.ok(textOf(host).includes("900"));
+
+    api.traffic = (days) => ok(report(days));
+    click(host, "traffic-days-7");
+    await until(() => textOf(host).includes("23/12/2026 – 29/12/2026"), "back to 7 days");
+    assert.equal(textOf(host).includes("900"), false);
   });
 
   it("says when there is nothing to show", async () => {

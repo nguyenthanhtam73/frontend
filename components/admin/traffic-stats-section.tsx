@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/admin/traffic-stats";
 import { adminTrafficStatsQueryKey, fetchAdminTrafficStats } from "@/lib/api/admin-traffic";
 import type { AdminTrafficStats } from "@/lib/types/admin-traffic";
+import { cn } from "@/lib/utils";
 
 /**
  * Visits and signups on `/admin/funnel`. It has its own query and error state so
@@ -32,10 +33,12 @@ export function TrafficStatsSection() {
   const formatter = useFormatter();
   const [days, setDays] = useState<TrafficDays>(TRAFFIC_DAY_OPTIONS[0]);
 
-  const { data, error, isFetching, refetch } = useQuery({
+  const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: adminTrafficStatsQueryKey(days),
     queryFn: () => fetchAdminTrafficStats(days),
     retry: false,
+    // A shorter loading state while switching range would make the page jump.
+    placeholderData: keepPreviousData,
     // Polling a failing report would swap the error for a skeleton every minute.
     refetchInterval: (query) => (query.state.status === "error" ? false : 60_000),
   });
@@ -50,10 +53,18 @@ export function TrafficStatsSection() {
 
   let body: ReactNode;
   if (data) {
-    body = isTrafficEmpty(data) ? (
-      <Notice testId="traffic-empty">{t("traffic.empty")}</Notice>
-    ) : (
-      <TrafficReport stats={data} />
+    body = (
+      <div
+        className={cn(isPlaceholderData && "opacity-50")}
+        aria-busy={isPlaceholderData}
+        data-testid="traffic-body"
+      >
+        {isTrafficEmpty(data) ? (
+          <Notice testId="traffic-empty">{t("traffic.empty")}</Notice>
+        ) : (
+          <TrafficReport stats={data} />
+        )}
+      </div>
     );
   } else if (error) {
     const kind = adminFunnelLoadError(error);
