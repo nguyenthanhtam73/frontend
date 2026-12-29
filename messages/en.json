@@ -12,6 +12,14 @@
     "unknown": "Something went wrong. Please try again."
   },
   "metadata": {
+    "beDaIntroPage": {
+      "title": "Bé Da — your little friend for daily skin care · DaDiary",
+      "description": "Care for your skin daily to brighten Bé Da, change outfits, grow a tree with friends, visit the shared lobby, and keep your cosmetic cabinet."
+    },
+    "aboutPage": {
+      "title": "About DaDiary — your skin diary · DaDiary",
+      "description": "DaDiary is a skin diary: log your skin with photos and notes, get reference care suggestions from AI, and see how your skin changes over time."
+    },
     "root": {
       "title": "DaDiary — Skin diary · Your own assistant",
       "description": "DaDiary is an AI skin diary: snap a photo, follow your skin day by day, and get gentle morning and evening care tips. Free to start; not a diagnosis."
@@ -211,6 +219,8 @@
       "adminFunnel": "New users"
     },
     "footer": {
+      "beDaIntro": "Meet Bé Da",
+      "about": "About DaDiary",
       "tagline": "Skin diary · Your own assistant",
       "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
@@ -4594,5 +4604,99 @@
         }
       }
     }
+  },
+  "aboutBeDa": {
+    "pill": "Bé Da",
+    "title": "Care for your skin every day with Bé Da",
+    "sub": "A little friend in DaDiary who brightens along with your skin diary.",
+    "heroAlt": "Bé Da standing in her room",
+    "cta": "Create an account and meet Bé Da",
+    "ctaMember": "Go to Bé Da's room",
+    "care": {
+      "title": "Keep it up and Bé Da glows",
+      "body": "Log your skin and tick off the day's care steps to level Bé Da up.",
+      "glow": "Steady care",
+      "away": "A few days away",
+      "back": "You're back",
+      "note": "Stay away too long and Bé Da feels sad. Come back and you get a hug."
+    },
+    "outfit": {
+      "title": "Dress Bé Da up",
+      "body": "At levels 3 and 4, Bé Da gets accessories as gifts. The shop has many more pieces and outfit sets to trade for with xu.",
+      "headband": "Pink headband",
+      "starClip": "Star clip",
+      "glasses": "Heart glasses",
+      "spa": "Early Morning Spa set"
+    },
+    "tree": {
+      "title": "Grow a shared tree",
+      "body": "Water one shared tree with friends, one turn per person per day. When the tree levels up, the whole room gets a reward, and only the leaf tree has a gift box at its highest stage.",
+      "sprout": "Sprout",
+      "bud": "In bud",
+      "bloom": "Full bloom"
+    },
+    "lobby": {
+      "title": "Stroll the shared lobby",
+      "body": "Walk around, wave hello, invite friends to your room. You may also meet AI companions, clearly labelled AI.",
+      "alt": "Bé Das in the shared lobby park"
+    },
+    "cabinet": {
+      "title": "Cosmetic cabinet",
+      "body": "Keep track of the products you use, right in Bé Da's room.",
+      "alt": "The cosmetics shelf in Bé Da's room",
+      "expiry": "Expiry dates",
+      "time": "Morning or night",
+      "check": "Check two bottles together"
+    },
+    "final": {
+      "title": "Bé Da is waiting for you",
+      "about": "What is DaDiary?"
+    }
+  },
+  "aboutDaDiary": {
+    "pill": "About DaDiary",
+    "title": "Your skin diary and personal assistant",
+    "sub": "Log your skin each day to see how it changes and get care suggestions.",
+    "cta": "Create an account",
+    "ctaMember": "Log my skin",
+    "helpsTitle": "What DaDiary helps with",
+    "helps": {
+      "diary": {
+        "title": "Skin diary",
+        "body": "Take a photo, or just pick tags and write a note."
+      },
+      "ai": {
+        "title": "AI suggestions",
+        "body": "Feedback after each log."
+      },
+      "routine": {
+        "title": "AM and PM routine",
+        "body": "See suggested steps and tick them off."
+      },
+      "progress": {
+        "title": "Track changes",
+        "body": "Timeline, streak, before and after."
+      },
+      "cabinet": {
+        "title": "Skincare shelf",
+        "body": "Remember the products you use."
+      },
+      "compatibility": {
+        "title": "Compatibility check",
+        "body": "Should two actives go together?"
+      },
+      "guides": {
+        "title": "Guides",
+        "body": "Short, plain reads."
+      },
+      "beda": {
+        "title": "Bé Da",
+        "body": "A little friend who glows with steady care."
+      }
+    },
+    "privacyLink": "Read the Privacy Policy",
+    "contactTitle": "Contact",
+    "contactBody": "Email us, or follow DaDiary on social media.",
+    "joinTitle": "Start your skin diary"
   }
 }

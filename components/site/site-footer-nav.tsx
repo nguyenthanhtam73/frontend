@@ -3,7 +3,12 @@
 import { useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { hidesFunnelMarketingNav, normalizePath } from "@/lib/site-nav";
+import {
+  ABOUT_PATH,
+  BE_DA_INTRO_PATH,
+  hidesFunnelMarketingNav,
+  normalizePath,
+} from "@/lib/site-nav";
 import { useHasAppSession, useShowGuestNav } from "@/lib/use-show-guest-nav";
 
 const linkClass =
@@ -28,6 +33,11 @@ export function SiteFooterNav() {
     { href: "/delete-account" as const, label: t("footer.deleteAccount") },
   ];
 
+  const aboutLinks = [
+    { href: BE_DA_INTRO_PATH, label: t("footer.beDaIntro") },
+    { href: ABOUT_PATH, label: t("footer.about") },
+  ];
+
   const guestLinks = [
     { href: "/#how" as const, label: t("nav.howItWorks") },
     { href: "/guides" as const, label: t("nav.guides") },
@@ -36,6 +46,7 @@ export function SiteFooterNav() {
     { href: "/#faq" as const, label: t("nav.faq") },
     { href: "/register" as const, label: t("register") },
     { href: "/login" as const, label: t("signIn") },
+    ...aboutLinks,
     ...legalLinks,
   ].filter((link) => normalizePath(link.href) !== normalizePath(pathname));
 
@@ -48,6 +59,7 @@ export function SiteFooterNav() {
     { href: "/pricing" as const, label: t("nav.pricing") },
     { href: "/settings" as const, label: t("nav.settings") },
     { href: "/feedback" as const, label: t("nav.feedback") },
+    ...aboutLinks,
     ...legalLinks,
   ];
 

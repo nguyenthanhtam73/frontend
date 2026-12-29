@@ -18,6 +18,9 @@ const ALLOWED_PREFIXES = [
   "/tools/kiem-tra-dung-chung-my-pham",
 ] as const;
 
+/** Bé Da's room. Her intro page sends new accounts here. */
+export const BE_DA_PATH = "/be-da";
+
 const COMPATIBILITY_AI_RETURN_PATH = "/tools/kiem-tra-dung-chung-my-pham?tab=ai";
 
 /** Invite codes use the room alphabet, so a next path cannot sneak out of the app. */
@@ -65,10 +68,11 @@ export function roomInviteReturnPath(raw: string | null | undefined): string | n
 
 /**
  * A `?next=` that login and register honor straight away, ahead of the usual
- * post-auth screens: a room invite, or the two-bottle AI check.
+ * post-auth screens: Bé Da's room, a room invite, or the two-bottle AI check.
  */
 export function directAuthReturnPath(raw: string | null | undefined): string | null {
-  if (sanitizeAuthReturnPath(raw) === COMPATIBILITY_AI_RETURN_PATH) return COMPATIBILITY_AI_RETURN_PATH;
+  const safe = sanitizeAuthReturnPath(raw);
+  if (safe === COMPATIBILITY_AI_RETURN_PATH || safe === BE_DA_PATH) return safe;
   return roomInviteReturnPath(raw);
 }
 

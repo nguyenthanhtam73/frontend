@@ -12,6 +12,14 @@
     "unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
   },
   "metadata": {
+    "beDaIntroPage": {
+      "title": "Bé Da — bạn nhỏ cùng bạn chăm da mỗi ngày · DaDiary",
+      "description": "Chăm da mỗi ngày để Bé Da sáng lên, thay đồ, trồng cây cùng bạn bè, dạo Sảnh chung và xếp Tủ mỹ phẩm."
+    },
+    "aboutPage": {
+      "title": "Về DaDiary — nhật ký da của bạn · DaDiary",
+      "description": "DaDiary là nhật ký da: ghi da bằng ảnh và ghi chú, nhận gợi ý chăm da tham khảo từ AI và theo dõi da thay đổi theo thời gian."
+    },
     "root": {
       "title": "DaDiary — Nhật ký da · Trợ lý của riêng bạn",
       "description": "DaDiary là nhật ký da có AI đồng hành: chụp ảnh, theo dõi tình trạng da hằng ngày và nhận gợi ý chăm sáng tối. Bắt đầu miễn phí, không chẩn đoán y khoa."
@@ -211,6 +219,8 @@
       "adminFunnel": "Người dùng mới"
     },
     "footer": {
+      "beDaIntro": "Gặp Bé Da",
+      "about": "Về DaDiary",
       "tagline": "Nhật ký da · Trợ lý của riêng bạn",
       "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
@@ -4594,5 +4604,99 @@
         }
       }
     }
+  },
+  "aboutBeDa": {
+    "pill": "Bé Da",
+    "title": "Chăm da mỗi ngày cùng Bé Da",
+    "sub": "Bạn nhỏ trong DaDiary, sáng lên cùng nhật ký da của bạn.",
+    "heroAlt": "Bé Da đứng trong phòng của mình",
+    "cta": "Tạo tài khoản, gặp Bé Da",
+    "ctaMember": "Vào phòng Bé Da",
+    "care": {
+      "title": "Chăm đều, Bé Da sáng lên",
+      "body": "Ghi nhật ký da và tick đủ các bước chăm trong ngày để Bé Da lên cấp.",
+      "glow": "Chăm đều",
+      "away": "Vắng vài ngày",
+      "back": "Bạn quay lại",
+      "note": "Vắng lâu thì Bé Da buồn. Quay lại là được ôm một cái."
+    },
+    "outfit": {
+      "title": "Thay đồ cho Bé Da",
+      "body": "Lên cấp 3 và 4, Bé Da được tặng phụ kiện. Trong cửa hàng còn nhiều món và bộ đồ khác để đổi bằng xu.",
+      "headband": "Băng đô hồng",
+      "starClip": "Kẹp sao",
+      "glasses": "Kính tim",
+      "spa": "Bộ Spa Sáng Sớm"
+    },
+    "tree": {
+      "title": "Trồng Cây chung",
+      "body": "Cùng bạn bè tưới một cây chung, mỗi người một lượt mỗi ngày. Cây lên bậc thì cả phòng nhận quà, riêng Cây lá xanh lên bậc cao nhất sẽ có hộp quà.",
+      "sprout": "Mầm non",
+      "bud": "Có nụ",
+      "bloom": "Nở rực rỡ"
+    },
+    "lobby": {
+      "title": "Dạo Sảnh chung",
+      "body": "Đi dạo, vẫy tay chào, rủ bạn vào phòng. Bạn có thể gặp cả bạn đồng hành AI, được ghi rõ là AI.",
+      "alt": "Các Bé Da trong công viên ở Sảnh chung"
+    },
+    "cabinet": {
+      "title": "Tủ mỹ phẩm",
+      "body": "Ghi lại sản phẩm bạn đang dùng ngay trong phòng Bé Da.",
+      "alt": "Kệ mỹ phẩm trong phòng Bé Da",
+      "expiry": "Nhớ hạn dùng",
+      "time": "Dùng sáng hay tối",
+      "check": "Kiểm tra 2 lọ dùng chung"
+    },
+    "final": {
+      "title": "Bé Da đang chờ bạn",
+      "about": "DaDiary là gì?"
+    }
+  },
+  "aboutDaDiary": {
+    "pill": "Về DaDiary",
+    "title": "Nhật ký da, trợ lý của riêng bạn",
+    "sub": "Ghi lại làn da mỗi ngày để thấy da thay đổi ra sao và nhận gợi ý chăm da.",
+    "cta": "Tạo tài khoản",
+    "ctaMember": "Ghi nhật ký da",
+    "helpsTitle": "DaDiary giúp bạn",
+    "helps": {
+      "diary": {
+        "title": "Ghi nhật ký da",
+        "body": "Chụp ảnh, hoặc chỉ chọn tag và ghi chú."
+      },
+      "ai": {
+        "title": "Gợi ý từ AI",
+        "body": "Phản hồi sau mỗi lần ghi."
+      },
+      "routine": {
+        "title": "Routine sáng – tối",
+        "body": "Xem gợi ý từng bước, làm xong thì tick."
+      },
+      "progress": {
+        "title": "Theo dõi thay đổi",
+        "body": "Dòng thời gian, chuỗi ngày, so trước – sau."
+      },
+      "cabinet": {
+        "title": "Tủ đồ chăm da",
+        "body": "Nhớ sản phẩm bạn đang dùng."
+      },
+      "compatibility": {
+        "title": "Kiểm tra dùng chung",
+        "body": "Hai hoạt chất có nên đi cùng nhau?"
+      },
+      "guides": {
+        "title": "Bài hướng dẫn",
+        "body": "Đọc ngắn, dễ hiểu."
+      },
+      "beda": {
+        "title": "Bé Da",
+        "body": "Bạn nhỏ sáng lên khi bạn chăm da đều."
+      }
+    },
+    "privacyLink": "Đọc Chính sách quyền riêng tư",
+    "contactTitle": "Liên hệ",
+    "contactBody": "Gửi email, hoặc theo dõi DaDiary trên mạng xã hội.",
+    "joinTitle": "Bắt đầu nhật ký da của bạn"
   }
 }

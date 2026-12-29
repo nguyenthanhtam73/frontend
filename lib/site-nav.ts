@@ -1,5 +1,8 @@
 /** Path helpers shared by header + footer chrome. */
 
+export const BE_DA_INTRO_PATH = "/gioi-thieu-be-da";
+export const ABOUT_PATH = "/ve-dadiary";
+
 export function normalizePath(path: string) {
   const trimmed = path.split("?")[0].replace(/\/$/, "");
   return trimmed === "" ? "/" : trimmed;
@@ -73,6 +76,8 @@ export function isMarketingPath(pathname: string) {
     p === "/privacy" ||
     p === "/terms" ||
     p === "/delete-account" ||
+    p === BE_DA_INTRO_PATH ||
+    p === ABOUT_PATH ||
     p.startsWith("/payment") ||
     p.startsWith("/share")
   );
