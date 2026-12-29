@@ -147,7 +147,7 @@ const TOOL_COPY: Record<ToolLocale, CompatibilityToolCopy> = {
       {
         question: "Vitamin C và Niacinamide có gây kích ứng không?",
         answer:
-          "Phần lớn da dùng chung được. Lời đồn hai chất kỵ nhau đến từ thử nghiệm ở nhiệt độ cao. Da nhạy thì bôi Vitamin C trước, chờ 1–2 phút rồi mới bôi Niacinamide.",
+          "Phần lớn da dùng chung được. Lời đồn hai chất không hợp nhau đến từ thử nghiệm ở nhiệt độ cao. Da nhạy thì bôi Vitamin C trước, chờ 1–2 phút rồi mới bôi Niacinamide.",
       },
       {
         question: "Nguyên tắc xếp thứ tự bôi skincare cơ bản là gì?",
