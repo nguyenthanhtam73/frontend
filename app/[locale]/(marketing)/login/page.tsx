@@ -125,7 +125,9 @@ function LoginPageInner() {
     ? t("loginSubUpgrade")
     : isGuestRoutineSaveReturn(returnPath)
       ? t("loginSubSaveRoutine")
-      : t("loginSub");
+      : methods?.emailCode
+        ? tCode("loginSub")
+        : t("loginSub");
   const registerLine = (
     <p className="text-center text-sm text-muted-foreground">
       {t("noAccount")}{" "}

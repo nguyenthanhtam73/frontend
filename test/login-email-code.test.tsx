@@ -19,6 +19,8 @@ type Reply = { status: number; data?: unknown; code?: string; retryAfter?: numbe
 type Call = { path: string; body: Record<string, string> };
 
 const PENDING_KEY = "dadiary_email_code_login";
+const PASSWORD_SUB = "Dùng email và mật khẩu để ghi nhật ký da và lưu hồ sơ.";
+const CODE_SUB = "Dùng mật khẩu hoặc mã gửi qua email.";
 
 let root: Root | null = null;
 let host: MiniNode;
@@ -173,6 +175,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
         assert.equal(findAll(host, ({ node }) => node.nodeName === "FORM").length, 1);
         assert.equal(shown("login-email-code"), false);
         assert.equal(shown("login-forgot"), false);
+        assert.ok(texts(host).includes(PASSWORD_SUB));
         root!.unmount();
       }
     });
@@ -183,6 +186,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     await open();
     await appears("login-forgot");
     assert.equal(shown("login-email-code"), false);
+    assert.ok(texts(host).includes(PASSWORD_SUB));
     click(host, "login-forgot");
     await appears("auth-support");
     assert.match(texts(host), /Nhắn trên Facebook/);
@@ -195,6 +199,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     replies["auth/email-code/login"] = session;
     await open("next=/pricing");
     await appears("login-email-code");
+    assert.ok(texts(host).includes(CODE_SUB));
     click(host, "login-email-code");
     await appears("auth-flow-email");
     assert.equal(globalThis.location.search, "?next=%2Fpricing&mode=email-code");
@@ -206,7 +211,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     assert.equal(input.autoComplete, "one-time-code");
     assert.equal(input.inputMode, "numeric");
     assert.equal(input.maxLength, undefined);
-    assert.match(texts(host), /Nếu lan@example\.com có tài khoản/);
+    assert.match(texts(host), /Mã đã được gửi tới lan@example\.com nếu email này có tài khoản\./);
     assert.equal(byTestId(host, "auth-flow-resend")!.disabled, true);
     assert.match(texts(host), /Gửi lại mã sau (1:00|0:59)/);
 
@@ -239,17 +244,28 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     assert.match(texts(host), /Bạn gửi mã mới nhé/);
   });
 
-  for (const [code, message] of [
-    ["code_rate_limited", /Đợi 5 phút rồi thử lại/],
-    ["code_daily_limit", /hết lượt gửi mã/],
-    ["email_code_unavailable", /chưa gửi được mã qua email/],
-    ["database_unavailable", /Máy chủ đang bận/],
-    ["invalid_email", /Email chưa đúng/],
-    ["invalid_json", /Chưa thành công/],
+  it("always offers the password from the login code screen", async () => {
+    methods = enabled;
+    await toCodeStep("login-email-code");
+    click(host, "auth-flow-use-password");
+    await until(() => byTestId(host, "login-email-code") != null, "password form");
+    const field = findAll(host, ({ props }) => props.id === "login-email")[0];
+    assert.equal(field?.props.value, "lan@example.com");
+    assert.equal(globalThis.location.search, "");
+  });
+
+  for (const [code, message, offersPassword] of [
+    ["code_rate_limited", /Đợi 1 giờ rồi thử lại/, true],
+    ["rate_limited", /hơi nhiều lần/, true],
+    ["code_daily_limit", /hết lượt gửi mã/, true],
+    ["email_code_unavailable", /chưa gửi được mã qua email/, true],
+    ["database_unavailable", /Máy chủ đang bận/, false],
+    ["invalid_email", /Email chưa đúng/, false],
+    ["invalid_json", /Chưa thành công/, false],
   ] as const) {
     it(`says ${code} in plain words`, async () => {
       methods = enabled;
-      replies["auth/email-code/request"] = { status: 429, code, retryAfter: code === "code_rate_limited" ? 300 : undefined };
+      replies["auth/email-code/request"] = { status: 429, code, retryAfter: code === "code_rate_limited" ? 3600 : undefined };
       await open("mode=email-code");
       await appears("auth-flow-email");
       type("auth-flow-email", "lan@example.com");
@@ -258,6 +274,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
       await until(() => errorCode() === code, code);
       assert.match(texts(host), message);
       assert.equal(shown("auth-code-input"), false);
+      assert.equal(shown("auth-flow-use-password"), offersPassword);
     });
   }
 
@@ -306,6 +323,54 @@ describe("login by email code and forgot password", { concurrency: false }, () =
       body: { email: "lan@example.com", password: "mat-khau-moi" },
     });
     assert.equal(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY), "access");
+  });
+
+  it("offers password and Facebook when reset hits a limit", async () => {
+    methods = enabled;
+    replies["auth/password-reset/request"] = { status: 429, code: "code_daily_limit", retryAfter: 3600 };
+    await open("mode=forgot");
+    await appears("auth-flow-email");
+    assert.equal(shown("auth-flow-use-password"), false);
+    type("auth-flow-email", "lan@example.com");
+    await settle();
+    submit("auth-flow-email-form");
+    await appears("auth-flow-use-password");
+    assert.equal(shown("auth-support"), true);
+    assert.match(texts(host), /Nhắn trên Facebook/);
+    assert.equal(findAll(host, ({ props }) => String(props.href).startsWith("mailto:")).length, 0);
+  });
+
+  it("names the account for password managers and says which way a password is wrong", async () => {
+    methods = enabled;
+    replies["auth/password-reset/confirm"] = { status: 400, code: "invalid_password" };
+    await toCodeStep("login-forgot");
+    assert.equal(shown("auth-flow-use-password"), false);
+    const username = findAll(host, ({ props }) => props.autoComplete === "username");
+    assert.equal(username.length, 1);
+    assert.equal(username[0]!.props.value, "lan@example.com");
+    assert.equal(username[0]!.props.hidden, true);
+
+    const confirms = () => calls.filter((c) => c.path === "auth/password-reset/confirm").length;
+    type("auth-code-input", "048213");
+    type("auth-flow-password", "a".repeat(73));
+    await settle();
+    submit("auth-flow-code-form");
+    await until(() => /Mật khẩu dài quá/.test(texts(host)), "long password");
+    assert.equal(confirms(), 0);
+
+    // JavaScript trims a byte-order mark and Go does not, so only the API sees the excess.
+    type("auth-flow-password", `\uFEFF${"a".repeat(72)}`);
+    await settle();
+    submit("auth-flow-code-form");
+    await until(() => confirms() === 1, "long password sent");
+    await until(() => /Mật khẩu dài quá/.test(texts(host)), "long password refused");
+
+    type("auth-flow-password", "mat-khau-moi");
+    await settle();
+    submit("auth-flow-code-form");
+    await until(() => confirms() === 2, "password sent");
+    await until(() => /Ít nhất 8 ký tự/.test(texts(host)), "short password refused");
+    assert.doesNotMatch(texts(host), /Mật khẩu dài quá/);
   });
 
   it("keeps the code step across a reload, until the email is changed", async () => {

@@ -27,6 +27,7 @@ import {
   loginWithPassword,
   newPasswordIssue,
   readPendingCode,
+  rejectedPasswordIssue,
   requestCode,
   supportEmailAddress,
   writePendingCode,
@@ -44,6 +45,13 @@ import { cn } from "@/lib/utils";
 export const AUTH_INPUT_CLASS =
   "flex h-12 w-full rounded-xl border border-input bg-background px-3 text-base outline-none ring-ring/40 focus:ring-2";
 export const AUTH_BUTTON_CLASS = "h-12 w-full rounded-xl text-base";
+
+const LIMIT_ERRORS = new Set([
+  "code_rate_limited",
+  "rate_limited",
+  "code_daily_limit",
+  "code_attempts_exceeded",
+]);
 
 type Session = AuthSession & { tokens: { access_token: string } };
 
@@ -233,7 +241,7 @@ export function EmailCodeFlow({
     end();
     if (!result.ok) {
       if (result.code === "invalid_password") {
-        setPasswordIssue("short");
+        setPasswordIssue(rejectedPasswordIssue(password));
         passwordRef.current?.focus();
       } else {
         failCode(result);
@@ -316,23 +324,28 @@ export function EmailCodeFlow({
     </p>
   ) : null;
 
-  const needsOtherWay =
-    error?.code === "email_code_unavailable" || error?.code === "code_daily_limit";
-  const otherWay = needsOtherWay ? (
-    flow === "login" ? (
-      <Button
-        type="button"
-        variant="outline"
-        className={AUTH_BUTTON_CLASS}
-        data-testid="auth-flow-use-password"
-        onClick={() => onPasswordLogin(email)}
-      >
-        {t("usePassword")}
-      </Button>
-    ) : (
-      <SupportLinks />
-    )
-  ) : null;
+  const unavailable = error?.code === "email_code_unavailable";
+  const stuck = unavailable || LIMIT_ERRORS.has(error?.code ?? "");
+  // A code may never arrive (the API accepts requests it does not send), so the
+  // login code screen always has a way back to the password.
+  const otherWay =
+    stuck || (flow === "login" && step === "code") ? (
+      <>
+        <Button
+          type="button"
+          variant={stuck ? "outline" : "link"}
+          className={AUTH_BUTTON_CLASS}
+          data-testid="auth-flow-use-password"
+          disabled={busy !== null}
+          onClick={() => onPasswordLogin(email)}
+        >
+          {t("usePassword")}
+        </Button>
+        {flow === "reset" && (unavailable || error?.code === "code_daily_limit") ? (
+          <SupportLinks />
+        ) : null}
+      </>
+    ) : null;
 
   const [Icon, title, subtitle] =
     step === "support"
@@ -485,9 +498,20 @@ export function EmailCodeFlow({
               }}
             >
               {flow === "reset" ? (
-                <p aria-hidden className="text-sm font-medium">
-                  {t("codeLabel", { length })}
-                </p>
+                <>
+                  {/* Tells password managers which account the new password is for. */}
+                  <input
+                    type="email"
+                    name="username"
+                    autoComplete="username"
+                    value={email}
+                    readOnly
+                    hidden
+                  />
+                  <p aria-hidden className="text-sm font-medium">
+                    {t("codeLabel", { length })}
+                  </p>
+                </>
               ) : null}
               <CodeInput
                 ref={codeRef}

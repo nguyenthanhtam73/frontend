@@ -124,11 +124,21 @@ export function extractCode(raw: string, length = 6): string {
 
 export type PasswordIssue = "short" | "long";
 
+const overMaxBytes = (password: string) => new TextEncoder().encode(password).length > 72;
+
 /** Mirrors the API: 8 characters after trimming, and bcrypt's 72 bytes. */
 export function newPasswordIssue(password: string): PasswordIssue | null {
   const trimmed = password.trim();
-  if (new TextEncoder().encode(trimmed).length > 72) return "long";
+  if (overMaxBytes(trimmed)) return "long";
   return trimmed.length < 8 ? "short" : null;
+}
+
+/**
+ * The API answers `invalid_password` for both. It can refuse what passed above,
+ * because it trims a slightly different set of characters.
+ */
+export function rejectedPasswordIssue(password: string): PasswordIssue {
+  return overMaxBytes(password) ? "long" : "short";
 }
 
 /** `0:42` for the resend countdown. */

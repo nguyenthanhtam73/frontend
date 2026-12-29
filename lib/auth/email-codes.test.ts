@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { extractCode, formatClock, formatWait, newPasswordIssue } from "./email-codes";
+import { SIGN_IN_HELP_BY_EMAIL } from "@/lib/config";
+
+import {
+  extractCode,
+  formatClock,
+  formatWait,
+  newPasswordIssue,
+  rejectedPasswordIssue,
+  supportEmailAddress,
+} from "./email-codes";
 
 describe("emailed codes", () => {
   it("reads the code out of whatever was pasted or autofilled", () => {
@@ -20,6 +29,18 @@ describe("emailed codes", () => {
     assert.equal(newPasswordIssue("12345678"), null);
     assert.equal(newPasswordIssue("a".repeat(72)), null);
     assert.equal(newPasswordIssue("ậ".repeat(25)), "long");
+  });
+
+  it("tells a refused long password from a short one", () => {
+    assert.equal(rejectedPasswordIssue("a".repeat(73)), "long");
+    assert.equal(rejectedPasswordIssue("mat-khau-moi"), "short");
+  });
+
+  it("offers no support email while the inbox is broken", () => {
+    assert.equal(SIGN_IN_HELP_BY_EMAIL, false);
+    assert.equal(supportEmailAddress(undefined, "support@dadiary.vn"), null);
+    assert.equal(supportEmailAddress(true, "support@dadiary.vn"), "support@dadiary.vn");
+    assert.equal(supportEmailAddress(true, "pending-support-email@dadiary.vn"), null);
   });
 
   it("says how long to wait", () => {
