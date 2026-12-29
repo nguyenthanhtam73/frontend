@@ -4,7 +4,7 @@
  */
 
 import { compatibilityToolCopy, toolLocale } from "./copy";
-import { doctorNote, type CompatibilityLevel, type CompatibilityResult, type RoutineTime } from "./engine";
+import { doctorRow, doctorSectionTitle, type CompatibilityLevel, type CompatibilityResult, type RoutineTime } from "./engine";
 
 export const AI_TEXT_MAX = 120;
 
@@ -212,10 +212,14 @@ export function toResultCard(analysis: AiAnalysis, locale: string): Compatibilit
     same: false,
     why: analysis.why,
     order: analysis.order_steps.map((block) => ({ ...block, time: routineTime(block.label) })),
-    cautions: analysis.who_should_avoid,
-    doctorNote: hasDoctorLine ? "" : doctorNote(locale),
+    safety: {
+      kind: "text",
+      lines: analysis.who_should_avoid,
+      doctor: hasDoctorLine ? null : doctorRow(locale),
+      doctorTitle: doctorSectionTitle(locale),
+    },
     weather: analysis.vietnam_weather_note || null,
-    tips: analysis.irritation_tips,
+    tips: analysis.irritation_tips.map((text) => ({ text })),
   };
 }
 

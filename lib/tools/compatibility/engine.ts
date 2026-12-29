@@ -191,137 +191,247 @@ function buildOrder(
   return [{ label: step.either, time: "any", steps: [...routine([a, b], locale, false), step.spfIfMorning] }];
 }
 
-/** Pair-specific "who should not use this" lines. The doctor note is separate. */
-function buildCautions(ids: IngredientId[], locale: ToolLocale): string[] {
+/** `avoid` reads «Không dùng», `doctor` reads «Hỏi bác sĩ». */
+export type CautionSeverity = "avoid" | "doctor";
+
+export type CautionIcon =
+  | "pregnancy"
+  | "allergy"
+  | "sunburn"
+  | "procedure"
+  | "irritated"
+  | "eczema"
+  | "wound"
+  | "prescription"
+  | "treatment";
+
+export type CautionRow = {
+  icon: CautionIcon;
+  group: string;
+  severity: CautionSeverity;
+  /** The active the row is about, or the condition attached to it. */
+  notes?: string[];
+};
+
+/** `tone` colours the box, so «hỏi bác sĩ» never reads as part of the block above it. */
+export type CautionSection = { tone: CautionSeverity; title?: string; caption?: string; rows: CautionRow[] };
+
+/** The table answers in labelled rows. An AI answer is free text and gets no severity guessed. */
+export type Safety =
+  | { kind: "rows"; lead?: string; sections: CautionSection[] }
+  | { kind: "text"; lines: string[]; doctor: CautionRow | null; doctorTitle: string };
+
+export type WeatherTile = { condition: "dry" | "sun"; title: string; text: string };
+
+export type TipIcon = "start" | "seal" | "patch" | "retinoid" | "vitamin-c" | "bpo" | "sun" | "stop";
+
+/** An AI tip is free text, so it carries no icon. */
+export type Tip = { icon?: TipIcon; text: string };
+
+export function doctorSectionTitle(locale: string): string {
+  return toolLocale(locale) === "vi" ? "Hỏi bác sĩ trước" : "Check with a doctor first";
+}
+
+export function doctorRow(locale: string): CautionRow {
+  return toolLocale(locale) === "vi"
+    ? { icon: "treatment", group: "Đang điều trị bệnh da liễu", severity: "doctor", notes: ["Trước khi kết hợp"] }
+    : {
+        icon: "treatment",
+        group: "Being treated for a skin condition",
+        severity: "doctor",
+        notes: ["Before combining these"],
+      };
+}
+
+function buildSafety(ids: IngredientId[], locale: ToolLocale): Safety {
   const has = (id: IngredientId) => ids.includes(id);
   const vi = locale === "vi";
-  const lines: string[] = [];
+  const name = (id: IngredientId) => ingredientCopy(id, locale).name;
+  const avoid: CautionRow[] = [];
+  const doctor: CautionRow[] = [];
+  const add = (icon: CautionIcon, severity: CautionSeverity, group: string, notes?: string[]) =>
+    (severity === "avoid" ? avoid : doctor).push({ icon, group, severity, notes });
+
+  // One row for pregnancy: it takes the retinoid's stricter label, and «chuẩn bị có thai» stays retinoid-only.
   if (has("retinol")) {
-    lines.push(
-      vi
-        ? "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng Retinol / Adapalene."
-        : "Pregnant, breastfeeding or planning to be: do not use retinol or adapalene.",
+    add(
+      "pregnancy",
+      "avoid",
+      vi ? "Đang mang thai, cho con bú hoặc chuẩn bị có thai" : "Pregnant, breastfeeding or planning to be",
+      has("bha")
+        ? vi
+          ? [`Không dùng ${name("retinol")}`, "Đang mang thai hoặc cho con bú: hỏi bác sĩ trước khi dùng BHA"]
+          : [`Do not use ${name("retinol")}`, "If pregnant or breastfeeding: ask a doctor before using BHA"]
+        : [name("retinol")],
     );
   }
   if (has("bha")) {
-    lines.push(
-      vi
-        ? "Từng dị ứng aspirin hoặc salicylate: tránh BHA. Đang mang thai hoặc cho con bú: hỏi bác sĩ trước khi dùng BHA."
-        : "Allergic to aspirin or salicylates: skip BHA. Pregnant or breastfeeding: ask a clinician before using BHA.",
-    );
+    add("allergy", "avoid", vi ? "Từng dị ứng aspirin hoặc salicylate" : "Allergic to aspirin or salicylates", [
+      name("bha"),
+    ]);
+    if (!has("retinol")) {
+      add("pregnancy", "doctor", vi ? "Đang mang thai hoặc cho con bú" : "Pregnant or breastfeeding", [
+        vi ? "Trước khi dùng BHA" : "Before using BHA",
+      ]);
+    }
   }
   if (has("aha")) {
-    lines.push(
-      vi
-        ? "Da đang cháy nắng, vừa peel, laser hoặc lăn kim: chờ da lành rồi mới dùng AHA."
-        : "Sunburnt, or fresh from a peel, laser or microneedling: wait until skin has healed before AHA.",
-    );
+    const healed = vi ? "Chờ da lành rồi mới dùng AHA" : "Wait until skin has healed before AHA";
+    add("sunburn", "avoid", vi ? "Da đang cháy nắng" : "Sunburnt skin", [healed]);
+    add("procedure", "avoid", vi ? "Vừa peel, laser hoặc lăn kim" : "Fresh from a peel, laser or microneedling", [healed]);
   }
   if (has("bpo")) {
-    lines.push(
-      vi
-        ? "Từng sưng, ngứa hoặc nổi mẩn vì Benzoyl Peroxide: không dùng lại."
-        : "Ever had swelling, itching or a rash from benzoyl peroxide: do not use it again.",
+    add(
+      "allergy",
+      "avoid",
+      vi ? "Từng sưng, ngứa hoặc nổi mẩn vì Benzoyl Peroxide" : "Ever had swelling, itching or a rash from benzoyl peroxide",
     );
   }
+
+  const sections: CautionSection[] = [];
+  if (avoid.length > 0) sections.push({ tone: "avoid", title: vi ? "Theo hoạt chất" : "By active", rows: avoid });
 
   const actives = ids.filter((id) => ACTIVES.includes(id));
   if (actives.length > 0) {
-    const names = actives.map((id) => ingredientCopy(id, locale).name).join(vi ? " và " : " and ");
-    lines.push(
-      vi
-        ? `Da đang đỏ rát, bong tróc; chàm hoặc viêm da cơ địa đang bùng phát; có vết thương hở; hoặc đang dùng thuốc bôi kê toa: chưa nên dùng ${names}.`
-        : `Red, stinging or peeling skin, an eczema or atopic flare, open wounds, or a prescription cream in use: hold off on ${names}.`,
-    );
+    const names = actives.map(name).join(vi ? " và " : " and ");
+    const row = (icon: CautionIcon, group: string): CautionRow => ({ icon, group, severity: "avoid" });
+    sections.push({
+      tone: "avoid",
+      title: vi ? "Tạm ngưng" : "Pause for now",
+      caption: vi ? `Chưa nên dùng ${names} khi:` : `Hold off on ${names} with any of these:`,
+      rows: [
+        row("irritated", vi ? "Da đang đỏ rát, bong tróc" : "Red, stinging or peeling skin"),
+        row("eczema", vi ? "Chàm hoặc viêm da cơ địa đang bùng phát" : "An eczema or atopic flare"),
+        row("wound", vi ? "Có vết thương hở" : "Open wounds"),
+        row("prescription", vi ? "Đang dùng thuốc bôi kê toa" : "A prescription cream in use"),
+      ],
+    });
   }
 
-  if (lines.length === 0) {
-    lines.push(
-      vi
-        ? "Cặp này không có nhóm phải tránh riêng. Từng dị ứng thành phần nào trong sản phẩm thì không dùng."
-        : "No group needs to avoid this pair in particular. Skip anything containing an ingredient you have reacted to.",
-    );
+  let lead: string | undefined;
+  if (sections.length === 0) {
+    lead = vi ? "Cặp này không có nhóm phải tránh riêng." : "No group needs to avoid this pair in particular.";
+    sections.push({
+      tone: "avoid",
+      rows: [
+        {
+          icon: "allergy",
+          severity: "avoid",
+          group: vi ? "Từng dị ứng thành phần nào trong sản phẩm" : "Ever reacted to an ingredient in the product",
+        },
+      ],
+    });
   }
-  return lines;
+
+  sections.push({ tone: "doctor", title: doctorSectionTitle(locale), rows: [...doctor, doctorRow(locale)] });
+  return { kind: "rows", lead, sections };
 }
 
-export function doctorNote(locale: string): string {
-  return toolLocale(locale) === "vi"
-    ? "Nếu đang điều trị bệnh da liễu, bạn nên hỏi bác sĩ trước khi kết hợp."
-    : "If you are being treated for a skin condition, ask your doctor before combining these.";
-}
-
-/** One line, only for strong or sun-sensitizing actives. */
-function weatherLine(ids: IngredientId[], locale: ToolLocale): string | null {
+/** Only for strong or sun-sensitizing actives. */
+function weatherTiles(ids: IngredientId[], locale: ToolLocale): WeatherTile[] | null {
   const has = (id: IngredientId) => ids.includes(id);
+  const vi = locale === "vi";
+  const tiles = (dryTitle: string, dry: string, sunTitle: string, sun: string): WeatherTile[] => [
+    { condition: "dry", title: dryTitle, text: dry },
+    { condition: "sun", title: sunTitle, text: sun },
+  ];
   if (has("retinol") || has("aha")) {
-    return locale === "vi"
-      ? "Trời hanh khô hay ngồi máy lạnh: giảm tần suất, dưỡng ẩm phục hồi thêm; nắng gắt: sáng bắt buộc bôi đủ kem chống nắng."
-      : "Dry season or all-day air-con: use less often and add repair moisturizer; strong sun: full sunscreen every morning is a must.";
+    return vi
+      ? tiles(
+          "Hanh khô, máy lạnh",
+          "Giảm tần suất, dưỡng ẩm phục hồi thêm",
+          "Nắng gắt",
+          "Bắt buộc bôi đủ kem chống nắng, nhất là khi đi xe máy",
+        )
+      : tiles(
+          "Dry season, all-day air-con",
+          "Use less often, add repair moisturizer",
+          "Strong sun",
+          "Full sunscreen is a must, especially on a motorbike",
+        );
   }
   if (has("bha") || has("bpo")) {
-    return locale === "vi"
-      ? "Trời hanh khô hay ngồi máy lạnh nhiều: giãn tần suất và dưỡng ẩm kỹ; ra nắng nhớ bôi đủ kem chống nắng."
-      : "Dry season or heavy air-con: space it out and moisturize well; wear enough sunscreen outdoors.";
+    return vi
+      ? tiles(
+          "Hanh khô, máy lạnh nhiều",
+          "Giãn tần suất, dưỡng ẩm kỹ",
+          "Ra nắng",
+          "Nhớ bôi đủ kem chống nắng, nhất là khi đi xe máy",
+        )
+      : tiles(
+          "Dry season, heavy air-con",
+          "Space it out, moisturize well",
+          "Outdoors",
+          "Wear enough sunscreen, especially on a motorbike",
+        );
   }
   return null;
 }
 
-function buildTips(ids: IngredientId[], locale: ToolLocale): string[] {
+/** Daily sunscreen is said on every pair; the sun tile only adds what a harsh day changes. */
+function sunscreenTip(ids: IngredientId[], locale: ToolLocale, hasSunTile: boolean): string {
+  const vi = locale === "vi";
+  const daily =
+    ids.includes("retinol") || ids.includes("aha")
+      ? vi
+        ? "Chống nắng mỗi ngày là bắt buộc"
+        : "Sunscreen every day is a must"
+      : hasSunTile
+        ? vi
+          ? "Chống nắng mỗi ngày"
+          : "Sunscreen every day"
+        : vi
+          ? "Chống nắng kỹ mỗi ngày, nhất là khi đi xe máy"
+          : "Sunscreen every day, especially on a motorbike";
+  if (!ids.includes("spf")) return `${daily}.`;
+  return vi
+    ? `${daily}; ở ngoài nắng lâu thì bôi lại sau 2–3 giờ.`
+    : `${daily}; outdoors for long, reapply every two or three hours.`;
+}
+
+function buildTips(ids: IngredientId[], locale: ToolLocale, hasSunTile: boolean): Tip[] {
   const has = (id: IngredientId) => ids.includes(id);
   const vi = locale === "vi";
-  const tips: string[] = [];
+  const tips: Tip[] = [];
+  const add = (icon: TipIcon, viTip: string, enTip: string) => tips.push({ icon, text: vi ? viTip : enTip });
+
   if (ids.some((id) => ACTIVES.includes(id))) {
-    tips.push(
-      vi
-        ? "Bắt đầu 2–3 tối mỗi tuần, da êm vài tuần mới tăng."
-        : "Start two or three nights a week and increase only after a few calm weeks.",
-      vi
-        ? "Khóa ẩm bằng B5, HA hoặc Ceramide sau hoạt chất."
-        : "Seal actives in with B5, HA or ceramides.",
+    add(
+      "start",
+      "Bắt đầu 2–3 tối/tuần, da êm vài tuần rồi mới tăng.",
+      "Start 2–3 nights a week; increase only after a few calm weeks.",
     );
+    add("seal", "Khóa ẩm bằng B5, HA hoặc Ceramide sau hoạt chất.", "Seal actives in with B5, HA or ceramides.");
   } else {
-    tips.push(
-      vi
-        ? "Sản phẩm mới: thử trên vùng nhỏ ở quai hàm 2–3 ngày trước."
-        : "New product: patch-test a small spot on the jaw for two or three days.",
+    add(
+      "patch",
+      "Sản phẩm mới: thử trên vùng nhỏ ở quai hàm 2–3 ngày trước.",
+      "New product: patch-test a small spot on the jaw for two or three days.",
     );
   }
-  tips.push(
-    vi
-      ? "Chống nắng kỹ ban ngày, nhất là khi đi xe máy."
-      : "Protect skin well by day, especially on a motorbike.",
-  );
   if (has("retinol")) {
-    tips.push(
-      vi
-        ? "Retinoid chỉ bôi một lớp mỏng. Adapalene là thuốc: hỏi dược sĩ hoặc bác sĩ cách dùng."
-        : "Use a thin layer of retinoid. Adapalene is a medicine: ask a pharmacist or doctor how to use it.",
+    add(
+      "retinoid",
+      "Retinoid chỉ bôi lớp mỏng. Adapalene là thuốc: hỏi dược sĩ hoặc bác sĩ cách dùng.",
+      "Use a thin layer of retinoid. Adapalene is a medicine: ask a pharmacist or doctor how to use it.",
     );
   }
-  if (has("vitamin-c")) {
-    tips.push(
-      vi
-        ? "Vitamin C đã ngả vàng nâu là đã oxy hóa, nên bỏ."
-        : "Vitamin C that has turned brown has oxidized; throw it out.",
+  if (has("vitamin-c") && has("bpo")) {
+    add(
+      "vitamin-c",
+      "Vitamin C ngả vàng nâu thì bỏ; Benzoyl Peroxide làm bạc màu khăn, áo gối.",
+      "Throw out vitamin C that has turned brown; benzoyl peroxide bleaches towels and pillowcases.",
     );
+  } else if (has("vitamin-c")) {
+    add("vitamin-c", "Vitamin C đã ngả vàng nâu là đã oxy hóa, nên bỏ.", "Vitamin C that has turned brown has oxidized; throw it out.");
+  } else if (has("bpo")) {
+    add("bpo", "Benzoyl Peroxide làm bạc màu khăn và áo gối.", "Benzoyl peroxide bleaches towels and pillowcases.");
   }
-  if (has("bpo")) {
-    tips.push(
-      vi
-        ? "Benzoyl Peroxide làm bạc màu khăn và áo gối."
-        : "Benzoyl peroxide bleaches towels and pillowcases.",
-    );
-  }
-  if (has("spf")) {
-    tips.push(
-      vi ? "Ở ngoài nắng lâu thì bôi lại sau 2–3 giờ." : "Outdoors for long, reapply every two or three hours.",
-    );
-  }
-  tips.push(
-    vi
-      ? "Ngưng nếu châm chích, đỏ kéo dài; sưng hoặc nổi mụn nước thì đi khám."
-      : "Stop if stinging or redness lingers; see a doctor for swelling or blisters.",
+  tips.push({ icon: "sun", text: sunscreenTip(ids, locale, hasSunTile) });
+  add(
+    "stop",
+    "Châm chích, đỏ lâu thì ngưng; sưng hoặc nổi mụn nước thì đi khám.",
+    "Stop if stinging or redness lingers; see a doctor for swelling or blisters.",
   );
   return tips;
 }
@@ -333,10 +443,10 @@ export type CompatibilityResult = {
   same: boolean;
   why: string;
   order: OrderBlock[];
-  cautions: string[];
-  doctorNote: string;
-  weather: string | null;
-  tips: string[];
+  safety: Safety;
+  /** Tiles from the table, or the AI's own sentence. */
+  weather: WeatherTile[] | string | null;
+  tips: Tip[];
 };
 
 /** Same answer for (a, b) and (b, a). */
@@ -352,6 +462,7 @@ export function checkCompatibility(
   const copy = compatibilityToolCopy(loc);
   const ids = same ? [first] : [first, second];
   const level = copy.levels[rule.level];
+  const weather = weatherTiles(ids, loc);
 
   return {
     level: rule.level,
@@ -360,9 +471,8 @@ export function checkCompatibility(
     same,
     why: rule[loc],
     order: buildOrder(first, second, rule.level, loc),
-    cautions: buildCautions(ids, loc),
-    doctorNote: doctorNote(loc),
-    weather: weatherLine(ids, loc),
-    tips: buildTips(ids, loc),
+    safety: buildSafety(ids, loc),
+    weather,
+    tips: buildTips(ids, loc, weather !== null),
   };
 }

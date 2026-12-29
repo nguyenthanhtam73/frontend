@@ -103,6 +103,8 @@ describe("cabinet «2 bottles» answers", () => {
     assert.match(html, /data-testid="compatibility-order"/);
     assert.match(html, /Ai cần tránh\?/);
     assert.match(html, /Thời tiết VN &amp; mẹo giảm kích ứng/);
+    assert.match(html, /data-severity="avoid"[\s\S]*Không dùng[\s\S]*data-severity="doctor"[\s\S]*Hỏi bác sĩ/);
+    assert.equal(html.match(/data-testid="compatibility-weather-tile"/g)?.length, 2);
     assert.match(html, /Kiểm tra chi tiết công thức bằng AI/);
     assert.doesNotMatch(html, /<details[^>]*\sopen|compatibility-quota|hàng rào|Beta/);
   });
