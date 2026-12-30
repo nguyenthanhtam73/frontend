@@ -27,9 +27,12 @@ export function readAndroidBetaUrls(
   return { group, optIn };
 }
 
+/** The token DaDiary's own Android app may put in its UA. */
+export const DADIARY_APP_UA = /DaDiaryAndroid|dadiary-android/i;
+
 /** Chrome Custom Tab / WebView, or an explicit app token in the UA. */
 export function isAndroidAppUserAgent(userAgent: string): boolean {
-  return /;\s*wv[;)]/i.test(userAgent) || /DaDiaryAndroid|dadiary-android/i.test(userAgent);
+  return /;\s*wv[;)]/i.test(userAgent) || DADIARY_APP_UA.test(userAgent);
 }
 
 export function isAndroidBrowser(userAgent: string): boolean {

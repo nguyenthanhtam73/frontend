@@ -107,10 +107,12 @@ describe("DailyReminderScheduleCard", () => {
       path.join(root, "components/reminder/daily-reminder-schedule-card.tsx"),
       "utf8",
     );
-    const completed = form.slice(form.indexOf('feedback.phase === "completed"'));
-    assert.match(completed, /DailyReminderScheduleCard/);
-    assert.match(completed, /signedIn \? <DailyReminderScheduleCard/);
-    assert.match(completed, /<CheckInPushOffers/);
+    assert.match(form, /useInAppBrowser/);
+    assert.match(form, /useHandoffPromptRollout/);
+    const completedUi = form.slice(form.indexOf("{feedback.phase === \"completed\" && feedback.payload"));
+    assert.match(completedUi, /DailyReminderScheduleCard/);
+    assert.match(completedUi, /shouldHideCheckInDailyReminder/);
+    assert.match(completedUi, /<CheckInPushOffers/);
     assert.match(card, /commitDailyReminderTime\(/);
     assert.match(card, /data-testid="daily-reminder-save"/);
   });

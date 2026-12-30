@@ -3080,14 +3080,15 @@
       "bySource": "By source",
       "colSource": "Source",
       "colRate": "Rate",
-      "rateNote": "Rate = sign-ups / visits. “Unknown” is accounts with no source information (such as the Android app), so it has no rate.",
+      "rateNote": "Rate = sign-ups / visits. “Unknown” is accounts with no source information, so it has no rate.",
       "sources": {
         "google": "Google",
         "other_search": "Other search",
         "social": "Social",
         "direct": "Direct",
         "other": "Other sites",
-        "unknown": "Unknown"
+        "unknown": "Unknown",
+        "android": "Android app"
       },
       "topPages": "Top landing pages",
       "colPage": "Page",
@@ -3100,6 +3101,33 @@
       "emptyList": "None yet.",
       "loadError": "Could not load site traffic.",
       "notAvailable": "The server does not have the traffic report yet.",
+      "retry": "Try again"
+    },
+    "retention": {
+      "title": "Retention",
+      "accounts": "{count} accounts",
+      "mode": "Counting",
+      "exact": "Exact day",
+      "within": "Within",
+      "dayExact": "Day {day}",
+      "dayWithin": "Within {day} days",
+      "colWithin": "{day}d",
+      "people": "{returned}/{eligible} people",
+      "pending": "{count} not there yet",
+      "notReached": "Not there yet",
+      "cohorts": "By signup week",
+      "colWeek": "Week of",
+      "bySource": "By source",
+      "colSource": "Source",
+      "size": "{count} people",
+      "legendHeat": "Darker = higher",
+      "legendPartial": "Partial so far",
+      "noCohorts": "No sign-ups in the last {weeks} weeks.",
+      "noteTitle": "What counts as returning?",
+      "note": "A skin check, a ticked care step, a sign-in or another action saved to the account. Only reading pages may not count.",
+      "noteRule": "Exact day: on day N after signup. Within: any day from 1 to N. Finished Vietnam days only, without deleted, test or admin accounts.",
+      "empty": "No accounts to measure yet.",
+      "loadError": "Couldn’t load retention.",
       "retry": "Try again"
     },
     "cards": {
@@ -4754,5 +4782,85 @@
     "contactTitle": "Contact",
     "contactBody": "Email us, or follow DaDiary on social media.",
     "joinTitle": "Start your skin diary"
+  },
+  "handoff": {
+    "metaTitle": "Open in your browser",
+    "prompt": {
+      "title": "Open DaDiary in {browser}",
+      "body": "Get a daily reminder. You stay signed in.",
+      "cta": "Open in {browser}",
+      "dismiss": "Later",
+      "bodyIos": "To get a reminder every day."
+    },
+    "send": {
+      "title": "Continue in {browser}",
+      "body": "{app} can’t send notifications. You stay signed in over in {browser}.",
+      "preparing": "Preparing your link…",
+      "open": "Open {browser}",
+      "tryOpen": "Try opening {browser}",
+      "stuck": "Didn’t open?",
+      "bodyPlain": "{app} can’t send notifications. You’ll sign in again in {browser}.",
+      "later": "Later",
+      "bodyIos": "{app} can’t send notifications. Add DaDiary to your Home Screen from Safari."
+    },
+    "guide": {
+      "facebook": "Open in external browser",
+      "messenger": "Open in browser",
+      "tiktok": "Open in browser",
+      "zalo": "Open in browser",
+      "caption": "Tap {menu}, then “{item}”"
+    },
+    "copy": {
+      "cta": "Copy link",
+      "done": "Copied. Paste it into {browser}.",
+      "failed": "Couldn’t copy. Press and hold the link.",
+      "warn": "Don’t share this link.",
+      "ttl": "Works once · {time} left"
+    },
+    "expired": {
+      "title": "This link expired",
+      "send": "Get a new link",
+      "receiveSignIn": "Sign in again, or open the app again to get a new link.",
+      "receiveSignedIn": "Go to DaDiary, or open the app again to get a new link."
+    },
+    "receive": {
+      "checking": "Checking your link…",
+      "confirmTitle": "Sign in to this account?",
+      "confirm": "Sign in",
+      "notMe": "That’s not me",
+      "network": "This link was made on a different network. Continue only if you just made it.",
+      "otherTitle": "Switch account?",
+      "current": "Signed in now",
+      "next": "Switch to",
+      "switch": "Switch account",
+      "keep": "Keep current account",
+      "sameTitle": "You’re already signed in",
+      "continue": "Continue",
+      "signingIn": "Signing in…"
+    },
+    "problem": {
+      "unavailableTitle": "Couldn’t carry you over",
+      "unavailableBody": "Sign in to continue.",
+      "networkTitle": "No connection",
+      "networkBody": "Check your network and try again.",
+      "busyTitle": "Too many tries",
+      "busyBody": "Wait a moment, then try again.",
+      "retry": "Try again",
+      "signIn": "Sign in",
+      "home": "Go to DaDiary"
+    },
+    "done": {
+      "signedIn": "You’re signed in",
+      "pushTitle": "Want a daily skin reminder?",
+      "pushBody": "One gentle notification. Turn it off anytime.",
+      "enable": "Turn on notifications",
+      "enabling": "Turning on…",
+      "later": "Later",
+      "enabled": "Notifications are on",
+      "failed": "Couldn’t turn them on. Try again.",
+      "iosTitle": "Add DaDiary to your Home Screen",
+      "iosNote": "Open the new icon, sign in once, then turn on notifications.",
+      "continue": "Go to DaDiary"
+    }
   }
 }

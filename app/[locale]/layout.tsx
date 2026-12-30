@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 
 import { ActivationCheckInBanner } from "@/components/activation/activation-check-in-banner";
 import { AndroidBetaBanner } from "@/components/site/android-beta-banner";
+import { HideOnHandoff } from "@/components/handoff/hide-on-handoff";
 import { AdAttributionCapture } from "@/components/site/ad-attribution-capture";
 import { HashScroll } from "@/components/site/hash-scroll";
 import { MetaPixel } from "@/components/site/meta-pixel";
@@ -18,6 +19,8 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { TrafficTracker } from "@/components/site/traffic-tracker";
 import { routing } from "@/i18n/routing";
+import { HANDOFF_OPT_IN_SCRIPT } from "@/lib/handoff/rollout";
+import { HANDOFF_CAPTURE_SCRIPT } from "@/lib/handoff/token";
 import { SHELL_MESSAGE_NAMESPACES, pickMessages } from "@/lib/i18n/client-messages";
 import { DEFAULT_OG_IMAGE, SITE_NAME, ogLocale } from "@/lib/seo";
 
@@ -96,25 +99,38 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${fontSans.variable} ${fontMono.variable} h-full`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HANDOFF_OPT_IN_SCRIPT }} />
+        {/* Before anything that could read the URL: see lib/handoff/token.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: HANDOFF_CAPTURE_SCRIPT }} />
+      </head>
       <body className="flex min-h-full min-w-0 flex-col antialiased">
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <MetaPixel />
-          <TikTokPixel />
-          <AdAttributionCapture />
-          <TrafficTracker />
+          <HideOnHandoff>
+            <MetaPixel />
+            <TikTokPixel />
+            <AdAttributionCapture />
+            <TrafficTracker />
+          </HideOnHandoff>
           <AppProviders>
             <OfflineIndicator />
             <NavigationBlockListener />
-            <SiteHeader />
-            <AndroidBetaBanner />
-            <ActivationCheckInBanner />
-            <PwaRegister />
-            <HashScroll />
+            <HideOnHandoff>
+              <SiteHeader />
+              <AndroidBetaBanner />
+              <ActivationCheckInBanner />
+              <PwaRegister />
+              <HashScroll />
+            </HideOnHandoff>
             <main className="flex min-w-0 max-w-full flex-1 flex-col">{children}</main>
-            <SiteFooter />
+            <HideOnHandoff>
+              <SiteFooter />
+            </HideOnHandoff>
           </AppProviders>
         </NextIntlClientProvider>
-        <Analytics />
+        <HideOnHandoff>
+          <Analytics />
+        </HideOnHandoff>
       </body>
     </html>
   );

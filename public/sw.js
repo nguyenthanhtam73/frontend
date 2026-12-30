@@ -20,7 +20,7 @@
  * is best-effort (expired endpoints are cleaned up server-side).
  */
 
-const CACHE_VERSION = "v19";
+const CACHE_VERSION = "v20";
 const STATIC_CACHE = `dadiary-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `dadiary-runtime-${CACHE_VERSION}`;
 const HTML_CACHE = `dadiary-html-${CACHE_VERSION}`;
@@ -645,6 +645,9 @@ self.addEventListener("fetch", (event) => {
   // `/uploads/` (same-origin rewrite or the API host). cache-first plus
   // ignoreSearch would keep an expired signature forever.
   if (url.pathname.startsWith("/uploads/")) return;
+
+  // The browser-handoff page can carry a one-time token in its URL.
+  if (/^\/(?:(?:en|vi)\/)?handoff\/?$/.test(url.pathname)) return;
 
   if (url.origin !== self.location.origin && !isAllowedCrossOrigin(url)) return;
   if (url.protocol === "chrome-extension:") return;

@@ -3080,14 +3080,15 @@
       "bySource": "Theo nguồn",
       "colSource": "Nguồn",
       "colRate": "Tỷ lệ",
-      "rateNote": "Tỷ lệ = đăng ký / lượt ghé. «Không rõ» là tài khoản không có thông tin nguồn (ví dụ app Android), nên không tính tỷ lệ.",
+      "rateNote": "Tỷ lệ = đăng ký / lượt ghé. «Không rõ» là tài khoản không có thông tin nguồn, nên không tính tỷ lệ.",
       "sources": {
         "google": "Google",
         "other_search": "Tìm kiếm khác",
         "social": "Mạng xã hội",
         "direct": "Vào thẳng",
         "other": "Trang khác",
-        "unknown": "Không rõ"
+        "unknown": "Không rõ",
+        "android": "App Android"
       },
       "topPages": "Trang vào nhiều nhất",
       "colPage": "Trang",
@@ -3100,6 +3101,33 @@
       "emptyList": "Chưa có.",
       "loadError": "Không tải được số lượt ghé trang.",
       "notAvailable": "Máy chủ chưa có báo cáo lượt ghé trang.",
+      "retry": "Thử lại"
+    },
+    "retention": {
+      "title": "Tỷ lệ quay lại",
+      "accounts": "{count} tài khoản",
+      "mode": "Cách tính",
+      "exact": "Đúng ngày",
+      "within": "Trong khoảng",
+      "dayExact": "Ngày {day}",
+      "dayWithin": "Trong {day} ngày",
+      "colWithin": "{day} ngày",
+      "people": "{returned}/{eligible} người",
+      "pending": "{count} chưa đến ngày",
+      "notReached": "Chưa đến ngày",
+      "cohorts": "Theo tuần đăng ký",
+      "colWeek": "Tuần từ",
+      "bySource": "Theo nguồn",
+      "colSource": "Nguồn",
+      "size": "{count} người",
+      "legendHeat": "Đậm hơn = cao hơn",
+      "legendPartial": "Mới tính một phần",
+      "noCohorts": "Không có đăng ký trong {weeks} tuần gần đây.",
+      "noteTitle": "Thế nào là quay lại?",
+      "note": "Có check-in da, tick bước chăm da, đăng nhập hoặc thao tác khác được lưu trên tài khoản. Chỉ xem trang thì có thể không được tính.",
+      "noteRule": "Đúng ngày: đúng ngày thứ N sau đăng ký. Trong khoảng: bất kỳ ngày nào từ 1 đến N. Tính theo ngày Việt Nam đã qua, không gồm tài khoản đã xoá, thử nghiệm hoặc quản trị.",
+      "empty": "Chưa có tài khoản để tính.",
+      "loadError": "Không tải được tỷ lệ quay lại.",
       "retry": "Thử lại"
     },
     "cards": {
@@ -4754,5 +4782,85 @@
     "contactTitle": "Liên hệ",
     "contactBody": "Gửi email, hoặc theo dõi DaDiary trên mạng xã hội.",
     "joinTitle": "Bắt đầu nhật ký da của bạn"
+  },
+  "handoff": {
+    "metaTitle": "Mở bằng trình duyệt",
+    "prompt": {
+      "title": "Mở DaDiary bằng {browser}",
+      "body": "Để nhận nhắc nhở mỗi ngày, vẫn đăng nhập sẵn.",
+      "cta": "Mở bằng {browser}",
+      "dismiss": "Để sau",
+      "bodyIos": "Để nhận nhắc nhở mỗi ngày."
+    },
+    "send": {
+      "title": "Chuyển sang {browser}",
+      "body": "{app} không gửi được thông báo. Bên {browser} bạn vẫn đăng nhập.",
+      "preparing": "Đang chuẩn bị link…",
+      "open": "Mở {browser}",
+      "tryOpen": "Thử mở {browser}",
+      "stuck": "Không mở được?",
+      "bodyPlain": "{app} không gửi được thông báo. Bên {browser} bạn đăng nhập lại nhé.",
+      "later": "Để sau",
+      "bodyIos": "{app} không gửi được thông báo. Bạn thêm DaDiary vào Màn hình chính từ Safari nhé."
+    },
+    "guide": {
+      "facebook": "Mở bằng trình duyệt bên ngoài",
+      "messenger": "Mở bằng trình duyệt",
+      "tiktok": "Mở bằng trình duyệt",
+      "zalo": "Mở bằng trình duyệt",
+      "caption": "Chạm {menu} rồi chọn “{item}”"
+    },
+    "copy": {
+      "cta": "Sao chép link",
+      "done": "Đã chép. Dán vào {browser}.",
+      "failed": "Chưa chép được. Nhấn giữ link để chép.",
+      "warn": "Đừng gửi link này cho ai.",
+      "ttl": "Link dùng 1 lần · còn {time}"
+    },
+    "expired": {
+      "title": "Link đã hết hạn",
+      "send": "Tạo link mới",
+      "receiveSignIn": "Đăng nhập lại, hoặc mở lại từ app để lấy link mới.",
+      "receiveSignedIn": "Vào DaDiary, hoặc mở lại từ app để lấy link mới."
+    },
+    "receive": {
+      "checking": "Đang kiểm tra link…",
+      "confirmTitle": "Đăng nhập tài khoản này?",
+      "confirm": "Đăng nhập",
+      "notMe": "Không phải tôi",
+      "network": "Link được tạo từ mạng khác. Chỉ tiếp tục nếu chính bạn vừa tạo.",
+      "otherTitle": "Đổi tài khoản?",
+      "current": "Đang dùng",
+      "next": "Chuyển sang",
+      "switch": "Chuyển tài khoản",
+      "keep": "Giữ tài khoản hiện tại",
+      "sameTitle": "Bạn đã đăng nhập sẵn",
+      "continue": "Tiếp tục",
+      "signingIn": "Đang đăng nhập…"
+    },
+    "problem": {
+      "unavailableTitle": "Chưa chuyển được phiên",
+      "unavailableBody": "Đăng nhập để tiếp tục nhé.",
+      "networkTitle": "Mất kết nối",
+      "networkBody": "Kiểm tra mạng rồi thử lại.",
+      "busyTitle": "Thử hơi nhiều lần",
+      "busyBody": "Đợi một lát rồi thử lại.",
+      "retry": "Thử lại",
+      "signIn": "Đăng nhập",
+      "home": "Vào DaDiary"
+    },
+    "done": {
+      "signedIn": "Đã đăng nhập",
+      "pushTitle": "Nhắc bạn chăm da mỗi ngày?",
+      "pushBody": "Một thông báo nhẹ, tắt lúc nào cũng được.",
+      "enable": "Bật thông báo",
+      "enabling": "Đang bật…",
+      "later": "Để sau",
+      "enabled": "Đã bật thông báo",
+      "failed": "Chưa bật được. Thử lại nhé.",
+      "iosTitle": "Thêm DaDiary vào Màn hình chính",
+      "iosNote": "Mở từ biểu tượng mới, đăng nhập 1 lần rồi bật thông báo.",
+      "continue": "Vào DaDiary"
+    }
   }
 }

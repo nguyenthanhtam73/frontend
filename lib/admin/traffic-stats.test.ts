@@ -33,6 +33,7 @@ describe("admin traffic stats", () => {
     assert.equal(signupRate({ source_group: "social", visits: 3, signups: 0 }), 0);
     assert.equal(signupRate({ source_group: "unknown", visits: 4, signups: 2 }), null);
     assert.equal(signupRate({ source_group: "direct", visits: 0, signups: 1 }), null);
+    assert.equal(signupRate({ source_group: "android", visits: 0, signups: 3 }), null);
   });
 
   it("names ingredients per locale and keeps an id it does not know", () => {

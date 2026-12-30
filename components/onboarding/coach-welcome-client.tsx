@@ -20,6 +20,7 @@ import {
   CoachWelcomeStickyBar,
 } from "@/components/onboarding/coach-welcome-cta";
 import { ActivationPushCta } from "@/components/activation/activation-push-cta";
+import { HandoffPrompt } from "@/components/handoff/handoff-prompt";
 import { FirstCheckInPrompt } from "@/components/onboarding/first-check-in-prompt";
 import {
   CoachWelcomeCelebrationHeader,
@@ -398,7 +399,10 @@ function CoachWelcomeLoaded({
         </CoachWelcomeSection>
 
         {signedIn && !isGuest && !pendingAccountClaim ? (
-          <ActivationPushCta surface="coach_welcome" />
+          <>
+            <HandoffPrompt returnPath="/check-in" />
+            <ActivationPushCta surface="coach_welcome" />
+          </>
         ) : null}
 
         <FirstCheckInPrompt
