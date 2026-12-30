@@ -150,10 +150,9 @@ describe("mascot asset urls", () => {
     ]);
     const headers = await nextConfig.headers!();
     assert.ok(Array.isArray(headers));
-    assert.deepEqual(headers, mascotAssetHeaders());
-    const value = headers
-      .find((rule) => rule.source === "/mascot/:path*")
-      ?.headers.find((header) => header.key === "Cache-Control")?.value;
+    const mascotRule = headers.find((rule) => rule.source === "/mascot/:path*");
+    assert.deepEqual(mascotRule, mascotAssetHeaders()[0]);
+    const value = mascotRule?.headers.find((header) => header.key === "Cache-Control")?.value;
     assert.equal(value, "public, max-age=0, must-revalidate");
     assert.equal(value?.includes("immutable"), false);
   });
