@@ -212,9 +212,6 @@ export function OnboardingStepSkinProfile({
             {ob.photos.length >= ONBOARDING_MIN_PHOTOS && !aiSnapshot && !analyzing && (
               <p className="text-xs text-primary">{t("step1.photosReadyHint")}</p>
             )}
-            {ob.photos.length > 0 && ob.photos.length < ONBOARDING_MIN_PHOTOS && (
-              <p className="text-xs text-amber-700 dark:text-amber-300">{t("photos.needMore")}</p>
-            )}
           </div>
         )}
 

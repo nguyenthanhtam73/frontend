@@ -36,13 +36,17 @@ describe("step1-gate", () => {
     assert.equal(canProceedStep1Basics({ hasGoal: true, concernCount: 1 }), true);
   });
 
-  it("runs analyze when 2+ photos are staged and there is no snapshot", () => {
+  it("runs analyze when 1+ photos are staged and there is no snapshot", () => {
+    assert.equal(
+      shouldRunAnalyze({ skipFace: false, photoCount: 1, hasAiSnapshot: false }),
+      true,
+    );
     assert.equal(
       shouldRunAnalyze({ skipFace: false, photoCount: 2, hasAiSnapshot: false }),
       true,
     );
     assert.equal(
-      shouldRunAnalyze({ skipFace: false, photoCount: 1, hasAiSnapshot: false }),
+      shouldRunAnalyze({ skipFace: false, photoCount: 0, hasAiSnapshot: false }),
       false,
     );
     assert.equal(
