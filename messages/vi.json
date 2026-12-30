@@ -4726,5 +4726,85 @@
     "contactTitle": "Liên hệ",
     "contactBody": "Gửi email, hoặc theo dõi DaDiary trên mạng xã hội.",
     "joinTitle": "Bắt đầu nhật ký da của bạn"
+  },
+  "handoff": {
+    "metaTitle": "Mở bằng trình duyệt",
+    "prompt": {
+      "title": "Mở DaDiary bằng {browser}",
+      "body": "Để nhận nhắc nhở mỗi ngày, vẫn đăng nhập sẵn.",
+      "cta": "Mở bằng {browser}",
+      "dismiss": "Để sau",
+      "bodyIos": "Để nhận nhắc nhở mỗi ngày."
+    },
+    "send": {
+      "title": "Chuyển sang {browser}",
+      "body": "{app} không gửi được thông báo. Bên {browser} bạn vẫn đăng nhập.",
+      "preparing": "Đang chuẩn bị link…",
+      "open": "Mở {browser}",
+      "tryOpen": "Thử mở {browser}",
+      "stuck": "Không mở được?",
+      "bodyPlain": "{app} không gửi được thông báo. Bên {browser} bạn đăng nhập lại nhé.",
+      "later": "Để sau",
+      "bodyIos": "{app} không gửi được thông báo. Bạn thêm DaDiary vào Màn hình chính từ Safari nhé."
+    },
+    "guide": {
+      "facebook": "Mở bằng trình duyệt bên ngoài",
+      "messenger": "Mở bằng trình duyệt",
+      "tiktok": "Mở bằng trình duyệt",
+      "zalo": "Mở bằng trình duyệt",
+      "caption": "Chạm {menu} rồi chọn “{item}”"
+    },
+    "copy": {
+      "cta": "Sao chép link",
+      "done": "Đã chép. Dán vào {browser}.",
+      "failed": "Chưa chép được. Nhấn giữ link để chép.",
+      "warn": "Đừng gửi link này cho ai.",
+      "ttl": "Link dùng 1 lần · còn {time}"
+    },
+    "expired": {
+      "title": "Link đã hết hạn",
+      "send": "Tạo link mới",
+      "receiveSignIn": "Đăng nhập lại, hoặc mở lại từ app để lấy link mới.",
+      "receiveSignedIn": "Vào DaDiary, hoặc mở lại từ app để lấy link mới."
+    },
+    "receive": {
+      "checking": "Đang kiểm tra link…",
+      "confirmTitle": "Đăng nhập tài khoản này?",
+      "confirm": "Đăng nhập",
+      "notMe": "Không phải tôi",
+      "network": "Link được tạo từ mạng khác. Chỉ tiếp tục nếu chính bạn vừa tạo.",
+      "otherTitle": "Đổi tài khoản?",
+      "current": "Đang dùng",
+      "next": "Chuyển sang",
+      "switch": "Chuyển tài khoản",
+      "keep": "Giữ tài khoản hiện tại",
+      "sameTitle": "Bạn đã đăng nhập sẵn",
+      "continue": "Tiếp tục",
+      "signingIn": "Đang đăng nhập…"
+    },
+    "problem": {
+      "unavailableTitle": "Chưa chuyển được phiên",
+      "unavailableBody": "Đăng nhập để tiếp tục nhé.",
+      "networkTitle": "Mất kết nối",
+      "networkBody": "Kiểm tra mạng rồi thử lại.",
+      "busyTitle": "Thử hơi nhiều lần",
+      "busyBody": "Đợi một lát rồi thử lại.",
+      "retry": "Thử lại",
+      "signIn": "Đăng nhập",
+      "home": "Vào DaDiary"
+    },
+    "done": {
+      "signedIn": "Đã đăng nhập",
+      "pushTitle": "Nhắc bạn chăm da mỗi ngày?",
+      "pushBody": "Một thông báo nhẹ, tắt lúc nào cũng được.",
+      "enable": "Bật thông báo",
+      "enabling": "Đang bật…",
+      "later": "Để sau",
+      "enabled": "Đã bật thông báo",
+      "failed": "Chưa bật được. Thử lại nhé.",
+      "iosTitle": "Thêm DaDiary vào Màn hình chính",
+      "iosNote": "Mở từ biểu tượng mới, đăng nhập 1 lần rồi bật thông báo.",
+      "continue": "Vào DaDiary"
+    }
   }
 }

@@ -7,6 +7,8 @@
  *   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (applicationServerKey)
  */
 
+import { readInAppBrowser } from "@/lib/handoff/in-app-browser";
+import { shouldSuppressInAppNudgesForHandoff } from "@/lib/handoff/rollout";
 import type { SubscribePushPayload } from "@/lib/types/push";
 
 const PREF_KEY = "dadiary_push_enabled";
@@ -51,7 +53,14 @@ export function checkPushSupport(): PushSupport {
   if (!window.isSecureContext) {
     return { ok: false, reason: "insecure" };
   }
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+  // Facebook / TikTok / Zalo in-app browsers cannot deliver Web Push, whatever
+  // APIs they expose, so never offer it there.
+  if (
+    (shouldSuppressInAppNudgesForHandoff() && readInAppBrowser()) ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    !("Notification" in window)
+  ) {
     return { ok: false, reason: "unsupported" };
   }
   if (!getVapidPublicKey()) {

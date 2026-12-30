@@ -5,6 +5,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
 import { dashboardToCheckInRedirects } from "./lib/dashboard-redirect";
+import { handoffHeaders } from "./lib/handoff/headers";
 import { mascotAssetHeaders } from "./lib/mascot/asset-url";
 import { wwwToApexRedirects } from "./lib/www-redirect";
 
@@ -45,7 +46,7 @@ const nextConfig: NextConfig = {
   // the condition, and the destination is the apex so the rule cannot loop.
   // Next.js forwards the query string when the destination does not set one.
   async headers() {
-    return mascotAssetHeaders();
+    return [...mascotAssetHeaders(), ...handoffHeaders()];
   },
   async redirects() {
     // www → apex first (host-only). Then the unused /dashboard URL, which

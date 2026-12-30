@@ -3,12 +3,17 @@
  * Face photos must never enter STATIC_CACHE / RUNTIME_CACHE.
  */
 
+import { isHandoffPath } from "@/lib/handoff/links";
+
 const STATIC_EXT =
   /\.(?:js|css|woff2?|ttf|otf|eot|png|jpg|jpeg|gif|webp|avif|svg|ico)$/i;
 
-/** Bypass the service worker entirely for user uploads (any host). */
+/**
+ * Bypass the service worker entirely for user uploads (any host), and for the
+ * browser-handoff page, whose URL can carry a one-time token.
+ */
 export function shouldBypassServiceWorker(url: URL): boolean {
-  return url.pathname.startsWith("/uploads/");
+  return url.pathname.startsWith("/uploads/") || isHandoffPath(url.pathname);
 }
 
 /** Cache-first static assets. Uploads are excluded even when the path ends in .jpg. */
