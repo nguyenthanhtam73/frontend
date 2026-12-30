@@ -624,7 +624,7 @@
     "photoBlurSendAnyway": "Vẫn gửi ảnh này",
     "submitNeedPhotoHint": "Thêm một tấm ảnh để gửi.",
     "openPhotoPrivacy": "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
-    "d0TagsToggle": "Cảm nhận da (không bắt buộc)",
+    "d0TagsToggle": "Cảm nhận da",
     "d0TagsHint": "Không bắt buộc.",
     "photoErrorTooLarge": "Ảnh quá lớn — tối đa {maxMb}MB mỗi tấm.",
     "photoErrorTooLargeShort": "Ảnh quá lớn (tối đa {maxMb}MB).",

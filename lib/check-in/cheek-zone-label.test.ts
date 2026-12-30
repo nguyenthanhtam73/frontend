@@ -160,12 +160,25 @@ describe("cheek_side_known zone labels", () => {
 
   it("stripCheekUnknownNotePrefixes removes nested EN prefixes", () => {
     assert.equal(
-      stripCheekUnknownNotePrefixes("The other cheek looks fine.", displayLabelsEn),
+      stripCheekUnknownNotePrefixes("The other cheek looks fine.", displayLabelsEn, "right_cheek"),
       "Looks fine.",
     );
     assert.equal(
-      stripCheekUnknownNotePrefixes("The other looks fine.", displayLabelsEn),
+      stripCheekUnknownNotePrefixes("The other looks fine.", displayLabelsEn, "right_cheek"),
       "Looks fine.",
+    );
+    assert.equal(
+      stripCheekUnknownNotePrefixes("The other day it looked red.", displayLabelsEn, "right_cheek"),
+      "The other day it looked red.",
+    );
+    assert.equal(
+      stripCheekUnknownNotePrefixes("The other looks fine.", displayLabelsEn, "left_cheek"),
+      "The other looks fine.",
+    );
+    assert.equal(stripCheekUnknownNotePrefixes("The other looks fine.", displayLabelsEn), "The other looks fine.");
+    assert.equal(
+      stripCheekUnknownNotePrefixes("The other is a bit dry.", displayLabelsEn, "right_cheek"),
+      "Is a bit dry.",
     );
   });
 

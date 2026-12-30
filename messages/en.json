@@ -624,7 +624,7 @@
     "photoBlurSendAnyway": "Send this photo anyway",
     "submitNeedPhotoHint": "Add a photo to send.",
     "openPhotoPrivacy": "Original photos stay private. Only a blurred copy goes public when you tap share.",
-    "d0TagsToggle": "How your skin feels (optional)",
+    "d0TagsToggle": "How your skin feels",
     "d0TagsHint": "Optional.",
     "photoErrorTooLarge": "Image too large — max {maxMb}MB each.",
     "photoErrorTooLargeShort": "Image too large (max {maxMb}MB).",

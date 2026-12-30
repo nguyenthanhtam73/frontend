@@ -98,10 +98,14 @@ export function hasLeadingZoneLabel(note: string, label: string): boolean {
   return stripLeadingZoneLabel(note, label) !== note;
 }
 
+const OTHER_CHEEK_LEAD_RE =
+  /^the other\s+(?=(?:looks?|is|are|was|were|has|have|had|seems?|appears?|shows?|feels?|gets?|stays?|remains?)\b)/i;
+
 /** Strip generic cheek card titles from coach note text (VI + EN). */
 export function stripCheekUnknownNotePrefixes(
   note: string,
   displayLabels?: Partial<Record<CoachZoneDisplayLabelKey, string>>,
+  zone?: string,
 ): string {
   const candidates: string[] = [];
   for (const key of Object.values(CHEEK_UNKNOWN_LABEL_KEY)) {
@@ -110,7 +114,6 @@ export function stripCheekUnknownNotePrefixes(
   }
   candidates.push(
     "The other cheek",
-    "The other",
     "One cheek",
     "Cheek area",
     "Vùng má",
@@ -131,6 +134,13 @@ export function stripCheekUnknownNotePrefixes(
       }
     }
     if (!changed) break;
+  }
+  if (zone?.toLowerCase() === "right_cheek") {
+    const m = out.match(OTHER_CHEEK_LEAD_RE);
+    if (m) {
+      const rest = out.slice(m[0].length).trimStart();
+      if (/[\p{L}\p{N}]/u.test(rest)) out = capitalizeFirst(rest);
+    }
   }
   return out;
 }
@@ -368,8 +378,8 @@ export function visibleZoneNotes(
       hasLeadingZoneLabel(right.rawNote, areaLabel)
     ) {
       mergedBothCheeks = true;
-      const n1 = stripCheekUnknownNotePrefixes(left.rawNote, displayLabels);
-      const n2 = stripCheekUnknownNotePrefixes(right.rawNote, displayLabels);
+      const n1 = stripCheekUnknownNotePrefixes(left.rawNote, displayLabels, left.zone);
+      const n2 = stripCheekUnknownNotePrefixes(right.rawNote, displayLabels, right.zone);
       const combined = combineZoneNoteSentences(n1, n2);
       working = working.filter((d) => d.zone.toLowerCase() !== "right_cheek");
       const li = working.findIndex((d) => d.zone.toLowerCase() === "left_cheek");
@@ -402,7 +412,7 @@ export function visibleZoneNotes(
       cheekUnknown && isCheekZoneId(draft.zone)
         ? mergedBothCheeks
           ? draft.rawNote
-          : stripCheekUnknownNotePrefixes(draft.rawNote, displayLabels)
+          : stripCheekUnknownNotePrefixes(draft.rawNote, displayLabels, draft.zone)
         : (() => {
             const label = labelKey ? asTrimmedString(displayLabels?.[labelKey]) : undefined;
             return label ? stripLeadingZoneLabel(draft.rawNote, label) : draft.rawNote;
