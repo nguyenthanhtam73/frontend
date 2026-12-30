@@ -78,6 +78,11 @@ import {
   checkInSubmitFailReason,
   type CheckInSkipSource,
 } from "@/lib/check-in/check-in-analytics";
+import {
+  createScrollGeneration,
+  onSignedInSubmitFailed,
+  scheduleSubmitErrorBannerScroll,
+} from "@/lib/check-in/check-in-form-scroll";
 import { skinCheckSubmitErrorText } from "@/lib/check-in/submit-error";
 import {
   buildSkinCheckFormData,
@@ -180,6 +185,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const guestWait = useGuestAiWait();
   const feedbackAnchorRef = useRef<HTMLDivElement>(null);
   const errorAnchorRef = useRef<HTMLDivElement>(null);
+  const feedbackScrollGen = useRef(createScrollGeneration());
   const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
   const inApp = useInAppBrowser();
   const handoffRollout = useHandoffPromptRollout();
@@ -193,16 +199,30 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
   // Show an inline error in a sticky-friendly banner and scroll it into view so
   // users on small screens never miss it.
+  const scrollSubmitErrorBanner = useCallback(() => {
+    scheduleSubmitErrorBannerScroll(() => errorAnchorRef.current);
+  }, []);
+
   function showError(msg: string, opts?: { retrySubmit?: boolean }) {
-    setSubmitErrorRetryable(Boolean(opts?.retrySubmit));
+    const retrySubmit = Boolean(opts?.retrySubmit);
+    setSubmitErrorRetryable(retrySubmit);
     setErrorMsg(msg);
+    if (retrySubmit) {
+      onSignedInSubmitFailed({
+        cancelPendingFeedbackScroll: () => feedbackScrollGen.current.bump(),
+        scrollSubmitErrorBanner,
+      });
+      return;
+    }
     requestAnimationFrame(() => {
       errorAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
   const scrollToFeedback = useCallback(() => {
+    const token = feedbackScrollGen.current.bump();
     requestAnimationFrame(() => {
+      if (!feedbackScrollGen.current.isCurrent(token)) return;
       feedbackAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }, []);
@@ -774,9 +794,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0">
                     <span className="block">{t("d0TagsToggle")}</span>
-                    <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                      {t("d0TagsHint")}
-                    </span>
                   </span>
                   <ChevronDown
                     className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
