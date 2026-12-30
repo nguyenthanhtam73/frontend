@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { PhotoPrivacyNote } from "@/components/legal/photo-privacy-note";
+import { LegalInlineLinks } from "@/components/legal/legal-links";
 import { PhotoBlurNotice } from "@/components/check-in/photo-blur-notice";
 import { Button } from "@/components/ui/button";
 import { FUNNEL_EVENTS, trackFunnelEvent } from "@/lib/analytics/funnel";
@@ -379,7 +379,6 @@ export function UploadPhotos({
       <div>
         <h2 className="text-base font-semibold tracking-tight">{t("photoTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("photoHint")}</p>
-        <PhotoPrivacyNote className="mt-1.5" />
         <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
           {t("photoDragHintDesktop")}
         </p>
@@ -452,10 +451,11 @@ export function UploadPhotos({
       </div>
 
       <p
-        data-testid="checkin-photo-share-privacy"
+        data-testid="checkin-photo-privacy"
         className="text-xs leading-snug text-muted-foreground"
       >
-        {t("openPhotoPrivacy")}
+        {t("photoPrivacyLine")}{" "}
+        <LegalInlineLinks />
       </p>
 
       {filledCount > 0 ? (
@@ -633,9 +633,11 @@ function PhotoSlotCard({
               )}
             </span>
             <span className="text-sm font-medium text-foreground">{addLabel}</span>
-            <span className="max-w-[14rem] text-center text-xs leading-snug">
-              {emptyHint}
-            </span>
+            {emptyHint ? (
+              <span className="max-w-[14rem] text-center text-xs leading-snug">
+                {emptyHint}
+              </span>
+            ) : null}
             <span
               className={cn(
                 "hidden max-w-[14rem] text-center text-[11px] font-medium sm:block",

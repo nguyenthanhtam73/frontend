@@ -3,8 +3,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { isNeverCheckedInCheckIn } from "@/lib/check-in/d0-form";
-import { useStreak } from "@/lib/hooks/use-streak";
 
 /**
  * Page hero — short subtitle only (no step tiles) so photo controls stay near the top.
@@ -15,9 +13,7 @@ export function CheckInPageHero({
   part?: "full" | "title" | "details";
 }) {
   const t = useTranslations("checkIn");
-  const streakQuery = useStreak();
-  const neverCheckedIn = isNeverCheckedInCheckIn({ streak: streakQuery.data });
-  const subtitle = neverCheckedIn ? t("d0PageSub") : t("pageSub");
+  const subtitle = t("pageSub");
 
   const title = (
     <header className="mb-3 max-w-2xl space-y-1 sm:mb-6 sm:space-y-2">

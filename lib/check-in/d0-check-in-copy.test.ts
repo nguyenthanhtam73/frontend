@@ -18,24 +18,23 @@ function readCheckIn(locale: "vi" | "en") {
 }
 
 describe("D0 never_checked_in check-in copy", () => {
-  it("VI photo control names both modes once and keeps the blurred-share privacy line", () => {
+  it("VI photo control names both modes once and uses one merged privacy line", () => {
     const vi = readCheckIn("vi");
     assert.equal(vi.modeTogglePhoto, "Ghi có ảnh");
     assert.equal(vi.modeToggleSkip, "Ghi không ảnh");
     assert.equal(vi.d0SkipDefaultNote, "Ghi không ảnh — lần đầu");
-    assert.equal(
-      vi.openPhotoPrivacy,
-      "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
-    );
-    assert.equal(vi.openPhotoPrivacy.includes("chỉ mình"), false);
+    assert.equal(vi.photoPrivacyLine, "Ảnh chỉ dùng để phân tích da, giữ riêng tư.");
+    assert.equal(vi.photoEmptyFront, "");
+    assert.equal(vi.pageSub, vi.d0PageSub);
   });
 
-  it("EN photo line says only a blurred copy goes public on share", () => {
+  it("EN uses one merged privacy line on check-in", () => {
     const en = readCheckIn("en");
     assert.equal(
-      en.openPhotoPrivacy,
-      "Original photos stay private. Only a blurred copy goes public when you tap share.",
+      en.photoPrivacyLine,
+      "Photos are for skin analysis only and stay private.",
     );
+    assert.equal(en.pageSub, en.d0PageSub);
   });
 
   it("register reassurance uses the short blurred-share line", () => {

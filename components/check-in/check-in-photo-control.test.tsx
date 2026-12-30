@@ -68,7 +68,7 @@ const BOTH_MODES = ["Ghi có ảnh", "Ghi không ảnh"];
 describe("/check-in hero", () => {
   it("shows a short subtitle without explainer tiles", () => {
     const html = renderToStaticMarkup(tree(<CheckInPageHero part="details" />));
-    assert.ok(html.includes(vi.checkIn.d0PageSub));
+    assert.ok(html.includes(vi.checkIn.pageSub));
     assert.equal(html.includes(vi.checkIn.heroStepCoach), false);
     assert.equal(html.includes(vi.checkIn.heroStepSafety), false);
   });
@@ -136,6 +136,12 @@ describe("/check-in photo / no-photo control", { concurrency: false }, () => {
     await settle(() => byTestId(host, "checkin-condition-oily") != null);
     const chip = byTestId(host, "checkin-condition-oily");
     assert.ok(String(chip?.className).includes("min-h-11"));
+  });
+
+  it("uses the new inflammation chip label", async () => {
+    const host = await mount({ signedIn: true });
+    await settle(() => byTestId(host, "checkin-condition-inflammation") != null);
+    assert.ok(textOf(host).includes(vi.checkIn.conditions.inflammation));
   });
 
   it("says one face photo is enough at most once on the form", async () => {

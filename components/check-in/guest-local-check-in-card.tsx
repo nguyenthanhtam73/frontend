@@ -87,7 +87,7 @@ export function GuestLocalCheckInCard({
           <ButtonLink
             href={buildAuthHrefWithNext("/register", GUEST_CHECKIN_AUTH_NEXT)}
             size="lg"
-            className="min-h-12 w-full gap-2 text-base font-bold"
+            className="min-h-12 w-full gap-1.5 text-sm font-bold max-sm:whitespace-nowrap sm:gap-2 sm:text-base"
             data-testid="guest-checkin-register-cta"
             onClick={() =>
               trackFunnelEvent(FUNNEL_EVENTS.signupCtaClick, {
