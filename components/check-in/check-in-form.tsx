@@ -165,6 +165,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   // Inline error banner replaces native alert() — much friendlier on mobile (no modal
   // popups stealing focus or breaking scroll). Auto-cleared on next submit attempt.
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitErrorRetryable, setSubmitErrorRetryable] = useState(false);
   const [guestLocal, setGuestLocal] = useState<GuestCheckInPayload | null>(null);
   const [guestPersistReady, setGuestPersistReady] = useState(false);
   const [guestSaving, setGuestSaving] = useState(false);
@@ -192,7 +193,8 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
   // Show an inline error in a sticky-friendly banner and scroll it into view so
   // users on small screens never miss it.
-  function showError(msg: string) {
+  function showError(msg: string, opts?: { retrySubmit?: boolean }) {
+    setSubmitErrorRetryable(Boolean(opts?.retrySubmit));
     setErrorMsg(msg);
     requestAnimationFrame(() => {
       errorAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -496,6 +498,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       onSubmit={async (e) => {
         e.preventDefault();
         setErrorMsg(null);
+        setSubmitErrorRetryable(false);
         const submitProps = {
           skip_mode: skipFaceCapture,
           signed_in: signedIn,
@@ -610,7 +613,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               reason: "empty_response",
             });
             feedback.onSubmitError();
-            showError(t("submitErrorNetwork"));
+            showError(t("submitErrorNetwork"), { retrySubmit: true });
             return;
           }
           emitFirstParty(FIRST_PARTY_FUNNEL_EVENTS.checkInSubmitSuccess, {
@@ -641,7 +644,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             reason,
           });
           feedback.onSubmitError();
-          showError(skinCheckSubmitErrorText(err, skipFaceCapture, t));
+          showError(skinCheckSubmitErrorText(err, skipFaceCapture, t), {
+            retrySubmit: true,
+          });
         }
       }}
     >
@@ -674,7 +679,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               <UploadPhotos
                 slots={photoSlots}
                 onSlotsChange={handleSlotsChange}
-                hideAngleSlot={neverCheckedIn}
                 funnelContext={funnelContextRef.current}
                 blurGateRef={photoBlurGateRef}
               />
@@ -944,9 +948,25 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       >
         {errorMsg ? (
           <InlineErrorBanner
+            data-testid={
+              submitErrorRetryable ? "checkin-submit-error" : undefined
+            }
             message={errorMsg}
-            onDismiss={() => setErrorMsg(null)}
+            onDismiss={() => {
+              setErrorMsg(null);
+              setSubmitErrorRetryable(false);
+            }}
             dismissLabel={t("errorDismiss")}
+            retryLabel={submitErrorRetryable ? tCoach("retry") : undefined}
+            onRetry={
+              submitErrorRetryable
+                ? () => {
+                    setErrorMsg(null);
+                    setSubmitErrorRetryable(false);
+                    formRef.current?.requestSubmit();
+                  }
+                : undefined
+            }
           />
         ) : null}
       </div>
@@ -960,11 +980,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
           {!canSubmit ? (
             <span data-testid="checkin-submit-hint">
-              {skipFaceCapture
-                ? t("skipModeNeedTagsHint")
-                : neverCheckedIn
-                  ? t("d0PhotoCountHint")
-                  : t("submitNeedPhotoHint")}
+              {skipFaceCapture ? t("skipModeNeedTagsHint") : t("submitNeedPhotoHint")}
             </span>
           ) : (
             <>
@@ -1061,7 +1077,7 @@ function ConditionSymptomChips({
   return (
     <>
       <Field label={t("fieldConditions")}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2" data-testid="checkin-condition-chips">
           {conditionIds.map((id) => {
             const on = conditions.includes(id);
             return (
@@ -1072,7 +1088,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleCondition(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -1086,7 +1102,7 @@ function ConditionSymptomChips({
       </Field>
       <Field label={t("fieldSymptoms")}>
         <p className="text-xs text-muted-foreground">{t("symptomsHint")}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-1.5 flex flex-wrap gap-2" data-testid="checkin-symptom-chips">
           {symptomIds.map((id) => {
             const on = symptoms.includes(id);
             return (
@@ -1096,7 +1112,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleSymptom(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -1125,7 +1141,7 @@ function FeedbackFailedCard({
   onRetry: () => void;
 }) {
   return (
-    <Card className="border-destructive/30 bg-destructive/5">
+    <Card className="border-destructive/30 bg-destructive/5" data-testid="checkin-feedback-failed">
       <CardContent className="space-y-3">
         <div className="flex items-center gap-2 font-medium text-destructive" role="alert">
           <AlertTriangle className="size-4 shrink-0" aria-hidden />
@@ -1147,25 +1163,46 @@ function InlineErrorBanner({
   message,
   onDismiss,
   dismissLabel,
+  retryLabel,
+  onRetry,
+  "data-testid": dataTestId,
 }: {
   message: string;
   onDismiss: () => void;
   dismissLabel: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+  "data-testid"?: string;
 }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+      data-testid={dataTestId}
+      className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
     >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <p className="flex-1 leading-relaxed">{message}</p>
-      <IconDismissButton
-        onClick={onDismiss}
-        ariaLabel={dismissLabel}
-        className="text-destructive/70 hover:bg-destructive/15 hover:text-destructive"
-      >
-        <X className="size-4" aria-hidden />
-      </IconDismissButton>
+      <div className="flex items-start gap-3">
+        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p className="flex-1 leading-relaxed">{message}</p>
+        <IconDismissButton
+          onClick={onDismiss}
+          ariaLabel={dismissLabel}
+          className="text-destructive/70 hover:bg-destructive/15 hover:text-destructive"
+        >
+          <X className="size-4" aria-hidden />
+        </IconDismissButton>
+      </div>
+      {retryLabel && onRetry ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11 gap-2 border-destructive/30 text-destructive sm:min-h-9"
+          onClick={onRetry}
+        >
+          <RefreshCw className="size-4" aria-hidden />
+          {retryLabel}
+        </Button>
+      ) : null}
     </div>
   );
 }
