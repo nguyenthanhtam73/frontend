@@ -35,6 +35,7 @@ function report(days: number) {
       { source_group: "direct", visits: 5, signups: 0 },
       { source_group: "other", visits: 0, signups: 0 },
       { source_group: "unknown", visits: 4, signups: 2 },
+      { source_group: "android", visits: 0, signups: 3 },
     ],
     top_landing_pages: [{ landing_path: "/guides/da-nong-am", visits: 21, signups: 2 }],
     top_ingredient_pairs: [
@@ -137,6 +138,7 @@ describe("traffic section on /admin/funnel", { concurrency: false }, () => {
     assert.deepEqual(row(copy.sources.other_search), ["0", "1", "—"]);
     assert.deepEqual(row(copy.sources.social), ["3", "0", "0%"]);
     assert.deepEqual(row(copy.sources.unknown), ["4", "2", "—"]);
+    assert.deepEqual(row(copy.sources.android), ["0", "3", "—"]);
     assert.deepEqual(row("/guides/da-nong-am"), ["21", "2"]);
     assert.deepEqual(row("Retinol + Chống nắng"), ["7", "1", "8"]);
     assert.ok(textOf(host).includes("23/12/2026 – 29/12/2026"));
