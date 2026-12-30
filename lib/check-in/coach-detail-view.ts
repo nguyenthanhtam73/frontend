@@ -18,6 +18,18 @@ const ZONE_LABEL_KEY = {
 
 export type CoachZoneLabelKey = (typeof ZONE_LABEL_KEY)[keyof typeof ZONE_LABEL_KEY];
 
+/** Labels when `analysis.coach.cheek_side_known` is false. */
+export const CHEEK_UNKNOWN_LABEL_KEY = {
+  area: "zoneCheekArea",
+  one: "zoneCheekOne",
+  other: "zoneCheekOther",
+} as const;
+
+export type CoachCheekUnknownLabelKey =
+  (typeof CHEEK_UNKNOWN_LABEL_KEY)[keyof typeof CHEEK_UNKNOWN_LABEL_KEY];
+
+export type CoachZoneDisplayLabelKey = CoachZoneLabelKey | CoachCheekUnknownLabelKey;
+
 const SEVERITY_LABEL_KEY = {
   mild: "severityMild",
   moderate: "severityModerate",
@@ -35,9 +47,36 @@ const MAX_CLARIFY_ITEMS = 3;
 export type VisibleZoneNote = {
   zone: string;
   note: string;
-  labelKey: CoachZoneLabelKey | null;
+  labelKey: CoachZoneDisplayLabelKey | null;
   severityKey: CoachSeverityLabelKey | null;
 };
+
+function isCheekZoneId(zone: string): boolean {
+  const z = zone.toLowerCase();
+  return z === "left_cheek" || z === "right_cheek";
+}
+
+/** In-place: generic cheek labels when the API cannot tell left from right. */
+export function applyCheekSideUnknownZoneLabels(
+  notes: VisibleZoneNote[],
+  cheekSideKnown: boolean | undefined,
+): void {
+  if (cheekSideKnown !== false) return;
+  const cheekIndexes: number[] = [];
+  for (let i = 0; i < notes.length; i++) {
+    if (isCheekZoneId(notes[i]!.zone)) cheekIndexes.push(i);
+  }
+  if (cheekIndexes.length === 0) return;
+  if (cheekIndexes.length === 1) {
+    notes[cheekIndexes[0]!]!.labelKey = CHEEK_UNKNOWN_LABEL_KEY.area;
+    return;
+  }
+  notes[cheekIndexes[0]!]!.labelKey = CHEEK_UNKNOWN_LABEL_KEY.one;
+  notes[cheekIndexes[1]!]!.labelKey = CHEEK_UNKNOWN_LABEL_KEY.other;
+  for (let j = 2; j < cheekIndexes.length; j++) {
+    notes[cheekIndexes[j]!]!.labelKey = CHEEK_UNKNOWN_LABEL_KEY.area;
+  }
+}
 
 export type ClarifyBox =
   | { kind: "retake"; items: string[] }
@@ -216,6 +255,7 @@ export function stripLeadingZoneLabel(note: string, label: string): string {
 export function visibleZoneNotes(
   notes: unknown,
   labels?: Partial<Record<CoachZoneLabelKey, string>>,
+  options?: { cheekSideKnown?: boolean },
 ): VisibleZoneNote[] {
   if (!Array.isArray(notes)) return [];
   const out: VisibleZoneNote[] = [];
@@ -238,6 +278,7 @@ export function visibleZoneNotes(
     });
     if (out.length >= MAX_ZONE_NOTES) break;
   }
+  applyCheekSideUnknownZoneLabels(out, options?.cheekSideKnown);
   return out;
 }
 
