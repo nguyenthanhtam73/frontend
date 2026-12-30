@@ -82,27 +82,15 @@ describe("D0 never_checked_in check-in copy", () => {
     }
   });
 
-  it("says one face photo is enough in VI and EN", () => {
+  it("says one face photo is enough in the photo control title (VI and EN)", () => {
     const vi = readCheckIn("vi");
     const en = readCheckIn("en");
-    for (const blob of [
-      vi.d0PageSub,
-      vi.d0HeroStepPhotoDesc,
-      vi.d0PhotoHint,
-      vi.d0PhotoTitle,
-      vi.firstVisit.body,
-    ]) {
-      assert.match(blob, /một tấm ảnh mặt là đủ/i);
-    }
-    for (const blob of [
-      en.d0PageSub,
-      en.d0HeroStepPhotoDesc,
-      en.d0PhotoHint,
-      en.d0PhotoTitle,
-      en.firstVisit.body,
-    ]) {
-      assert.match(blob, /one face photo is enough/i);
-    }
+    assert.match(vi.photoTitle, /một tấm ảnh mặt là đủ/i);
+    assert.match(vi.photoHint, /ánh sáng tự nhiên/i);
+    assert.equal(vi.firstVisit.body.includes("một tấm ảnh mặt là đủ"), false);
+    assert.match(en.photoTitle, /one face photo is enough/i);
+    assert.match(en.photoHint, /natural light/i);
+    assert.equal(en.firstVisit.body.toLowerCase().includes("one face photo is enough"), false);
   });
 
 });

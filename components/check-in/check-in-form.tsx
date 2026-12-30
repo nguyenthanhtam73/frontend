@@ -674,7 +674,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               <UploadPhotos
                 slots={photoSlots}
                 onSlotsChange={handleSlotsChange}
-                hideAngleSlot={neverCheckedIn}
                 funnelContext={funnelContextRef.current}
                 blurGateRef={photoBlurGateRef}
               />
@@ -960,11 +959,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
           {!canSubmit ? (
             <span data-testid="checkin-submit-hint">
-              {skipFaceCapture
-                ? t("skipModeNeedTagsHint")
-                : neverCheckedIn
-                  ? t("d0PhotoCountHint")
-                  : t("submitNeedPhotoHint")}
+              {skipFaceCapture ? t("skipModeNeedTagsHint") : t("submitNeedPhotoHint")}
             </span>
           ) : (
             <>
@@ -1061,7 +1056,7 @@ function ConditionSymptomChips({
   return (
     <>
       <Field label={t("fieldConditions")}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2" data-testid="checkin-condition-chips">
           {conditionIds.map((id) => {
             const on = conditions.includes(id);
             return (
@@ -1072,7 +1067,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleCondition(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -1086,7 +1081,7 @@ function ConditionSymptomChips({
       </Field>
       <Field label={t("fieldSymptoms")}>
         <p className="text-xs text-muted-foreground">{t("symptomsHint")}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-1.5 flex flex-wrap gap-2" data-testid="checkin-symptom-chips">
           {symptomIds.map((id) => {
             const on = symptoms.includes(id);
             return (
@@ -1096,7 +1091,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleSymptom(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
