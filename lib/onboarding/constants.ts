@@ -81,8 +81,8 @@ export const STEP1_CONCERNS = [
 
 export const ONBOARDING_MAX_CONCERNS = 3;
 
-/** Onboarding photo AI: at least 2 angles, up to 3. */
-export const ONBOARDING_MIN_PHOTOS = 2;
+/** Onboarding photo AI: 1–3 face photos (backend accepts the same range). */
+export const ONBOARDING_MIN_PHOTOS = 1;
 export const ONBOARDING_MAX_PHOTOS = 3;
 
 /**
