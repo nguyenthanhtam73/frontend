@@ -57,6 +57,7 @@ import {
 } from "@/lib/analytics/funnel-events";
 import { ApiError, apiPost } from "@/lib/api-client";
 import { getAccessToken, getRefreshToken } from "@/lib/auth-token";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
 import { shouldHideCheckInDailyReminder } from "@/lib/handoff/rollout";
 import { useHandoffPromptRollout } from "@/lib/handoff/use-handoff-rollout";
 import { useInAppBrowser } from "@/lib/handoff/use-in-app-browser";
@@ -186,7 +187,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const feedbackAnchorRef = useRef<HTMLDivElement>(null);
   const errorAnchorRef = useRef<HTMLDivElement>(null);
   const feedbackScrollGen = useRef(createScrollGeneration());
-  const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
+  const errorScrollCleanupRef = useRef<(() => void) | null>(null);
   const inApp = useInAppBrowser();
   const handoffRollout = useHandoffPromptRollout();
   const [completedThisSession, setCompletedThisSession] = useState(false);
@@ -200,8 +203,19 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   // Show an inline error in a sticky-friendly banner and scroll it into view so
   // users on small screens never miss it.
   const scrollSubmitErrorBanner = useCallback(() => {
-    scheduleSubmitErrorBannerScroll(() => errorAnchorRef.current);
+    errorScrollCleanupRef.current?.();
+    errorScrollCleanupRef.current = scheduleSubmitErrorBannerScroll(
+      () => errorAnchorRef.current,
+    );
   }, []);
+
+  useEffect(
+    () => () => {
+      errorScrollCleanupRef.current?.();
+      errorScrollCleanupRef.current = null;
+    },
+    [],
+  );
 
   function showError(msg: string, opts?: { retrySubmit?: boolean }) {
     const retrySubmit = Boolean(opts?.retrySubmit);

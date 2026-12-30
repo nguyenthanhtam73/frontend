@@ -8,7 +8,7 @@ import {
   sendFunnelEvent,
   type CheckInFunnelContext,
 } from "@/lib/analytics/funnel-events";
-import { getAccessToken, getRefreshToken } from "@/lib/auth-token";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
 import { useStreak } from "@/lib/hooks/use-streak";
 import { usePrivacyStore } from "@/lib/stores/privacy-store";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -18,7 +18,8 @@ import { usePrivacyHydrated } from "@/lib/use-privacy-hydrated";
 export function CheckInPageView() {
   const sent = useRef(false);
   const user = useAuthStore((s) => s.user);
-  const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
   const privacyHydrated = usePrivacyHydrated();
   const skipFaceCapture = usePrivacyStore((s) => s.skipFaceCapture);
   const streakQuery = useStreak();

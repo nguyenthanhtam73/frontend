@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import { ButtonLink } from "@/components/ui/button-link";
 import { hasCheckedInToday } from "@/lib/activation/check-in-reminder";
-import { getAccessToken } from "@/lib/auth-token";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
 import { useStreak } from "@/lib/hooks/use-streak";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { streakDateKey, streakFlameTier } from "@/lib/streak/history";
@@ -25,7 +25,8 @@ type Props = {
 export function ActivationStreakCard({ className, hideCheckInCta = false }: Props) {
   const t = useTranslations("activation.streak");
   const user = useAuthStore((s) => s.user);
-  const signedIn = Boolean(user || getAccessToken());
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
   const { data, isPending, isError } = useStreak();
   const today = streakDateKey();
 

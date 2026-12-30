@@ -38,12 +38,21 @@ export function scrollSubmitErrorBannerIntoView(errorEl: HTMLElement | null): vo
   window.scrollTo({ top, left: 0, behavior: "instant" });
 }
 
+/** Schedule scroll under the header; call the returned cleanup on unmount or rescheduling. */
 export function scheduleSubmitErrorBannerScroll(
   getErrorEl: () => HTMLElement | null,
-): void {
+): () => void {
   const run = () => scrollSubmitErrorBannerIntoView(getErrorEl());
-  requestAnimationFrame(() => requestAnimationFrame(run));
-  window.setTimeout(run, 150);
+  let raf2 = 0;
+  const raf1 = requestAnimationFrame(() => {
+    raf2 = requestAnimationFrame(run);
+  });
+  const timeoutId = window.setTimeout(run, 150);
+  return () => {
+    cancelAnimationFrame(raf1);
+    if (raf2) cancelAnimationFrame(raf2);
+    clearTimeout(timeoutId);
+  };
 }
 
 /** After a failed signed-in submit: cancel feedback scroll and show the error banner. */
