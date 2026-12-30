@@ -251,34 +251,59 @@ export function stripLeadingZoneLabel(note: string, label: string): string {
   return capitalizeFirst(rest);
 }
 
+type DraftZoneNote = {
+  zone: string;
+  rawNote: string;
+  labelKey: CoachZoneDisplayLabelKey | null;
+  severityRaw: unknown;
+};
+
 /** Drop blank notes, keep API order, cap at 5. Missing or non-array → nothing. */
 export function visibleZoneNotes(
   notes: unknown,
-  labels?: Partial<Record<CoachZoneLabelKey, string>>,
+  displayLabels?: Partial<Record<CoachZoneDisplayLabelKey, string>>,
   options?: { cheekSideKnown?: boolean },
 ): VisibleZoneNote[] {
   if (!Array.isArray(notes)) return [];
-  const out: VisibleZoneNote[] = [];
+  const drafts: DraftZoneNote[] = [];
   for (const raw of notes) {
     if (!raw || typeof raw !== "object") continue;
     const item = raw as Partial<CoachZoneNoteDTO>;
-    const note = asTrimmedString(item.note);
-    if (!note) continue;
+    const rawNote = asTrimmedString(item.note);
+    if (!rawNote) continue;
     const zone = asTrimmedString(item.zone) ?? "";
-    const labelKey = coachZoneLabelKey(zone);
-    const label = labelKey ? asTrimmedString(labels?.[labelKey]) : undefined;
-    const stripped = label ? stripLeadingZoneLabel(note, label) : note;
+    drafts.push({
+      zone,
+      rawNote,
+      labelKey: coachZoneLabelKey(zone),
+      severityRaw: item.severity,
+    });
+    if (drafts.length >= MAX_ZONE_NOTES) break;
+  }
+
+  const relabeled: VisibleZoneNote[] = drafts.map((d) => ({
+    zone: d.zone,
+    note: d.rawNote,
+    labelKey: d.labelKey,
+    severityKey: null,
+  }));
+  applyCheekSideUnknownZoneLabels(relabeled, options?.cheekSideKnown);
+
+  const out: VisibleZoneNote[] = [];
+  for (let i = 0; i < drafts.length; i++) {
+    const draft = drafts[i]!;
+    const labelKey = relabeled[i]?.labelKey ?? draft.labelKey;
+    const label = labelKey ? asTrimmedString(displayLabels?.[labelKey]) : undefined;
+    const stripped = label ? stripLeadingZoneLabel(draft.rawNote, label) : draft.rawNote;
     const shown = publicLine(stripped);
     if (!shown) continue;
     out.push({
-      zone,
+      zone: draft.zone,
       note: shown,
       labelKey,
-      severityKey: isGoodSkinNote(shown) ? null : coachSeverityLabelKey(item.severity),
+      severityKey: isGoodSkinNote(shown) ? null : coachSeverityLabelKey(draft.severityRaw),
     });
-    if (out.length >= MAX_ZONE_NOTES) break;
   }
-  applyCheekSideUnknownZoneLabels(out, options?.cheekSideKnown);
   return out;
 }
 
@@ -322,6 +347,19 @@ export function zoneLabelMap(
 ): Partial<Record<CoachZoneLabelKey, string>> {
   const out: Partial<Record<CoachZoneLabelKey, string>> = {};
   for (const key of Object.values(ZONE_LABEL_KEY)) {
+    const text = asTrimmedString(translate(key));
+    if (text) out[key] = text;
+  }
+  return out;
+}
+
+/** Zone + generic-cheek labels for card titles and note de-duplication. */
+export function coachZoneDisplayLabelMap(
+  translate: (key: CoachZoneDisplayLabelKey) => string,
+): Partial<Record<CoachZoneDisplayLabelKey, string>> {
+  const out: Partial<Record<CoachZoneDisplayLabelKey, string>> = {};
+  const keys = [...Object.values(ZONE_LABEL_KEY), ...Object.values(CHEEK_UNKNOWN_LABEL_KEY)];
+  for (const key of keys) {
     const text = asTrimmedString(translate(key));
     if (text) out[key] = text;
   }
