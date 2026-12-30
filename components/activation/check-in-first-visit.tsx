@@ -13,7 +13,7 @@ import {
   shouldShowCheckInFirstVisit,
 } from "@/lib/activation/first-check-in";
 import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
-import { useStreak } from "@/lib/hooks/use-streak";
+import { useStreak, useStreakUiReady } from "@/lib/hooks/use-streak";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { streakDateKey } from "@/lib/streak/history";
 
@@ -24,9 +24,10 @@ export function CheckInFirstVisit() {
   const hasStoredAuthSession = useHasStoredAuthSession();
   const signedIn = Boolean(user || hasStoredAuthSession);
   const streakQuery = useStreak();
+  const streakUiReady = useStreakUiReady();
   const today = streakDateKey();
 
-  const streakStatus = streakQuery.isPending
+  const streakStatus = !streakUiReady
     ? "loading"
     : streakQuery.isError
       ? "error"
