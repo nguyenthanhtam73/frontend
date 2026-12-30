@@ -110,7 +110,7 @@
     },
     "termsPage": {
       "title": "Terms of use · DaDiary",
-      "description": "Short terms: your account, payments, and skincare suggestions that are not medical treatment."
+      "description": "DaDiary terms of use in plain language: skincare suggestions for reference, accounts, and payments."
     },
     "paymentSuccess": {
       "title": "Payment successful · DaDiary",
@@ -123,14 +123,6 @@
     "paymentCancel": {
       "title": "Payment cancelled · DaDiary",
       "description": "You cancelled checkout. You can upgrade anytime."
-    },
-    "privacyPage": {
-      "title": "Privacy · DaDiary",
-      "description": "Email, skin photos, check-in notes, and your skincare shelf. Third-party AI processes them. You can delete them."
-    },
-    "termsPage": {
-      "title": "Terms of use · DaDiary",
-      "description": "DaDiary terms of use in plain language: skincare suggestions for reference, accounts, and payments."
     },
     "deleteAccountPage": {
       "title": "Delete your account · DaDiary",
@@ -229,8 +221,6 @@
       "terms": "Terms",
       "betaContact": "Create a free account to start your skin diary.",
       "navAria": "Footer links",
-      "privacy": "Privacy",
-      "terms": "Terms",
       "deleteAccount": "Delete account",
       "social": {
         "navAria": "DaDiary social media",
@@ -4216,7 +4206,24 @@
       "roomNudge": "Nudge",
       "roomNudged": "Nudged",
       "questTitle": "Today's tasks",
-      "gift": "A gift",
+      "gift": {
+        "label": "A gift",
+        "got": "You got 1 Leaf gift box",
+        "gotBody": "Opening it gives coins (8–88 xu) or 1 Leaf outfit or accessory.",
+        "open": "Open the box",
+        "later": "Later",
+        "keep": "An unopened box stays in the closet",
+        "rates": "See the rates",
+        "each": "{percent}% each",
+        "won": "You got something!",
+        "dupeBanner": "You already have it",
+        "dupe": "Duplicate item, {count} coins back",
+        "takeCoins": "Take {count} coins",
+        "wear": "Wear it",
+        "plus": "+{count} coins",
+        "close": "Close",
+        "failed": "The box did not open. Please try again"
+      },
       "opening": "Opening Bé Da…",
       "loadingTipLabel": "Little tip:",
       "loadingTips": {
@@ -4509,24 +4516,6 @@
         "alreadyRoom": "You are already in a room",
         "failed": "That did not finish. Please try again"
       },
-      "gift": {
-        "label": "A gift",
-        "got": "You got 1 Leaf gift box",
-        "gotBody": "Opening it gives coins (8–88 xu) or 1 Leaf outfit or accessory.",
-        "open": "Open the box",
-        "later": "Later",
-        "keep": "An unopened box stays in the closet",
-        "rates": "See the rates",
-        "each": "{percent}% each",
-        "won": "You got something!",
-        "dupeBanner": "You already have it",
-        "dupe": "Duplicate item, {count} coins back",
-        "takeCoins": "Take {count} coins",
-        "wear": "Wear it",
-        "plus": "+{count} coins",
-        "close": "Close",
-        "failed": "The box did not open. Please try again"
-      },
       "nudge": {
         "v1": "{name} is waiting for you to care for your skin today 💕",
         "v2": "{name} says gently: let's care for our skin together today ✨",
@@ -4733,7 +4722,8 @@
       "title": "Open DaDiary in {browser}",
       "body": "Get a daily reminder. You stay signed in.",
       "cta": "Open in {browser}",
-      "dismiss": "Later"
+      "dismiss": "Later",
+      "bodyIos": "Daily reminders need Safari and a Home Screen icon; sign in once there."
     },
     "send": {
       "title": "Continue in {browser}",
@@ -4743,7 +4733,8 @@
       "tryOpen": "Try opening {browser}",
       "stuck": "Didn’t open?",
       "bodyPlain": "{app} can’t send notifications. You’ll sign in again in {browser}.",
-      "later": "Later"
+      "later": "Later",
+      "bodyIos": "{app} can't send notifications. In Safari you'll add to Home Screen and sign in once."
     },
     "guide": {
       "facebook": "Open in external browser",
@@ -4762,7 +4753,8 @@
     "expired": {
       "title": "This link expired",
       "send": "Get a new link",
-      "receive": "Go back to the app and get a new link."
+      "receiveSignIn": "Sign in again, or open the app again to get a new link.",
+      "receiveSignedIn": "Go to DaDiary, or open the app again to get a new link."
     },
     "receive": {
       "checking": "Checking your link…",

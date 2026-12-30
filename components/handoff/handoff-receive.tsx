@@ -85,13 +85,14 @@ export function HandoffReceive({ token, next }: { token: string; next: string })
   }
 
   if (state.kind === "invalid") {
+    const signed = signedIn();
     return (
       <HandoffCard
         testId="handoff-expired"
         icon={Clock}
         tone="muted"
         title={t("expired.title")}
-        body={t("expired.receive")}
+        body={t(signed ? "expired.receiveSignedIn" : "expired.receiveSignIn")}
       >
         {leaveButton()}
       </HandoffCard>

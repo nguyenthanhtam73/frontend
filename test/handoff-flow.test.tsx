@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { HandoffFlow } from "@/components/handoff/handoff-flow";
 import { HANDOFF_DISMISS_KEY, HandoffPrompt } from "@/components/handoff/handoff-prompt";
 import { getAccessToken, getRefreshToken, setAuthTokens } from "@/lib/auth-token";
+import { HANDOFF_TEST_STORAGE_KEY } from "@/lib/handoff/rollout";
 import { resetHandoffTokenForTest } from "@/lib/handoff/token";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { checkPushSupport } from "@/lib/web-push";
@@ -52,11 +53,21 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   );
 }) as typeof fetch;
 
-function install({ ua, href }: { ua: string; href: string }): void {
+function install({
+  ua,
+  href,
+  rollout = false,
+}: {
+  ua: string;
+  href: string;
+  rollout?: boolean;
+}): void {
   host = installMiniDom();
   calls = [];
   went = [];
   resetHandoffTokenForTest();
+  if (rollout) localStorage.setItem(HANDOFF_TEST_STORAGE_KEY, "1");
+  else localStorage.removeItem(HANDOFF_TEST_STORAGE_KEY);
   useAuthStore.setState({ user: null, loading: false });
   const url = new URL(href);
   const location = {
@@ -124,7 +135,7 @@ describe("handoff", { concurrency: false }, () => {
   });
 
   it("in Zalo: mints with the current session and puts the token only in the fragment", async () => {
-    install({ ua: ZALO, href: "https://dadiary.vn/handoff?next=%2Fcheck-in" });
+    install({ ua: ZALO, href: "https://dadiary.vn/handoff?next=%2Fcheck-in", rollout: true });
     setAuthTokens("access", "refresh", { emit: false });
     routes = { "/auth/handoff": () => ({ status: 201, data: { handoff_token: TOKEN, expires_in: 120 } }) };
     mount(<HandoffFlow />);
@@ -146,7 +157,7 @@ describe("handoff", { concurrency: false }, () => {
   });
 
   it("in Zalo: a refused or missing endpoint falls back to steps and a plain link", async () => {
-    install({ ua: ZALO, href: "https://dadiary.vn/handoff?next=%2Fcheck-in" });
+    install({ ua: ZALO, href: "https://dadiary.vn/handoff?next=%2Fcheck-in", rollout: true });
     setAuthTokens("access", "refresh", { emit: false });
     routes = {};
     mount(<HandoffFlow />);
@@ -251,7 +262,7 @@ describe("handoff", { concurrency: false }, () => {
     assert.equal(shown("handoff-prompt"), false);
     root!.unmount();
 
-    install({ ua: ZALO, href: "https://dadiary.vn/check-in" });
+    install({ ua: ZALO, href: "https://dadiary.vn/check-in", rollout: true });
     setAuthTokens("access", "refresh", { emit: false });
     Object.assign(globalThis, { isSecureContext: true });
     assert.deepEqual(checkPushSupport(), { ok: false, reason: "unsupported" });
@@ -265,13 +276,41 @@ describe("handoff", { concurrency: false }, () => {
     assert.equal(localStorage.getItem(HANDOFF_DISMISS_KEY), "1");
   });
 
+  it("receive works while the rollout gate is off", async () => {
+    install({ ua: CHROME, href: `https://dadiary.vn/handoff#t=${TOKEN}`, rollout: false });
+    routes = { "/auth/handoff/preview": preview("none"), "/auth/handoff/exchange": exchanged };
+    mount(<HandoffFlow />);
+    await see("handoff-confirm-none");
+    assert.equal(calls.some((c) => c.path === "/auth/handoff"), false);
+  });
+
+  it("with gate off: no mint on the send page", async () => {
+    install({ ua: ZALO, href: "https://dadiary.vn/handoff?next=%2Fcheck-in", rollout: false });
+    setAuthTokens("access", "refresh", { emit: false });
+    routes = { "/auth/handoff": () => ({ status: 201, data: { handoff_token: TOKEN, expires_in: 120 } }) };
+    mount(<HandoffFlow />);
+    await see("handoff-copy");
+    assert.equal(calls.some((c) => c.path === "/auth/handoff"), false);
+    assert.equal(shown("handoff-warning"), false);
+  });
+
   it("does not prompt when the endpoint is missing", async () => {
-    install({ ua: ZALO, href: "https://dadiary.vn/check-in" });
+    install({ ua: ZALO, href: "https://dadiary.vn/check-in", rollout: true });
     setAuthTokens("access", "refresh", { emit: false });
     routes = {};
     mount(<HandoffPrompt returnPath="/check-in" />);
     await settle(() => calls.length > 0);
     await settle();
     assert.equal(shown("handoff-prompt"), false);
+  });
+
+  it("does not prompt when the gate is off", async () => {
+    routes = { "/auth/handoff/preview": () => ({ status: 400, code: "handoff_invalid" }) };
+    install({ ua: ZALO, href: "https://dadiary.vn/check-in", rollout: false });
+    setAuthTokens("access", "refresh", { emit: false });
+    mount(<HandoffPrompt returnPath="/check-in" />);
+    await settle();
+    assert.equal(shown("handoff-prompt"), false);
+    assert.equal(calls.length, 0);
   });
 });

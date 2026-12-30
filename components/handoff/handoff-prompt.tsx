@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getRefreshToken } from "@/lib/auth-token";
 import { probeHandoff } from "@/lib/handoff/api";
 import { detectMobileOs } from "@/lib/handoff/in-app-browser";
+import { isHandoffPromptRolloutEnabled } from "@/lib/handoff/rollout";
 import { HANDOFF_PATH, localePath } from "@/lib/handoff/links";
 import { useInAppBrowser } from "@/lib/handoff/use-in-app-browser";
 
@@ -38,8 +39,10 @@ export function HandoffPrompt({
   const app = useInAppBrowser();
   const [visible, setVisible] = useState(false);
 
+  const os = detectMobileOs(typeof navigator !== "undefined" ? navigator.userAgent : "");
+
   useEffect(() => {
-    if (!app || !getRefreshToken() || (dismissible && wasDismissed())) return;
+    if (!isHandoffPromptRolloutEnabled() || !app || !getRefreshToken() || (dismissible && wasDismissed())) return;
     let alive = true;
     void probeHandoff().then((available) => {
       if (alive) setVisible(available);
@@ -51,7 +54,7 @@ export function HandoffPrompt({
 
   if (!app || !visible) return null;
 
-  const browser = detectMobileOs(navigator.userAgent) === "ios" ? "Safari" : "Chrome";
+  const browser = os === "ios" ? "Safari" : "Chrome";
 
   return (
     <aside
@@ -67,7 +70,9 @@ export function HandoffPrompt({
         </span>
         <div className="min-w-0 space-y-0.5">
           <h3 className="text-sm font-semibold leading-snug">{t("title", { browser })}</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t("body")}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {t(os === "ios" ? "bodyIos" : "body")}
+          </p>
         </div>
       </div>
       <Button

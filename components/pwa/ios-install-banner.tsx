@@ -14,6 +14,7 @@ import { InstallStrip } from "@/components/pwa/install-strip";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "@/i18n/navigation";
 import { readInAppBrowser } from "@/lib/handoff/in-app-browser";
+import { shouldSuppressInAppNudgesForHandoff } from "@/lib/handoff/rollout";
 import { isIosDevice, isPwaCapableIosBrowser, isStandalone } from "@/lib/pwa/ios";
 import { hidesPwaInstallBanner } from "@/lib/site-nav";
 
@@ -47,7 +48,7 @@ export function IosInstallBanner() {
   useEffect(() => {
     if (!isIosDevice()) return;
     // Their share menu has no Add to Home Screen.
-    if (readInAppBrowser()) return;
+    if (shouldSuppressInAppNudgesForHandoff() && readInAppBrowser()) return;
     if (isStandalone()) return;
     if (!isPwaCapableIosBrowser()) return;
     if (recentlyDismissed()) return;

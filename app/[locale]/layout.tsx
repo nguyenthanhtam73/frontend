@@ -19,6 +19,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { TrafficTracker } from "@/components/site/traffic-tracker";
 import { routing } from "@/i18n/routing";
+import { HANDOFF_OPT_IN_SCRIPT } from "@/lib/handoff/rollout";
 import { HANDOFF_CAPTURE_SCRIPT } from "@/lib/handoff/token";
 import { SHELL_MESSAGE_NAMESPACES, pickMessages } from "@/lib/i18n/client-messages";
 import { DEFAULT_OG_IMAGE, SITE_NAME, ogLocale } from "@/lib/seo";
@@ -99,6 +100,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: HANDOFF_OPT_IN_SCRIPT }} />
         {/* Before anything that could read the URL: see lib/handoff/token.ts. */}
         <script dangerouslySetInnerHTML={{ __html: HANDOFF_CAPTURE_SCRIPT }} />
       </head>

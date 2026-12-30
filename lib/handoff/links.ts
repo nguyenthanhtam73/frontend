@@ -2,8 +2,8 @@
  * URLs for the browser handoff (nguyenthanhtam73/backend PR #120).
  *
  * The one-time token rides in the fragment, which never reaches a server. Only
- * the Android intent link moves it to `?t=`, because `#` starts the intent's
- * own parameters.
+ * the Android intent link uses `?t=` because the intent URI reserves the last
+ * `#` for `#Intent;…`; putting `#t=` before that is not reliable across WebViews.
  */
 
 import { sanitizeAuthReturnPath } from "@/lib/auth/return-path";

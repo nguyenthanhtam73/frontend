@@ -14,6 +14,7 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getRefreshToken } from "@/lib/auth-token";
 import { mintHandoff } from "@/lib/handoff/api";
+import { isHandoffPromptRolloutEnabled } from "@/lib/handoff/rollout";
 import { detectMobileOs, IN_APP_NAMES, type InAppBrowser } from "@/lib/handoff/in-app-browser";
 import { externalOpener, handoffUrl, localePath } from "@/lib/handoff/links";
 import { stripHandoffToken } from "@/lib/handoff/token";
@@ -79,6 +80,7 @@ export function HandoffSend({
     if (started.current) return;
     started.current = true;
     if (carriedToken) showToken(carriedToken, null);
+    else if (!isHandoffPromptRolloutEnabled()) plain();
     else if (getRefreshToken()) void mint();
     else plain();
   }, [carriedToken, mint, plain, showToken]);
@@ -143,10 +145,14 @@ export function HandoffSend({
       testId="handoff-send"
       icon={Globe}
       title={t("send.title", { browser })}
-      body={t(state.kind === "plain" ? "send.bodyPlain" : "send.body", {
-        app: IN_APP_NAMES[app],
-        browser,
-      })}
+      body={t(
+        state.kind === "plain"
+          ? "send.bodyPlain"
+          : os === "ios"
+            ? "send.bodyIos"
+            : "send.body",
+        { app: IN_APP_NAMES[app], browser },
+      )}
     >
       {!url ? (
         <HandoffSpinner label={t("send.preparing")} />

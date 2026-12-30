@@ -124,14 +124,6 @@
       "title": "Đã hủy thanh toán · DaDiary",
       "description": "Bạn đã hủy thanh toán. Có thể nâng cấp lại bất cứ lúc nào."
     },
-    "privacyPage": {
-      "title": "Quyền riêng tư · DaDiary",
-      "description": "Cách DaDiary dùng email, ảnh da, ghi chú check-in và tủ đồ. AI bên thứ ba xử lý. Bạn xoá được."
-    },
-    "termsPage": {
-      "title": "Điều khoản sử dụng · DaDiary",
-      "description": "Điều khoản sử dụng DaDiary, viết ngắn gọn: gợi ý chăm da mang tính tham khảo, tài khoản và thanh toán."
-    },
     "deleteAccountPage": {
       "title": "Xoá tài khoản · DaDiary",
       "description": "Cách xoá tài khoản DaDiary: các bước, những gì bị xoá và những gì còn giữ."
@@ -229,8 +221,6 @@
       "terms": "Điều khoản",
       "betaContact": "Tạo tài khoản miễn phí để bắt đầu ghi nhật ký da.",
       "navAria": "Liên kết chân trang",
-      "privacy": "Quyền riêng tư",
-      "terms": "Điều khoản",
       "deleteAccount": "Xoá tài khoản",
       "social": {
         "navAria": "Mạng xã hội DaDiary",
@@ -4216,7 +4206,24 @@
       "roomNudge": "Nhắc bạn",
       "roomNudged": "Đã nhắc",
       "questTitle": "Nhiệm vụ hôm nay",
-      "gift": "Có quà",
+      "gift": {
+        "label": "Có quà",
+        "got": "Bạn được 1 Hộp quà Lá xanh",
+        "gotBody": "Mở ra xu (8–88 xu) hoặc 1 món đồ/phụ kiện Lá xanh",
+        "open": "Mở hộp quà",
+        "later": "Để sau",
+        "keep": "Chưa mở thì hộp nằm trong Tủ đồ, không mất",
+        "rates": "Xem tỉ lệ",
+        "each": "mỗi món {percent}%",
+        "won": "Mở được rồi!",
+        "dupeBanner": "Ra trùng rồi",
+        "dupe": "Trùng món, nhận lại {count} xu",
+        "takeCoins": "Nhận {count} xu",
+        "wear": "Mặc luôn",
+        "plus": "+{count} xu",
+        "close": "Đóng",
+        "failed": "Chưa mở được, thử lại nha"
+      },
       "opening": "Đang mở Bé Da…",
       "loadingTipLabel": "Mẹo nhỏ:",
       "loadingTips": {
@@ -4509,24 +4516,6 @@
         "alreadyRoom": "Bạn đang ở một phòng rồi",
         "failed": "Chưa xong, thử lại nha"
       },
-      "gift": {
-        "label": "Có quà",
-        "got": "Bạn được 1 Hộp quà Lá xanh",
-        "gotBody": "Mở ra xu (8–88 xu) hoặc 1 món đồ/phụ kiện Lá xanh",
-        "open": "Mở hộp quà",
-        "later": "Để sau",
-        "keep": "Chưa mở thì hộp nằm trong Tủ đồ, không mất",
-        "rates": "Xem tỉ lệ",
-        "each": "mỗi món {percent}%",
-        "won": "Mở được rồi!",
-        "dupeBanner": "Ra trùng rồi",
-        "dupe": "Trùng món, nhận lại {count} xu",
-        "takeCoins": "Nhận {count} xu",
-        "wear": "Mặc luôn",
-        "plus": "+{count} xu",
-        "close": "Đóng",
-        "failed": "Chưa mở được, thử lại nha"
-      },
       "nudge": {
         "v1": "{name} đang chờ bạn chăm da hôm nay đó 💕",
         "v2": "{name} nhắc nhẹ: hôm nay mình chăm da cùng nhau nha ✨",
@@ -4733,7 +4722,8 @@
       "title": "Mở DaDiary bằng {browser}",
       "body": "Để nhận nhắc nhở mỗi ngày, vẫn đăng nhập sẵn.",
       "cta": "Mở bằng {browser}",
-      "dismiss": "Để sau"
+      "dismiss": "Để sau",
+      "bodyIos": "Nhắc mỗi ngày cần Safari và biểu tượng Màn hình chính; đăng nhập 1 lần ở đó."
     },
     "send": {
       "title": "Chuyển sang {browser}",
@@ -4743,7 +4733,8 @@
       "tryOpen": "Thử mở {browser}",
       "stuck": "Không mở được?",
       "bodyPlain": "{app} không gửi được thông báo. Bên {browser} bạn đăng nhập lại nhé.",
-      "later": "Để sau"
+      "later": "Để sau",
+      "bodyIos": "{app} không gửi được thông báo. Trên Safari bạn thêm vào Màn hình chính và đăng nhập 1 lần."
     },
     "guide": {
       "facebook": "Mở bằng trình duyệt bên ngoài",
@@ -4762,7 +4753,8 @@
     "expired": {
       "title": "Link đã hết hạn",
       "send": "Tạo link mới",
-      "receive": "Quay lại app và tạo link mới."
+      "receiveSignIn": "Đăng nhập lại, hoặc mở lại từ app để lấy link mới.",
+      "receiveSignedIn": "Vào DaDiary, hoặc mở lại từ app để lấy link mới."
     },
     "receive": {
       "checking": "Đang kiểm tra link…",
