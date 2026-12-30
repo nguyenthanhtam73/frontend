@@ -23,6 +23,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { HandoffPrompt } from "@/components/handoff/handoff-prompt";
 import { PushNotificationSetting } from "@/components/privacy/push-notification-setting";
 import { DailyReminderScheduleCard } from "@/components/reminder/daily-reminder-schedule-card";
 import { ToastBanner } from "@/components/ui/toast-banner";
@@ -243,6 +244,8 @@ export function PrivacyControls() {
             text={t("dialogBullet4")}
           />
         </ul>
+
+        <HandoffPrompt returnPath="/settings" dismissible={false} />
 
         <PushNotificationSetting />
 

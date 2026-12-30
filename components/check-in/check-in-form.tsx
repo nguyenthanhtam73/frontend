@@ -27,6 +27,7 @@ import { AnalysisMaintenanceNote } from "@/components/check-in/analysis-maintena
 import { DailyCoachFeedback } from "@/components/check-in/daily-coach-feedback";
 import { CheckInPushOffers } from "@/components/check-in/check-in-push-offers";
 import { DailyReminderScheduleCard } from "@/components/reminder/daily-reminder-schedule-card";
+import { HandoffPrompt } from "@/components/handoff/handoff-prompt";
 import { GuestAiWait } from "@/components/check-in/guest-ai-wait";
 import { useCheckInFeedback } from "@/components/check-in/use-check-in-feedback";
 import { useGuestAiWait } from "@/components/check-in/use-guest-ai-wait";
@@ -56,6 +57,7 @@ import {
 } from "@/lib/analytics/funnel-events";
 import { ApiError, apiPost } from "@/lib/api-client";
 import { getAccessToken, getRefreshToken } from "@/lib/auth-token";
+import { useInAppBrowser } from "@/lib/handoff/use-in-app-browser";
 import { useStreak } from "@/lib/hooks/use-streak";
 import type { SkillMode } from "@/lib/stores/onboarding-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
@@ -176,6 +178,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const feedbackAnchorRef = useRef<HTMLDivElement>(null);
   const errorAnchorRef = useRef<HTMLDivElement>(null);
   const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
+  const inApp = useInAppBrowser();
   const [completedThisSession, setCompletedThisSession] = useState(false);
   const [d0TagsOpen, setD0TagsOpen] = useState(false);
 
@@ -917,7 +920,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               payload={feedback.payload}
               onRetry={feedback.resetFeedback}
             />
-            {signedIn ? <DailyReminderScheduleCard placement="check-in" /> : null}
+            {/* In-app browsers get no notifications: offer a real browser instead. */}
+            {signedIn ? <HandoffPrompt returnPath="/check-in" /> : null}
+            {signedIn && !inApp ? <DailyReminderScheduleCard placement="check-in" /> : null}
             <CheckInPushOffers
               completed
               payload={feedback.payload}
