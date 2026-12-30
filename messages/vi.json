@@ -1911,7 +1911,7 @@
       "concernsHint": "Chọn tối đa 3 vấn đề bạn quan tâm nhất.",
       "concernLimit": "Đã chọn {count}/{max}",
       "photosOptional": "Chụp ảnh (tùy chọn)",
-      "photosOptionalHint": "1 ảnh chính diện, đủ sáng là đủ — không bắt buộc.",
+      "photosOptionalHint": "1 ảnh chính diện, đủ sáng là đủ.",
       "optionalBadge": "Tùy chọn",
       "photosReadyHint": "Ảnh đủ rồi — bấm Tiếp tục để AI phân tích.",
       "continueBlockedHint": "Chọn mục tiêu da và ít nhất 1 vấn đề da để bấm Tiếp tục.",

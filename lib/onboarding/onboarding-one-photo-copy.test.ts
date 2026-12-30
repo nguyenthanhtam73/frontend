@@ -28,10 +28,7 @@ function readOnboarding(locale: "vi" | "en"): OnboardingMessages["onboarding"] {
 describe("onboarding one-photo copy", () => {
   it("VI step1 hint and photoCount error describe one front photo / 1–3 range", () => {
     const vi = readOnboarding("vi");
-    assert.equal(
-      vi.step1.photosOptionalHint,
-      "1 ảnh chính diện, đủ sáng là đủ — không bắt buộc.",
-    );
+    assert.equal(vi.step1.photosOptionalHint, "1 ảnh chính diện, đủ sáng là đủ.");
     assert.match(vi.aiLoading.errors.photoCount, /1–3/);
     assert.doesNotMatch(vi.photoGuide.goodAngle, /nghiêng/i);
     assert.doesNotMatch(vi.photos.hint, /2–3/);
@@ -39,7 +36,7 @@ describe("onboarding one-photo copy", () => {
 
   it("EN step1 hint, photoCount, and earlyContextPhotos use one-photo / plural ICU", () => {
     const en = readOnboarding("en");
-    assert.equal(en.step1.photosOptionalHint, "One clear front photo is enough — optional.");
+    assert.equal(en.step1.photosOptionalHint, "One clear front photo is enough.");
     assert.match(en.aiLoading.errors.photoCount, /1 to 3/);
     assert.match(en.aiLoading.earlyContextPhotos, /\{count, plural/);
     assert.doesNotMatch(en.photoGuide.goodAngle, /¾|profile/i);

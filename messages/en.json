@@ -1911,7 +1911,7 @@
       "concernsHint": "Pick up to 3 concerns you care about most.",
       "concernLimit": "Selected {count}/{max}",
       "photosOptional": "Add photos (optional)",
-      "photosOptionalHint": "One clear front photo is enough — optional.",
+      "photosOptionalHint": "One clear front photo is enough.",
       "optionalBadge": "Optional",
       "photosReadyHint": "Photos ready — tap Continue for AI analysis.",
       "continueBlockedHint": "Pick a skin goal and at least one concern to continue.",
