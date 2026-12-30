@@ -10,6 +10,7 @@ import {
   isHandoffGloballyEnabled,
   isHandoffPromptRolloutEnabled,
   readHandoffTestOptIn,
+  shouldHideCheckInDailyReminder,
   shouldSuppressInAppNudgesForHandoff,
 } from "@/lib/handoff/rollout";
 
@@ -42,6 +43,12 @@ describe("handoff rollout gate", () => {
     assert.equal(shouldSuppressInAppNudgesForHandoff(), false);
     localStorage.setItem(HANDOFF_TEST_STORAGE_KEY, "1");
     assert.equal(shouldSuppressInAppNudgesForHandoff(), true);
+  });
+
+  it("hides the check-in reminder only in-app while rollout is on", () => {
+    assert.equal(shouldHideCheckInDailyReminder(true, false), false);
+    assert.equal(shouldHideCheckInDailyReminder(true, true), true);
+    assert.equal(shouldHideCheckInDailyReminder(false, true), false);
   });
 
   it("ships the opt-in script before the handoff token stripper", () => {

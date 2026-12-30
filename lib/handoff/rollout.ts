@@ -34,3 +34,8 @@ export function isHandoffPromptRolloutEnabled(): boolean {
 export function shouldSuppressInAppNudgesForHandoff(): boolean {
   return isHandoffPromptRolloutEnabled();
 }
+
+/** Check-in completed: hide the daily reminder clock only in-app while rollout is on. */
+export function shouldHideCheckInDailyReminder(inApp: boolean, rolloutOn: boolean): boolean {
+  return inApp && rolloutOn;
+}
