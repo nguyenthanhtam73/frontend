@@ -63,6 +63,7 @@ import {
   parseJsonSafe,
   type OnboardingAiErrorKind,
 } from "@/lib/onboarding/onboarding-ai";
+import { onboardingMaxPhotosRejected } from "@/lib/onboarding/onboarding-max-photos";
 import { resolveReviewPhotoUrls } from "@/lib/onboarding/photo-session-urls";
 import { saveGuestClaimPhotos } from "@/lib/onboarding/guest-photo-idb";
 import { buildReviewSummaryFromStore } from "@/lib/onboarding/review-data";
@@ -159,6 +160,7 @@ export function OnboardingFlow() {
   const [finishErrorSource, setFinishErrorSource] = useState<"ai" | "default" | null>(null);
   const [skippingToApp, setSkippingToApp] = useState(false);
   const [routineEditing, setRoutineEditing] = useState(false);
+  const [maxPhotosHint, setMaxPhotosHint] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -238,6 +240,18 @@ export function OnboardingFlow() {
         state.analyzeErrorKind != null &&
         isRejectedPhotoError(state.analyzeErrorKind);
       const before = replace || rejected ? 0 : state.photos.length;
+      if (
+        onboardingMaxPhotosRejected({
+          beforeCount: before,
+          maxPhotos: ONBOARDING_MAX_PHOTOS,
+          filesSelected: list.length,
+          replace,
+          rejectedSet: rejected,
+        })
+      ) {
+        setMaxPhotosHint(true);
+        return;
+      }
       if (replace || rejected) {
         clearPhotos();
         void appendOnboardingPhotos(list, ONBOARDING_MAX_PHOTOS, addPhoto).then(() => {
@@ -254,10 +268,17 @@ export function OnboardingFlow() {
         if (count > before) {
           trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "add" });
         }
+        if (list.length > remaining) setMaxPhotosHint(true);
       });
     },
     [addPhoto, clearPhotos, setSkipFaceCapture],
   );
+
+  useEffect(() => {
+    if (ob.photos.length < ONBOARDING_MAX_PHOTOS) {
+      setMaxPhotosHint(false);
+    }
+  }, [ob.photos.length]);
 
   async function runAnalyze(): Promise<boolean> {
     const state = useOnboardingStore.getState();
@@ -822,6 +843,7 @@ export function OnboardingFlow() {
                 openCamera={openCamera}
                 openLibrary={openLibrary}
                 onContinueWithoutPhotos={continueWithoutPhotos}
+                showMaxPhotosHint={maxPhotosHint}
               />
             )}
 

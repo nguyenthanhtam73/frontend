@@ -1904,13 +1904,13 @@
     },
     "step1": {
       "title": "What's your skin like?",
-      "subtitle": "Pick your goal and main concerns — photos are optional for sharper AI hints.",
+      "subtitle": "Pick your goal and main concerns so AI can suggest more accurately.",
       "goalTitle": "Skin goal",
       "requiredBadge": "Required",
       "concernsTitle": "Main concerns",
       "concernsHint": "Pick up to 3 concerns you care about most.",
       "concernLimit": "Selected {count}/{max}",
-      "photosOptional": "Add photos (optional)",
+      "photosOptional": "Photos",
       "photosOptionalHint": "One clear front photo is enough.",
       "optionalBadge": "Optional",
       "photosReadyHint": "Photos ready — tap Continue for AI analysis.",
@@ -2107,7 +2107,6 @@
       "goodLight": "Natural light near a window",
       "goodAngle": "Face the camera straight on",
       "goodClean": "No makeup, light filters only",
-      "goodOblique": "Add one shot with light from the side (stand next to a window) — that's what shows raised vs flat bumps",
       "avoidFilter": "Heavy filters smoothing skin",
       "avoidDark": "Dark, harsh flash, heavy shadows",
       "avoidMakeup": "Heavy makeup hiding skin detail",
@@ -2115,7 +2114,7 @@
     },
     "readbackUncertain": {
       "title": "Not enough to be sure yet",
-      "body": "From this photo a few groups look the same. Answer or add the shots below and the read gets sharper — the routine underneath is built entirely on it."
+      "body": "From this photo a few groups look the same. Answer the questions below so the read gets sharper — the routine underneath is built entirely on it."
     },
     "readbackConfirm": {
       "prompt": "Does that match your skin?",
@@ -2162,7 +2161,6 @@
       "analyze": "Analyze with AI",
       "analyzing": "Reading photos…",
       "needOne": "Pick 1 to 3 face photos.",
-      "needMore": "Add one more photo so the AI can read your skin better!",
       "maxPhotos": "Maximum 3 photos.",
       "analyzeFail": "We couldn't read the photo. Check your connection and try again in a moment.",
       "analyzeNeedLogin": "Couldn't reach the server or your session expired. Try again — or tap «Skip photos» to pick skin type manually.",
@@ -2423,6 +2421,7 @@
       "progressHint": "Please keep this screen open for now.",
       "progressHintAnalyze": "AI is working — keep this screen open for the full result.",
       "errorTitle": "AI didn't respond in time",
+      "photoCountErrorTitle": "Photo count not accepted",
       "routineErrorTitle": "Couldn't build a personalized routine",
       "timeoutFriendly": "No worries — try again or use the default routine. Your photos are still saved.",
       "retry": "Try again",

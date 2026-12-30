@@ -76,7 +76,18 @@ export function OnboardingSkinReadback({
   const showPlainConcerns = concernChips.length > 0;
   const enumConcerns = concernTypes;
 
-  if (!severity && !phase && !summary && regions.length === 0 && concernTypes.length === 0 && !showPlainConcerns) {
+  const showUncertain = !compact && Boolean(snapshot.needs_more_info);
+  const showConfirm = !compact && Boolean(onConfirm);
+  if (
+    !severity &&
+    !phase &&
+    !summary &&
+    regions.length === 0 &&
+    concernTypes.length === 0 &&
+    !showPlainConcerns &&
+    !showUncertain &&
+    !showConfirm
+  ) {
     return null;
   }
 
@@ -185,7 +196,7 @@ export function OnboardingSkinReadback({
         </div>
       ) : null}
 
-      {!compact && snapshot.needs_more_info ? (
+      {showUncertain ? (
         <div
           className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] px-3 py-2.5"
           data-testid="onboarding-needs-more-info"
