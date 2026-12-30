@@ -723,7 +723,7 @@
       "submitLabel": "Lưu lần ghi thử",
       "afterSubmit": "Lưu trên máy này — đăng ký để giữ nhật ký trên tài khoản.",
       "savedTitle": "Lần ghi thử đã lưu trên máy này",
-      "savedBody": "Chưa lên tài khoản. Đăng ký để lưu nhật ký & soi da dài hạn.",
+      "savedBody": "Chưa lưu vào tài khoản.",
       "registerCta": "Đăng ký để lưu nhật ký",
       "loginCta": "Đăng nhập nếu đã có tài khoản",
       "redo": "Ghi lại lần này",

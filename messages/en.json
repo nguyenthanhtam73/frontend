@@ -723,7 +723,7 @@
       "submitLabel": "Save trial check-in",
       "afterSubmit": "Saved on this device — sign up to keep the diary on your account.",
       "savedTitle": "Trial check-in saved on this device",
-      "savedBody": "Not on an account yet. Sign up to keep your journal & long-term skin tracking.",
+      "savedBody": "Not saved to an account yet.",
       "registerCta": "Sign up to save your diary",
       "loginCta": "Log in if you already have an account",
       "redo": "Redo this check-in",
