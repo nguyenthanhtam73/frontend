@@ -9,7 +9,7 @@ import {
   hasNeverCheckedIn,
 } from "@/lib/activation/first-check-in";
 import { useActivationPushPrompt } from "@/lib/hooks/use-activation-push";
-import { useStreak } from "@/lib/hooks/use-streak";
+import { useStreak, useStreakUiReady } from "@/lib/hooks/use-streak";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -29,10 +29,10 @@ export function ActivationPushCta({
 }: Props) {
   const t = useTranslations("activation.push");
   const streakQuery = useStreak();
+  const streakUiReady = useStreakUiReady();
   const neverCheckedIn = hasNeverCheckedIn(streakQuery.data);
   const gatedOff =
-    onlyIfNeverCheckedIn &&
-    (!streakQuery.isSuccess || !neverCheckedIn);
+    onlyIfNeverCheckedIn && (!streakUiReady || !neverCheckedIn);
 
   const { visible, enabling, error, enable, dismiss } = useActivationPushPrompt({
     surface,

@@ -57,10 +57,12 @@ import {
 } from "@/lib/analytics/funnel-events";
 import { ApiError, apiPost } from "@/lib/api-client";
 import { getAccessToken, getRefreshToken } from "@/lib/auth-token";
+import { useClientMounted } from "@/lib/hooks/use-client-mounted";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
 import { shouldHideCheckInDailyReminder } from "@/lib/handoff/rollout";
 import { useHandoffPromptRollout } from "@/lib/handoff/use-handoff-rollout";
 import { useInAppBrowser } from "@/lib/handoff/use-in-app-browser";
-import { useStreak } from "@/lib/hooks/use-streak";
+import { useStreak, useStreakUiReady } from "@/lib/hooks/use-streak";
 import type { SkillMode } from "@/lib/stores/onboarding-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { usePrivacyHydrated } from "@/lib/use-privacy-hydrated";
@@ -186,7 +188,12 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const feedbackAnchorRef = useRef<HTMLDivElement>(null);
   const errorAnchorRef = useRef<HTMLDivElement>(null);
   const feedbackScrollGen = useRef(createScrollGeneration());
-  const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
+  const authSessionResolved = useClientMounted();
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
+  const showGuestChrome = authSessionResolved && !signedIn;
+  const streakUiReady = useStreakUiReady();
+  const errorScrollCleanupRef = useRef<(() => void) | null>(null);
   const inApp = useInAppBrowser();
   const handoffRollout = useHandoffPromptRollout();
   const [completedThisSession, setCompletedThisSession] = useState(false);
@@ -200,8 +207,19 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   // Show an inline error in a sticky-friendly banner and scroll it into view so
   // users on small screens never miss it.
   const scrollSubmitErrorBanner = useCallback(() => {
-    scheduleSubmitErrorBannerScroll(() => errorAnchorRef.current);
+    errorScrollCleanupRef.current?.();
+    errorScrollCleanupRef.current = scheduleSubmitErrorBannerScroll(
+      () => errorAnchorRef.current,
+    );
   }, []);
+
+  useEffect(
+    () => () => {
+      errorScrollCleanupRef.current?.();
+      errorScrollCleanupRef.current = null;
+    },
+    [],
+  );
 
   function showError(msg: string, opts?: { retrySubmit?: boolean }) {
     const retrySubmit = Boolean(opts?.retrySubmit);
@@ -242,10 +260,11 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     streak: streakQuery.data,
     completedThisSession,
   });
+  const useD0FeelingsLayout = !streakUiReady || neverCheckedIn;
   // A first no-photo check-in needs no tag or note. Wait for the streak so a
   // returning user never gets the first-time note.
   const submitNote =
-    skipFaceCapture && neverCheckedIn && !(signedIn && streakQuery.isLoading)
+    skipFaceCapture && neverCheckedIn && !(signedIn && !streakUiReady)
       ? userNoteForD0SkipSubmit({
           conditions,
           symptoms,
@@ -711,7 +730,17 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
       <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
         {children}
-        {!signedIn ? <GuestCheckInHint /> : null}
+        {!authSessionResolved ? (
+          <p
+            className="rounded-xl border border-dashed border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-xs leading-relaxed text-transparent select-none"
+            aria-hidden
+            data-testid="guest-checkin-hint-placeholder"
+          >
+            &nbsp;
+          </p>
+        ) : showGuestChrome ? (
+          <GuestCheckInHint />
+        ) : null}
       </div>
 
       <div className="space-y-4 lg:col-start-2 lg:row-start-2 lg:min-w-0">
@@ -782,7 +811,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               ) : null}
             </Field>
 
-            {neverCheckedIn ? (
+            {useD0FeelingsLayout ? (
               <details
                 className="group rounded-xl border border-border bg-muted open:bg-muted"
                 open={d0TagsOpen}
@@ -1003,9 +1032,11 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             <>
               <span className="inline-flex items-center gap-2">
                 <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
-                {signedIn ? t("afterSubmit") : t("guestLocal.afterSubmit")}
+                {!authSessionResolved || signedIn
+                  ? t("afterSubmit")
+                  : t("guestLocal.afterSubmit")}
               </span>
-              {signedIn ? (
+              {authSessionResolved && signedIn ? (
                 <Link
                   href="/cabinet"
                   className="font-medium text-primary underline underline-offset-4"
@@ -1035,10 +1066,10 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             disabled={feedback.isWaiting || guestSaving || !canSubmit}
           >
             {feedback.phase === "submitting" || guestSaving
-              ? signedIn
-                ? t("submitting")
-                : t("guestLocal.saving")
-              : !signedIn
+              ? showGuestChrome
+                ? t("guestLocal.saving")
+                : t("submitting")
+              : showGuestChrome
                 ? t("guestLocal.submitLabel")
                 : skipFaceCapture
                   ? t("noFaceSubmit")

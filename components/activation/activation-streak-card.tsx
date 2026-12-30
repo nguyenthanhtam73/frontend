@@ -6,8 +6,8 @@ import { useMemo } from "react";
 
 import { ButtonLink } from "@/components/ui/button-link";
 import { hasCheckedInToday } from "@/lib/activation/check-in-reminder";
-import { getAccessToken } from "@/lib/auth-token";
-import { useStreak } from "@/lib/hooks/use-streak";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
+import { useStreak, useStreakUiReady } from "@/lib/hooks/use-streak";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { streakDateKey, streakFlameTier } from "@/lib/streak/history";
 import { cn } from "@/lib/utils";
@@ -25,8 +25,10 @@ type Props = {
 export function ActivationStreakCard({ className, hideCheckInCta = false }: Props) {
   const t = useTranslations("activation.streak");
   const user = useAuthStore((s) => s.user);
-  const signedIn = Boolean(user || getAccessToken());
-  const { data, isPending, isError } = useStreak();
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
+  const { data, isError } = useStreak();
+  const streakUiReady = useStreakUiReady();
   const today = streakDateKey();
 
   const checkedToday = useMemo(
@@ -35,7 +37,7 @@ export function ActivationStreakCard({ className, hideCheckInCta = false }: Prop
   );
 
   if (!signedIn) return null;
-  if (isPending && !data) return null;
+  if (!streakUiReady) return null;
   if (isError && !data) return null;
   if (!data) return null;
 
