@@ -72,6 +72,11 @@ export type SkinCoachDetailDTO = {
   photo_limited?: boolean;
   photo_limited_note?: string;
   error_message?: string;
+  /**
+   * False when left/right cheek cannot be distinguished (typical web uploads).
+   * Omitted on older analyses; treat as true.
+   */
+  cheek_side_known?: boolean;
 };
 
 export type SkinAnalysisDTO = {

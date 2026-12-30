@@ -18,6 +18,19 @@ const ZONE_LABEL_KEY = {
 
 export type CoachZoneLabelKey = (typeof ZONE_LABEL_KEY)[keyof typeof ZONE_LABEL_KEY];
 
+/** Labels when `analysis.coach.cheek_side_known` is false. */
+export const CHEEK_UNKNOWN_LABEL_KEY = {
+  area: "zoneCheekArea",
+  one: "zoneCheekOne",
+  other: "zoneCheekOther",
+  both: "zoneCheekBoth",
+} as const;
+
+export type CoachCheekUnknownLabelKey =
+  (typeof CHEEK_UNKNOWN_LABEL_KEY)[keyof typeof CHEEK_UNKNOWN_LABEL_KEY];
+
+export type CoachZoneDisplayLabelKey = CoachZoneLabelKey | CoachCheekUnknownLabelKey;
+
 const SEVERITY_LABEL_KEY = {
   mild: "severityMild",
   moderate: "severityModerate",
@@ -35,9 +48,110 @@ const MAX_CLARIFY_ITEMS = 3;
 export type VisibleZoneNote = {
   zone: string;
   note: string;
-  labelKey: CoachZoneLabelKey | null;
+  labelKey: CoachZoneDisplayLabelKey | null;
   severityKey: CoachSeverityLabelKey | null;
 };
+
+function isCheekZoneId(zone: string): boolean {
+  const z = zone.toLowerCase();
+  return z === "left_cheek" || z === "right_cheek";
+}
+
+/** left_cheek before right_cheek; other zones keep API order. */
+export function reorderCheekSideUnknownDrafts(drafts: DraftZoneNote[]): DraftZoneNote[] {
+  const left = drafts.find((d) => d.zone.toLowerCase() === "left_cheek");
+  const right = drafts.find((d) => d.zone.toLowerCase() === "right_cheek");
+  const cheekBlock: DraftZoneNote[] = [];
+  if (left) cheekBlock.push(left);
+  if (right) cheekBlock.push(right);
+  if (cheekBlock.length === 0) return drafts;
+
+  const out: DraftZoneNote[] = [];
+  let inserted = false;
+  for (const d of drafts) {
+    const z = d.zone.toLowerCase();
+    if (z === "left_cheek" || z === "right_cheek") {
+      if (!inserted) {
+        out.push(...cheekBlock);
+        inserted = true;
+      }
+      continue;
+    }
+    out.push(d);
+  }
+  if (!inserted) out.push(...cheekBlock);
+  return out;
+}
+
+export function unknownCheekLabelKey(
+  zone: string,
+  cheekCardCount: number,
+): CoachCheekUnknownLabelKey {
+  if (cheekCardCount <= 1) return CHEEK_UNKNOWN_LABEL_KEY.area;
+  const z = zone.toLowerCase();
+  if (z === "left_cheek") return CHEEK_UNKNOWN_LABEL_KEY.one;
+  if (z === "right_cheek") return CHEEK_UNKNOWN_LABEL_KEY.other;
+  return CHEEK_UNKNOWN_LABEL_KEY.area;
+}
+
+export function hasLeadingZoneLabel(note: string, label: string): boolean {
+  return stripLeadingZoneLabel(note, label) !== note;
+}
+
+const OTHER_CHEEK_LEAD_RE =
+  /^the other\s+(?=(?:looks?|is|are|was|were|has|have|had|seems?|appears?|shows?|feels?|gets?|stays?|remains?)\b)/i;
+
+/** Strip generic cheek card titles from coach note text (VI + EN). */
+export function stripCheekUnknownNotePrefixes(
+  note: string,
+  displayLabels?: Partial<Record<CoachZoneDisplayLabelKey, string>>,
+  zone?: string,
+): string {
+  const candidates: string[] = [];
+  for (const key of Object.values(CHEEK_UNKNOWN_LABEL_KEY)) {
+    const text = displayLabels?.[key];
+    if (text) candidates.push(text);
+  }
+  candidates.push(
+    "The other cheek",
+    "One cheek",
+    "Cheek area",
+    "Vùng má",
+    "Một bên má",
+    "Bên còn lại",
+    "Hai bên má",
+  );
+  const unique = [...new Set(candidates)].sort((a, b) => b.length - a.length);
+  let out = note;
+  for (let pass = 0; pass < 5; pass++) {
+    let changed = false;
+    for (const label of unique) {
+      const next = stripLeadingZoneLabel(out, label);
+      if (next !== out) {
+        out = next;
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
+  }
+  if (zone?.toLowerCase() === "right_cheek") {
+    const m = out.match(OTHER_CHEEK_LEAD_RE);
+    if (m) {
+      const rest = out.slice(m[0].length).trimStart();
+      if (/[\p{L}\p{N}]/u.test(rest)) out = capitalizeFirst(rest);
+    }
+  }
+  return out;
+}
+
+function combineZoneNoteSentences(a: string, b: string): string {
+  const left = a.trim();
+  const right = b.trim();
+  if (!right || left === right) return left;
+  const base = left.endsWith(".") ? left.slice(0, -1) : left;
+  return `${base}. ${right}`;
+}
 
 export type ClarifyBox =
   | { kind: "retake"; items: string[] }
@@ -212,29 +326,105 @@ export function stripLeadingZoneLabel(note: string, label: string): string {
   return capitalizeFirst(rest);
 }
 
-/** Drop blank notes, keep API order, cap at 5. Missing or non-array → nothing. */
+type DraftZoneNote = {
+  zone: string;
+  rawNote: string;
+  labelKey: CoachZoneDisplayLabelKey | null;
+  severityRaw: unknown;
+};
+
+function worseZoneSeverity(a: unknown, b: unknown): unknown {
+  const rank: Record<string, number> = { mild: 1, moderate: 2, pronounced: 3 };
+  const ka = asTrimmedString(a)?.toLowerCase() ?? "";
+  const kb = asTrimmedString(b)?.toLowerCase() ?? "";
+  return (rank[ka] ?? 0) >= (rank[kb] ?? 0) ? a : b;
+}
+
+/** Drop blank notes; cap at 5 after cheek merge/relabel when `cheek_side_known` is false. */
 export function visibleZoneNotes(
   notes: unknown,
-  labels?: Partial<Record<CoachZoneLabelKey, string>>,
+  displayLabels?: Partial<Record<CoachZoneDisplayLabelKey, string>>,
+  options?: { cheekSideKnown?: boolean },
 ): VisibleZoneNote[] {
   if (!Array.isArray(notes)) return [];
-  const out: VisibleZoneNote[] = [];
+  const drafts: DraftZoneNote[] = [];
   for (const raw of notes) {
     if (!raw || typeof raw !== "object") continue;
     const item = raw as Partial<CoachZoneNoteDTO>;
-    const note = asTrimmedString(item.note);
-    if (!note) continue;
+    const rawNote = asTrimmedString(item.note);
+    if (!rawNote) continue;
     const zone = asTrimmedString(item.zone) ?? "";
-    const labelKey = coachZoneLabelKey(zone);
-    const label = labelKey ? asTrimmedString(labels?.[labelKey]) : undefined;
-    const stripped = label ? stripLeadingZoneLabel(note, label) : note;
+    drafts.push({
+      zone,
+      rawNote,
+      labelKey: coachZoneLabelKey(zone),
+      severityRaw: item.severity,
+    });
+  }
+
+  const cheekUnknown = options?.cheekSideKnown === false;
+  let working = cheekUnknown ? reorderCheekSideUnknownDrafts(drafts) : drafts;
+
+  let mergedBothCheeks = false;
+  if (cheekUnknown) {
+    const areaLabel = asTrimmedString(displayLabels?.zoneCheekArea);
+    const left = working.find((d) => d.zone.toLowerCase() === "left_cheek");
+    const right = working.find((d) => d.zone.toLowerCase() === "right_cheek");
+    if (
+      left &&
+      right &&
+      areaLabel &&
+      hasLeadingZoneLabel(left.rawNote, areaLabel) &&
+      hasLeadingZoneLabel(right.rawNote, areaLabel)
+    ) {
+      mergedBothCheeks = true;
+      const n1 = stripCheekUnknownNotePrefixes(left.rawNote, displayLabels, left.zone);
+      const n2 = stripCheekUnknownNotePrefixes(right.rawNote, displayLabels, right.zone);
+      const combined = combineZoneNoteSentences(n1, n2);
+      working = working.filter((d) => d.zone.toLowerCase() !== "right_cheek");
+      const li = working.findIndex((d) => d.zone.toLowerCase() === "left_cheek");
+      if (li >= 0) {
+        working[li] = {
+          ...working[li]!,
+          rawNote: combined,
+          severityRaw: worseZoneSeverity(left.severityRaw, right.severityRaw),
+        };
+      }
+    }
+  }
+
+  const cheekCardCount = working.filter((d) => isCheekZoneId(d.zone)).length;
+
+  const out: VisibleZoneNote[] = [];
+  for (const draft of working) {
+    if (mergedBothCheeks && draft.zone.toLowerCase() === "right_cheek") continue;
+
+    let labelKey: CoachZoneDisplayLabelKey | null = draft.labelKey;
+    if (cheekUnknown && isCheekZoneId(draft.zone)) {
+      if (mergedBothCheeks && draft.zone.toLowerCase() === "left_cheek") {
+        labelKey = CHEEK_UNKNOWN_LABEL_KEY.both;
+      } else if (!mergedBothCheeks) {
+        labelKey = unknownCheekLabelKey(draft.zone, cheekCardCount);
+      }
+    }
+
+    const stripped =
+      cheekUnknown && isCheekZoneId(draft.zone)
+        ? mergedBothCheeks
+          ? draft.rawNote
+          : stripCheekUnknownNotePrefixes(draft.rawNote, displayLabels, draft.zone)
+        : (() => {
+            const label = labelKey ? asTrimmedString(displayLabels?.[labelKey]) : undefined;
+            return label ? stripLeadingZoneLabel(draft.rawNote, label) : draft.rawNote;
+          })();
+
     const shown = publicLine(stripped);
     if (!shown) continue;
     out.push({
-      zone,
+      zone: draft.zone,
       note: shown,
       labelKey,
-      severityKey: isGoodSkinNote(shown) ? null : coachSeverityLabelKey(item.severity),
+      severityKey: isGoodSkinNote(shown) ? null : coachSeverityLabelKey(draft.severityRaw),
     });
     if (out.length >= MAX_ZONE_NOTES) break;
   }
@@ -281,6 +471,19 @@ export function zoneLabelMap(
 ): Partial<Record<CoachZoneLabelKey, string>> {
   const out: Partial<Record<CoachZoneLabelKey, string>> = {};
   for (const key of Object.values(ZONE_LABEL_KEY)) {
+    const text = asTrimmedString(translate(key));
+    if (text) out[key] = text;
+  }
+  return out;
+}
+
+/** Zone + generic-cheek labels for card titles and note de-duplication. */
+export function coachZoneDisplayLabelMap(
+  translate: (key: CoachZoneDisplayLabelKey) => string,
+): Partial<Record<CoachZoneDisplayLabelKey, string>> {
+  const out: Partial<Record<CoachZoneDisplayLabelKey, string>> = {};
+  const keys = [...Object.values(ZONE_LABEL_KEY), ...Object.values(CHEEK_UNKNOWN_LABEL_KEY)];
+  for (const key of keys) {
     const text = asTrimmedString(translate(key));
     if (text) out[key] = text;
   }
