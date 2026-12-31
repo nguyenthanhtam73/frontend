@@ -305,7 +305,7 @@ export const PAIR_RULES: Record<CanonicalPairKey, PairRule> = {
       vi: "Cùng giúp đều màu. Da nhạy thì chờ 1–2 phút giữa hai lớp.",
       en: "Both even tone. Reactive skin: wait a minute between layers.",
     },
-    vi: "Lời đồn hai chất này kỵ nhau đến từ thử nghiệm ở nhiệt độ cao, không giống cách bôi hằng ngày. Cùng hỗ trợ làm đều màu; da nhạy thì bôi Vitamin C trước, chờ 1–2 phút.",
+    vi: "Lời đồn hai chất này không hợp nhau đến từ thử nghiệm ở nhiệt độ cao, không giống cách bôi hằng ngày. Cùng hỗ trợ làm đều màu; da nhạy thì bôi Vitamin C trước, chờ 1–2 phút.",
     en: "The old clash story comes from high-heat lab tests, not everyday use. Together they help even tone; on reactive skin, apply vitamin C first and wait a minute or two.",
   },
   "vitamin-c+bpo": {
