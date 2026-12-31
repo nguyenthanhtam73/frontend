@@ -33,7 +33,9 @@ import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 import { appendOnboardingPhotos } from "@/lib/onboarding/compress-photo";
 import { tryReplaceOnboardingPhotoAt } from "@/lib/onboarding/replace-onboarding-photo-at";
 import {
+  applyOnboardingPhotoQualityInspect,
   onboardingPhotoQualityWarningAfterPhotosChange,
+  onboardingPhotoQualityWarningAfterRetakeReplace,
   onboardingPhotoQualityWarningVisible,
   type OnboardingPhotoQualityWarning,
 } from "@/lib/onboarding/onboarding-photo-quality-warning";
@@ -245,21 +247,17 @@ export function OnboardingFlow() {
   }, [setSkipFaceCapture]);
 
   const inspectOnboardingPhotoQuality = useCallback((file: File, preview: string) => {
-    setPhotoQualityWarning(null);
     window.setTimeout(() => {
       void (async () => {
         try {
           const result = await measurePhotoQuality(file);
-          if (!result) return;
           const photos = useOnboardingStore.getState().photos;
           const index = photos.findIndex((p) => p.preview === preview);
           if (index < 0) return;
-          setPhotoQualityWarning({
-            photoKey: preview,
-            index,
-            reason: result.primaryReason,
-            dismissed: false,
-          });
+          setPhotoQualityWarning((w) =>
+            applyOnboardingPhotoQualityInspect(w, preview, index, result),
+          );
+          if (!result) return;
           reportPhotoQualityWarning(
             0,
             result.primaryReason,
@@ -288,9 +286,14 @@ export function OnboardingFlow() {
         rejectedSet: false,
         replaceSingleAtIndex: index,
       });
+      const replacedPreviewKey = useOnboardingStore.getState().photos[index]?.preview;
       void tryReplaceOnboardingPhotoAt(index, files[0]!, replacePhotoAt).then((result) => {
         if (result.status !== "replaced") return;
-        setPhotoQualityWarning(null);
+        if (replacedPreviewKey) {
+          setPhotoQualityWarning((w) =>
+            onboardingPhotoQualityWarningAfterRetakeReplace(replacedPreviewKey, w),
+          );
+        }
         inspectOnboardingPhotoQuality(result.item.file, result.item.preview);
         trackFunnelEvent(FUNNEL_EVENTS.photoAdded, {
           count: useOnboardingStore.getState().photos.length,
@@ -306,7 +309,6 @@ export function OnboardingFlow() {
     (files: FileList | null, replace: boolean) => {
       if (!files?.length) return;
       setMaxPhotosHint(false);
-      setPhotoQualityWarning(null);
       setSkipFaceCapture(false);
       const list = Array.from(files);
       const state = useOnboardingStore.getState();

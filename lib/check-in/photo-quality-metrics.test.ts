@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { classifyPhotoQualityFromMetrics } from "./photo-quality-classifier";
+import { classifyPhotoQualityFromMeasuredStats } from "./measure-photo-quality";
 import {
   PHOTO_QUALITY_METRICS_BLUR_FALSE_POSITIVES,
   PHOTO_QUALITY_METRICS_TABLE,
@@ -10,11 +10,10 @@ import {
 describe("photo quality metrics table (portrait calibration)", () => {
   for (const row of PHOTO_QUALITY_METRICS_TABLE) {
     it(`${row.image} → ${row.expected}`, () => {
-      const got = classifyPhotoQualityFromMetrics({
+      const got = classifyPhotoQualityFromMeasuredStats({
         centerMean: row.centerMean,
-        centerStd: row.centerStd,
-        borderMean: row.borderMean,
         centerP95: row.centerP95,
+        borderMean: row.borderMean,
         blurScore: row.blurScore,
       });
       const want = row.expected === "none" ? null : row.expected;

@@ -4,7 +4,8 @@ import {
   pickPhotoQualityReason,
   type PhotoQualityReason,
 } from "./photo-quality-reason";
-import { scorePhotoSharpness } from "./photo-sharpness";
+import { brightnessQualityFlags } from "./photo-brightness";
+import { isBlurrySharpnessScore, scorePhotoSharpness } from "./photo-sharpness";
 
 export const PHOTO_QUALITY_MEASURE_TIMEOUT_MS = 1_800;
 
@@ -13,6 +14,25 @@ export type PhotoQualityMeasurement = {
   /** Blur score when blur fired; otherwise 0. */
   blurScore: number;
 };
+
+/** Classify using the same thresholds as {@link measurePhotoQuality} on a 320px sample. */
+export function classifyPhotoQualityFromMeasuredStats(input: {
+  centerMean: number;
+  centerP95: number;
+  borderMean: number;
+  blurScore: number;
+}): PhotoQualityReason | null {
+  const { tooDark, backlit } = brightnessQualityFlags(
+    input.centerMean,
+    input.centerP95,
+    input.borderMean,
+  );
+  return pickPhotoQualityReason({
+    tooDark,
+    backlit,
+    blur: isBlurrySharpnessScore(input.blurScore),
+  });
+}
 
 /**
  * On-device photo quality for check-in / onboarding picks.

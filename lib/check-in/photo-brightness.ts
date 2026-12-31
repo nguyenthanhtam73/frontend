@@ -21,6 +21,20 @@ export type PhotoBrightnessResult = {
   borderMean: number;
 };
 
+export function brightnessQualityFlags(
+  centerMean: number,
+  centerP95: number,
+  borderMean: number,
+): Pick<PhotoBrightnessResult, "tooDark" | "backlit"> {
+  const tooDark =
+    centerMean <= PHOTO_DARK_CENTER_MEAN_MAX && centerP95 < PHOTO_DARK_CENTER_P95_MAX;
+  const backlit =
+    !tooDark &&
+    borderMean - centerMean >= PHOTO_BACKLIT_LUMA_DELTA &&
+    borderMean >= PHOTO_BACKLIT_BORDER_MEAN_MIN;
+  return { tooDark, backlit };
+}
+
 function centerCrop(
   width: number,
   height: number,
@@ -68,23 +82,31 @@ function regionStats(
   return { mean, std: Math.sqrt(variance) };
 }
 
-/** 95th percentile of center-region luminance (0–255). */
+/** 95th percentile via a 256-bin luminance histogram (no full sort). */
 export function centerLuminanceP95(
   rgba: ArrayLike<number>,
   w: number,
   h: number,
   region: { x: number; y: number; width: number; height: number },
 ): number | null {
-  const values: number[] = [];
+  const bins = new Uint32Array(256);
+  let n = 0;
   for (let y = region.y; y < region.y + region.height; y++) {
     for (let x = region.x; x < region.x + region.width; x++) {
-      values.push(luminanceAt(rgba, w, x, y));
+      const luma = luminanceAt(rgba, w, x, y);
+      const bin = Math.min(255, Math.max(0, Math.round(luma)));
+      bins[bin]!++;
+      n++;
     }
   }
-  if (values.length === 0) return null;
-  values.sort((a, b) => a - b);
-  const idx = Math.min(values.length - 1, Math.max(0, Math.ceil(0.95 * values.length) - 1));
-  return values[idx]!;
+  if (n === 0) return null;
+  const target = Math.ceil(0.95 * n);
+  let cum = 0;
+  for (let bin = 0; bin < 256; bin++) {
+    cum += bins[bin]!;
+    if (cum >= target) return bin;
+  }
+  return 255;
 }
 
 /** Mean luminance on the outer 12% frame band. */
@@ -122,30 +144,7 @@ export function scorePhotoBrightness(
   const centerP95 = centerLuminanceP95(rgba, width, height, crop);
   if (!center || border == null || centerP95 == null) return null;
 
-  if (center.std < PHOTO_BLUR_MIN_CONTRAST_STD) {
-    const tooDark =
-      center.mean <= PHOTO_DARK_CENTER_MEAN_MAX && centerP95 < PHOTO_DARK_CENTER_P95_MAX;
-    const backlit =
-      !tooDark &&
-      border - center.mean >= PHOTO_BACKLIT_LUMA_DELTA &&
-      border >= PHOTO_BACKLIT_BORDER_MEAN_MIN;
-    return {
-      tooDark,
-      backlit,
-      centerMean: center.mean,
-      centerStd: center.std,
-      centerP95,
-      borderMean: border,
-    };
-  }
-
-  const tooDark =
-    center.mean <= PHOTO_DARK_CENTER_MEAN_MAX && centerP95 < PHOTO_DARK_CENTER_P95_MAX;
-
-  const backlit =
-    !tooDark &&
-    border - center.mean >= PHOTO_BACKLIT_LUMA_DELTA &&
-    border >= PHOTO_BACKLIT_BORDER_MEAN_MIN;
+  const { tooDark, backlit } = brightnessQualityFlags(center.mean, centerP95, border);
 
   return {
     tooDark,
