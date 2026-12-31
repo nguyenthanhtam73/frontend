@@ -139,9 +139,24 @@ export function EmailCodeFlow({
 
   const scrollSubmitIntoView = () => {
     window.setTimeout(() => {
-      document
-        .querySelector<HTMLElement>('[data-testid="auth-flow-submit"]')
-        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      const el = document.querySelector<HTMLElement>('[data-testid="auth-flow-submit"]');
+      if (!el) return;
+      const header = document.querySelector<HTMLElement>("[data-site-header]");
+      const chrome = (header?.getBoundingClientRect().height ?? 56) + 8;
+      const viewport = window.visualViewport;
+      if (viewport) {
+        const rect = el.getBoundingClientRect();
+        const overflow = rect.bottom - (viewport.offsetTop + viewport.height) + 12;
+        if (overflow > 0) {
+          window.scrollBy({ top: overflow, behavior: "smooth" });
+          return;
+        }
+        if (rect.top < viewport.offsetTop + chrome) {
+          window.scrollBy({ top: rect.top - viewport.offsetTop - chrome, behavior: "smooth" });
+          return;
+        }
+      }
+      el.scrollIntoView({ block: "end", behavior: "smooth" });
     }, 300);
   };
 
@@ -633,7 +648,10 @@ export function EmailCodeFlow({
               {exhausted ? null : (
                 <Button
                   type="submit"
-                  className={AUTH_BUTTON_CLASS}
+                  className={cn(
+                    AUTH_BUTTON_CLASS,
+                    flow === "reset" && "scroll-mt-28 scroll-mb-8",
+                  )}
                   data-testid="auth-flow-submit"
                   disabled={busy !== null}
                 >

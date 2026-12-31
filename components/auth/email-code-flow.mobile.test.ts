@@ -16,6 +16,7 @@ describe("email code flow mobile UX", () => {
     assert.match(flow, /data-testid="auth-flow-change-email"[\s\S]*min-h-11/);
     assert.match(flow, /data-testid="auth-flow-code-delivery-hint"[\s\S]*text-foreground\/75/);
     assert.match(flow, /setTimeout[\s\S]*codeRef\.current\?\.focus/);
+    assert.match(flow, /auth-flow-submit[\s\S]*scroll-mt-28/);
     assert.match(login, /data-testid="login-forgot"[\s\S]*min-h-11/);
   });
 });
