@@ -290,16 +290,19 @@ export async function compressOnboardingPhoto(
   }
 }
 
+type OnboardingPhotoItem = { file: File; preview: string };
+
 /** Add up to `remaining` compressed photos to onboarding state. */
 export async function appendOnboardingPhotos(
   files: File[],
   remaining: number,
-  addPhoto: (item: { file: File; preview: string }) => void,
+  addPhoto: (item: OnboardingPhotoItem) => void,
+  compressPhoto: (file: File) => Promise<OnboardingPhotoItem> = compressOnboardingPhoto,
 ): Promise<void> {
   const picked = files.filter(isLikelyImageFile).slice(0, remaining);
   for (const file of picked) {
     try {
-      const item = await compressOnboardingPhoto(file);
+      const item = await compressPhoto(file);
       addPhoto(item);
     } catch {
       /* skip unreadable picks */

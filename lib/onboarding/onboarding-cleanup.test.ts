@@ -9,15 +9,21 @@ import {
   onboardingAiErrorKindFromResponse,
   onboardingAiErrorTitleKey,
 } from "@/lib/onboarding/onboarding-ai";
-import {
-  maxPhotosHintReducer,
-  photosAfterSelection,
-  shouldShowMaxPhotosHint,
-} from "@/lib/onboarding/onboarding-max-photos";
+import { appendOnboardingPhotos } from "@/lib/onboarding/compress-photo";
+import { shouldShowMaxPhotosHint } from "@/lib/onboarding/onboarding-max-photos";
 import { readbackUncertainBodyKey } from "@/lib/onboarding/readback-uncertain-copy";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const BASE = { maxPhotos: 3, replace: false, rejectedSet: false };
+
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+function pngFile(n: number): File {
+  return new File([TINY_PNG], `photo-${n}.png`, { type: "image/png" });
+}
 
 function readOnboarding(locale: "vi" | "en") {
   const json = JSON.parse(
@@ -35,62 +41,61 @@ function readOnboarding(locale: "vi" | "en") {
 }
 
 describe("onboarding cleanup", () => {
-  it("keeps up to 3 photos and shows hint when the pick overflowed", () => {
-    const cases = [
-      { beforeCount: 0, filesSelected: 4, after: 3, hint: true },
-      { beforeCount: 2, filesSelected: 3, after: 3, hint: true },
-      { beforeCount: 3, filesSelected: 1, after: 3, hint: true },
-    ];
-    for (const c of cases) {
-      assert.equal(
-        photosAfterSelection({ ...BASE, beforeCount: c.beforeCount, filesSelected: c.filesSelected }),
-        c.after,
-        `after ${c.beforeCount}+${c.filesSelected}`,
-      );
-      assert.equal(
-        shouldShowMaxPhotosHint({
-          ...BASE,
-          beforeCount: c.beforeCount,
-          filesSelected: c.filesSelected,
-        }),
-        c.hint,
-        `hint ${c.beforeCount}+${c.filesSelected}`,
-      );
-    }
+  it("appendOnboardingPhotos keeps at most remaining image slots", async () => {
+    const added: { file: File }[] = [];
+    const add = (item: { file: File; preview: string }) => {
+      added.push(item);
+    };
+
+    const passthrough = async (file: File) => ({ file, preview: "" });
+
+    await appendOnboardingPhotos(
+      [pngFile(1), pngFile(2), pngFile(3), pngFile(4)],
+      3,
+      add,
+      passthrough,
+    );
+    assert.equal(added.length, 3, "0 existing + 4 files → 3 stored");
+
+    const partial: { file: File }[] = [];
+    await appendOnboardingPhotos(
+      [pngFile(5), pngFile(6), pngFile(7)],
+      1,
+      (item) => {
+        partial.push(item);
+      },
+      passthrough,
+    );
+    assert.equal(partial.length, 1, "remaining 1 with 3 files → 1 added");
   });
 
-  it("clears max-photos hint after a fitting pick or when count drops below max", () => {
-    let hint = true;
-    hint = maxPhotosHintReducer(hint, { type: "select_start" });
-    assert.equal(hint, false);
-
-    hint = maxPhotosHintReducer(hint, {
-      type: "select_end",
-      overflow: shouldShowMaxPhotosHint({
-        ...BASE,
-        beforeCount: 2,
-        filesSelected: 1,
-      }),
-    });
-    assert.equal(hint, false, "one slot left, one file fits");
-
-    hint = true;
-    hint = maxPhotosHintReducer(hint, { type: "select_start" });
-    hint = maxPhotosHintReducer(hint, {
-      type: "select_end",
-      overflow: shouldShowMaxPhotosHint({
-        ...BASE,
+  it("shouldShowMaxPhotosHint when the pick overflowed", () => {
+    const cases = [
+      { beforeCount: 0, filesSelected: 4, hint: true },
+      { beforeCount: 2, filesSelected: 3, hint: true },
+      { beforeCount: 3, filesSelected: 1, hint: true },
+      { beforeCount: 2, filesSelected: 1, hint: false },
+      {
         beforeCount: 0,
         filesSelected: 2,
         replace: true,
         rejectedSet: false,
-      }),
-    });
-    assert.equal(hint, false, "replace with two files");
-
-    hint = true;
-    hint = maxPhotosHintReducer(hint, { type: "count_changed", count: 2, max: 3 });
-    assert.equal(hint, false);
+        hint: false,
+      },
+    ] as const;
+    for (const c of cases) {
+      assert.equal(
+        shouldShowMaxPhotosHint({
+          maxPhotos: BASE.maxPhotos,
+          replace: "replace" in c ? c.replace : false,
+          rejectedSet: "rejectedSet" in c ? c.rejectedSet : false,
+          beforeCount: c.beforeCount,
+          filesSelected: c.filesSelected,
+        }),
+        c.hint,
+        `${c.beforeCount}+${c.filesSelected}`,
+      );
+    }
   });
 
   it("maps 400 image-count bodies to photo_count and uses the photo-count title", () => {
