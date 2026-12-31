@@ -539,8 +539,10 @@ describe("Bé Da game screen", () => {
     assert.match(html, /data-stage="waiting_door_abandoned"/);
     assert.match(html, /\/mascot\/props\/door\.svg/);
     assert.match(html, /\/mascot\/props\/sign_abandoned\.svg/);
-    assert.match(html, /\/mascot\/fx\/flies\/flies\.svg/);
-    assert.match(html, /\/mascot\/messy\/4\.svg/);
+    assert.equal(html.includes("/mascot/fx/flies/"), false);
+    assert.match(html, /\/mascot\/messy\/2\.svg/);
+    assert.match(html, /\/mascot\/faces\/sleepy\//);
+    assert.match(html, /arms_hug_sign/);
     assert.match(html, /nhớ bạn rồi đó/);
     assert.equal(html.includes("/mascot/props/room_"), false);
     assert.equal(html.includes("người đang chơi"), false);

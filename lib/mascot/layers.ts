@@ -15,6 +15,7 @@ import {
   itemOpacity,
   markOpacity,
   displayMoodLayer,
+  faceExpressionForStack,
   moodLayer,
   type BeDaGender,
   type BeDaView,
@@ -171,8 +172,10 @@ export function mascotStack(
   const customFace = view.loadout.face;
   const faceOpacity = customFace ? optionalOpacity(customFace, now) : null;
   const faceId = customFace && faceOpacity != null ? customFace.id : null;
-  const expression =
-    options.reaction && REACTIONS.has(options.reaction) ? options.reaction : mood;
+  const expression = faceExpressionForStack(
+    view,
+    options.reaction && REACTIONS.has(options.reaction) ? options.reaction : mood,
+  );
   const showFace = true;
 
   if (showFace) {
@@ -238,7 +241,10 @@ export function mascotStack(
 
   const dressed = options.dress ? applyGameDress(layers, options.dress) : layers;
   const gifted = applyGiftWear(dressed, withoutShopGear(view.loadout), options.dress?.pose ?? null);
-  const posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
+  let posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
+  if (moodLayer(view.mood) === "waiting_door_sign" && view.sign === "abandoned") {
+    posed = applyHugSignArms(posed, view.gender);
+  }
   const gendered = view.gender === "male" ? applyMaleArt(posed, options.dress) : posed;
   const worn = applyShopWear(gendered, view.loadout, options.dress?.pose ?? null);
   return worn.map((layer) => ({ ...layer, src: mascotAssetUrl(layer.src) }));
@@ -248,6 +254,20 @@ export function mascotStack(
  * Folded sleeves over the chest, in the colour of the top being worn. They
  * replace every other arm layer, including the gift chin rest and bracelet.
  */
+/** Arms wrapped around the abandoned sign held at chest height. */
+function applyHugSignArms(layers: StackLayer[], gender: BeDaGender): StackLayer[] {
+  const next = layers.filter(
+    (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",
+  );
+  const src =
+    gender === "male"
+      ? "/mascot/outfits/arms_hug_sign__pajamas_boy.svg"
+      : "/mascot/outfits/arms_hug_sign__pajamas.svg";
+  const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
+  next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
+  return next;
+}
+
 function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): StackLayer[] {
   const next = layers.filter(
     (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",

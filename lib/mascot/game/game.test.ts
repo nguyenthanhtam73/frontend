@@ -797,9 +797,10 @@ describe("game room view", () => {
       .join(" ");
     assert.match(homeDoor, /\/mascot\/props\/door\.svg/);
     assert.match(homeDoor, /sign_abandoned/);
-    assert.match(homeDoor, /faces\/waiting_door_sign/);
-    assert.match(homeDoor, /\/fx\/flies\//);
-    assert.match(homeDoor, /messy\/4/);
+    assert.match(homeDoor, /faces\/sleepy/);
+    assert.equal(homeDoor.includes("/fx/flies/"), false);
+    assert.match(homeDoor, /messy\/2/);
+    assert.match(homeDoor, /arms_hug_sign/);
   });
 
   it("keeps a happy day happy, without zzz", () => {

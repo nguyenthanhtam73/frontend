@@ -6,7 +6,7 @@
  *   1 normal · 2 sleepy · 3 sad_pillow · 4–5 pouty_arms_crossed
  *   6–7 back_turned (drawn front-facing, pouty arms) · 8–9 note_on_mirror · 10–11 pot_on_head_corner
  *   12 suitcase_leaving · 13 waiting_door_sign
- *   14+ waiting_door_sign (abandoned sign, crying, flies, disheveled L4)
+ *   14+ waiting_door_sign (abandoned sign, gentle sleepy face, no flies, capped messy)
  *
  * The frontend picks the mood and overlay from `missed_days`. The `mood` and
  * `messy_level` the API sends for a missed day do not change what is drawn.
@@ -300,7 +300,7 @@ export function displayMoodLayer(mood: string | null | undefined): string {
 export function isUntrustedMascotServerLine(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
-  if (/tường/i.test(trimmed) || /turned to the wall/i.test(trimmed)) return true;
+  if (/quay mặt vào tường/i.test(trimmed) || /turned to the wall/i.test(trimmed)) return true;
   if (/giận/i.test(trimmed) || /bỏ rơi/i.test(trimmed)) return true;
   if (/\bmad\b/i.test(trimmed) || /\babandoned\b/i.test(trimmed)) return true;
   return false;
@@ -335,25 +335,38 @@ export function missedDayMood(days: number): string {
   return "waiting_door_sign";
 }
 
-/** From this missed day the door sign says abandoned, flies show, and the overlay is L4. */
+/** From this missed day the door sign says abandoned and the gentle hug pose is used. */
 const ABANDONED_DAY = 14;
 
-function isAbandoned(missedDays: number, mood: string): boolean {
+export function isAbandonedDoor(missedDays: number, mood: string): boolean {
   return moodLayer(mood) === "waiting_door_sign" && missedDays >= ABANDONED_DAY;
+}
+
+function isAbandoned(missedDays: number, mood: string): boolean {
+  return isAbandonedDoor(missedDays, mood);
+}
+
+/** Face folder for stacked SVG parts — abandoned door uses a soft sleepy face, not crying tears. */
+export function faceExpressionForStack(
+  view: Pick<BeDaView, "mood" | "sign">,
+  displayMood: string,
+): string {
+  if (moodLayer(view.mood) === "waiting_door_sign" && view.sign === "abandoned") return "sleepy";
+  return displayMood;
 }
 
 export function disheveledLevel(missedDays: number, mood: string): DisheveledLevel {
   if (moodLayer(mood) === "hug_return") return 0;
-  if (missedDays >= ABANDONED_DAY) return 4;
+  if (isAbandoned(missedDays, mood)) return 2;
   if (missedDays >= 10) return 3;
   if (missedDays >= 8) return 2;
   if (missedDays >= 4) return 1;
   return 0;
 }
 
-/** Cute flies only on the abandoned door. hug_return turns them off. */
-export function showFlies(missedDays: number, mood: string): boolean {
-  return isAbandoned(missedDays, mood);
+/** Flies are off for every missed-day stage (product lead, day 14+). */
+export function showFlies(_missedDays: number, _mood: string): boolean {
+  return false;
 }
 
 export function markOpacity(level: SkinLevel): number {

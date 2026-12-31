@@ -26,8 +26,8 @@ const MISSED_DAY_KEYS = [
   "waiting_door_abandoned",
 ] as const;
 
-const BANNED = [/giận/i, /bỏ rơi/i, /routine/i, /tường/i, /\bmad\b/i, /\babandoned\b/i, /\bwall\b/i];
-const SVG_TEXT_BANNED = [/giận/i, /bỏ rơi/i, /tường/i, /\bmad\b/i, /\babandoned\b/i];
+const BANNED = [/giận/i, /bỏ rơi/i, /routine/i, /\bmad\b/i, /\babandoned\b/i, /\bwall\b/i];
+const SVG_TEXT_BANNED = [/giận/i, /bỏ rơi/i, /\bmad\b/i, /\babandoned\b/i];
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const MASCOT_PUBLIC = path.join(ROOT, "public", "mascot");
@@ -72,6 +72,11 @@ describe("missed-day mascot lines", () => {
         }
       }
     }
+  });
+
+  it("does not ban innocuous copy that contains tường as part of another word", () => {
+    assert.equal(isUntrustedMascotServerLine("hoa tường vi"), false);
+    assert.equal(isUntrustedMascotServerLine("Bé Da quay mặt vào tường một chút."), true);
   });
 
   it("rejects harsh legacy server lines and uses the client line for that mood", () => {
