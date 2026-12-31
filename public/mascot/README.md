@@ -26,7 +26,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 
 1. `glow/level_N_back.svg` — halo behind the room and the body. Back view keeps this layer
 2. `props/room_*` — background only
-3. `body/<id>` — head skin, ears, limbs. She stands in every mood except the back view. The web no longer draws `body/body_sit.svg` or `props/pillow.svg`; both stay on disk because the Android app loads them from dadiary.vn. Back view uses `body/body_back.svg` and **skips face parts**. Nam's back view is `body/body_back_boy.svg`, which already has his hair and pajamas, so no outfit, hair, or sleeve layer is drawn over it
+3. `body/<id>` — head skin, ears, limbs. She always faces the viewer on web. The web no longer draws `body/body_sit.svg` or `props/pillow.svg`; both stay on disk because the Android app loads them from dadiary.vn. Legacy `body/body_back.svg` and `body/body_back_boy.svg` remain for the Android app only.
 4. `outfit/<id>` — clothes only, never the face. A gift `top` or `bottom` replaces it. When only one of the two is worn, `outfits/base_bottom__pajamas*.svg` or `outfits/base_top__pajamas*.svg` covers the other half (`_boy` for Nam)
 5. `hair/<id>` — shop or photo hair
 6. `accessory/accessory_pink_headband.svg` — on the hair, above the eyes, its own layer. From glow level 3, or sooner with a shop grant

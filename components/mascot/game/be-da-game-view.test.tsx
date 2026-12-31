@@ -541,7 +541,7 @@ describe("Bé Da game screen", () => {
     assert.match(html, /\/mascot\/props\/sign_abandoned\.svg/);
     assert.match(html, /\/mascot\/fx\/flies\/flies\.svg/);
     assert.match(html, /\/mascot\/messy\/4\.svg/);
-    assert.match(html, /Tôi đã bị bỏ rơi ở đây/);
+    assert.match(html, /nhớ bạn rồi đó/);
     assert.equal(html.includes("/mascot/props/room_"), false);
     assert.equal(html.includes("người đang chơi"), false);
     assert.match(html, /data-testid="beda-playing-pill"[^>]*>.*?<strong>Sảnh chung<\/strong>/);

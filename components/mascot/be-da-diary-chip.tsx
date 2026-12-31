@@ -12,6 +12,7 @@ import { apiGet } from "@/lib/api-client";
 import { getAccessToken } from "@/lib/auth-token";
 import { useBeDaView } from "@/lib/hooks/use-mascot";
 import { useStreak } from "@/lib/hooks/use-streak";
+import { mascotBubbleLine } from "@/lib/mascot/model";
 import {
   CHIP_LEVEL_UP_KEY,
   chestWaiting,
@@ -140,11 +141,10 @@ export function BeDaDiaryChip() {
   const line = loiText ?? t(bubble.key, { count: bubble.count });
   const day = dayCount(progress);
   const allDone = !!day && day.done === day.total;
-  const popupLine = room.useServerLine
-    ? room.serverLine
-    : room.lineKey === "normal" && day?.done === 0
+  const popupLine =
+    room.lineKey === "normal" && day?.done === 0 && !room.useServerLine
       ? t("chip.ask")
-      : t(`lines.${room.lineKey}`);
+      : mascotBubbleLine(room, (key) => t(`lines.${key}`));
 
   useEffect(() => {
     const read = () => {

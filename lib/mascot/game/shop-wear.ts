@@ -89,8 +89,6 @@ export function applyShopWear<T extends Layer>(
       return { ...layer, src };
     });
   }
-  // The back view has its own body. Front drawings would land on her back.
-  if (next.some((layer) => layer.src.includes("/body/body_back"))) return next;
 
   const front: Layer[] = [];
   const back: Layer[] = [];

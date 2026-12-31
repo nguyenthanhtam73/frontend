@@ -14,6 +14,7 @@ import {
   itemLook,
   itemOpacity,
   markOpacity,
+  displayMoodLayer,
   moodLayer,
   type BeDaGender,
   type BeDaView,
@@ -84,8 +85,6 @@ export function isSceneryLayer(slot: string): boolean {
   return slot === "props-front" || slot === "fx-flies";
 }
 
-const NO_FACE = new Set(["back_turned"]);
-
 const REACTIONS = new Set(["laugh", "startled", "pouty"]);
 
 function equipped(
@@ -130,7 +129,7 @@ export function mascotStack(
 ): StackLayer[] {
   const now = options.now ?? Date.now();
   const crowd = options.crowd === true;
-  const mood = crowd ? "happy" : moodLayer(view.mood);
+  const mood = crowd ? "happy" : displayMoodLayer(view.mood);
   const layers: StackLayer[] = [];
   const push = (slot: string, src: string, opacity = 1) => {
     if (opacity <= 0) return;
@@ -154,8 +153,7 @@ export function mascotStack(
   }
 
   const body = equipped(view.loadout.body, "body", DEFAULT_MASCOT_IDS.body, now);
-  const bodyFile = mood === "back_turned" ? "body_back" : body.id;
-  push("body", `/mascot/body/${bodyFile}.svg`, bodyFile === body.id ? body.opacity : 1);
+  push("body", `/mascot/body/${body.id}.svg`, body.opacity);
 
   const outfit = equipped(view.loadout.outfit, "outfit", DEFAULT_MASCOT_IDS.outfit, now);
   push("outfit", `/mascot/outfit/${outfit.id}.svg`, outfit.opacity);
@@ -175,7 +173,7 @@ export function mascotStack(
   const faceId = customFace && faceOpacity != null ? customFace.id : null;
   const expression =
     options.reaction && REACTIONS.has(options.reaction) ? options.reaction : mood;
-  const showFace = !NO_FACE.has(mood);
+  const showFace = true;
 
   if (showFace) {
     push("face-cheeks", facePartSrc(expression, "cheeks", faceId, view.gender), faceOpacity ?? 1);
@@ -299,39 +297,16 @@ function maleArmSrc(src: string): string {
   );
 }
 
-const BACK_BODY = "/mascot/body/body_back.svg";
-/** Complete back view: short hair, blue pajamas, shorts, and slippers in one file. */
-const MALE_BACK_BODY = "/mascot/body/body_back_boy.svg";
-
-/**
- * Layers drawn for the front. From behind, the Nam body already has the hair
- * and top, and these would put a collar, sleeves, or glasses on his back.
- */
-const FRONT_ONLY = new Set([
-  "outfit",
-  "hair",
-  "arms",
-  "base-top",
-  "base-bottom",
-  "gift-top",
-  "gift-sleeve",
-  "gift-bracelet",
-  "gift-glasses",
-  "gift-cheek",
-]);
-
 /**
  * Nam uses the drawn boy hair, the blue pajamas, and the boy versions of
  * váy hoa, áo len, and áo dài (clothes and sleeve layers). Hoodie, yếm, and
  * áo thử stay shared. Headbands and clips stay off. Faces are chosen in
- * `facePartSrc`. Dirty level 1 uses the Nam plate. The back view swaps in
- * his own body and drops `FRONT_ONLY`.
+ * `facePartSrc`. Dirty level 1 uses the Nam plate.
  *
  * A dress that names a boy hair or outfit (the male AI companions) is drawn as
  * given, including the blue headband.
  */
 export function applyMaleArt(layers: StackLayer[], dress?: GameDress | null): StackLayer[] {
-  const back = layers.some((layer) => layer.src === BACK_BODY);
   const ownHair = dress != null && isBoyHair(dress.hairId);
   const ownOutfit = dress != null && isBoyOutfit(dress.outfitId);
   const headband = dress?.headbandId === BOY_HEADBAND ? `/mascot/accessory/${BOY_HEADBAND}.svg` : null;
@@ -342,11 +317,6 @@ export function applyMaleArt(layers: StackLayer[], dress?: GameDress | null): St
       continue;
     }
     if (layer.slot.startsWith("accessory") || layer.src.includes("/accessory/")) continue;
-    if (back && FRONT_ONLY.has(layer.slot)) continue;
-    if (layer.src === BACK_BODY) {
-      out.push({ ...layer, src: MALE_BACK_BODY });
-      continue;
-    }
     if (layer.slot === "hair") {
       out.push(ownHair ? layer : { ...layer, src: MALE_HAIR });
       continue;
