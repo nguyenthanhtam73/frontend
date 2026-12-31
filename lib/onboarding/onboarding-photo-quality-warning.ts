@@ -1,60 +1,84 @@
 import type { PhotoQualityMeasurement } from "@/lib/check-in/measure-photo-quality";
 import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 
-export type OnboardingPhotoQualityWarning = {
-  /** Stable per-staged-photo id (blob preview URL). */
-  photoKey: string;
-  index: number;
+export type OnboardingPhotoQualityWarningEntry = {
   reason: PhotoQualityReason;
   dismissed: boolean;
 };
 
-/** Apply an async quality measurement to staged-photo warning state. */
-export function applyOnboardingPhotoQualityInspect(
-  current: OnboardingPhotoQualityWarning | null,
-  preview: string,
-  index: number,
-  measurement: PhotoQualityMeasurement | null,
-): OnboardingPhotoQualityWarning | null {
-  if (measurement) {
-    return {
-      photoKey: preview,
-      index,
-      reason: measurement.primaryReason,
-      dismissed: false,
-    };
+/** Keyed by staged photo `preview` URL. */
+export type OnboardingPhotoQualityWarnings = Record<
+  string,
+  OnboardingPhotoQualityWarningEntry
+>;
+
+export type OnboardingPhotoQualityNotice = {
+  photoKey: string;
+  index: number;
+  reason: PhotoQualityReason;
+};
+
+export function pruneOnboardingPhotoQualityWarnings(
+  warnings: OnboardingPhotoQualityWarnings,
+  photos: readonly { preview: string }[],
+): OnboardingPhotoQualityWarnings {
+  const live = new Set(photos.map((p) => p.preview));
+  let changed = false;
+  const next: OnboardingPhotoQualityWarnings = {};
+  for (const [key, entry] of Object.entries(warnings)) {
+    if (!live.has(key)) {
+      changed = true;
+      continue;
+    }
+    next[key] = entry;
   }
-  if (current?.photoKey === preview) return null;
-  return current;
+  return changed ? next : warnings;
 }
 
-/** Warning is shown only while the staged photo it refers to is still present. */
-export function onboardingPhotoQualityWarningVisible(
+export function applyOnboardingPhotoQualityInspect(
+  warnings: OnboardingPhotoQualityWarnings,
+  preview: string,
+  measurement: PhotoQualityMeasurement | null,
+): OnboardingPhotoQualityWarnings {
+  const next = { ...warnings };
+  if (measurement) {
+    next[preview] = { reason: measurement.primaryReason, dismissed: false };
+  } else {
+    delete next[preview];
+  }
+  return next;
+}
+
+export function removeOnboardingPhotoQualityWarning(
+  warnings: OnboardingPhotoQualityWarnings,
+  preview: string,
+): OnboardingPhotoQualityWarnings {
+  if (!warnings[preview]) return warnings;
+  const next = { ...warnings };
+  delete next[preview];
+  return next;
+}
+
+export function dismissOnboardingPhotoQualityWarning(
+  warnings: OnboardingPhotoQualityWarnings,
+  preview: string,
+): OnboardingPhotoQualityWarnings {
+  const entry = warnings[preview];
+  if (!entry || entry.dismissed) return warnings;
+  return { ...warnings, [preview]: { ...entry, dismissed: true } };
+}
+
+/** First staged photo (by index) with a non-dismissed warning. */
+export function pickOnboardingPhotoQualityNotice(
   photos: readonly { preview: string }[],
-  warning: OnboardingPhotoQualityWarning | null,
-): OnboardingPhotoQualityWarning | null {
-  if (!warning || warning.dismissed) return null;
-  const index = photos.findIndex((p) => p.preview === warning.photoKey);
-  if (index < 0) return null;
-  return { ...warning, index };
-}
-
-/** Clear warning when the warned photo is removed or replaced (new preview URL). */
-export function onboardingPhotoQualityWarningAfterPhotosChange(
-  photos: readonly { preview: string }[],
-  warning: OnboardingPhotoQualityWarning | null,
-): OnboardingPhotoQualityWarning | null {
-  if (!warning) return null;
-  if (!photos.some((p) => p.preview === warning.photoKey)) return null;
-  return warning;
-}
-
-/** Clear warning after a successful in-place retake (old preview URL is gone). */
-export function onboardingPhotoQualityWarningAfterRetakeReplace(
-  replacedPreviewKey: string,
-  warning: OnboardingPhotoQualityWarning | null,
-): OnboardingPhotoQualityWarning | null {
-  if (!warning) return null;
-  if (warning.photoKey === replacedPreviewKey) return null;
-  return warning;
+  warnings: OnboardingPhotoQualityWarnings,
+): OnboardingPhotoQualityNotice | null {
+  for (let index = 0; index < photos.length; index++) {
+    const photoKey = photos[index]!.preview;
+    const entry = warnings[photoKey];
+    if (entry && !entry.dismissed) {
+      return { photoKey, index, reason: entry.reason };
+    }
+  }
+  return null;
 }

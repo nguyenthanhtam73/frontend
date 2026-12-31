@@ -34,10 +34,11 @@ import { appendOnboardingPhotos } from "@/lib/onboarding/compress-photo";
 import { tryReplaceOnboardingPhotoAt } from "@/lib/onboarding/replace-onboarding-photo-at";
 import {
   applyOnboardingPhotoQualityInspect,
-  onboardingPhotoQualityWarningAfterPhotosChange,
-  onboardingPhotoQualityWarningAfterRetakeReplace,
-  onboardingPhotoQualityWarningVisible,
-  type OnboardingPhotoQualityWarning,
+  dismissOnboardingPhotoQualityWarning,
+  pickOnboardingPhotoQualityNotice,
+  pruneOnboardingPhotoQualityWarnings,
+  removeOnboardingPhotoQualityWarning,
+  type OnboardingPhotoQualityWarnings,
 } from "@/lib/onboarding/onboarding-photo-quality-warning";
 import { GUEST_CLAIM_RETURN_PATH } from "@/lib/onboarding/claim-guest-coach-welcome";
 import {
@@ -175,8 +176,8 @@ export function OnboardingFlow() {
   const [skippingToApp, setSkippingToApp] = useState(false);
   const [routineEditing, setRoutineEditing] = useState(false);
   const [maxPhotosHint, setMaxPhotosHint] = useState(false);
-  const [photoQualityWarning, setPhotoQualityWarning] =
-    useState<OnboardingPhotoQualityWarning | null>(null);
+  const [photoQualityWarnings, setPhotoQualityWarnings] =
+    useState<OnboardingPhotoQualityWarnings>({});
 
   const fileRef = useRef<HTMLInputElement>(null);
   const retakeFileRef = useRef<HTMLInputElement>(null);
@@ -254,8 +255,8 @@ export function OnboardingFlow() {
           const photos = useOnboardingStore.getState().photos;
           const index = photos.findIndex((p) => p.preview === preview);
           if (index < 0) return;
-          setPhotoQualityWarning((w) =>
-            applyOnboardingPhotoQualityInspect(w, preview, index, result),
+          setPhotoQualityWarnings((w) =>
+            applyOnboardingPhotoQualityInspect(w, preview, result),
           );
           if (!result) return;
           reportPhotoQualityWarning(
@@ -290,8 +291,8 @@ export function OnboardingFlow() {
       void tryReplaceOnboardingPhotoAt(index, files[0]!, replacePhotoAt).then((result) => {
         if (result.status !== "replaced") return;
         if (replacedPreviewKey) {
-          setPhotoQualityWarning((w) =>
-            onboardingPhotoQualityWarningAfterRetakeReplace(replacedPreviewKey, w),
+          setPhotoQualityWarnings((w) =>
+            removeOnboardingPhotoQualityWarning(w, replacedPreviewKey),
           );
         }
         inspectOnboardingPhotoQuality(result.item.file, result.item.preview);
@@ -328,6 +329,7 @@ export function OnboardingFlow() {
       });
       if (replace || rejected) {
         clearPhotos();
+        setPhotoQualityWarnings({});
         void appendOnboardingPhotos(list, ONBOARDING_MAX_PHOTOS, addPhoto).then(() => {
           const state = useOnboardingStore.getState();
           const count = state.photos.length;
@@ -358,29 +360,39 @@ export function OnboardingFlow() {
 
   const removePhotoAt = useCallback(
     (index: number) => {
+      const preview = useOnboardingStore.getState().photos[index]?.preview;
       useOnboardingStore.getState().removePhotoAt(index);
-      setPhotoQualityWarning((w) =>
-        onboardingPhotoQualityWarningAfterPhotosChange(
-          useOnboardingStore.getState().photos,
-          w,
-        ),
-      );
+      if (preview) {
+        setPhotoQualityWarnings((w) => {
+          const trimmed = removeOnboardingPhotoQualityWarning(w, preview);
+          return pruneOnboardingPhotoQualityWarnings(
+            trimmed,
+            useOnboardingStore.getState().photos,
+          );
+        });
+      }
     },
     [],
   );
 
+  const activePhotoQualityNotice = pickOnboardingPhotoQualityNotice(
+    ob.photos,
+    photoQualityWarnings,
+  );
+
   const startRetakeWarnedPhoto = useCallback(() => {
-    const visible = onboardingPhotoQualityWarningVisible(ob.photos, photoQualityWarning);
-    if (!visible) return;
-    retakeIndexRef.current = visible.index;
+    const notice = pickOnboardingPhotoQualityNotice(
+      useOnboardingStore.getState().photos,
+      photoQualityWarnings,
+    );
+    if (!notice) return;
+    retakeIndexRef.current = notice.index;
     retakeFileRef.current?.click();
-  }, [ob.photos, photoQualityWarning]);
+  }, [photoQualityWarnings]);
 
   useEffect(() => {
     retakeIndexRef.current = null;
-    setPhotoQualityWarning((w) =>
-      onboardingPhotoQualityWarningAfterPhotosChange(ob.photos, w),
-    );
+    setPhotoQualityWarnings((w) => pruneOnboardingPhotoQualityWarnings(w, ob.photos));
     if (ob.photos.length < ONBOARDING_MAX_PHOTOS) {
       setMaxPhotosHint(false);
     }
@@ -388,7 +400,7 @@ export function OnboardingFlow() {
 
   useEffect(() => {
     retakeIndexRef.current = null;
-  }, [photoQualityWarning]);
+  }, [photoQualityWarnings, activePhotoQualityNotice?.photoKey]);
 
   useEffect(() => {
     const input = retakeFileRef.current;
@@ -965,21 +977,19 @@ export function OnboardingFlow() {
                 onContinueWithoutPhotos={continueWithoutPhotos}
                 showMaxPhotosHint={maxPhotosHint}
                 photoQualityNotice={
-                  (() => {
-                    const visible = onboardingPhotoQualityWarningVisible(
-                      ob.photos,
-                      photoQualityWarning,
-                    );
-                    if (!visible) return null;
-                    return {
-                      reason: visible.reason,
-                      onRetake: startRetakeWarnedPhoto,
-                      onSendAnyway: () =>
-                        setPhotoQualityWarning((w) =>
-                          w ? { ...w, dismissed: true } : null,
-                        ),
-                    };
-                  })()
+                  activePhotoQualityNotice
+                    ? {
+                        reason: activePhotoQualityNotice.reason,
+                        onRetake: startRetakeWarnedPhoto,
+                        onSendAnyway: () =>
+                          setPhotoQualityWarnings((w) =>
+                            dismissOnboardingPhotoQualityWarning(
+                              w,
+                              activePhotoQualityNotice.photoKey,
+                            ),
+                          ),
+                      }
+                    : null
                 }
                 removePhotoAt={removePhotoAt}
               />
