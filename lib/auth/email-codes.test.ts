@@ -9,6 +9,7 @@ import {
   formatWait,
   newPasswordIssue,
   rejectedPasswordIssue,
+  retryAfterFromAuthError,
   supportEmailAddress,
 } from "./email-codes";
 
@@ -49,5 +50,12 @@ describe("emailed codes", () => {
     assert.equal(formatWait(30, "vi"), "30 giây");
     assert.equal(formatWait(299, "vi"), "5 phút");
     assert.equal(formatWait(7200, "en"), "2 hours");
+  });
+
+  it("reads retry_after_seconds, then Retry-After, then 60s for email_send_failed", () => {
+    assert.equal(retryAfterFromAuthError({ retry_after_seconds: 90 }, null), 90);
+    assert.equal(retryAfterFromAuthError(undefined, "45"), 45);
+    assert.equal(retryAfterFromAuthError({ code: "email_send_failed" }, null), 60);
+    assert.equal(retryAfterFromAuthError({ code: "rate_limited" }, null), null);
   });
 });

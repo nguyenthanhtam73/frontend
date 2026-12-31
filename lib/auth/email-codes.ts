@@ -79,12 +79,24 @@ async function post<T>(path: string, body: Record<string, string>): Promise<Auth
     error?: { code?: string; retry_after_seconds?: number };
   };
   if (res.ok && json.success !== false && json.data) return { ok: true, data: json.data };
-  const retry = Number(json.error?.retry_after_seconds ?? res.headers.get("Retry-After"));
   return {
     ok: false,
     code: json.error?.code || (res.status === 429 ? "rate_limited" : "server"),
-    retryAfter: Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : null,
+    retryAfter: retryAfterFromAuthError(json.error, res.headers.get("Retry-After")),
   };
+}
+
+/** `retry_after_seconds`, then `Retry-After`, then 60s when the mail provider is down. */
+export function retryAfterFromAuthError(
+  error: { code?: string; retry_after_seconds?: number } | undefined,
+  retryAfterHeader: string | null,
+): number | null {
+  const fromBody = Number(error?.retry_after_seconds);
+  if (Number.isFinite(fromBody) && fromBody > 0) return Math.ceil(fromBody);
+  const fromHeader = Number(retryAfterHeader);
+  if (Number.isFinite(fromHeader) && fromHeader > 0) return Math.ceil(fromHeader);
+  if (error?.code === "email_send_failed") return 60;
+  return null;
 }
 
 export function requestCode(flow: CodeFlow, email: string, locale: string) {

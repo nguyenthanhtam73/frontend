@@ -18,24 +18,23 @@ function readCheckIn(locale: "vi" | "en") {
 }
 
 describe("D0 never_checked_in check-in copy", () => {
-  it("VI photo control names both modes once and keeps the blurred-share privacy line", () => {
+  it("VI photo control names both modes once and uses one merged privacy line", () => {
     const vi = readCheckIn("vi");
     assert.equal(vi.modeTogglePhoto, "Ghi có ảnh");
     assert.equal(vi.modeToggleSkip, "Ghi không ảnh");
     assert.equal(vi.d0SkipDefaultNote, "Ghi không ảnh — lần đầu");
-    assert.equal(
-      vi.openPhotoPrivacy,
-      "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
-    );
-    assert.equal(vi.openPhotoPrivacy.includes("chỉ mình"), false);
+    assert.equal(vi.photoPrivacyLine, "Ảnh chỉ dùng để phân tích da, giữ riêng tư.");
+    assert.equal(vi.photoEmptyFront, "");
+    assert.equal(vi.pageSub, vi.d0PageSub);
   });
 
-  it("EN photo line says only a blurred copy goes public on share", () => {
+  it("EN uses one merged privacy line on check-in", () => {
     const en = readCheckIn("en");
     assert.equal(
-      en.openPhotoPrivacy,
-      "Original photos stay private. Only a blurred copy goes public when you tap share.",
+      en.photoPrivacyLine,
+      "Photos are for skin analysis only and stay private.",
     );
+    assert.equal(en.pageSub, en.d0PageSub);
   });
 
   it("register reassurance uses the short blurred-share line", () => {
@@ -82,27 +81,15 @@ describe("D0 never_checked_in check-in copy", () => {
     }
   });
 
-  it("says one face photo is enough in VI and EN", () => {
+  it("says one face photo is enough in the photo control title (VI and EN)", () => {
     const vi = readCheckIn("vi");
     const en = readCheckIn("en");
-    for (const blob of [
-      vi.d0PageSub,
-      vi.d0HeroStepPhotoDesc,
-      vi.d0PhotoHint,
-      vi.d0PhotoTitle,
-      vi.firstVisit.body,
-    ]) {
-      assert.match(blob, /một tấm ảnh mặt là đủ/i);
-    }
-    for (const blob of [
-      en.d0PageSub,
-      en.d0HeroStepPhotoDesc,
-      en.d0PhotoHint,
-      en.d0PhotoTitle,
-      en.firstVisit.body,
-    ]) {
-      assert.match(blob, /one face photo is enough/i);
-    }
+    assert.match(vi.photoTitle, /một tấm ảnh mặt là đủ/i);
+    assert.match(vi.photoHint, /ánh sáng tự nhiên/i);
+    assert.equal(vi.firstVisit.body.includes("một tấm ảnh mặt là đủ"), false);
+    assert.match(en.photoTitle, /one face photo is enough/i);
+    assert.match(en.photoHint, /natural light/i);
+    assert.equal(en.firstVisit.body.toLowerCase().includes("one face photo is enough"), false);
   });
 
 });

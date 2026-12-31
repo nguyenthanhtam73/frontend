@@ -6,18 +6,15 @@ import {
   Camera,
   ImageIcon,
   ImagePlus,
-  Lightbulb,
   Loader2,
-  Lock,
   RefreshCw,
   Trash2,
   User,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { PhotoPrivacyNote } from "@/components/legal/photo-privacy-note";
+import { LegalInlineLinks } from "@/components/legal/legal-links";
 import { PhotoBlurNotice } from "@/components/check-in/photo-blur-notice";
-import { UpsellBanner } from "@/components/premium/upsell-banner";
 import { Button } from "@/components/ui/button";
 import { FUNNEL_EVENTS, trackFunnelEvent } from "@/lib/analytics/funnel";
 import {
@@ -25,20 +22,21 @@ import {
   sendFunnelEvent,
   type CheckInFunnelContext,
 } from "@/lib/analytics/funnel-events";
+import { reportPhotoBlurChoice } from "@/lib/check-in/photo-blur-analytics";
 import {
-  reportPhotoBlurChoice,
-  reportPhotoBlurShown,
-} from "@/lib/check-in/photo-blur-analytics";
-import { measurePhotoBlur } from "@/lib/check-in/measure-photo-blur";
+  measurePhotoQuality,
+  photoQualityDedupeKey,
+} from "@/lib/check-in/measure-photo-quality";
 import {
   acknowledgeBlurSend,
-  applyBlurSample,
+  applyPhotoQualitySample,
   chooseBlurSlot,
   clearBlurSlot,
   isBlurWarningVisible,
   type BlurSlotList,
   type PhotoBlurChoice,
 } from "@/lib/check-in/photo-blur-warning";
+import { reportPhotoQualityWarning } from "@/lib/check-in/photo-quality-analytics";
 import { prepareCheckInPhoto } from "@/lib/check-in/prepare-check-in-photo";
 import {
   CHECKIN_PHOTO_ACCEPT,
@@ -85,19 +83,15 @@ function fileToItem(file: File): UploadItem {
   return { file, url: URL.createObjectURL(file) };
 }
 
-/** Two-slot photo upload: front face + slight angle. Mobile-first + desktop drag-drop.
- *  Angle / 2nd photo requires Premium+ (`advanced_skin_analysis`). */
+/** Check-in photos: one front slot for everyone; optional second slot on Premium+ only. */
 export function UploadPhotos({
   slots,
   onSlotsChange,
-  hideAngleSlot = false,
   funnelContext,
   blurGateRef,
 }: {
   slots: PhotoSlots;
   onSlotsChange: (slots: PhotoSlots) => void;
-  /** D0 / never_checked_in: hide the Premium+ angle slot until first check-in. */
-  hideAngleSlot?: boolean;
   /** First-party check-in props sent with `checkin_photo_staged`. */
   funnelContext?: CheckInFunnelContext;
   /** Lets the form record send-anyway when a blur warning is still open. */
@@ -111,7 +105,6 @@ export function UploadPhotos({
   const multiPhotoDisabled = isMultiPhotoDisabled(advancedGate);
   const fileRefs = useRef<(HTMLInputElement | null)[]>([null, null]);
   const [slotErrors, setSlotErrors] = useState<SlotErrors>([null, null]);
-  const [showAdvancedUpsell, setShowAdvancedUpsell] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const preparingRef = useRef(false);
   const [blurSlots, setBlurSlots] = useState<BlurSlotList>([null, null]);
@@ -138,7 +131,7 @@ export function UploadPhotos({
     setBlurSlots(next);
   }, []);
 
-  const watchPhotoBlur = useCallback(
+  const watchPhotoQuality = useCallback(
     (index: PhotoSlotIndex, file: File, url: string) => {
       ignoreInFlightRef.current = false;
       const generation = blurGenerationRef.current[index] + 1;
@@ -148,19 +141,35 @@ export function UploadPhotos({
         void (async () => {
           if (!mountedRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
-          let result: Awaited<ReturnType<typeof measurePhotoBlur>> = null;
+          let result: Awaited<ReturnType<typeof measurePhotoQuality>> = null;
           try {
-            result = await measurePhotoBlur(file);
+            result = await measurePhotoQuality(file);
           } catch {
             result = null;
           }
           if (!mountedRef.current || ignoreInFlightRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
           if (slotsRef.current[index]?.url !== url) return;
-          const applied = applyBlurSample(blurSlotsRef.current, index, url, result);
+          const applied = applyPhotoQualitySample(
+            blurSlotsRef.current,
+            index,
+            url,
+            result
+              ? {
+                  primaryReason: result.primaryReason,
+                  blurScore: result.blurScore,
+                }
+              : null,
+          );
           commitBlurSlots(applied.slots);
           if (applied.reveal && result) {
-            reportPhotoBlurShown(index, result.score, funnelContextRef.current);
+            reportPhotoQualityWarning(
+              index,
+              result.primaryReason,
+              photoQualityDedupeKey(file, url),
+              result.primaryReason === "blur" ? result.blurScore : undefined,
+              funnelContextRef.current,
+            );
           }
         })();
       }, 0);
@@ -209,15 +218,8 @@ export function UploadPhotos({
     };
   }, [acknowledgeSendAnyway, blurGateRef]);
 
-  const requestAdvancedUpsell = useCallback(() => {
-    setShowAdvancedUpsell(true);
-    requestAnimationFrame(() => {
-      document.getElementById("upsell-advanced-skin")?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-    });
-  }, []);
+  /** Second photo slot only for Premium+ once /me/usage has loaded. */
+  const showAngleSlot = !planHydrating && !multiPhotoLocked;
 
   // Drop a 2nd photo only after plan hydrate confirms the feature is locked.
   // Never clear while isLoading — avoids wiping a Premium+ photo during flash.
@@ -288,7 +290,6 @@ export function UploadPhotos({
 
       // Hydrating / Free / Premium: block filling the angle slot (2nd photo).
       if (multiPhotoDisabled && targetIndex === 1) {
-        if (!planHydrating) requestAdvancedUpsell();
         return;
       }
 
@@ -298,11 +299,8 @@ export function UploadPhotos({
       const next: PhotoSlots = [...slots] as PhotoSlots;
       const errors: SlotErrors = [null, null];
       let fileCursor = 0;
-      let blockedSecond = false;
-
       const tryAssign = async (index: PhotoSlotIndex, file: File): Promise<boolean> => {
         if (multiPhotoDisabled && index === 1) {
-          blockedSecond = true;
           return false;
         }
         const prepared = await prepareCheckInPhoto(file);
@@ -316,7 +314,7 @@ export function UploadPhotos({
         next[index] = item;
         errors[index] = null;
         commitBlurSlots(clearBlurSlot(blurSlotsRef.current, index));
-        watchPhotoBlur(index, prepared.file, item.url);
+        watchPhotoQuality(index, prepared.file, item.url);
         const staged = {
           slot: index,
           count: (next[0] ? 1 : 0) + (next[1] ? 1 : 0),
@@ -340,20 +338,12 @@ export function UploadPhotos({
           if (next[slotIdx] !== null) continue;
           if (!(await tryAssign(slotIdx, files[fileCursor]!))) {
             if (multiPhotoDisabled && slotIdx === 1) {
-              blockedSecond = true;
               break;
             }
             fileCursor += 1;
             continue;
           }
           fileCursor += 1;
-        }
-
-        if (
-          !planHydrating &&
-          (blockedSecond || (multiPhotoDisabled && files.length > 1))
-        ) {
-          requestAdvancedUpsell();
         }
 
         if (fileCursor < files.length && next[0] && next[1]) {
@@ -380,11 +370,9 @@ export function UploadPhotos({
       funnelContext,
       multiPhotoDisabled,
       onSlotsChange,
-      planHydrating,
-      requestAdvancedUpsell,
       slots,
       t,
-      watchPhotoBlur,
+      watchPhotoQuality,
     ],
   );
 
@@ -406,50 +394,27 @@ export function UploadPhotos({
   return (
     <div className="space-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-300">
       <div>
-        <h2 className="text-base font-semibold tracking-tight">
-          {hideAngleSlot ? t("d0PhotoTitle") : t("photoTitle")}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {hideAngleSlot ? t("d0PhotoHint") : t("photoHint")}
-        </p>
-        <PhotoPrivacyNote className="mt-1.5" />
+        <h2 className="text-base font-semibold tracking-tight">{t("photoTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("photoHint")}</p>
         <p className="mt-1 hidden text-xs text-muted-foreground sm:block">
           {t("photoDragHintDesktop")}
         </p>
       </div>
 
       <div
-        className={cn(
-          "grid grid-cols-1 gap-3",
-          !hideAngleSlot && "sm:grid-cols-2",
-        )}
+        className={cn("grid grid-cols-1 gap-3", showAngleSlot && "sm:grid-cols-2")}
       >
         {([0, 1] as const)
-          .filter((slotIndex) => slotIndex === 0 || !hideAngleSlot)
+          .filter((slotIndex) => slotIndex === 0 || showAngleSlot)
           .map((slotIndex) => {
-          if (slotIndex === 1 && planHydrating) {
-            return (
-              <LoadingAngleSlot
-                key={slotIndex}
-                label={t("photoSlotAngle")}
-                loadingLabel={t("photoAnglePlanLoading")}
-              />
-            );
-          }
-          if (slotIndex === 1 && multiPhotoLocked) {
-            return (
-              <LockedAngleSlot
-                key={slotIndex}
-                label={t("photoSlotAngle")}
-                lockedHint={t("photoAngleLockedHint")}
-                ctaLabel={t("photoAngleLockedCta")}
-                onUnlockClick={requestAdvancedUpsell}
-              />
-            );
-          }
           return (
             <PhotoSlotCard
               key={slotIndex}
+              dataTestId={
+                slotIndex === 0
+                  ? "checkin-photo-slot-front"
+                  : "checkin-photo-slot-angle"
+              }
               slotIndex={slotIndex}
               item={slots[slotIndex]}
               slotError={slotErrors[slotIndex]}
@@ -476,7 +441,9 @@ export function UploadPhotos({
                 isBlurWarningVisible(blurSlots[slotIndex], slots[slotIndex]?.url) ? (
                   <PhotoBlurNotice
                     slot={slotIndex}
-                    message={t("photoBlurWarning")}
+                    message={t(
+                      `photoQuality.${blurSlots[slotIndex]!.reason}` as "photoQuality.blur",
+                    )}
                     retakeLabel={t("photoBlurRetake")}
                     sendAnywayLabel={t("photoBlurSendAnyway")}
                     onRetake={() => {
@@ -499,7 +466,7 @@ export function UploadPhotos({
               onFileChange={(files) => {
                 void ingestFilesAtSlot(slotIndex, files);
               }}
-              allowMultiple={!multiPhotoDisabled && !hideAngleSlot}
+              allowMultiple={!multiPhotoDisabled && showAngleSlot}
               preparing={preparing}
               preparingLabel={t("photoPreparing")}
             />
@@ -508,101 +475,30 @@ export function UploadPhotos({
       </div>
 
       <p
-        data-testid="checkin-photo-share-privacy"
+        data-testid="checkin-photo-privacy"
         className="text-xs leading-snug text-muted-foreground"
       >
-        {t("openPhotoPrivacy")}
+        {t("photoPrivacyLine")}{" "}
+        <LegalInlineLinks />
       </p>
-
-      {filledCount === 0 ? (
-        <PhotoTipsCard
-          title={t("photoTipsTitle")}
-          tips={
-            hideAngleSlot
-              ? [t("photoTipLight"), t("d0PhotoTipEnough"), t("photoTipClean")]
-              : [t("photoTipLight"), t("photoTipAngle"), t("photoTipClean")]
-          }
-        />
-      ) : null}
-
-      {showAdvancedUpsell && multiPhotoLocked && !hideAngleSlot ? (
-        <UpsellBanner
-          id="upsell-advanced-skin"
-          feature={Feature.AdvancedSkinAnalysis}
-          hideWhenAllowed={false}
-          compact
-          onDismiss={() => setShowAdvancedUpsell(false)}
-        />
-      ) : null}
 
       {filledCount > 0 ? (
         <p className="text-center text-xs text-muted-foreground">
           {t("photoCountLabel", { n: filledCount })}
-          <span className="mx-1.5 text-border">·</span>
-          {hideAngleSlot ? t("d0PhotoCountHint") : t("photoCountHint")}
+          {showAngleSlot ? (
+            <>
+              <span className="mx-1.5 text-border">·</span>
+              {t("photoCountHint")}
+            </>
+          ) : null}
         </p>
       ) : null}
     </div>
   );
 }
 
-function LoadingAngleSlot({
-  label,
-  loadingLabel,
-}: {
-  label: string;
-  loadingLabel: string;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <SlotLabel label={label} recommended={false} />
-      <div
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        className="flex min-h-[11rem] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/80 bg-muted px-3 py-4 text-center sm:min-h-[12rem]"
-      >
-        <span className="inline-flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground shadow-sm ring-1 ring-border/60">
-          <Loader2 className="size-5 animate-spin" aria-hidden />
-        </span>
-        <span className="text-sm font-medium text-foreground">{loadingLabel}</span>
-      </div>
-    </div>
-  );
-}
-
-function LockedAngleSlot({
-  label,
-  lockedHint,
-  ctaLabel,
-  onUnlockClick,
-}: {
-  label: string;
-  lockedHint: string;
-  ctaLabel: string;
-  onUnlockClick: () => void;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <SlotLabel label={label} recommended={false} />
-      <button
-        type="button"
-        onClick={onUnlockClick}
-        className="flex min-h-[11rem] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-amber-300/70 bg-amber-50/40 px-3 py-4 text-center transition-colors hover:border-amber-400 hover:bg-amber-50/70 dark:border-amber-500/35 dark:bg-amber-950/20 dark:hover:bg-amber-950/35 sm:min-h-[12rem]"
-      >
-        <span className="inline-flex size-11 items-center justify-center rounded-full bg-amber-100 text-amber-700 shadow-sm ring-1 ring-amber-200/80 dark:bg-amber-900/50 dark:text-amber-200 dark:ring-amber-500/30">
-          <Lock className="size-5" aria-hidden />
-        </span>
-        <span className="text-sm font-medium text-foreground">{ctaLabel}</span>
-        <span className="max-w-[14rem] text-xs leading-snug text-muted-foreground">
-          {lockedHint}
-        </span>
-      </button>
-    </div>
-  );
-}
-
 function PhotoSlotCard({
+  dataTestId,
   slotIndex,
   item,
   slotError,
@@ -629,6 +525,7 @@ function PhotoSlotCard({
   preparing = false,
   preparingLabel,
 }: {
+  dataTestId?: string;
   slotIndex: PhotoSlotIndex;
   item: UploadItem | null;
   slotError: string | null;
@@ -735,7 +632,7 @@ function PhotoSlotCard({
 
   if (!item) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-testid={dataTestId}>
         <SlotLabel label={label} recommended={isFront} />
         <div {...dropHandlers} className={dropRing}>
           <button
@@ -762,9 +659,11 @@ function PhotoSlotCard({
               )}
             </span>
             <span className="text-sm font-medium text-foreground">{addLabel}</span>
-            <span className="max-w-[14rem] text-center text-xs leading-snug">
-              {emptyHint}
-            </span>
+            {emptyHint ? (
+              <span className="max-w-[14rem] text-center text-xs leading-snug">
+                {emptyHint}
+              </span>
+            ) : null}
             <span
               className={cn(
                 "hidden max-w-[14rem] text-center text-[11px] font-medium sm:block",
@@ -824,7 +723,10 @@ function PhotoSlotCard({
   }
 
   return (
-    <figure className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300">
+    <figure
+      className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300"
+      data-testid={dataTestId}
+    >
       <SlotLabel label={label} recommended={isFront} filled />
       <div {...dropHandlers} className={dropRing}>
         <div
@@ -940,21 +842,3 @@ function SlotLabel({
   );
 }
 
-function PhotoTipsCard({ title, tips }: { title: string; tips: string[] }) {
-  return (
-    <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
-      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
-        <Lightbulb className="size-3.5" aria-hidden />
-        {title}
-      </div>
-      <ul className="space-y-0.5 text-xs leading-relaxed text-foreground/80">
-        {tips.map((tip, i) => (
-          <li key={`tip-${i}`} className="flex gap-1.5">
-            <span className="mt-1 size-1 shrink-0 rounded-full bg-amber-500/70" aria-hidden />
-            <span>{tip}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

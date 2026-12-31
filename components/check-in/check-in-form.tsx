@@ -57,10 +57,12 @@ import {
 } from "@/lib/analytics/funnel-events";
 import { ApiError, apiPost } from "@/lib/api-client";
 import { getAccessToken, getRefreshToken } from "@/lib/auth-token";
+import { useClientMounted } from "@/lib/hooks/use-client-mounted";
+import { useHasStoredAuthSession } from "@/lib/hooks/use-stored-auth-session";
 import { shouldHideCheckInDailyReminder } from "@/lib/handoff/rollout";
 import { useHandoffPromptRollout } from "@/lib/handoff/use-handoff-rollout";
 import { useInAppBrowser } from "@/lib/handoff/use-in-app-browser";
-import { useStreak } from "@/lib/hooks/use-streak";
+import { useStreak, useStreakUiReady } from "@/lib/hooks/use-streak";
 import type { SkillMode } from "@/lib/stores/onboarding-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { usePrivacyHydrated } from "@/lib/use-privacy-hydrated";
@@ -78,6 +80,11 @@ import {
   checkInSubmitFailReason,
   type CheckInSkipSource,
 } from "@/lib/check-in/check-in-analytics";
+import {
+  createScrollGeneration,
+  onSignedInSubmitFailed,
+  scheduleSubmitErrorBannerScroll,
+} from "@/lib/check-in/check-in-form-scroll";
 import { skinCheckSubmitErrorText } from "@/lib/check-in/submit-error";
 import {
   buildSkinCheckFormData,
@@ -165,6 +172,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   // Inline error banner replaces native alert() — much friendlier on mobile (no modal
   // popups stealing focus or breaking scroll). Auto-cleared on next submit attempt.
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitErrorRetryable, setSubmitErrorRetryable] = useState(false);
   const [guestLocal, setGuestLocal] = useState<GuestCheckInPayload | null>(null);
   const [guestPersistReady, setGuestPersistReady] = useState(false);
   const [guestSaving, setGuestSaving] = useState(false);
@@ -179,7 +187,13 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
   const guestWait = useGuestAiWait();
   const feedbackAnchorRef = useRef<HTMLDivElement>(null);
   const errorAnchorRef = useRef<HTMLDivElement>(null);
-  const signedIn = Boolean(user || getAccessToken() || getRefreshToken());
+  const feedbackScrollGen = useRef(createScrollGeneration());
+  const authSessionResolved = useClientMounted();
+  const hasStoredAuthSession = useHasStoredAuthSession();
+  const signedIn = Boolean(user || hasStoredAuthSession);
+  const showGuestChrome = authSessionResolved && !signedIn;
+  const streakUiReady = useStreakUiReady();
+  const errorScrollCleanupRef = useRef<(() => void) | null>(null);
   const inApp = useInAppBrowser();
   const handoffRollout = useHandoffPromptRollout();
   const [completedThisSession, setCompletedThisSession] = useState(false);
@@ -192,15 +206,41 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
   // Show an inline error in a sticky-friendly banner and scroll it into view so
   // users on small screens never miss it.
-  function showError(msg: string) {
+  const scrollSubmitErrorBanner = useCallback(() => {
+    errorScrollCleanupRef.current?.();
+    errorScrollCleanupRef.current = scheduleSubmitErrorBannerScroll(
+      () => errorAnchorRef.current,
+    );
+  }, []);
+
+  useEffect(
+    () => () => {
+      errorScrollCleanupRef.current?.();
+      errorScrollCleanupRef.current = null;
+    },
+    [],
+  );
+
+  function showError(msg: string, opts?: { retrySubmit?: boolean }) {
+    const retrySubmit = Boolean(opts?.retrySubmit);
+    setSubmitErrorRetryable(retrySubmit);
     setErrorMsg(msg);
+    if (retrySubmit) {
+      onSignedInSubmitFailed({
+        cancelPendingFeedbackScroll: () => feedbackScrollGen.current.bump(),
+        scrollSubmitErrorBanner,
+      });
+      return;
+    }
     requestAnimationFrame(() => {
       errorAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
   const scrollToFeedback = useCallback(() => {
+    const token = feedbackScrollGen.current.bump();
     requestAnimationFrame(() => {
+      if (!feedbackScrollGen.current.isCurrent(token)) return;
       feedbackAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }, []);
@@ -220,10 +260,11 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
     streak: streakQuery.data,
     completedThisSession,
   });
+  const useD0FeelingsLayout = !streakUiReady || neverCheckedIn;
   // A first no-photo check-in needs no tag or note. Wait for the streak so a
   // returning user never gets the first-time note.
   const submitNote =
-    skipFaceCapture && neverCheckedIn && !(signedIn && streakQuery.isLoading)
+    skipFaceCapture && neverCheckedIn && !(signedIn && !streakUiReady)
       ? userNoteForD0SkipSubmit({
           conditions,
           symptoms,
@@ -496,6 +537,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       onSubmit={async (e) => {
         e.preventDefault();
         setErrorMsg(null);
+        setSubmitErrorRetryable(false);
         const submitProps = {
           skip_mode: skipFaceCapture,
           signed_in: signedIn,
@@ -610,7 +652,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               reason: "empty_response",
             });
             feedback.onSubmitError();
-            showError(t("submitErrorNetwork"));
+            showError(t("submitErrorNetwork"), { retrySubmit: true });
             return;
           }
           emitFirstParty(FIRST_PARTY_FUNNEL_EVENTS.checkInSubmitSuccess, {
@@ -641,7 +683,9 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             reason,
           });
           feedback.onSubmitError();
-          showError(skinCheckSubmitErrorText(err, skipFaceCapture, t));
+          showError(skinCheckSubmitErrorText(err, skipFaceCapture, t), {
+            retrySubmit: true,
+          });
         }
       }}
     >
@@ -674,7 +718,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               <UploadPhotos
                 slots={photoSlots}
                 onSlotsChange={handleSlotsChange}
-                hideAngleSlot={neverCheckedIn}
                 funnelContext={funnelContextRef.current}
                 blurGateRef={photoBlurGateRef}
               />
@@ -687,7 +730,17 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
 
       <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
         {children}
-        {!signedIn ? <GuestCheckInHint /> : null}
+        {!authSessionResolved ? (
+          <p
+            className="rounded-xl border border-dashed border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-xs leading-relaxed text-transparent select-none"
+            aria-hidden
+            data-testid="guest-checkin-hint-placeholder"
+          >
+            &nbsp;
+          </p>
+        ) : showGuestChrome ? (
+          <GuestCheckInHint />
+        ) : null}
       </div>
 
       <div className="space-y-4 lg:col-start-2 lg:row-start-2 lg:min-w-0">
@@ -758,7 +811,7 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
               ) : null}
             </Field>
 
-            {neverCheckedIn ? (
+            {useD0FeelingsLayout ? (
               <details
                 className="group rounded-xl border border-border bg-muted open:bg-muted"
                 open={d0TagsOpen}
@@ -770,9 +823,6 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0">
                     <span className="block">{t("d0TagsToggle")}</span>
-                    <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                      {t("d0TagsHint")}
-                    </span>
                   </span>
                   <ChevronDown
                     className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
@@ -944,9 +994,25 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
       >
         {errorMsg ? (
           <InlineErrorBanner
+            data-testid={
+              submitErrorRetryable ? "checkin-submit-error" : undefined
+            }
             message={errorMsg}
-            onDismiss={() => setErrorMsg(null)}
+            onDismiss={() => {
+              setErrorMsg(null);
+              setSubmitErrorRetryable(false);
+            }}
             dismissLabel={t("errorDismiss")}
+            retryLabel={submitErrorRetryable ? tCoach("retry") : undefined}
+            onRetry={
+              submitErrorRetryable
+                ? () => {
+                    setErrorMsg(null);
+                    setSubmitErrorRetryable(false);
+                    formRef.current?.requestSubmit();
+                  }
+                : undefined
+            }
           />
         ) : null}
       </div>
@@ -960,19 +1026,17 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
           {!canSubmit ? (
             <span data-testid="checkin-submit-hint">
-              {skipFaceCapture
-                ? t("skipModeNeedTagsHint")
-                : neverCheckedIn
-                  ? t("d0PhotoCountHint")
-                  : t("submitNeedPhotoHint")}
+              {skipFaceCapture ? t("skipModeNeedTagsHint") : t("submitNeedPhotoHint")}
             </span>
           ) : (
             <>
               <span className="inline-flex items-center gap-2">
                 <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
-                {signedIn ? t("afterSubmit") : t("guestLocal.afterSubmit")}
+                {!authSessionResolved || signedIn
+                  ? t("afterSubmit")
+                  : t("guestLocal.afterSubmit")}
               </span>
-              {signedIn ? (
+              {authSessionResolved && signedIn ? (
                 <Link
                   href="/cabinet"
                   className="font-medium text-primary underline underline-offset-4"
@@ -1002,10 +1066,10 @@ export function CheckInForm({ children }: { children?: React.ReactNode }) {
             disabled={feedback.isWaiting || guestSaving || !canSubmit}
           >
             {feedback.phase === "submitting" || guestSaving
-              ? signedIn
-                ? t("submitting")
-                : t("guestLocal.saving")
-              : !signedIn
+              ? showGuestChrome
+                ? t("guestLocal.saving")
+                : t("submitting")
+              : showGuestChrome
                 ? t("guestLocal.submitLabel")
                 : skipFaceCapture
                   ? t("noFaceSubmit")
@@ -1061,7 +1125,7 @@ function ConditionSymptomChips({
   return (
     <>
       <Field label={t("fieldConditions")}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2" data-testid="checkin-condition-chips">
           {conditionIds.map((id) => {
             const on = conditions.includes(id);
             return (
@@ -1072,7 +1136,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleCondition(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -1086,7 +1150,7 @@ function ConditionSymptomChips({
       </Field>
       <Field label={t("fieldSymptoms")}>
         <p className="text-xs text-muted-foreground">{t("symptomsHint")}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-1.5 flex flex-wrap gap-2" data-testid="checkin-symptom-chips">
           {symptomIds.map((id) => {
             const on = symptoms.includes(id);
             return (
@@ -1096,7 +1160,7 @@ function ConditionSymptomChips({
                 aria-pressed={on}
                 onClick={() => onToggleSymptom(id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
                   on
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -1125,7 +1189,7 @@ function FeedbackFailedCard({
   onRetry: () => void;
 }) {
   return (
-    <Card className="border-destructive/30 bg-destructive/5">
+    <Card className="border-destructive/30 bg-destructive/5" data-testid="checkin-feedback-failed">
       <CardContent className="space-y-3">
         <div className="flex items-center gap-2 font-medium text-destructive" role="alert">
           <AlertTriangle className="size-4 shrink-0" aria-hidden />
@@ -1147,25 +1211,46 @@ function InlineErrorBanner({
   message,
   onDismiss,
   dismissLabel,
+  retryLabel,
+  onRetry,
+  "data-testid": dataTestId,
 }: {
   message: string;
   onDismiss: () => void;
   dismissLabel: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+  "data-testid"?: string;
 }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
+      data-testid={dataTestId}
+      className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300"
     >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <p className="flex-1 leading-relaxed">{message}</p>
-      <IconDismissButton
-        onClick={onDismiss}
-        ariaLabel={dismissLabel}
-        className="text-destructive/70 hover:bg-destructive/15 hover:text-destructive"
-      >
-        <X className="size-4" aria-hidden />
-      </IconDismissButton>
+      <div className="flex items-start gap-3">
+        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p className="flex-1 leading-relaxed">{message}</p>
+        <IconDismissButton
+          onClick={onDismiss}
+          ariaLabel={dismissLabel}
+          className="text-destructive/70 hover:bg-destructive/15 hover:text-destructive"
+        >
+          <X className="size-4" aria-hidden />
+        </IconDismissButton>
+      </div>
+      {retryLabel && onRetry ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="min-h-11 gap-2 border-destructive/30 text-destructive sm:min-h-9"
+          onClick={onRetry}
+        >
+          <RefreshCw className="size-4" aria-hidden />
+          {retryLabel}
+        </Button>
+      ) : null}
     </div>
   );
 }

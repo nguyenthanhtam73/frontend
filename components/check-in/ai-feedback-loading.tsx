@@ -105,6 +105,7 @@ export function AiFeedbackLoading({
 
   return (
     <Card
+      data-testid="checkin-feedback-loading"
       className={cn(
         "overflow-hidden shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300",
         isTimeout

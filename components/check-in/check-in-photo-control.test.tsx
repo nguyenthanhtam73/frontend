@@ -65,20 +65,12 @@ function photoChoiceButtons(host: MiniNode): string[] {
 
 const BOTH_MODES = ["Ghi có ảnh", "Ghi không ảnh"];
 
-describe("/check-in hero cards", () => {
-  it("shows all three intro cards in full, one column", () => {
+describe("/check-in hero", () => {
+  it("shows a short subtitle without explainer tiles", () => {
     const html = renderToStaticMarkup(tree(<CheckInPageHero part="details" />));
-    assert.doesNotMatch(html, /truncate|line-clamp|text-ellipsis|sm:grid-cols-3/);
-    for (const text of [
-      vi.checkIn.heroStepPhoto,
-      vi.checkIn.d0HeroStepPhotoDesc,
-      vi.checkIn.heroStepCoach,
-      vi.checkIn.heroStepCoachDesc,
-      vi.checkIn.heroStepSafety,
-      vi.checkIn.heroStepSafetyDesc,
-    ]) {
-      assert.ok(html.includes(text.replaceAll("'", "&#x27;")), text);
-    }
+    assert.ok(html.includes(vi.checkIn.pageSub));
+    assert.equal(html.includes(vi.checkIn.heroStepCoach), false);
+    assert.equal(html.includes(vi.checkIn.heroStepSafety), false);
   });
 });
 
@@ -119,9 +111,16 @@ describe("/check-in photo / no-photo control", { concurrency: false }, () => {
     assert.equal(readPersistedGuestCheckIn()?.userNote, vi.checkIn.d0SkipDefaultNote);
   });
 
+  it("does not show a locked Premium+ angle slot for a returning user", async () => {
+    const host = await mount({ signedIn: true });
+    await settle(() => textOf(host).includes(vi.checkIn.photoTitle));
+    assert.equal(textOf(host).includes(vi.checkIn.photoAngleLockedCta), false);
+    assert.equal(textOf(host).includes(vi.checkIn.photoAngleLockedHint), false);
+  });
+
   it("still asks a returning user for a tag or note", async () => {
     const host = await mount({ signedIn: true });
-    await settle(() => textOf(host).includes(vi.checkIn.photoTipAngle));
+    await settle(() => textOf(host).includes(vi.checkIn.photoHint));
 
     click(host, "checkin-mode-skip");
     await settle(() => byTestId(host, "checkin-capture-front") == null);
@@ -130,5 +129,26 @@ describe("/check-in photo / no-photo control", { concurrency: false }, () => {
     click(host, "checkin-condition-oily");
     await settle(() => byTestId(host, "checkin-submit")?.disabled === false);
     assert.equal(byTestId(host, "checkin-submit")?.disabled, false);
+  });
+
+  it("uses 44px-tall feeling chips", async () => {
+    const host = await mount({ signedIn: true });
+    await settle(() => byTestId(host, "checkin-condition-oily") != null);
+    const chip = byTestId(host, "checkin-condition-oily");
+    assert.ok(String(chip?.className).includes("min-h-11"));
+  });
+
+  it("uses the new inflammation chip label", async () => {
+    const host = await mount({ signedIn: true });
+    await settle(() => byTestId(host, "checkin-condition-inflammation") != null);
+    assert.ok(textOf(host).includes(vi.checkIn.conditions.inflammation));
+  });
+
+  it("says one face photo is enough at most once on the form", async () => {
+    const host = await mount();
+    await settle(() => byTestId(host, "checkin-capture-front") != null);
+    const phrase = "Một tấm ảnh mặt là đủ";
+    const matches = textOf(host).split(phrase).length - 1;
+    assert.ok(matches <= 1, `expected ≤1 occurrence, got ${matches}`);
   });
 });

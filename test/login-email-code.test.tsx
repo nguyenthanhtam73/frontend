@@ -9,6 +9,7 @@ import { createRoot, type Root } from "react-dom/client";
 import LoginPage from "@/app/[locale]/(marketing)/login/page";
 import { ToastProvider } from "@/hooks/use-toast";
 import { AUTH_REFRESH_STORAGE_KEY, AUTH_TOKEN_STORAGE_KEY, setAuthTokens } from "@/lib/auth-token";
+import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
 import { byTestId, click, installMiniDom, settle, type MiniNode } from "./mini-dom";
@@ -66,16 +67,22 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const reply = path === "auth/methods" ? methods : (replies[path] ?? { status: 200, data: {} });
   if (reply === "offline") throw new TypeError("offline");
   const ok = reply.status < 400;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (!ok && reply.retryAfter != null) headers["Retry-After"] = String(reply.retryAfter);
   return new Response(
     JSON.stringify(
       ok
         ? { success: true, data: reply.data }
         : {
             success: false,
-            error: { code: reply.code, message: "máy chủ", retry_after_seconds: reply.retryAfter },
+            error: {
+              code: reply.code,
+              message: "máy chủ",
+              ...(reply.retryAfter != null ? { retry_after_seconds: reply.retryAfter } : {}),
+            },
           },
     ),
-    { status: reply.status, headers: { "Content-Type": "application/json" } },
+    { status: reply.status, headers },
   );
 }) as typeof fetch;
 
@@ -91,7 +98,7 @@ function Page({ search }: { search: string }) {
 }
 
 /** A fresh document. `pending` is what a reload would find in the tab's storage. */
-async function open(search = "", pending?: string): Promise<void> {
+async function open(search = "", pending?: string, locale: "vi" | "en" = "vi"): Promise<void> {
   host = installMiniDom(search);
   if (pending) sessionStorage.setItem(PENDING_KEY, pending);
   const go = (url: string) => {
@@ -111,7 +118,11 @@ async function open(search = "", pending?: string): Promise<void> {
   root = createRoot(host as unknown as HTMLElement);
   root.render(
     <AppRouterContext.Provider value={router}>
-      <NextIntlClientProvider locale="vi" messages={vi} timeZone="Asia/Ho_Chi_Minh">
+      <NextIntlClientProvider
+        locale={locale}
+        messages={locale === "en" ? en : vi}
+        timeZone="Asia/Ho_Chi_Minh"
+      >
         <ToastProvider>
           <Page search={search} />
         </ToastProvider>
@@ -211,7 +222,11 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     assert.equal(input.autoComplete, "one-time-code");
     assert.equal(input.inputMode, "numeric");
     assert.equal(input.maxLength, undefined);
-    assert.match(texts(host), /Mã đã được gửi tới lan@example\.com nếu email này có tài khoản\./);
+    assert.match(texts(host), /Tiếp tục với lan@example\.com/);
+    assert.match(
+      texts(host),
+      /Nếu email này có tài khoản, mã sẽ tới trong 1–2 phút\. Chưa thấy thì bấm Gửi lại\./,
+    );
     assert.equal(byTestId(host, "auth-flow-resend")!.disabled, true);
     assert.match(texts(host), /Gửi lại mã sau (1:00|0:59)/);
 
@@ -277,6 +292,86 @@ describe("login by email code and forgot password", { concurrency: false }, () =
       assert.equal(shown("auth-flow-use-password"), offersPassword);
     });
   }
+
+  it("shows email_send_failed with countdown, then re-enables send", async () => {
+    methods = enabled;
+    replies["auth/email-code/request"] = {
+      status: 503,
+      code: "email_send_failed",
+      retryAfter: 2,
+    };
+    await open("mode=email-code");
+    await appears("auth-flow-email");
+    type("auth-flow-email", "lan@example.com");
+    await settle();
+    submit("auth-flow-email-form");
+    await until(() => errorCode() === "email_send_failed", "provider down");
+    assert.match(texts(host), /Chưa gửi được mã, thử lại sau ít phút nhé/);
+    assert.equal(byTestId(host, "auth-flow-send")!.disabled, true);
+    assert.match(texts(host), /Thử lại sau 0:0[12]/);
+    await until(() => !byTestId(host, "auth-flow-send")!.disabled, "send enabled", 5000);
+  });
+
+  it("falls back to Retry-After when retry_after_seconds is missing", async () => {
+    methods = enabled;
+    const orig = globalThis.fetch;
+    try {
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input).replace(/^.*\/api\/v1\//, "");
+        if (path === "auth/email-code/request" && init?.method === "POST") {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: { code: "email_send_failed", message: "down" },
+            }),
+            { status: 503, headers: { "Content-Type": "application/json", "Retry-After": "75" } },
+          );
+        }
+        return orig(input, init);
+      }) as typeof fetch;
+      await open("mode=email-code");
+      await appears("auth-flow-email");
+      type("auth-flow-email", "lan@example.com");
+      await settle();
+      submit("auth-flow-email-form");
+      await until(() => errorCode() === "email_send_failed", "header retry");
+      assert.match(texts(host), /Thử lại sau 1:1[45]/);
+    } finally {
+      globalThis.fetch = orig;
+    }
+  });
+
+  it("shows neutral delivery copy in English", async () => {
+    methods = enabled;
+    await open("mode=email-code", undefined, "en");
+    await appears("auth-flow-email");
+    type("auth-flow-email", "lan@example.com");
+    await settle();
+    submit("auth-flow-email-form");
+    await appears("auth-code-input");
+    assert.match(
+      texts(host),
+      /If this email has an account, the code will arrive in 1–2 minutes\. Not there yet\? Tap Resend\./,
+    );
+  });
+
+  it("shows the same provider error on forgot-password send", async () => {
+    methods = enabled;
+    replies["auth/password-reset/request"] = {
+      status: 503,
+      code: "email_send_failed",
+      retryAfter: 90,
+    };
+    await open("mode=forgot");
+    await appears("auth-flow-email");
+    type("auth-flow-email", "lan@example.com");
+    await settle();
+    submit("auth-flow-email-form");
+    await until(() => errorCode() === "email_send_failed", "forgot provider down");
+    assert.match(texts(host), /Chưa gửi được mã, thử lại sau ít phút nhé/);
+    assert.equal(byTestId(host, "auth-flow-send")!.disabled, true);
+    assert.match(texts(host), /Thử lại sau 1:3[01]/);
+  });
 
   it("moves on to the code step on cooldown", async () => {
     methods = enabled;

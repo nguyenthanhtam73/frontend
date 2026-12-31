@@ -43,8 +43,8 @@ import {
 import {
   clarifyBox,
   scoreNoteText,
+  coachZoneDisplayLabelMap,
   visibleZoneNotes,
-  zoneLabelMap,
   type CoachSeverityLabelKey,
   type VisibleZoneNote,
 } from "@/lib/check-in/coach-detail-view";
@@ -153,7 +153,11 @@ export function DailyCoachFeedback({
   const disclaimer = showCoach(c.medical_disclaimer);
   const g = c.skin_score_gauges;
   const scoreNotes = c.skin_score_notes;
-  const zoneNotes = visibleZoneNotes(c.zone_notes, zoneLabelMap((key) => t(key)));
+  const zoneNotes = visibleZoneNotes(
+    c.zone_notes,
+    coachZoneDisplayLabelMap((key) => t(key)),
+    { cheekSideKnown: c.cheek_side_known },
+  );
   const hasGauges =
     !!g &&
     (g.hydration != null ||

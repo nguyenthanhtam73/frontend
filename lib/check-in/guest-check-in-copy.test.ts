@@ -31,7 +31,7 @@ describe("guest check-in copy policy", () => {
     assert.equal(vi.coachWelcome.nextStepHintGuest.includes("Ghi thử"), true);
     assert.equal(
       vi.coachWelcome.ctaGuestRegisterToCheckIn,
-      "Đăng ký để lưu nhật ký & soi da dài hạn",
+      "Đăng ký để lưu nhật ký",
     );
   });
 
@@ -64,10 +64,7 @@ describe("guest check-in copy policy", () => {
       guestLocal: en.checkIn.guestLocal,
     });
     assert.equal(/then you can check in/i.test(blob), false);
-    assert.equal(
-      en.coachWelcome.ctaGuestRegisterToCheckIn.includes("journal"),
-      true,
-    );
+    assert.equal(en.coachWelcome.ctaGuestRegisterToCheckIn, "Sign up to save your diary");
     const wait = en.checkIn.guestLocal.wait;
     assert.ok(wait);
     assert.equal(/then you can check in/i.test(JSON.stringify(wait)), false);

@@ -119,7 +119,7 @@ export function EmailCodeFlow({
   const [busy, setBusy] = useState<"send" | "verify" | "enter" | null>(null);
   const [error, setError] = useState<FlowError | null>(null);
   const [exhausted, setExhausted] = useState(false);
-  const [resent, setResent] = useState(false);
+  const [deliveryAcknowledged, setDeliveryAcknowledged] = useState(Boolean(restored));
   const [resendAt, setResendAt] = useState(restored?.resendAt ?? 0);
 
   const inFlight = useRef(false);
@@ -128,6 +128,7 @@ export function EmailCodeFlow({
 
   const resendIn = useSecondsLeft(resendAt);
   const retryIn = useSecondsLeft(error?.retryAt ?? 0);
+  const providerSendDown = error?.code === "email_send_failed" && retryIn > 0;
   const sendBlocked = retryIn > 0 && error?.code !== "code_cooldown";
   const length = methods.codeLength;
 
@@ -143,7 +144,6 @@ export function EmailCodeFlow({
     inFlight.current = true;
     setBusy(kind);
     setError(null);
-    setResent(false);
     return true;
   }
 
@@ -182,7 +182,7 @@ export function EmailCodeFlow({
     if (result.ok) {
       setCode("");
       setExhausted(false);
-      setResent(again);
+      setDeliveryAcknowledged(true);
     }
   }
 
@@ -276,7 +276,7 @@ export function EmailCodeFlow({
     setCode("");
     setError(null);
     setExhausted(false);
-    setResent(false);
+    setDeliveryAcknowledged(false);
   }
 
   function errorText({ code: kind }: FlowError): string {
@@ -295,6 +295,8 @@ export function EmailCodeFlow({
         return retryIn > 0 ? t("errors.rateLimited", { time }) : t("errors.rateLimitedNoTime");
       case "code_daily_limit":
         return flow === "login" ? t("errors.dailyLimit") : t("errors.dailyLimitReset");
+      case "email_send_failed":
+        return t("errors.emailSendFailed");
       case "email_code_unavailable":
         return t("errors.unavailable");
       case "database_unavailable":
@@ -481,7 +483,11 @@ export function EmailCodeFlow({
                 disabled={busy !== null || sendBlocked}
               >
                 <Spinner on={busy === "send"} />
-                {busy === "send" ? t("sending") : t("sendCode")}
+                {busy === "send"
+                  ? t("sending")
+                  : providerSendDown
+                    ? t("sendAgainIn", { time: formatClock(retryIn) })
+                    : t("sendCode")}
               </Button>
               {otherWay}
             </form>
@@ -582,9 +588,13 @@ export function EmailCodeFlow({
                 </div>
               ) : null}
               {errorLine}
-              {resent ? (
-                <p role="status" className="text-center text-sm font-medium text-primary">
-                  {t("resent")}
+              {deliveryAcknowledged ? (
+                <p
+                  role="status"
+                  data-testid="auth-flow-code-delivery-hint"
+                  className="text-center text-sm leading-relaxed text-muted-foreground"
+                >
+                  {t("codeDeliveryHint")}
                 </p>
               ) : null}
               {exhausted ? null : (
@@ -613,7 +623,13 @@ export function EmailCodeFlow({
                 onClick={() => void send(true)}
               >
                 <Spinner on={busy === "send"} />
-                {resendIn > 0 ? t("resendIn", { time: formatClock(resendIn) }) : t("resend")}
+                {busy === "send"
+                  ? t("sending")
+                  : resendIn > 0
+                    ? t("resendIn", { time: formatClock(resendIn) })
+                    : providerSendDown
+                      ? t("sendAgainIn", { time: formatClock(retryIn) })
+                      : t("resend")}
               </Button>
               {otherWay}
             </form>
