@@ -32,7 +32,7 @@ const SCHEDULE: Stage[] = [
   { stage: "sleepy", missedDays: 2, mood: "sleepy", body: chibi, messy: 0, props: ["props/zzz.svg"] },
   { stage: "sad_pillow", missedDays: 3, mood: "sad_pillow", body: chibi, messy: 0, props: [] },
   { stage: "pouty_arms_crossed", missedDays: 4, mood: "pouty_arms_crossed", body: chibi, messy: 1, props: [] },
-  { stage: "back_turned", missedDays: 6, mood: "back_turned", body: "body/body_back.svg", messy: 1, props: [] },
+  { stage: "back_turned", missedDays: 6, mood: "back_turned", body: chibi, messy: 1, props: [] },
   { stage: "note_on_mirror", missedDays: 8, mood: "note_on_mirror", body: chibi, messy: 2, props: ["props/mirror.svg"] },
   { stage: "pot_on_head_corner", missedDays: 10, mood: "pot_on_head_corner", body: chibi, messy: 3, props: ["props/pot.svg"] },
   { stage: "suitcase_leaving", missedDays: 12, mood: "suitcase_leaving", body: chibi, messy: 3, props: ["props/suitcase.svg"] },
@@ -59,7 +59,7 @@ function view(
   gender: BeDaGender,
   mood: string,
   missedDays: number,
-  extra: { lineVi?: string; locale?: string } = {},
+  extra: { lineVi?: string; lineEn?: string; locale?: string } = {},
 ): BeDaView {
   return resolveBeDaView({
     snapshot: {
@@ -69,6 +69,7 @@ function view(
       mood,
       missedDays,
       lineVi: extra.lineVi ?? "",
+      lineEn: extra.lineEn ?? "",
     },
     missedDays,
     sessionHappy: false,
@@ -175,9 +176,7 @@ describe("Bé Da /be-da neglect stages", () => {
 
         const drawn = art(figure);
         const beside = art(scenery);
-        const boyBack = gender === "male" && row.stage === "back_turned";
-        const body = boyBack ? "body/body_back_boy.svg" : row.body;
-        assert.ok(drawn.includes(body), `${body} in ${drawn.join(" ")}`);
+        assert.ok(drawn.includes(row.body), `${row.body} in ${drawn.join(" ")}`);
         assert.deepEqual(beside, row.props);
         assert.equal(drawn.some(isScenery), false, "props do not turn with her");
 
@@ -185,10 +184,10 @@ describe("Bé Da /be-da neglect stages", () => {
           drawn.filter((src) => src.startsWith("messy/")),
           row.messy ? [`messy/${row.messy}.svg`] : [],
         );
-        if (boyBack) {
-          assert.equal(drawn.some((src) => /hair|pajamas|faces\//.test(src)), false);
-        } else {
-          assert.ok(drawn.includes(gender === "male" ? "hair/hair_boy_short.svg" : "hair/hair_sleep_buns.svg"));
+        assert.ok(drawn.includes(gender === "male" ? "hair/hair_boy_short.svg" : "hair/hair_sleep_buns.svg"));
+        if (row.stage === "back_turned") {
+          assert.ok(drawn.some((src) => src.includes("arms_crossed")));
+          assert.equal(drawn.some((src) => src.includes("body_back")), false);
         }
         assert.equal([...drawn, ...beside].some((src) => src.startsWith("props/room_")), false);
         assert.equal(all.includes("/mascot/glow/"), false);
@@ -241,10 +240,13 @@ describe("Bé Da /be-da neglect stages", () => {
     assert.equal(bubble(english), en.mascot.lines.waiting_door_abandoned);
   });
 
-  it("shows the server line when it matches the stage, over a passing care line", () => {
-    const player = view("female", "back_turned", 6, { lineVi: "Câu của máy chủ" });
+  it("shows the client waiting line for back_turned instead of a wall line from the server", () => {
+    const player = view("female", "back_turned", 6, {
+      lineVi: "Bé Da quay mặt vào tường một chút.",
+      lineEn: "Bé Da turned to the wall for a moment.",
+    });
     const html = render(player, { loiText: "Câu đi ngang" });
-    assert.equal(bubble(html), "Câu của máy chủ");
+    assert.equal(bubble(html), vi.mascot.lines.back_turned);
     assert.equal(html.includes("data-loi"), false);
   });
 

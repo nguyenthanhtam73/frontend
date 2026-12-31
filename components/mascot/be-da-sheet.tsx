@@ -8,6 +8,7 @@ import { BeDaStage } from "@/components/mascot/be-da-stage";
 import {
   MOOD_SHEET,
   defaultSnapshot,
+  mascotBubbleLine,
   resolveBeDaView,
   type BeDaView,
   type SkinMark,
@@ -74,7 +75,7 @@ export function BeDaSheet() {
     <div className="mx-auto w-[390px]">
       <div id="be-da-mood-sheet" data-testid="be-da-mood-sheet">
         {moods.map((row) => {
-          const line = t(`lines.${row.view.lineKey}`);
+          const line = mascotBubbleLine(row.view, (key) => t(`lines.${key}`));
           return (
             <section key={row.id} className="border-b border-border px-3 py-3" data-sheet-mood={row.id}>
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">

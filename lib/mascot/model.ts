@@ -4,7 +4,7 @@
  *
  * Missed-day moods (unknown ids fall back to `normal`):
  *   1 normal · 2 sleepy · 3 sad_pillow · 4–5 pouty_arms_crossed
- *   6–7 back_turned · 8–9 note_on_mirror · 10–11 pot_on_head_corner
+ *   6–7 back_turned (drawn front-facing, pouty arms) · 8–9 note_on_mirror · 10–11 pot_on_head_corner
  *   12 suitcase_leaving · 13 waiting_door_sign
  *   14+ waiting_door_sign (abandoned sign, crying, flies, disheveled L4)
  *
@@ -288,6 +288,30 @@ const CONCERN_ALIAS: Record<string, SkinConcern> = {
 export function moodLayer(mood: string | null | undefined): string {
   const key = (mood ?? "").trim().toLowerCase().replace(/[\s-]+/g, "_");
   return MOOD_LAYER[key] ?? "normal";
+}
+
+/** How missed-day moods are drawn. `back_turned` always faces the user. */
+export function displayMoodLayer(mood: string | null | undefined): string {
+  const layer = moodLayer(mood);
+  return layer === "back_turned" ? "pouty_arms_crossed" : layer;
+}
+
+export function isWallMascotLine(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  return /tường/i.test(trimmed) || /turned to the wall/i.test(trimmed);
+}
+
+export function mascotBubbleLine(
+  view: Pick<BeDaView, "mood" | "lineKey" | "useServerLine" | "serverLine">,
+  translate: (key: LineKey) => string,
+): string {
+  if (moodLayer(view.mood) === "back_turned") return translate("back_turned");
+  if (view.useServerLine && view.serverLine) {
+    if (isWallMascotLine(view.serverLine)) return translate("back_turned");
+    return view.serverLine;
+  }
+  return translate(view.lineKey);
 }
 
 export function missedDayMood(days: number): string {
@@ -776,11 +800,16 @@ export function resolveBeDaView(input: {
   // The API's sad_pillow line still describes a pillow she no longer holds, so
   // the web speaks its own copy for that mood.
   const serverMatches =
-    mood !== "sad_pillow" && (source === "checkin" || moodLayer(snap.mood) === mood);
+    mood !== "sad_pillow" &&
+    moodLayer(mood) !== "back_turned" &&
+    (source === "checkin" || moodLayer(snap.mood) === mood);
+  const serverTrim = server.trim();
+  const useServerLine =
+    serverMatches && serverTrim.length > 0 && !isWallMascotLine(serverTrim);
   return {
     mood,
     lineKey: lineKeyFor(mood, missed, source),
-    useServerLine: serverMatches && server.trim().length > 0,
+    useServerLine,
     serverLine: server.trim(),
     loadout: snap.loadout,
     marks: snap.skinMarks,

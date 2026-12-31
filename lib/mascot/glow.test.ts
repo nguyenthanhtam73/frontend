@@ -6,7 +6,7 @@ import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { DEFAULT_MASCOT_IDS } from "./catalog";
 import { accessoryUnlocked, clampGlowLevel, parseGlowProgress } from "./glow";
 import { glowLayerSrc, mascotStack } from "./layers";
-import { defaultSnapshot, parseMascot, resolveBeDaView, type BeDaView } from "./model";
+import { defaultSnapshot, displayMoodLayer, parseMascot, resolveBeDaView, type BeDaView } from "./model";
 
 function viewFrom(payload: Record<string, unknown>): BeDaView {
   const snapshot = parseMascot(payload);
@@ -161,7 +161,7 @@ describe("glow layers", () => {
     }
   });
 
-  it("draws only the back and front glow when Bé Da is turned around", () => {
+  it("still draws face glow and mood marks when mood is back_turned (front-facing)", () => {
     const view = resolveBeDaView({
       snapshot: {
         ...defaultSnapshot(),
@@ -176,13 +176,11 @@ describe("glow layers", () => {
     });
     const stack = mascotStack(view);
     assert.equal(view.mood, "back_turned");
-    assert.equal(stack.some((layer) => layer.slot === "glow"), false);
-    assert.equal(stack.some((layer) => layer.slot.startsWith("face-")), false);
+    assert.equal(displayMoodLayer("back_turned"), "pouty_arms_crossed");
+    assert.ok(stack.some((layer) => layer.slot === "glow"));
+    assert.ok(stack.some((layer) => layer.slot.startsWith("face-")));
     assert.equal(stack[0]?.src, mascotAssetUrl(glowLayerSrc(6, "back")));
     assert.ok(stack.some((layer) => layer.src === mascotAssetUrl(glowLayerSrc(6, "front"))));
-    const front = stack.findIndex((layer) => layer.slot === "glow-front");
-    const body = stack.findIndex((layer) => layer.slot === "body");
-    assert.ok(front > body);
   });
 });
 
