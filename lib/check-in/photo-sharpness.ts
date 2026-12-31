@@ -60,7 +60,7 @@ export const PHOTO_BLUR_CENTER_FRACTION = 0.8;
  * a false warning is dismissible (“send anyway”). If production scores for
  * photos people kept show the cut is too eager, lower this number.
  */
-export const PHOTO_BLUR_SCORE_THRESHOLD = 0.12;
+export const PHOTO_BLUR_SCORE_THRESHOLD = 0.05;
 
 export type PhotoSharpness = {
   /**

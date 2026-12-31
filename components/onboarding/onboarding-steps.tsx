@@ -19,7 +19,9 @@ import {
   ConcernLimitHint,
   OnboardingPhotoGuide,
 } from "@/components/onboarding/onboarding-photo-guide";
+import { PhotoBlurNotice } from "@/components/check-in/photo-blur-notice";
 import { OnboardingSkinReadback } from "@/components/onboarding/onboarding-skin-readback";
+import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 import { OnboardingRoutinePeriodSection } from "@/components/onboarding/onboarding-starter-routine-step";
 import { PhotoPrivacyNote } from "@/components/legal/photo-privacy-note";
 import {
@@ -82,6 +84,14 @@ export type OnboardingStepSkinProfileProps = {
   openLibrary: () => void;
   onContinueWithoutPhotos: () => void;
   showMaxPhotosHint?: boolean;
+  photoQualityNotice?: {
+    reason: PhotoQualityReason;
+    onRetake: () => void;
+    onSendAnyway: () => void;
+  } | null;
+  /** Staged `preview` key for the photo whose warning is showing (2+ photos only). */
+  photoQualityWarnedPreview?: string | null;
+  removePhotoAt?: (index: number) => void;
 };
 
 export function OnboardingStepSkinProfile({
@@ -96,6 +106,9 @@ export function OnboardingStepSkinProfile({
   openLibrary,
   onContinueWithoutPhotos,
   showMaxPhotosHint = false,
+  photoQualityNotice = null,
+  photoQualityWarnedPreview = null,
+  removePhotoAt: removePhotoAtProp,
 }: OnboardingStepSkinProfileProps) {
   const t = useTranslations("onboarding");
   const tPrivacy = useTranslations("privacy");
@@ -199,19 +212,49 @@ export function OnboardingStepSkinProfile({
           </Button>
         </div>
 
+        {photoQualityNotice ? (
+          <PhotoBlurNotice
+            slot={0}
+            message={tCheckIn(
+              `photoQuality.${photoQualityNotice.reason}` as "photoQuality.blur",
+            )}
+            retakeLabel={tCheckIn("photoBlurRetake")}
+            sendAnywayLabel={tCheckIn("photoBlurSendAnyway")}
+            onRetake={photoQualityNotice.onRetake}
+            onSendAnyway={photoQualityNotice.onSendAnyway}
+          />
+        ) : null}
+
         {ob.photos.length > 0 && (
           <div className="space-y-2">
             <div className="grid grid-cols-3 gap-2">
-              {ob.photos.map((p, i) => (
-                <figure key={p.preview} className="relative aspect-3/4 overflow-hidden rounded-xl border bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.preview}
-                    alt={tCheckIn("altPhoto", { n: i + 1 })}
-                    className="size-full object-cover"
-                  />
+              {ob.photos.map((p, i) => {
+                const warnedThumb =
+                  photoQualityWarnedPreview != null && p.preview === photoQualityWarnedPreview;
+                const warnedLabel = warnedThumb ? tCheckIn("photoQualityWarnedThumb") : undefined;
+                return (
+                <figure
+                  key={p.preview}
+                  className={`relative aspect-3/4 rounded-xl border bg-muted${
+                    warnedThumb ? " ring-2 ring-amber-500" : ""
+                  }`}
+                  {...(warnedLabel
+                    ? { "aria-label": warnedLabel, title: warnedLabel }
+                    : {})}
+                  data-testid={warnedThumb ? "onboarding-photo-quality-warned" : undefined}
+                >
+                  <div className="size-full overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.preview}
+                      alt={tCheckIn("altPhoto", { n: i + 1 })}
+                      className="size-full object-cover"
+                    />
+                  </div>
                   <IconDismissButton
-                    onClick={() => ob.removePhotoAt(i)}
+                    onClick={() =>
+                      (removePhotoAtProp ?? ob.removePhotoAt.bind(ob))(i)
+                    }
                     ariaLabel={tPrivacy("captureCard.remove")}
                     data-testid={`onboarding-photo-remove-${i}`}
                     className="absolute right-0 top-0 z-10 bg-black/55 text-white hover:bg-black/75"
@@ -219,7 +262,8 @@ export function OnboardingStepSkinProfile({
                     <X className="size-4" aria-hidden />
                   </IconDismissButton>
                 </figure>
-              ))}
+              );
+              })}
             </div>
             {ob.photos.length >= ONBOARDING_MIN_PHOTOS && !aiSnapshot && !analyzing && (
               <p className="text-xs text-primary">{t("step1.photosReadyHint")}</p>

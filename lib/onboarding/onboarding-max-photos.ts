@@ -5,7 +5,12 @@ export function shouldShowMaxPhotosHint(input: {
   filesSelected: number;
   replace: boolean;
   rejectedSet: boolean;
+  /** Replacing one staged photo in place (retake) — count unchanged, never max hint. */
+  replaceSingleAtIndex?: number;
 }): boolean {
+  if (input.replaceSingleAtIndex != null) {
+    return input.filesSelected > 1;
+  }
   const effectiveBefore = input.replace || input.rejectedSet ? 0 : input.beforeCount;
   if (input.replace || input.rejectedSet) {
     return input.filesSelected > input.maxPhotos;

@@ -32,6 +32,31 @@ const CONCERN_TYPE_IDS = [
   "texture",
 ] as const;
 
+/** True when the readback card should render (not title-only confirm). */
+export function skinReadbackHasVisibleContent(
+  snapshot: OnboardingSkinAnalyzeDTO,
+  compact?: boolean,
+): boolean {
+  const severity = snapshot.severity_level?.trim() || "";
+  const phase = snapshot.phase?.trim() || "";
+  const summary = snapshot.summary?.trim() || "";
+  const regions = snapshot.primary_regions ?? [];
+  const concernTypes = snapshot.concern_types ?? [];
+  const concernChips =
+    snapshot.main_concerns?.map((c) => c.trim()).filter(Boolean) ?? [];
+  const showPlainConcerns = concernChips.length > 0;
+  const showUncertain = !compact && Boolean(snapshot.needs_more_info);
+  return Boolean(
+    severity ||
+      phase ||
+      summary ||
+      regions.length > 0 ||
+      concernTypes.length > 0 ||
+      showPlainConcerns ||
+      showUncertain,
+  );
+}
+
 function labelOrRaw(
   t: ReturnType<typeof useTranslations<"onboarding">>,
   prefix: string,
@@ -80,20 +105,11 @@ export function OnboardingSkinReadback({
     .map((q) => q.trim())
     .filter(Boolean);
 
-  const showUncertain = !compact && Boolean(snapshot.needs_more_info);
-  const showConfirm = !compact && Boolean(onConfirm);
-  if (
-    !severity &&
-    !phase &&
-    !summary &&
-    regions.length === 0 &&
-    concernTypes.length === 0 &&
-    !showPlainConcerns &&
-    !showUncertain &&
-    !showConfirm
-  ) {
+  if (!skinReadbackHasVisibleContent(snapshot, compact)) {
     return null;
   }
+
+  const showUncertain = !compact && Boolean(snapshot.needs_more_info);
 
   const severityLabel =
     severity === "mild" || severity === "moderate" || severity === "dense"

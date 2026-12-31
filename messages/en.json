@@ -621,7 +621,13 @@
     "photoPreparing": "Preparing photo…",
     "photoBlurWarning": "This photo looks a bit blurry. Hold the phone still and take it again.",
     "photoBlurRetake": "Retake",
+    "photoQualityWarnedThumb": "Photo with a quality warning",
     "photoBlurSendAnyway": "Send this photo anyway",
+    "photoQuality": {
+      "too_dark": "This looks dark — try a brighter spot.",
+      "backlit": "Strong backlight — turn toward the light.",
+      "blur": "This looks a bit blurry — hold steady and retake."
+    },
     "submitNeedPhotoHint": "Add a photo to send.",
     "openPhotoPrivacy": "Original photos stay private. Only a blurred copy goes public when you tap share.",
     "d0TagsToggle": "How your skin feels",

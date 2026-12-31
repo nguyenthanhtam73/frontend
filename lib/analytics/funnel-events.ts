@@ -18,6 +18,7 @@ export const FIRST_PARTY_FUNNEL_EVENTS = {
   checkInPhotoStaged: "checkin_photo_staged",
   checkInPhotoBlurShown: "checkin_photo_blur_shown",
   checkInPhotoBlurChoice: "checkin_photo_blur_choice",
+  photoQualityWarning: "photo_quality_warning",
   checkInSkipSelected: "checkin_skip_selected",
   checkInSubmitClicked: "checkin_submit_clicked",
   checkInSubmitSuccess: "checkin_submit_success",
