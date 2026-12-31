@@ -1904,13 +1904,13 @@
     },
     "step1": {
       "title": "Da bạn như thế nào?",
-      "subtitle": "Chọn mục tiêu và vấn đề da chính — ảnh là tùy chọn để AI gợi ý chính xác hơn.",
+      "subtitle": "Chọn mục tiêu và vấn đề da chính để AI gợi ý chính xác hơn.",
       "goalTitle": "Mục tiêu da",
       "requiredBadge": "Bắt buộc",
       "concernsTitle": "Vấn đề da chính",
       "concernsHint": "Chọn tối đa 3 vấn đề bạn quan tâm nhất.",
       "concernLimit": "Đã chọn {count}/{max}",
-      "photosOptional": "Chụp ảnh (tùy chọn)",
+      "photosOptional": "Chụp ảnh",
       "photosOptionalHint": "1 ảnh chính diện, đủ sáng là đủ.",
       "optionalBadge": "Tùy chọn",
       "photosReadyHint": "Ảnh đủ rồi — bấm Tiếp tục để AI phân tích.",
@@ -2107,7 +2107,6 @@
       "goodLight": "Ánh sáng tự nhiên, gần cửa sổ",
       "goodAngle": "Nhìn thẳng vào camera",
       "goodClean": "Không trang điểm, không bộ lọc mạnh",
-      "goodOblique": "Thêm 1 ảnh sáng chiếu ngang má (đứng cạnh cửa sổ) — mới thấy nốt nổi cao hay phẳng",
       "avoidFilter": "Bộ lọc làm da quá mịn / sáng",
       "avoidDark": "Tối, flash gắt, bóng đổ nặng",
       "avoidMakeup": "Trang điểm dày che chi tiết da",
@@ -2115,7 +2114,8 @@
     },
     "readbackUncertain": {
       "title": "Chưa đủ để chốt chắc",
-      "body": "Từ ảnh này thì mấy nhóm trông giống nhau. Bạn trả lời/chụp thêm mấy cái dưới đây để mình chốt đúng hơn — vì lịch chăm da bên dưới dựa hết vào phần đọc này."
+      "body": "Từ ảnh này thì mấy nhóm trông giống nhau. Trả lời các câu dưới đây để mình chốt đúng hơn — vì lịch chăm da bên dưới dựa hết vào phần đọc này.",
+      "bodyNoQuestions": "Từ ảnh này thì mấy nhóm trông giống nhau, nên phần đọc bên dưới mới là gợi ý ban đầu."
     },
     "readbackConfirm": {
       "prompt": "Đọc vậy có khớp da bạn không?",
@@ -2162,7 +2162,6 @@
       "analyze": "Phân tích với AI",
       "analyzing": "Đang đọc ảnh…",
       "needOne": "Chọn 1–3 ảnh mặt.",
-      "needMore": "Thêm 1 ảnh nữa để AI đọc da chính xác hơn nhé!",
       "maxPhotos": "Tối đa 3 ảnh.",
       "analyzeFail": "Chưa đọc được ảnh. Bạn kiểm tra kết nối mạng rồi thử lại sau giây lát nhé.",
       "analyzeNeedLogin": "Không kết nối được máy chủ hoặc phiên đăng nhập hết hạn. Thử lại — hoặc bấm «Bỏ qua ảnh» để chọn da thủ công nhé!",
@@ -2423,6 +2422,7 @@
       "progressHint": "Giữ màn hình mở trong lúc này nhé.",
       "progressHintAnalyze": "AI đang xử lý — giữ màn hình mở để nhận kết quả đầy đủ.",
       "errorTitle": "AI chưa phản hồi kịp",
+      "photoCountErrorTitle": "Số ảnh chưa hợp lệ",
       "routineErrorTitle": "Chưa tạo được lịch chăm da cá nhân",
       "timeoutFriendly": "Không sao — thử lại hoặc dùng lịch mặc định. Ảnh của bạn vẫn được giữ.",
       "retry": "Thử lại",

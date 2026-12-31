@@ -63,6 +63,7 @@ import {
   parseJsonSafe,
   type OnboardingAiErrorKind,
 } from "@/lib/onboarding/onboarding-ai";
+import { shouldShowMaxPhotosHint } from "@/lib/onboarding/onboarding-max-photos";
 import { resolveReviewPhotoUrls } from "@/lib/onboarding/photo-session-urls";
 import { saveGuestClaimPhotos } from "@/lib/onboarding/guest-photo-idb";
 import { buildReviewSummaryFromStore } from "@/lib/onboarding/review-data";
@@ -159,6 +160,7 @@ export function OnboardingFlow() {
   const [finishErrorSource, setFinishErrorSource] = useState<"ai" | "default" | null>(null);
   const [skippingToApp, setSkippingToApp] = useState(false);
   const [routineEditing, setRoutineEditing] = useState(false);
+  const [maxPhotosHint, setMaxPhotosHint] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -228,6 +230,7 @@ export function OnboardingFlow() {
   const handlePhotoFiles = useCallback(
     (files: FileList | null, replace: boolean) => {
       if (!files?.length) return;
+      setMaxPhotosHint(false);
       setSkipFaceCapture(false);
       const list = Array.from(files);
       const state = useOnboardingStore.getState();
@@ -238,6 +241,13 @@ export function OnboardingFlow() {
         state.analyzeErrorKind != null &&
         isRejectedPhotoError(state.analyzeErrorKind);
       const before = replace || rejected ? 0 : state.photos.length;
+      const overflow = shouldShowMaxPhotosHint({
+        beforeCount: before,
+        maxPhotos: ONBOARDING_MAX_PHOTOS,
+        filesSelected: list.length,
+        replace: replace || rejected,
+        rejectedSet: rejected,
+      });
       if (replace || rejected) {
         clearPhotos();
         void appendOnboardingPhotos(list, ONBOARDING_MAX_PHOTOS, addPhoto).then(() => {
@@ -245,6 +255,7 @@ export function OnboardingFlow() {
           if (count > before) {
             trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "replace" });
           }
+          if (overflow) setMaxPhotosHint(true);
         });
         return;
       }
@@ -254,10 +265,17 @@ export function OnboardingFlow() {
         if (count > before) {
           trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "add" });
         }
+        if (overflow) setMaxPhotosHint(true);
       });
     },
     [addPhoto, clearPhotos, setSkipFaceCapture],
   );
+
+  useEffect(() => {
+    if (ob.photos.length < ONBOARDING_MAX_PHOTOS) {
+      setMaxPhotosHint(false);
+    }
+  }, [ob.photos.length]);
 
   async function runAnalyze(): Promise<boolean> {
     const state = useOnboardingStore.getState();
@@ -822,6 +840,7 @@ export function OnboardingFlow() {
                 openCamera={openCamera}
                 openLibrary={openLibrary}
                 onContinueWithoutPhotos={continueWithoutPhotos}
+                showMaxPhotosHint={maxPhotosHint}
               />
             )}
 

@@ -42,7 +42,7 @@ import { isQuickSkinType } from "@/lib/onboarding/step1-gate";
 import { useOnboardingRoutineStepTips } from "@/lib/onboarding/use-onboarding-routine-step-tips";
 import type { SkinTypeCard } from "@/lib/stores/onboarding-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
-import { isPhotoInputError } from "@/lib/onboarding/onboarding-ai";
+import { isPhotoInputError, onboardingAiErrorTitleKey } from "@/lib/onboarding/onboarding-ai";
 import type { OnboardingAiErrorKind } from "@/lib/onboarding/onboarding-ai";
 import type { OnboardingSkinAnalyzeDTO } from "@/lib/types/onboarding-ai";
 import { cn } from "@/lib/utils";
@@ -81,6 +81,7 @@ export type OnboardingStepSkinProfileProps = {
   openCamera: () => void;
   openLibrary: () => void;
   onContinueWithoutPhotos: () => void;
+  showMaxPhotosHint?: boolean;
 };
 
 export function OnboardingStepSkinProfile({
@@ -94,6 +95,7 @@ export function OnboardingStepSkinProfile({
   openCamera,
   openLibrary,
   onContinueWithoutPhotos,
+  showMaxPhotosHint = false,
 }: OnboardingStepSkinProfileProps) {
   const t = useTranslations("onboarding");
   const tPrivacy = useTranslations("privacy");
@@ -161,6 +163,16 @@ export function OnboardingStepSkinProfile({
 
         <OnboardingPhotoGuide />
         <PhotoPrivacyNote />
+
+        {showMaxPhotosHint ? (
+          <p
+            className="text-xs text-amber-700 dark:text-amber-300"
+            role="status"
+            data-testid="onboarding-max-photos-hint"
+          >
+            {t("photos.maxPhotos")}
+          </p>
+        ) : null}
 
         <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
           <Button
@@ -235,6 +247,7 @@ export function OnboardingStepSkinProfile({
 
       {analyzeFailed && !analyzing && (
         <OnboardingAiErrorPanel
+          titleKey={onboardingAiErrorTitleKey(analyzeErrorKind ?? "unknown")}
           errorKind={analyzeErrorKind ?? "unknown"}
           // Re-sending a photo the server already rejected fails identically,
           // so those kinds lead with picking a different one.

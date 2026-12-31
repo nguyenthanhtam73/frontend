@@ -76,12 +76,24 @@ const ERROR_CODE_KINDS: Record<string, OnboardingAiErrorKind> = {
   service_unavailable: "ai_unavailable",
 };
 
+/** 400 bodies that describe image count limits without a structured code. */
+export function isPhotoCountErrorMessage(message: string | undefined): boolean {
+  if (!message?.trim()) return false;
+  const m = message.toLowerCase();
+  if (m.includes("too_few_images") || m.includes("too_many_images")) return true;
+  if (/\b(between|from)\s+1\s+(and|to)\s+3\b/.test(m)) return true;
+  if (/\bat most 3\b/.test(m) || /\bat least 1\b/.test(m)) return true;
+  if ((m.includes("too few") || m.includes("too many")) && m.includes("image")) return true;
+  return false;
+}
+
 /** Status fallback when the body carried no recognizable code. */
-function kindFromStatus(status: number): OnboardingAiErrorKind {
+function kindFromStatus(status: number, json?: JsonPayload): OnboardingAiErrorKind {
   if (status === 401 || status === 403) return "auth";
   if (status === 413) return "photo_too_large";
   if (status === 429) return "rate_limited";
   if (status === 503) return "ai_unavailable";
+  if (status === 400 && isPhotoCountErrorMessage(json?.error?.message)) return "photo_count";
   return "server";
 }
 
@@ -93,7 +105,7 @@ export function onboardingAiErrorKindFromResponse(
   if (res.status === 401 || res.status === 403) return "auth";
   const code = json.error?.code?.trim();
   if (code && ERROR_CODE_KINDS[code]) return ERROR_CODE_KINDS[code];
-  return kindFromStatus(res.status);
+  return kindFromStatus(res.status, json);
 }
 
 /** Map analyze-skin HTTP response → DTO or throw OnboardingAiError. */
@@ -120,6 +132,12 @@ export function assertOnboardingFinishPayload(
 export function onboardingAiErrorKind(err: unknown): OnboardingAiErrorKind {
   if (err instanceof OnboardingAiError) return err.kind;
   return "unknown";
+}
+
+/** i18n key under `onboarding.aiLoading.*` (title line). */
+export function onboardingAiErrorTitleKey(kind: OnboardingAiErrorKind): string {
+  if (kind === "photo_count") return "aiLoading.photoCountErrorTitle";
+  return "aiLoading.errorTitle";
 }
 
 /** i18n key under `onboarding.aiLoading.errors.*` */

@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { readbackUncertainBodyKey } from "@/lib/onboarding/readback-uncertain-copy";
 import type { OnboardingSkinAnalyzeDTO } from "@/lib/types/onboarding-ai";
 
 const REGION_IDS = [
@@ -75,8 +76,22 @@ export function OnboardingSkinReadback({
     snapshot.main_concerns?.map((c) => c.trim()).filter(Boolean) ?? [];
   const showPlainConcerns = concernChips.length > 0;
   const enumConcerns = concernTypes;
+  const clarifyQuestions = (snapshot.clarify_questions ?? [])
+    .map((q) => q.trim())
+    .filter(Boolean);
 
-  if (!severity && !phase && !summary && regions.length === 0 && concernTypes.length === 0 && !showPlainConcerns) {
+  const showUncertain = !compact && Boolean(snapshot.needs_more_info);
+  const showConfirm = !compact && Boolean(onConfirm);
+  if (
+    !severity &&
+    !phase &&
+    !summary &&
+    regions.length === 0 &&
+    concernTypes.length === 0 &&
+    !showPlainConcerns &&
+    !showUncertain &&
+    !showConfirm
+  ) {
     return null;
   }
 
@@ -185,18 +200,18 @@ export function OnboardingSkinReadback({
         </div>
       ) : null}
 
-      {!compact && snapshot.needs_more_info ? (
+      {showUncertain ? (
         <div
           className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] px-3 py-2.5"
           data-testid="onboarding-needs-more-info"
         >
           <p className="text-xs font-semibold">{t("readbackUncertain.title")}</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {t("readbackUncertain.body")}
+            {t(readbackUncertainBodyKey(clarifyQuestions))}
           </p>
-          {(snapshot.clarify_questions ?? []).length > 0 ? (
+          {clarifyQuestions.length > 0 ? (
             <ul className="list-disc space-y-1 pl-4 text-xs text-foreground/90">
-              {(snapshot.clarify_questions ?? []).map((q) => (
+              {clarifyQuestions.map((q) => (
                 <li key={q} className="leading-relaxed">
                   {q}
                 </li>
