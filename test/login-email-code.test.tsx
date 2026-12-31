@@ -205,6 +205,12 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     assert.equal(shown("auth-flow-email"), false);
   });
 
+  it("gives forgot-password a 44px tap target when email codes are enabled", async () => {
+    methods = enabled;
+    await open();
+    assert.match(String(byTestId(host, "login-forgot")!.className), /min-h-11/);
+  });
+
   it("signs in with a code like a password login, honouring next", async () => {
     methods = enabled;
     replies["auth/email-code/login"] = session;
@@ -219,6 +225,7 @@ describe("login by email code and forgot password", { concurrency: false }, () =
     submit("auth-flow-email-form");
     await appears("auth-code-input");
     const input = byTestId(host, "auth-code-input")!;
+    assert.match(String(byTestId(host, "auth-flow-change-email")!.className), /min-h-11/);
     assert.equal(input.autoComplete, "one-time-code");
     assert.equal(input.inputMode, "numeric");
     assert.equal(input.maxLength, undefined);

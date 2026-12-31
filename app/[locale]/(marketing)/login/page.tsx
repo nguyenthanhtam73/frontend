@@ -251,7 +251,7 @@ function LoginPageInner() {
                       type="button"
                       data-testid="login-forgot"
                       onClick={() => openMode(MODE_FORGOT)}
-                      className="-mb-1 min-h-9 cursor-pointer text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                      className="-mb-1 inline-flex min-h-11 cursor-pointer items-center px-1 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
                       {tCode("forgot")}
                     </button>

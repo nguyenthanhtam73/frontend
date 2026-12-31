@@ -128,6 +128,31 @@ export function EmailCodeFlow({
 
   const resendIn = useSecondsLeft(resendAt);
   const retryIn = useSecondsLeft(error?.retryAt ?? 0);
+
+  useEffect(() => {
+    if (step !== "code" || exhausted) return;
+    const id = window.setTimeout(() => {
+      codeRef.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [step, exhausted]);
+
+  const scrollSubmitIntoView = () => {
+    window.setTimeout(() => {
+      document
+        .querySelector<HTMLElement>('[data-testid="auth-flow-submit"]')
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 300);
+  };
+
+  useEffect(() => {
+    if (flow !== "reset" || step !== "code") return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const onResize = () => scrollSubmitIntoView();
+    viewport.addEventListener("resize", onResize);
+    return () => viewport.removeEventListener("resize", onResize);
+  }, [flow, step]);
   const providerSendDown = error?.code === "email_send_failed" && retryIn > 0;
   const sendBlocked = retryIn > 0 && error?.code !== "code_cooldown";
   const length = methods.codeLength;
@@ -152,7 +177,7 @@ export function EmailCodeFlow({
     setBusy(null);
   }
 
-  async function send(again = false) {
+  async function send() {
     const issue = describeAccountEmailIssue(email);
     if (issue) {
       fail({ code: issue === "ascii" ? "invalid_email_ascii" : "invalid_email", retryAfter: null });
@@ -395,23 +420,30 @@ export function EmailCodeFlow({
           </span>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {step === "code" ? (
-            <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-              {t.rich("sentTo", {
-                email,
-                b: (chunks) => (
-                  <strong className="break-all font-semibold text-foreground">{chunks}</strong>
-                ),
-              })}{" "}
+            <div className="space-y-1 text-sm leading-relaxed text-muted-foreground">
+              <p className="text-pretty">
+                {t.rich("sentTo", {
+                  email,
+                  b: (chunks) => (
+                    <strong
+                      className="block min-w-0 truncate font-semibold text-foreground"
+                      title={email}
+                    >
+                      {chunks}
+                    </strong>
+                  ),
+                })}
+              </p>
               <button
                 type="button"
                 data-testid="auth-flow-change-email"
                 onClick={changeEmail}
                 disabled={busy !== null}
-                className="cursor-pointer whitespace-nowrap py-1 font-semibold text-primary underline underline-offset-4"
+                className="mx-auto inline-flex min-h-11 cursor-pointer items-center justify-center px-1 font-semibold text-primary underline underline-offset-4"
               >
                 {t("changeEmail")}
               </button>
-            </p>
+            </div>
           ) : (
             <p className="text-pretty text-sm text-muted-foreground">{subtitle}</p>
           )}
@@ -554,6 +586,7 @@ export function EmailCodeFlow({
                       readOnly={busy !== null}
                       aria-invalid={passwordIssue ? true : undefined}
                       aria-describedby="auth-flow-password-hint"
+                      onFocus={() => scrollSubmitIntoView()}
                       onChange={(e) => {
                         setPassword(e.target.value);
                         if (passwordIssue) setPasswordIssue(newPasswordIssue(e.target.value));
@@ -592,7 +625,7 @@ export function EmailCodeFlow({
                 <p
                   role="status"
                   data-testid="auth-flow-code-delivery-hint"
-                  className="text-center text-sm leading-relaxed text-muted-foreground"
+                  className="text-center text-sm leading-relaxed text-foreground/75 dark:text-foreground/80"
                 >
                   {t("codeDeliveryHint")}
                 </p>
@@ -620,7 +653,7 @@ export function EmailCodeFlow({
                 className={cn(AUTH_BUTTON_CLASS, "tabular-nums")}
                 data-testid="auth-flow-resend"
                 disabled={busy !== null || resendIn > 0 || sendBlocked}
-                onClick={() => void send(true)}
+                onClick={() => void send()}
               >
                 <Spinner on={busy === "send"} />
                 {busy === "send"
