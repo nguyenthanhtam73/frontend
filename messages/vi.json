@@ -621,6 +621,7 @@
     "photoPreparing": "Đang chuẩn bị ảnh…",
     "photoBlurWarning": "Ảnh hơi mờ, bạn giữ máy yên và chụp lại nhé",
     "photoBlurRetake": "Chụp lại",
+    "photoQualityWarnedThumb": "Ảnh đang có cảnh báo chất lượng",
     "photoBlurSendAnyway": "Vẫn gửi ảnh này",
     "photoQuality": {
       "too_dark": "Ảnh hơi tối — ra chỗ sáng hơn nhé.",

@@ -89,6 +89,8 @@ export type OnboardingStepSkinProfileProps = {
     onRetake: () => void;
     onSendAnyway: () => void;
   } | null;
+  /** Staged `preview` key for the photo whose warning is showing (2+ photos only). */
+  photoQualityWarnedPreview?: string | null;
   removePhotoAt?: (index: number) => void;
 };
 
@@ -105,6 +107,7 @@ export function OnboardingStepSkinProfile({
   onContinueWithoutPhotos,
   showMaxPhotosHint = false,
   photoQualityNotice = null,
+  photoQualityWarnedPreview = null,
   removePhotoAt: removePhotoAtProp,
 }: OnboardingStepSkinProfileProps) {
   const t = useTranslations("onboarding");
@@ -225,8 +228,21 @@ export function OnboardingStepSkinProfile({
         {ob.photos.length > 0 && (
           <div className="space-y-2">
             <div className="grid grid-cols-3 gap-2">
-              {ob.photos.map((p, i) => (
-                <figure key={p.preview} className="relative aspect-3/4 overflow-hidden rounded-xl border bg-muted">
+              {ob.photos.map((p, i) => {
+                const warnedThumb =
+                  photoQualityWarnedPreview != null && p.preview === photoQualityWarnedPreview;
+                const warnedLabel = warnedThumb ? tCheckIn("photoQualityWarnedThumb") : undefined;
+                return (
+                <figure
+                  key={p.preview}
+                  className={`relative aspect-3/4 overflow-hidden rounded-xl border bg-muted${
+                    warnedThumb ? " border-amber-500/50" : ""
+                  }`}
+                  {...(warnedLabel
+                    ? { "aria-label": warnedLabel, title: warnedLabel }
+                    : {})}
+                  data-testid={warnedThumb ? "onboarding-photo-quality-warned" : undefined}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.preview}
@@ -244,7 +260,8 @@ export function OnboardingStepSkinProfile({
                     <X className="size-4" aria-hidden />
                   </IconDismissButton>
                 </figure>
-              ))}
+              );
+              })}
             </div>
             {ob.photos.length >= ONBOARDING_MIN_PHOTOS && !aiSnapshot && !analyzing && (
               <p className="text-xs text-primary">{t("step1.photosReadyHint")}</p>

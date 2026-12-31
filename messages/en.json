@@ -621,6 +621,7 @@
     "photoPreparing": "Preparing photo…",
     "photoBlurWarning": "This photo looks a bit blurry. Hold the phone still and take it again.",
     "photoBlurRetake": "Retake",
+    "photoQualityWarnedThumb": "Photo with a quality warning",
     "photoBlurSendAnyway": "Send this photo anyway",
     "photoQuality": {
       "too_dark": "This looks dark — try a brighter spot.",

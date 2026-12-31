@@ -33,6 +33,10 @@ import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 import { appendOnboardingPhotos } from "@/lib/onboarding/compress-photo";
 import { tryReplaceOnboardingPhotoAt } from "@/lib/onboarding/replace-onboarding-photo-at";
 import {
+  forEachOnboardingPhotoQualityInspect,
+  resolveOnboardingRetakeIndex,
+} from "@/lib/onboarding/onboarding-photo-quality-inspect";
+import {
   applyOnboardingPhotoQualityInspect,
   dismissOnboardingPhotoQualityWarning,
   pickOnboardingPhotoQualityNotice,
@@ -181,7 +185,7 @@ export function OnboardingFlow() {
 
   const fileRef = useRef<HTMLInputElement>(null);
   const retakeFileRef = useRef<HTMLInputElement>(null);
-  const retakeIndexRef = useRef<number | null>(null);
+  const retakePreviewRef = useRef<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const skipFaceCaptureWas = useRef(false);
   const analyzeSkipRequested = useRef(false);
@@ -274,20 +278,23 @@ export function OnboardingFlow() {
 
   const handleRetakePhotoFiles = useCallback(
     (files: FileList | null) => {
-      const index = retakeIndexRef.current;
-      retakeIndexRef.current = null;
-      if (index == null || !files?.length) return;
+      const previewKey = retakePreviewRef.current;
+      retakePreviewRef.current = null;
+      if (!previewKey || !files?.length) return;
+      const photos = useOnboardingStore.getState().photos;
+      const index = resolveOnboardingRetakeIndex(photos, previewKey);
+      if (index == null) return;
       setMaxPhotosHint(false);
       setSkipFaceCapture(false);
       const overflow = shouldShowMaxPhotosHint({
-        beforeCount: useOnboardingStore.getState().photos.length,
+        beforeCount: photos.length,
         maxPhotos: ONBOARDING_MAX_PHOTOS,
         filesSelected: files.length,
         replace: false,
         rejectedSet: false,
         replaceSingleAtIndex: index,
       });
-      const replacedPreviewKey = useOnboardingStore.getState().photos[index]?.preview;
+      const replacedPreviewKey = photos[index]?.preview;
       void tryReplaceOnboardingPhotoAt(index, files[0]!, replacePhotoAt).then((result) => {
         if (result.status !== "replaced") return;
         if (replacedPreviewKey) {
@@ -335,8 +342,12 @@ export function OnboardingFlow() {
           const count = state.photos.length;
           if (count > before) {
             trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "replace" });
-            const last = state.photos[state.photos.length - 1];
-            if (last) inspectOnboardingPhotoQuality(last.file, last.preview);
+            forEachOnboardingPhotoQualityInspect(
+              state.photos,
+              before,
+              "replace_set",
+              inspectOnboardingPhotoQuality,
+            );
           }
           if (overflow) setMaxPhotosHint(true);
         });
@@ -348,9 +359,12 @@ export function OnboardingFlow() {
         const count = state.photos.length;
         if (count > before) {
           trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "add" });
-          for (const p of state.photos.slice(before)) {
-            inspectOnboardingPhotoQuality(p.file, p.preview);
-          }
+          forEachOnboardingPhotoQualityInspect(
+            state.photos,
+            before,
+            "append",
+            inspectOnboardingPhotoQuality,
+          );
         }
         if (overflow) setMaxPhotosHint(true);
       });
@@ -386,12 +400,11 @@ export function OnboardingFlow() {
       photoQualityWarnings,
     );
     if (!notice) return;
-    retakeIndexRef.current = notice.index;
+    retakePreviewRef.current = notice.photoKey;
     retakeFileRef.current?.click();
   }, [photoQualityWarnings]);
 
   useEffect(() => {
-    retakeIndexRef.current = null;
     setPhotoQualityWarnings((w) => pruneOnboardingPhotoQualityWarnings(w, ob.photos));
     if (ob.photos.length < ONBOARDING_MAX_PHOTOS) {
       setMaxPhotosHint(false);
@@ -399,14 +412,10 @@ export function OnboardingFlow() {
   }, [ob.photos]);
 
   useEffect(() => {
-    retakeIndexRef.current = null;
-  }, [photoQualityWarnings, activePhotoQualityNotice?.photoKey]);
-
-  useEffect(() => {
     const input = retakeFileRef.current;
     if (!input) return;
     const onCancel = () => {
-      retakeIndexRef.current = null;
+      retakePreviewRef.current = null;
     };
     input.addEventListener("cancel", onCancel);
     return () => input.removeEventListener("cancel", onCancel);
@@ -976,6 +985,11 @@ export function OnboardingFlow() {
                 openLibrary={openLibrary}
                 onContinueWithoutPhotos={continueWithoutPhotos}
                 showMaxPhotosHint={maxPhotosHint}
+                photoQualityWarnedPreview={
+                  ob.photos.length >= 2 && activePhotoQualityNotice
+                    ? activePhotoQualityNotice.photoKey
+                    : null
+                }
                 photoQualityNotice={
                   activePhotoQualityNotice
                     ? {
