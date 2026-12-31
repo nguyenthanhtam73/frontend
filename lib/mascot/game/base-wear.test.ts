@@ -102,10 +102,11 @@ describe("lone gift top or bottom", () => {
     });
   }
 
-  it("leaves both halves off Nam's back view, which is already dressed", () => {
+  it("still draws Nam front-facing with gift pieces during back_turned neglect days", () => {
     for (const wear of [{ top: "top_la_non" }, { bottom: "bottom_quan_short_kem" }]) {
       const layers = stack("male", wear, { missedDays: 6 });
-      assert.equal(slots(layers).some((slot) => slot.startsWith("base-")), false);
+      assert.equal(layers.some((layer) => layer.src.includes("body_back")), false);
+      assert.ok(layers.some((layer) => layer.src.includes("/faces/")));
     }
   });
 

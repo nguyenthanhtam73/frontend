@@ -82,7 +82,7 @@ import { mascotAssetUrl } from "@/lib/mascot/asset-url";
 import { ROOM_SPAWN, ROOM_WALK_MASK } from "@/lib/mascot/game/room-walk";
 import type { ShellSnapshot } from "@/lib/game/core/types";
 import type { SkyPeriod } from "@/lib/mascot/game/sky";
-import type { BeDaView } from "@/lib/mascot/model";
+import { mascotBubbleLine, type BeDaView } from "@/lib/mascot/model";
 
 export type GameTab = "care" | "wardrobe" | "quests" | "lobby";
 
@@ -1227,7 +1227,8 @@ function Room({
     waiting,
     roomStageReach(stage),
   );
-  const stageLine = stage == null ? null : player.useServerLine ? player.serverLine : t(`lines.${player.lineKey}`);
+  const stageLine =
+    stage == null ? null : mascotBubbleLine(player, (key) => t(`lines.${key}`));
   const [floorHint, setFloorHint] = useState(false);
   useEffect(() => {
     if (hideCards || !showHero) return;

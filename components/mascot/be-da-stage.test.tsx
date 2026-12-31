@@ -37,11 +37,11 @@ function bubbleTag(html: string): string {
 
 describe("Bé Da speech bubble", () => {
   it("shows the given line in dark ink on the white bubble", () => {
-    const html = renderStage("Tôi đã bị bỏ rơi ở đây");
+    const html = renderStage("Bé Da nhớ bạn rồi đó, quay lại chăm da với Bé Da nha.");
     const bubble = bubbleTag(html);
     assert.match(bubble, /text-rose-950/);
     assert.equal(/\btext-foreground\b/.test(bubble), false);
-    assert.match(html, /Tôi đã bị bỏ rơi ở đây/);
+    assert.match(html, /nhớ bạn rồi đó/);
     assert.equal(html.includes("Da ổn mà, chăm tiếp nha"), false);
     assert.match(html, /w-\[148px\]/);
     assert.match(html, /data-testid="be-da-glow-progress"/);
