@@ -89,6 +89,7 @@ export type OnboardingStepSkinProfileProps = {
     onRetake: () => void;
     onSendAnyway: () => void;
   } | null;
+  removePhotoAt?: (index: number) => void;
 };
 
 export function OnboardingStepSkinProfile({
@@ -104,6 +105,7 @@ export function OnboardingStepSkinProfile({
   onContinueWithoutPhotos,
   showMaxPhotosHint = false,
   photoQualityNotice = null,
+  removePhotoAt: removePhotoAtProp,
 }: OnboardingStepSkinProfileProps) {
   const t = useTranslations("onboarding");
   const tPrivacy = useTranslations("privacy");
@@ -232,7 +234,9 @@ export function OnboardingStepSkinProfile({
                     className="size-full object-cover"
                   />
                   <IconDismissButton
-                    onClick={() => ob.removePhotoAt(i)}
+                    onClick={() =>
+                      (removePhotoAtProp ?? ob.removePhotoAt.bind(ob))(i)
+                    }
                     ariaLabel={tPrivacy("captureCard.remove")}
                     data-testid={`onboarding-photo-remove-${i}`}
                     className="absolute right-0 top-0 z-10 bg-black/55 text-white hover:bg-black/75"

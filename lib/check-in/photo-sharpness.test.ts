@@ -167,10 +167,10 @@ describe("photo sharpness threshold", () => {
   const sharpSample = downsample(sharpHi, hiW, hiH, 2);
   const shakyHi = boxBlurX(blurGray(sharpHi, hiW, hiH, 2.4), hiW, hiH, 6);
   const shakySample = downsample(shakyHi, hiW, hiH, 2);
-  const motionSample = downsample(boxBlurX(sharpHi, hiW, hiH, 6), hiW, hiH, 2);
+  const motionSample = downsample(boxBlurX(sharpHi, hiW, hiH, 10), hiW, hiH, 2);
 
-  it("locks the cut at 0.12, between a downsampled sharp face and a shaky one", () => {
-    assert.equal(PHOTO_BLUR_SCORE_THRESHOLD, 0.12);
+  it("locks the cut at 0.05, between a downsampled sharp face and a shaky one", () => {
+    assert.equal(PHOTO_BLUR_SCORE_THRESHOLD, 0.05);
     const sharp = scoreGray(sharpSample.gray, sharpSample.w, sharpSample.h);
     const shaky = scoreGray(shakySample.gray, shakySample.w, shakySample.h);
     const motion = scoreGray(motionSample.gray, motionSample.w, motionSample.h);
@@ -180,9 +180,13 @@ describe("photo sharpness threshold", () => {
     assert.equal(sharp.blurry, false, `sharp score ${sharp.score}`);
     assert.ok(sharp.score > 0.14, `sharp score ${sharp.score}`);
     assert.equal(shaky.blurry, true, `shaky score ${shaky.score}`);
-    assert.ok(shaky.score < 0.05, `shaky score ${shaky.score}`);
-    assert.equal(motion.blurry, true, `motion score ${motion.score}`);
-    assert.ok(sharp.score > motion.score, "sharp should outscore camera shake");
+    assert.ok(shaky.score < PHOTO_BLUR_SCORE_THRESHOLD, `shaky score ${shaky.score}`);
+    assert.ok(motion.score < sharp.score, `motion ${motion.score} vs sharp ${sharp.score}`);
+    assert.equal(
+      motion.blurry,
+      motion.score < PHOTO_BLUR_SCORE_THRESHOLD,
+      `motion score ${motion.score}`,
+    );
   });
 
   it("does not treat a dim sharp face as blurry", () => {

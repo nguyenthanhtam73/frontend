@@ -1,25 +1,23 @@
 import { PHOTO_BLUR_CENTER_FRACTION, PHOTO_BLUR_MIN_CONTRAST_STD } from "./photo-sharpness";
 
-/** Center mean at or below this can be "too dark" when texture is also flat. */
-export const PHOTO_DARK_CENTER_MEAN_MAX = 52;
+/** Center mean at or below this can be "too dark" when center p95 is also low. */
+export const PHOTO_DARK_CENTER_MEAN_MAX = 80;
 
-/**
- * Well-lit deep skin can sit well below typical means but still has enough
- * local contrast to judge — do not treat as underexposed.
- */
-export const PHOTO_DEEP_SKIN_MIN_STD = 12;
+/** Center luminance p95 below this (on the same 320px sample) → too dark with mean ≤ {@link PHOTO_DARK_CENTER_MEAN_MAX}. */
+export const PHOTO_DARK_CENTER_P95_MAX = 90;
 
 /** Border minus center luminance gap that suggests backlighting. */
-export const PHOTO_BACKLIT_LUMA_DELTA = 38;
+export const PHOTO_BACKLIT_LUMA_DELTA = 60;
 
 /** Border must be bright enough to call backlight, not just a white wall beside a normal face. */
-export const PHOTO_BACKLIT_BORDER_MEAN_MIN = 140;
+export const PHOTO_BACKLIT_BORDER_MEAN_MIN = 190;
 
 export type PhotoBrightnessResult = {
   tooDark: boolean;
   backlit: boolean;
   centerMean: number;
   centerStd: number;
+  centerP95: number;
   borderMean: number;
 };
 
@@ -70,6 +68,25 @@ function regionStats(
   return { mean, std: Math.sqrt(variance) };
 }
 
+/** 95th percentile of center-region luminance (0–255). */
+export function centerLuminanceP95(
+  rgba: ArrayLike<number>,
+  w: number,
+  h: number,
+  region: { x: number; y: number; width: number; height: number },
+): number | null {
+  const values: number[] = [];
+  for (let y = region.y; y < region.y + region.height; y++) {
+    for (let x = region.x; x < region.x + region.width; x++) {
+      values.push(luminanceAt(rgba, w, x, y));
+    }
+  }
+  if (values.length === 0) return null;
+  values.sort((a, b) => a - b);
+  const idx = Math.min(values.length - 1, Math.max(0, Math.ceil(0.95 * values.length) - 1));
+  return values[idx]!;
+}
+
 /** Mean luminance on the outer 12% frame band. */
 function borderMean(rgba: ArrayLike<number>, w: number, h: number): number | null {
   const bandX = Math.max(1, Math.round(w * 0.12));
@@ -102,10 +119,12 @@ export function scorePhotoBrightness(
   if (!crop) return null;
   const center = regionStats(rgba, width, height, crop);
   const border = borderMean(rgba, width, height);
-  if (!center || border == null) return null;
+  const centerP95 = centerLuminanceP95(rgba, width, height, crop);
+  if (!center || border == null || centerP95 == null) return null;
 
   if (center.std < PHOTO_BLUR_MIN_CONTRAST_STD) {
-    const tooDark = center.mean <= PHOTO_DARK_CENTER_MEAN_MAX;
+    const tooDark =
+      center.mean <= PHOTO_DARK_CENTER_MEAN_MAX && centerP95 < PHOTO_DARK_CENTER_P95_MAX;
     const backlit =
       !tooDark &&
       border - center.mean >= PHOTO_BACKLIT_LUMA_DELTA &&
@@ -115,16 +134,13 @@ export function scorePhotoBrightness(
       backlit,
       centerMean: center.mean,
       centerStd: center.std,
+      centerP95,
       borderMean: border,
     };
   }
 
-  const wellLitDeep =
-    center.mean <= PHOTO_DARK_CENTER_MEAN_MAX + 28 &&
-    center.std >= PHOTO_DEEP_SKIN_MIN_STD;
-
   const tooDark =
-    center.mean <= PHOTO_DARK_CENTER_MEAN_MAX && !wellLitDeep;
+    center.mean <= PHOTO_DARK_CENTER_MEAN_MAX && centerP95 < PHOTO_DARK_CENTER_P95_MAX;
 
   const backlit =
     !tooDark &&
@@ -136,6 +152,7 @@ export function scorePhotoBrightness(
     backlit,
     centerMean: center.mean,
     centerStd: center.std,
+    centerP95,
     borderMean: border,
   };
 }

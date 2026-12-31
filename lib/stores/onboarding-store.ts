@@ -85,6 +85,7 @@ type Store = OnboardingState & {
   setPhotos: (items: PhotoItem[]) => void;
   addPhoto: (item: PhotoItem) => void;
   removePhotoAt: (index: number) => void;
+  replacePhotoAt: (index: number, item: PhotoItem) => void;
   clearPhotos: () => void;
   setAnalyzeStatus: (s: OnboardingState["analyzeStatus"], err?: OnboardingAiErrorKind | null) => void;
   setSkinInputMode: (mode: SkinInputMode) => void;
@@ -281,6 +282,21 @@ export const useOnboardingStore = create<Store>((set) => ({
       if (s.photos.length >= ONBOARDING_MAX_PHOTOS) return s;
       return {
         photos: [...s.photos, item],
+        aiSnapshot: null,
+        analyzeStatus: "idle",
+        analyzeErrorKind: null,
+        skinInputMode: s.skinInputMode === "ai" ? "none" : s.skinInputMode,
+      };
+    }),
+  replacePhotoAt: (index, item) =>
+    set((s) => {
+      if (index < 0 || index >= s.photos.length) return s;
+      const next = [...s.photos];
+      const old = next[index];
+      if (old?.preview) revokePhotoPreview(old.preview);
+      next[index] = item;
+      return {
+        photos: next,
         aiSnapshot: null,
         analyzeStatus: "idle",
         analyzeErrorKind: null,
