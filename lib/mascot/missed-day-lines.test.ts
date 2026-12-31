@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   isUntrustedMascotServerLine,
@@ -24,6 +27,25 @@ const MISSED_DAY_KEYS = [
 ] as const;
 
 const BANNED = [/giận/i, /bỏ rơi/i, /routine/i, /tường/i, /\bmad\b/i, /\babandoned\b/i, /\bwall\b/i];
+const SVG_TEXT_BANNED = [/giận/i, /bỏ rơi/i, /tường/i, /\bmad\b/i, /\babandoned\b/i];
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const MASCOT_PUBLIC = path.join(ROOT, "public", "mascot");
+
+function walkSvgs(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkSvgs(full));
+    else if (entry.name.endsWith(".svg")) out.push(full);
+  }
+  return out;
+}
+
+function svgTextNodes(file: string): string[] {
+  const svg = readFileSync(file, "utf8");
+  return [...svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/gi)].map((m) => m[1]!.trim());
+}
 
 const tVi = (key: string) => vi.mascot.lines[key as keyof typeof vi.mascot.lines];
 const tEn = (key: string) => en.mascot.lines[key as keyof typeof en.mascot.lines];
@@ -40,6 +62,17 @@ describe("missed-day mascot lines", () => {
       }
     });
   }
+
+  it("keeps harsh words out of mascot SVG <text> nodes", () => {
+    for (const file of walkSvgs(MASCOT_PUBLIC)) {
+      const rel = path.relative(ROOT, file);
+      for (const text of svgTextNodes(file)) {
+        for (const pattern of SVG_TEXT_BANNED) {
+          assert.equal(pattern.test(text), false, `${rel}: ${text}`);
+        }
+      }
+    }
+  });
 
   it("rejects harsh legacy server lines and uses the client line for that mood", () => {
     assert.equal(isUntrustedMascotServerLine("Giận rồi đó!"), true);
