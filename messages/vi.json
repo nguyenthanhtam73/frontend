@@ -205,7 +205,7 @@
     "sending": "Đang gửi…",
     "codeTitle": "Nhập mã 6 số",
     "codeResetTitle": "Tạo mật khẩu mới",
-    "sentTo": "Tiếp tục với <b>{email}</b>.",
+    "sentTo": "Tiếp tục với <b>{email}</b>",
     "codeDeliveryHint": "Nếu email này có tài khoản, mã sẽ tới trong 1–2 phút. Chưa thấy thì bấm Gửi lại.",
     "sendAgainIn": "Thử lại sau {time}",
     "changeEmail": "Đổi email",

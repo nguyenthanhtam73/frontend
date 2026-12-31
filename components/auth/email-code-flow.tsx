@@ -421,12 +421,12 @@ export function EmailCodeFlow({
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           {step === "code" ? (
             <div className="space-y-1 text-sm leading-relaxed text-muted-foreground">
-              <p className="text-pretty">
+              <p className="min-w-0 text-pretty">
                 {t.rich("sentTo", {
                   email,
                   b: (chunks) => (
                     <strong
-                      className="block min-w-0 truncate font-semibold text-foreground"
+                      className="inline-block max-w-full min-w-0 truncate align-bottom font-semibold text-foreground"
                       title={email}
                     >
                       {chunks}

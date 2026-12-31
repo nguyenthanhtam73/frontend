@@ -205,7 +205,7 @@
     "sending": "Sending…",
     "codeTitle": "Enter the 6-digit code",
     "codeResetTitle": "Choose a new password",
-    "sentTo": "Continue with <b>{email}</b>.",
+    "sentTo": "Continue with <b>{email}</b>",
     "codeDeliveryHint": "If this email has an account, the code will arrive in 1–2 minutes. Not there yet? Tap Resend.",
     "sendAgainIn": "Try again in {time}",
     "changeEmail": "Change email",
