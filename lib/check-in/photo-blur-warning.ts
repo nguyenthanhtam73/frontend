@@ -1,3 +1,5 @@
+import type { PhotoQualityReason } from "./photo-quality-reason";
+
 export const PHOTO_BLUR_CHOICES = ["retake", "send_anyway"] as const;
 
 export type PhotoBlurChoice = (typeof PHOTO_BLUR_CHOICES)[number];
@@ -9,12 +11,18 @@ export type BlurSlotState = {
   url: string;
   phase: "warning" | "dismissed";
   score: number;
+  reason: PhotoQualityReason;
   trackedChoice: PhotoBlurChoice | null;
 };
 
 export type BlurSlotList = [BlurSlotState | null, BlurSlotState | null];
 
 export type BlurSample = { blurry: boolean; score: number } | null;
+
+export type PhotoQualitySlotSample = {
+  primaryReason: PhotoQualityReason;
+  blurScore: number;
+} | null;
 
 export function emptyBlurSlots(): BlurSlotList {
   return [null, null];
@@ -55,6 +63,35 @@ export function applyBlurSample(
     url,
     phase: "warning",
     score: sample.score,
+    reason: "blur",
+    trackedChoice: null,
+  };
+  return { slots: next, reveal: true };
+}
+
+/** Unified quality warning (blur, lighting, face). */
+export function applyPhotoQualitySample(
+  slots: BlurSlotList,
+  index: 0 | 1,
+  url: string,
+  sample: PhotoQualitySlotSample,
+): { slots: BlurSlotList; reveal: boolean } {
+  const current = slots[index];
+  if (current?.url === url) return { slots, reveal: false };
+
+  if (!sample?.primaryReason) {
+    if (!current) return { slots, reveal: false };
+    const next = slots.slice() as BlurSlotList;
+    next[index] = null;
+    return { slots: next, reveal: false };
+  }
+
+  const next = slots.slice() as BlurSlotList;
+  next[index] = {
+    url,
+    phase: "warning",
+    score: sample.blurScore,
+    reason: sample.primaryReason,
     trackedChoice: null,
   };
   return { slots: next, reveal: true };

@@ -622,6 +622,13 @@
     "photoBlurWarning": "Ảnh hơi mờ, bạn giữ máy yên và chụp lại nhé",
     "photoBlurRetake": "Chụp lại",
     "photoBlurSendAnyway": "Vẫn gửi ảnh này",
+    "photoQuality": {
+      "no_face": "Chưa thấy rõ khuôn mặt — đưa mặt vào giữa khung nhé.",
+      "face_small": "Mặt hơi nhỏ — đưa máy gần hơn nhé.",
+      "too_dark": "Ảnh hơi tối — ra chỗ sáng hơn nhé.",
+      "backlit": "Ngược sáng — quay mặt về phía có ánh sáng nhé.",
+      "blur": "Ảnh hơi mờ — giữ máy yên và chụp lại nhé."
+    },
     "submitNeedPhotoHint": "Thêm một tấm ảnh để gửi.",
     "openPhotoPrivacy": "Ảnh gốc được giữ riêng tư. Chỉ bản làm mờ mới công khai khi bạn bấm chia sẻ.",
     "d0TagsToggle": "Cảm nhận da",

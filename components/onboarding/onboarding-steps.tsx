@@ -19,7 +19,9 @@ import {
   ConcernLimitHint,
   OnboardingPhotoGuide,
 } from "@/components/onboarding/onboarding-photo-guide";
+import { PhotoBlurNotice } from "@/components/check-in/photo-blur-notice";
 import { OnboardingSkinReadback } from "@/components/onboarding/onboarding-skin-readback";
+import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 import { OnboardingRoutinePeriodSection } from "@/components/onboarding/onboarding-starter-routine-step";
 import { PhotoPrivacyNote } from "@/components/legal/photo-privacy-note";
 import {
@@ -82,6 +84,11 @@ export type OnboardingStepSkinProfileProps = {
   openLibrary: () => void;
   onContinueWithoutPhotos: () => void;
   showMaxPhotosHint?: boolean;
+  photoQualityNotice?: {
+    reason: PhotoQualityReason;
+    onRetake: () => void;
+    onSendAnyway: () => void;
+  } | null;
 };
 
 export function OnboardingStepSkinProfile({
@@ -96,6 +103,7 @@ export function OnboardingStepSkinProfile({
   openLibrary,
   onContinueWithoutPhotos,
   showMaxPhotosHint = false,
+  photoQualityNotice = null,
 }: OnboardingStepSkinProfileProps) {
   const t = useTranslations("onboarding");
   const tPrivacy = useTranslations("privacy");
@@ -198,6 +206,19 @@ export function OnboardingStepSkinProfile({
             <span className="truncate">{tPrivacy("captureCard.actionLibrary")}</span>
           </Button>
         </div>
+
+        {photoQualityNotice ? (
+          <PhotoBlurNotice
+            slot={0}
+            message={tCheckIn(
+              `photoQuality.${photoQualityNotice.reason}` as "photoQuality.blur",
+            )}
+            retakeLabel={tCheckIn("photoBlurRetake")}
+            sendAnywayLabel={tCheckIn("photoBlurSendAnyway")}
+            onRetake={photoQualityNotice.onRetake}
+            onSendAnyway={photoQualityNotice.onSendAnyway}
+          />
+        ) : null}
 
         {ob.photos.length > 0 && (
           <div className="space-y-2">

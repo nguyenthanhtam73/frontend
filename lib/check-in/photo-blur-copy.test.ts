@@ -9,7 +9,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 function checkIn(locale: "vi" | "en") {
   const json = JSON.parse(
     fs.readFileSync(path.join(ROOT, "messages", `${locale}.json`), "utf8"),
-  ) as { checkIn: Record<string, string> };
+  ) as {
+    checkIn: Record<string, string> & {
+      photoQuality: Record<string, string>;
+    };
+  };
   return json.checkIn;
 }
 
@@ -19,6 +23,11 @@ describe("check-in blur warning copy", () => {
     assert.equal(vi.photoBlurWarning, "Ảnh hơi mờ, bạn giữ máy yên và chụp lại nhé");
     assert.equal(vi.photoBlurRetake, "Chụp lại");
     assert.equal(vi.photoBlurSendAnyway, "Vẫn gửi ảnh này");
+    assert.equal(vi.photoQuality.too_dark, "Ảnh hơi tối — ra chỗ sáng hơn nhé.");
+    assert.equal(
+      vi.photoQuality.no_face,
+      "Chưa thấy rõ khuôn mặt — đưa mặt vào giữa khung nhé.",
+    );
   });
 
   it("has an English equivalent", () => {

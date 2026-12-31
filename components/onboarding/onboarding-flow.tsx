@@ -24,6 +24,12 @@ import { buildAuthHrefWithNext } from "@/lib/auth/return-path";
 import { markAwaitingFirstCheckIn } from "@/lib/activation/first-check-in";
 import { FUNNEL_EVENTS, trackFunnelEvent } from "@/lib/analytics/funnel";
 import { buildStepStarterRoutine } from "@/lib/onboarding/build-step-routine";
+import {
+  measurePhotoQuality,
+  photoQualityDedupeKey,
+} from "@/lib/check-in/measure-photo-quality";
+import { reportPhotoQualityWarning } from "@/lib/check-in/photo-quality-analytics";
+import type { PhotoQualityReason } from "@/lib/check-in/photo-quality-reason";
 import { appendOnboardingPhotos } from "@/lib/onboarding/compress-photo";
 import { GUEST_CLAIM_RETURN_PATH } from "@/lib/onboarding/claim-guest-coach-welcome";
 import {
@@ -161,6 +167,11 @@ export function OnboardingFlow() {
   const [skippingToApp, setSkippingToApp] = useState(false);
   const [routineEditing, setRoutineEditing] = useState(false);
   const [maxPhotosHint, setMaxPhotosHint] = useState(false);
+  const [photoQualityWarning, setPhotoQualityWarning] = useState<{
+    preview: string;
+    reason: PhotoQualityReason;
+    dismissed: boolean;
+  } | null>(null);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -227,10 +238,37 @@ export function OnboardingFlow() {
     fileRef.current?.click();
   }, [setSkipFaceCapture]);
 
+  const inspectOnboardingPhotoQuality = useCallback((file: File, preview: string) => {
+    setPhotoQualityWarning(null);
+    window.setTimeout(() => {
+      void (async () => {
+        try {
+          const result = await measurePhotoQuality(file, { skipFaceCheck: false });
+          if (!result) return;
+          if (!useOnboardingStore.getState().photos.some((p) => p.preview === preview)) return;
+          setPhotoQualityWarning({
+            preview,
+            reason: result.primaryReason,
+            dismissed: false,
+          });
+          reportPhotoQualityWarning(
+            0,
+            result.primaryReason,
+            photoQualityDedupeKey(file, preview),
+            result.primaryReason === "blur" ? result.blurScore : undefined,
+          );
+        } catch {
+          /* never block onboarding */
+        }
+      })();
+    }, 0);
+  }, []);
+
   const handlePhotoFiles = useCallback(
     (files: FileList | null, replace: boolean) => {
       if (!files?.length) return;
       setMaxPhotosHint(false);
+      setPhotoQualityWarning(null);
       setSkipFaceCapture(false);
       const list = Array.from(files);
       const state = useOnboardingStore.getState();
@@ -251,9 +289,12 @@ export function OnboardingFlow() {
       if (replace || rejected) {
         clearPhotos();
         void appendOnboardingPhotos(list, ONBOARDING_MAX_PHOTOS, addPhoto).then(() => {
-          const count = useOnboardingStore.getState().photos.length;
+          const state = useOnboardingStore.getState();
+          const count = state.photos.length;
           if (count > before) {
             trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "replace" });
+            const last = state.photos[state.photos.length - 1];
+            if (last) inspectOnboardingPhotoQuality(last.file, last.preview);
           }
           if (overflow) setMaxPhotosHint(true);
         });
@@ -261,14 +302,18 @@ export function OnboardingFlow() {
       }
       const remaining = Math.max(0, ONBOARDING_MAX_PHOTOS - before);
       void appendOnboardingPhotos(list, remaining, addPhoto).then(() => {
-        const count = useOnboardingStore.getState().photos.length;
+        const state = useOnboardingStore.getState();
+        const count = state.photos.length;
         if (count > before) {
           trackFunnelEvent(FUNNEL_EVENTS.photoAdded, { count, source: "add" });
+          for (const p of state.photos.slice(before)) {
+            inspectOnboardingPhotoQuality(p.file, p.preview);
+          }
         }
         if (overflow) setMaxPhotosHint(true);
       });
     },
-    [addPhoto, clearPhotos, setSkipFaceCapture],
+    [addPhoto, clearPhotos, inspectOnboardingPhotoQuality, setSkipFaceCapture],
   );
 
   useEffect(() => {
@@ -841,6 +886,18 @@ export function OnboardingFlow() {
                 openLibrary={openLibrary}
                 onContinueWithoutPhotos={continueWithoutPhotos}
                 showMaxPhotosHint={maxPhotosHint}
+                photoQualityNotice={
+                  photoQualityWarning && !photoQualityWarning.dismissed
+                    ? {
+                        reason: photoQualityWarning.reason,
+                        onRetake: openLibrary,
+                        onSendAnyway: () =>
+                          setPhotoQualityWarning((w) =>
+                            w ? { ...w, dismissed: true } : null,
+                          ),
+                      }
+                    : null
+                }
               />
             )}
 

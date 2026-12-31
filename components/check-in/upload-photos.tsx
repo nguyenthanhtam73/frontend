@@ -22,20 +22,23 @@ import {
   sendFunnelEvent,
   type CheckInFunnelContext,
 } from "@/lib/analytics/funnel-events";
+import { reportPhotoBlurChoice } from "@/lib/check-in/photo-blur-analytics";
 import {
-  reportPhotoBlurChoice,
-  reportPhotoBlurShown,
-} from "@/lib/check-in/photo-blur-analytics";
-import { measurePhotoBlur } from "@/lib/check-in/measure-photo-blur";
+  measurePhotoQuality,
+  photoQualityDedupeKey,
+  readScreenshotStubReason,
+} from "@/lib/check-in/measure-photo-quality";
 import {
   acknowledgeBlurSend,
-  applyBlurSample,
+  applyPhotoQualitySample,
   chooseBlurSlot,
   clearBlurSlot,
   isBlurWarningVisible,
   type BlurSlotList,
   type PhotoBlurChoice,
 } from "@/lib/check-in/photo-blur-warning";
+import { shouldSkipFacePhotoQualityCheck } from "@/lib/check-in/photo-quality-context";
+import { reportPhotoQualityWarning } from "@/lib/check-in/photo-quality-analytics";
 import { prepareCheckInPhoto } from "@/lib/check-in/prepare-check-in-photo";
 import {
   CHECKIN_PHOTO_ACCEPT,
@@ -130,7 +133,7 @@ export function UploadPhotos({
     setBlurSlots(next);
   }, []);
 
-  const watchPhotoBlur = useCallback(
+  const watchPhotoQuality = useCallback(
     (index: PhotoSlotIndex, file: File, url: string) => {
       ignoreInFlightRef.current = false;
       const generation = blurGenerationRef.current[index] + 1;
@@ -140,19 +143,45 @@ export function UploadPhotos({
         void (async () => {
           if (!mountedRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
-          let result: Awaited<ReturnType<typeof measurePhotoBlur>> = null;
-          try {
-            result = await measurePhotoBlur(file);
-          } catch {
-            result = null;
+          let result: Awaited<ReturnType<typeof measurePhotoQuality>> = null;
+          const stubReason = readScreenshotStubReason();
+          if (stubReason) {
+            result = {
+              primaryReason: stubReason,
+              blurScore: stubReason === "blur" ? 0.05 : 0,
+            };
+          } else {
+            try {
+              result = await measurePhotoQuality(file, {
+                skipFaceCheck: shouldSkipFacePhotoQualityCheck(index),
+              });
+            } catch {
+              result = null;
+            }
           }
           if (!mountedRef.current || ignoreInFlightRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
           if (slotsRef.current[index]?.url !== url) return;
-          const applied = applyBlurSample(blurSlotsRef.current, index, url, result);
+          const applied = applyPhotoQualitySample(
+            blurSlotsRef.current,
+            index,
+            url,
+            result
+              ? {
+                  primaryReason: result.primaryReason,
+                  blurScore: result.blurScore,
+                }
+              : null,
+          );
           commitBlurSlots(applied.slots);
           if (applied.reveal && result) {
-            reportPhotoBlurShown(index, result.score, funnelContextRef.current);
+            reportPhotoQualityWarning(
+              index,
+              result.primaryReason,
+              photoQualityDedupeKey(file, url),
+              result.primaryReason === "blur" ? result.blurScore : undefined,
+              funnelContextRef.current,
+            );
           }
         })();
       }, 0);
@@ -297,7 +326,30 @@ export function UploadPhotos({
         next[index] = item;
         errors[index] = null;
         commitBlurSlots(clearBlurSlot(blurSlotsRef.current, index));
-        watchPhotoBlur(index, prepared.file, item.url);
+        watchPhotoQuality(index, prepared.file, item.url);
+        const stubReason = readScreenshotStubReason();
+        if (stubReason) {
+          const stubSample = {
+            primaryReason: stubReason,
+            blurScore: stubReason === "blur" ? 0.05 : 0,
+          };
+          const applied = applyPhotoQualitySample(
+            blurSlotsRef.current,
+            index,
+            item.url,
+            stubSample,
+          );
+          commitBlurSlots(applied.slots);
+          if (applied.reveal) {
+            reportPhotoQualityWarning(
+              index,
+              stubReason,
+              photoQualityDedupeKey(prepared.file, item.url),
+              stubReason === "blur" ? stubSample.blurScore : undefined,
+              funnelContextRef.current,
+            );
+          }
+        }
         const staged = {
           slot: index,
           count: (next[0] ? 1 : 0) + (next[1] ? 1 : 0),
@@ -355,9 +407,33 @@ export function UploadPhotos({
       onSlotsChange,
       slots,
       t,
-      watchPhotoBlur,
+      watchPhotoQuality,
     ],
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (sessionStorage.getItem("dadiary_a3_e2e") !== "1") return;
+    } catch {
+      return;
+    }
+    const stage = async (
+      slot: PhotoSlotIndex,
+      bytes: number[],
+      name: string,
+      type: string,
+    ) => {
+      const file = new File([new Uint8Array(bytes)], name, { type });
+      await ingestFilesAtSlot(slot, [file]);
+    };
+    (window as Window & { __dadiaryStageCheckInPhoto?: typeof stage }).__dadiaryStageCheckInPhoto =
+      stage;
+    return () => {
+      delete (window as Window & { __dadiaryStageCheckInPhoto?: typeof stage })
+        .__dadiaryStageCheckInPhoto;
+    };
+  }, [ingestFilesAtSlot]);
 
   const openPicker = useCallback(
     (index: PhotoSlotIndex, capture?: "user" | "environment") => {
@@ -393,6 +469,11 @@ export function UploadPhotos({
           return (
             <PhotoSlotCard
               key={slotIndex}
+              dataTestId={
+                slotIndex === 0
+                  ? "checkin-photo-slot-front"
+                  : "checkin-photo-slot-angle"
+              }
               slotIndex={slotIndex}
               item={slots[slotIndex]}
               slotError={slotErrors[slotIndex]}
@@ -419,7 +500,9 @@ export function UploadPhotos({
                 isBlurWarningVisible(blurSlots[slotIndex], slots[slotIndex]?.url) ? (
                   <PhotoBlurNotice
                     slot={slotIndex}
-                    message={t("photoBlurWarning")}
+                    message={t(
+                      `photoQuality.${blurSlots[slotIndex]!.reason}` as "photoQuality.blur",
+                    )}
                     retakeLabel={t("photoBlurRetake")}
                     sendAnywayLabel={t("photoBlurSendAnyway")}
                     onRetake={() => {
@@ -474,6 +557,7 @@ export function UploadPhotos({
 }
 
 function PhotoSlotCard({
+  dataTestId,
   slotIndex,
   item,
   slotError,
@@ -500,6 +584,7 @@ function PhotoSlotCard({
   preparing = false,
   preparingLabel,
 }: {
+  dataTestId?: string;
   slotIndex: PhotoSlotIndex;
   item: UploadItem | null;
   slotError: string | null;
@@ -606,7 +691,7 @@ function PhotoSlotCard({
 
   if (!item) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-testid={dataTestId}>
         <SlotLabel label={label} recommended={isFront} />
         <div {...dropHandlers} className={dropRing}>
           <button
@@ -697,7 +782,10 @@ function PhotoSlotCard({
   }
 
   return (
-    <figure className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300">
+    <figure
+      className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-300"
+      data-testid={dataTestId}
+    >
       <SlotLabel label={label} recommended={isFront} filled />
       <div {...dropHandlers} className={dropRing}>
         <div

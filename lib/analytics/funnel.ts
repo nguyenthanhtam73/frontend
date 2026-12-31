@@ -61,6 +61,7 @@ export const FUNNEL_EVENTS = {
   checkInPhotoStaged: "checkin_photo_staged",
   checkInPhotoBlurShown: "checkin_photo_blur_shown",
   checkInPhotoBlurChoice: "checkin_photo_blur_choice",
+  photoQualityWarning: "photo_quality_warning",
   checkInSkipSelected: "checkin_skip_selected",
   checkInSubmitAttempt: "checkin_submit_attempt",
   checkInSubmitFail: "checkin_submit_fail",
