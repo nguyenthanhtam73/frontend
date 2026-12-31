@@ -49,8 +49,8 @@ const SCHEDULE: Stage[] = [
     missedDays: 14,
     mood: "waiting_door_sign",
     body: chibi,
-    messy: 4,
-    props: ["props/door.svg", "props/sign_abandoned.svg", "fx/flies/flies.svg"],
+    messy: 2,
+    props: ["props/door.svg", "props/sign_abandoned.svg"],
   },
   { stage: "hug_return", missedDays: 0, mood: "hug_return", body: chibi, messy: 0, props: ["props/sparkles.svg"] },
 ];
@@ -167,7 +167,7 @@ describe("Bé Da /be-da neglect stages", () => {
         const player = view(gender, row.mood, row.missedDays);
         assert.equal(roomStage(player), row.stage);
         assert.equal(player.disheveled, row.messy);
-        assert.equal(player.flies, row.stage === "waiting_door_abandoned");
+        assert.equal(player.flies, false);
 
         const html = render(player);
         const { all, figure, scenery } = hero(html);
@@ -250,11 +250,16 @@ describe("Bé Da /be-da neglect stages", () => {
     assert.equal(html.includes("data-loi"), false);
   });
 
-  it("stays on L4 with flies long after day 14", () => {
+  it("stays gentle at abandoned door long after day 14", () => {
     const player = view("female", "waiting_door_sign", 40);
     assert.equal(roomStage(player), "waiting_door_abandoned");
-    assert.equal(player.disheveled, 4);
-    assert.ok(art(hero(render(player)).scenery).includes("fx/flies/flies.svg"));
+    assert.equal(player.disheveled, 2);
+    assert.equal(player.flies, false);
+    const { figure, scenery } = hero(render(player));
+    assert.ok(scenery.includes("sign_abandoned"));
+    assert.equal(art(figure).join(" ").includes("/faces/waiting_door_sign/"), false);
+    assert.match(art(figure).join(" "), /faces\/sleepy/);
+    assert.equal(scenery.includes("fx/flies"), false);
   });
 
   it("cleans up on hug_return even after a long break", () => {

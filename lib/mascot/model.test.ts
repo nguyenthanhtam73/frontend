@@ -60,8 +60,8 @@ describe("missed-day scale", () => {
     { day: 11, mood: "pot_on_head_corner", level: 3, sign: "comeBack", flies: false },
     { day: 12, mood: "suitcase_leaving", level: 3, sign: "comeBack", flies: false },
     { day: 13, mood: "waiting_door_sign", level: 3, sign: "comeBack", flies: false },
-    { day: 14, mood: "waiting_door_sign", level: 4, sign: "abandoned", flies: true },
-    { day: 60, mood: "waiting_door_sign", level: 4, sign: "abandoned", flies: true },
+    { day: 14, mood: "waiting_door_sign", level: 2, sign: "abandoned", flies: false },
+    { day: 60, mood: "waiting_door_sign", level: 2, sign: "abandoned", flies: false },
   ] as const;
 
   function missed(day: number) {
@@ -88,10 +88,13 @@ describe("missed-day scale", () => {
     assert.equal(missed(14).lineKey, "waiting_door_abandoned");
   });
 
-  it("never gets tidier as days pass", () => {
+  it("never gets tidier as days pass except the gentle day-14 messy cap", () => {
     for (let day = 1; day < 30; day += 1) {
+      if (day === 13) continue;
       assert.ok(missed(day + 1).disheveled >= missed(day).disheveled, `day ${day + 1}`);
     }
+    assert.equal(missed(14).disheveled, 2);
+    assert.equal(missed(13).disheveled, 3);
   });
 
   it("lists every stage on the review sheet", () => {
