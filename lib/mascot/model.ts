@@ -296,10 +296,19 @@ export function displayMoodLayer(mood: string | null | undefined): string {
   return layer === "back_turned" ? "pouty_arms_crossed" : layer;
 }
 
-export function isWallMascotLine(text: string): boolean {
+/** Cached API speech we never show — fall back to the client line for the on-screen mood. */
+export function isUntrustedMascotServerLine(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
-  return /tường/i.test(trimmed) || /turned to the wall/i.test(trimmed);
+  if (/tường/i.test(trimmed) || /turned to the wall/i.test(trimmed)) return true;
+  if (/giận/i.test(trimmed) || /bỏ rơi/i.test(trimmed)) return true;
+  if (/\bmad\b/i.test(trimmed) || /\babandoned\b/i.test(trimmed)) return true;
+  return false;
+}
+
+/** @alias isUntrustedMascotServerLine */
+export function isWallMascotLine(text: string): boolean {
+  return isUntrustedMascotServerLine(text);
 }
 
 export function mascotBubbleLine(
@@ -308,7 +317,7 @@ export function mascotBubbleLine(
 ): string {
   if (moodLayer(view.mood) === "back_turned") return translate("back_turned");
   if (view.useServerLine && view.serverLine) {
-    if (isWallMascotLine(view.serverLine)) return translate("back_turned");
+    if (isUntrustedMascotServerLine(view.serverLine)) return translate(view.lineKey);
     return view.serverLine;
   }
   return translate(view.lineKey);
@@ -805,7 +814,7 @@ export function resolveBeDaView(input: {
     (source === "checkin" || moodLayer(snap.mood) === mood);
   const serverTrim = server.trim();
   const useServerLine =
-    serverMatches && serverTrim.length > 0 && !isWallMascotLine(serverTrim);
+    serverMatches && serverTrim.length > 0 && !isUntrustedMascotServerLine(serverTrim);
   return {
     mood,
     lineKey: lineKeyFor(mood, missed, source),

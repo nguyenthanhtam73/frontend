@@ -208,7 +208,7 @@ describe("Bé Da /be-da neglect stages", () => {
       assert.equal(/is-seated|beda-stride-whole/.test(all), false);
       const face = gender === "male" ? "faces/sad_pillow_nam" : "faces/sad_pillow";
       for (const part of ["brows", "eyes", "mouth"]) assert.ok(drawn.includes(`${face}/${part}.svg`), part);
-      assert.equal(bubble(all), "Bé Da hơi buồn, nhớ lịch chăm da một chút.");
+      assert.equal(bubble(all), vi.mascot.lines.sad_pillow);
     });
   }
 
@@ -225,7 +225,7 @@ describe("Bé Da /be-da neglect stages", () => {
       locale: "en",
     });
     assert.equal(player.useServerLine, false);
-    assert.equal(bubble(render(player, {}, en, "en")), "Bé Da is a little sad and misses your routine.");
+    assert.equal(bubble(render(player, {}, en, "en")), en.mascot.lines.sad_pillow);
   });
 
   it("cuts the second oval under her feet in the floor room", () => {
@@ -234,8 +234,8 @@ describe("Bé Da /be-da neglect stages", () => {
   });
 
   it("keeps the stage messages in Vietnamese and English", () => {
-    assert.equal(bubble(render(view("female", "waiting_door_sign", 13))), "Về chăm da đi mà");
-    assert.equal(bubble(render(view("female", "waiting_door_sign", 14))), "Tôi đã bị bỏ rơi ở đây");
+    assert.equal(bubble(render(view("female", "waiting_door_sign", 13))), vi.mascot.lines.waiting_door_sign);
+    assert.equal(bubble(render(view("female", "waiting_door_sign", 14))), vi.mascot.lines.waiting_door_abandoned);
     const english = render(view("male", "waiting_door_sign", 14, { locale: "en" }), {}, en, "en");
     assert.equal(bubble(english), en.mascot.lines.waiting_door_abandoned);
   });
