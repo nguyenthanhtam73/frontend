@@ -25,8 +25,8 @@ export const HOME_MESSAGE_NAMESPACES = ["betaSignup"] as const;
 
 export const PRICING_MESSAGE_NAMESPACES = ["pricing", "payment"] as const;
 
-/** Register/login need plan names + prices when arriving from pricing CTAs. */
-export const AUTH_FUNNEL_MESSAGE_NAMESPACES = ["pricing"] as const;
+/** Register/login need plan names + prices when arriving from pricing CTAs; login also the email-code steps. */
+export const AUTH_FUNNEL_MESSAGE_NAMESPACES = ["pricing", "authCode"] as const;
 
 export const SHARE_MESSAGE_NAMESPACES = ["skinReviewShare", "adminSkinReview"] as const;
 

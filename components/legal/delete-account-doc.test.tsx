@@ -43,6 +43,7 @@ describe("public delete-account page", () => {
         privacyHref="/privacy"
         homeHref="/"
         settingsHref="/settings"
+        resetHref="/login?mode=forgot"
       />,
     );
     assert.match(html, /data-testid="delete-account-page"/);
@@ -64,7 +65,9 @@ describe("public delete-account page", () => {
     assert.match(html, /không lấy lại được/);
     assert.match(html, /cùng email/);
     assert.match(html, /Gói Premium đang dùng \(nếu có\) sẽ mất khi xoá tài khoản và không được hoàn tiền\./);
-    assert.match(html, /Nếu bạn quên mật khẩu hoặc không đăng nhập được/);
+    assert.match(html, /Quên mật khẩu thì không cần xoá tài khoản\./);
+    assert.match(html, /<a href="\/login\?mode=forgot"[^>]*>«Quên mật khẩu\?»<\/a>/);
+    assert.doesNotMatch(html, /quên mật khẩu[^.]*xin xoá tài khoản/i);
     assert.match(html, new RegExp(`href="mailto:${SUPPORT_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
     assert.equal(SUPPORT_EMAIL, process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || SUPPORT_EMAIL_PLACEHOLDER);
     assert.match(html, /Nếu bạn không đăng nhập được/);

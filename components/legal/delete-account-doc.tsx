@@ -21,6 +21,9 @@ export type DeleteAccountCopy = {
   undo: string;
   cantSignInTitle: string;
   cantSignInBody: string;
+  /** Visible label inside `cantSignInBody`, linked to the reset step. */
+  resetLink: string;
+  cantSignInDelete: string;
   cantSignInAlso: string;
   privacyLink: string;
   homeLink: string;
@@ -33,9 +36,10 @@ type DeleteAccountDocProps = {
   privacyHref: string;
   homeHref: string;
   settingsHref: string;
+  resetHref: string;
 };
 
-function stepWithSettingsLink(step: string, label: string, href: string) {
+function withLink(step: string, label: string, href: string) {
   const at = step.indexOf(label);
   if (at < 0) return step;
   return (
@@ -57,6 +61,7 @@ export function DeleteAccountDoc({
   privacyHref,
   homeHref,
   settingsHref,
+  resetHref,
 }: DeleteAccountDocProps) {
   return (
     <article
@@ -77,7 +82,7 @@ export function DeleteAccountDoc({
         <h2 className="text-base font-semibold tracking-tight">{copy.stepsTitle}</h2>
         <ol className="list-decimal space-y-1.5 pl-5 text-pretty text-sm leading-relaxed text-muted-foreground">
           {copy.steps.map((step) => (
-            <li key={step}>{stepWithSettingsLink(step, copy.settingsLink, settingsHref)}</li>
+            <li key={step}>{withLink(step, copy.settingsLink, settingsHref)}</li>
           ))}
         </ol>
       </section>
@@ -115,7 +120,10 @@ export function DeleteAccountDoc({
 
       <section className="mt-8 space-y-2">
         <h2 className="text-base font-semibold tracking-tight">{copy.cantSignInTitle}</h2>
-        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{copy.cantSignInBody}</p>
+        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
+          {withLink(copy.cantSignInBody, copy.resetLink, resetHref)}
+        </p>
+        <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{copy.cantSignInDelete}</p>
         <p className="text-sm text-muted-foreground">
           <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
             {SUPPORT_EMAIL}

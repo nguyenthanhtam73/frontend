@@ -32,6 +32,7 @@ export default async function DeleteAccountPage({ params }: Props) {
       privacyHref={localePath(locale, "/privacy")}
       homeHref={localePath(locale, "/")}
       settingsHref={localePath(locale, "/settings")}
+      resetHref={localePath(locale, "/login?mode=forgot")}
       copy={{
         title: t("title"),
         intro: t("intro"),
@@ -47,6 +48,8 @@ export default async function DeleteAccountPage({ params }: Props) {
         undo: t("undo"),
         cantSignInTitle: t("cantSignInTitle"),
         cantSignInBody: t("cantSignInBody"),
+        resetLink: t("resetLink"),
+        cantSignInDelete: t("cantSignInDelete"),
         cantSignInAlso: t("cantSignInAlso"),
         privacyLink: t("privacyLink"),
         homeLink: t("homeLink"),
