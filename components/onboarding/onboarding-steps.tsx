@@ -235,20 +235,22 @@ export function OnboardingStepSkinProfile({
                 return (
                 <figure
                   key={p.preview}
-                  className={`relative aspect-3/4 overflow-hidden rounded-xl border bg-muted${
-                    warnedThumb ? " border-amber-500/50" : ""
+                  className={`relative aspect-3/4 rounded-xl border bg-muted${
+                    warnedThumb ? " ring-2 ring-amber-500" : ""
                   }`}
                   {...(warnedLabel
                     ? { "aria-label": warnedLabel, title: warnedLabel }
                     : {})}
                   data-testid={warnedThumb ? "onboarding-photo-quality-warned" : undefined}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.preview}
-                    alt={tCheckIn("altPhoto", { n: i + 1 })}
-                    className="size-full object-cover"
-                  />
+                  <div className="size-full overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.preview}
+                      alt={tCheckIn("altPhoto", { n: i + 1 })}
+                      className="size-full object-cover"
+                    />
+                  </div>
                   <IconDismissButton
                     onClick={() =>
                       (removePhotoAtProp ?? ob.removePhotoAt.bind(ob))(i)
