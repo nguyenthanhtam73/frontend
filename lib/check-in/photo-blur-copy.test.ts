@@ -25,9 +25,10 @@ describe("check-in blur warning copy", () => {
     assert.equal(vi.photoBlurSendAnyway, "Vẫn gửi ảnh này");
     assert.equal(vi.photoQuality.too_dark, "Ảnh hơi tối — ra chỗ sáng hơn nhé.");
     assert.equal(
-      vi.photoQuality.no_face,
-      "Chưa thấy rõ khuôn mặt — đưa mặt vào giữa khung nhé.",
+      vi.photoQuality.backlit,
+      "Ngược sáng — quay mặt về phía có ánh sáng nhé.",
     );
+    assert.equal(vi.photoQuality.blur, "Ảnh hơi mờ — giữ máy yên và chụp lại nhé.");
   });
 
   it("has an English equivalent", () => {

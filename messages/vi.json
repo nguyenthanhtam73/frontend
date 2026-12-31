@@ -623,8 +623,6 @@
     "photoBlurRetake": "Chụp lại",
     "photoBlurSendAnyway": "Vẫn gửi ảnh này",
     "photoQuality": {
-      "no_face": "Chưa thấy rõ khuôn mặt — đưa mặt vào giữa khung nhé.",
-      "face_small": "Mặt hơi nhỏ — đưa máy gần hơn nhé.",
       "too_dark": "Ảnh hơi tối — ra chỗ sáng hơn nhé.",
       "backlit": "Ngược sáng — quay mặt về phía có ánh sáng nhé.",
       "blur": "Ảnh hơi mờ — giữ máy yên và chụp lại nhé."

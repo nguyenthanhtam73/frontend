@@ -623,8 +623,6 @@
     "photoBlurRetake": "Retake",
     "photoBlurSendAnyway": "Send this photo anyway",
     "photoQuality": {
-      "no_face": "We can’t see your face clearly — center it in the frame.",
-      "face_small": "Your face looks small — move the phone a little closer.",
       "too_dark": "This looks dark — try a brighter spot.",
       "backlit": "Strong backlight — turn toward the light.",
       "blur": "This looks a bit blurry — hold steady and retake."

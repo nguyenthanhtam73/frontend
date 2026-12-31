@@ -26,7 +26,6 @@ import { reportPhotoBlurChoice } from "@/lib/check-in/photo-blur-analytics";
 import {
   measurePhotoQuality,
   photoQualityDedupeKey,
-  readScreenshotStubReason,
 } from "@/lib/check-in/measure-photo-quality";
 import {
   acknowledgeBlurSend,
@@ -37,7 +36,6 @@ import {
   type BlurSlotList,
   type PhotoBlurChoice,
 } from "@/lib/check-in/photo-blur-warning";
-import { shouldSkipFacePhotoQualityCheck } from "@/lib/check-in/photo-quality-context";
 import { reportPhotoQualityWarning } from "@/lib/check-in/photo-quality-analytics";
 import { prepareCheckInPhoto } from "@/lib/check-in/prepare-check-in-photo";
 import {
@@ -144,20 +142,10 @@ export function UploadPhotos({
           if (!mountedRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
           let result: Awaited<ReturnType<typeof measurePhotoQuality>> = null;
-          const stubReason = readScreenshotStubReason();
-          if (stubReason) {
-            result = {
-              primaryReason: stubReason,
-              blurScore: stubReason === "blur" ? 0.05 : 0,
-            };
-          } else {
-            try {
-              result = await measurePhotoQuality(file, {
-                skipFaceCheck: shouldSkipFacePhotoQualityCheck(index),
-              });
-            } catch {
-              result = null;
-            }
+          try {
+            result = await measurePhotoQuality(file);
+          } catch {
+            result = null;
           }
           if (!mountedRef.current || ignoreInFlightRef.current) return;
           if (blurGenerationRef.current[index] !== generation) return;
@@ -327,29 +315,6 @@ export function UploadPhotos({
         errors[index] = null;
         commitBlurSlots(clearBlurSlot(blurSlotsRef.current, index));
         watchPhotoQuality(index, prepared.file, item.url);
-        const stubReason = readScreenshotStubReason();
-        if (stubReason) {
-          const stubSample = {
-            primaryReason: stubReason,
-            blurScore: stubReason === "blur" ? 0.05 : 0,
-          };
-          const applied = applyPhotoQualitySample(
-            blurSlotsRef.current,
-            index,
-            item.url,
-            stubSample,
-          );
-          commitBlurSlots(applied.slots);
-          if (applied.reveal) {
-            reportPhotoQualityWarning(
-              index,
-              stubReason,
-              photoQualityDedupeKey(prepared.file, item.url),
-              stubReason === "blur" ? stubSample.blurScore : undefined,
-              funnelContextRef.current,
-            );
-          }
-        }
         const staged = {
           slot: index,
           count: (next[0] ? 1 : 0) + (next[1] ? 1 : 0),
@@ -410,30 +375,6 @@ export function UploadPhotos({
       watchPhotoQuality,
     ],
   );
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      if (sessionStorage.getItem("dadiary_a3_e2e") !== "1") return;
-    } catch {
-      return;
-    }
-    const stage = async (
-      slot: PhotoSlotIndex,
-      bytes: number[],
-      name: string,
-      type: string,
-    ) => {
-      const file = new File([new Uint8Array(bytes)], name, { type });
-      await ingestFilesAtSlot(slot, [file]);
-    };
-    (window as Window & { __dadiaryStageCheckInPhoto?: typeof stage }).__dadiaryStageCheckInPhoto =
-      stage;
-    return () => {
-      delete (window as Window & { __dadiaryStageCheckInPhoto?: typeof stage })
-        .__dadiaryStageCheckInPhoto;
-    };
-  }, [ingestFilesAtSlot]);
 
   const openPicker = useCallback(
     (index: PhotoSlotIndex, capture?: "user" | "environment") => {

@@ -243,7 +243,7 @@ export function OnboardingFlow() {
     window.setTimeout(() => {
       void (async () => {
         try {
-          const result = await measurePhotoQuality(file, { skipFaceCheck: false });
+          const result = await measurePhotoQuality(file);
           if (!result) return;
           if (!useOnboardingStore.getState().photos.some((p) => p.preview === preview)) return;
           setPhotoQualityWarning({
