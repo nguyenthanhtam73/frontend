@@ -2114,7 +2114,8 @@
     },
     "readbackUncertain": {
       "title": "Chưa đủ để chốt chắc",
-      "body": "Từ ảnh này thì mấy nhóm trông giống nhau. Trả lời các câu dưới đây để mình chốt đúng hơn — vì lịch chăm da bên dưới dựa hết vào phần đọc này."
+      "body": "Từ ảnh này thì mấy nhóm trông giống nhau. Trả lời các câu dưới đây để mình chốt đúng hơn — vì lịch chăm da bên dưới dựa hết vào phần đọc này.",
+      "bodyNoQuestions": "Từ ảnh này thì mấy nhóm trông giống nhau, nên phần đọc bên dưới mới là gợi ý ban đầu."
     },
     "readbackConfirm": {
       "prompt": "Đọc vậy có khớp da bạn không?",

@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { readbackUncertainBodyKey } from "@/lib/onboarding/readback-uncertain-copy";
 import type { OnboardingSkinAnalyzeDTO } from "@/lib/types/onboarding-ai";
 
 const REGION_IDS = [
@@ -75,6 +76,9 @@ export function OnboardingSkinReadback({
     snapshot.main_concerns?.map((c) => c.trim()).filter(Boolean) ?? [];
   const showPlainConcerns = concernChips.length > 0;
   const enumConcerns = concernTypes;
+  const clarifyQuestions = (snapshot.clarify_questions ?? [])
+    .map((q) => q.trim())
+    .filter(Boolean);
 
   const showUncertain = !compact && Boolean(snapshot.needs_more_info);
   const showConfirm = !compact && Boolean(onConfirm);
@@ -203,11 +207,11 @@ export function OnboardingSkinReadback({
         >
           <p className="text-xs font-semibold">{t("readbackUncertain.title")}</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {t("readbackUncertain.body")}
+            {t(readbackUncertainBodyKey(clarifyQuestions))}
           </p>
-          {(snapshot.clarify_questions ?? []).length > 0 ? (
+          {clarifyQuestions.length > 0 ? (
             <ul className="list-disc space-y-1 pl-4 text-xs text-foreground/90">
-              {(snapshot.clarify_questions ?? []).map((q) => (
+              {clarifyQuestions.map((q) => (
                 <li key={q} className="leading-relaxed">
                   {q}
                 </li>

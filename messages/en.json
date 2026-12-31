@@ -2114,7 +2114,8 @@
     },
     "readbackUncertain": {
       "title": "Not enough to be sure yet",
-      "body": "From this photo a few groups look the same. Answer the questions below so the read gets sharper — the routine underneath is built entirely on it."
+      "body": "From this photo a few groups look the same. Answer the questions below so the read gets sharper — the routine underneath is built entirely on it.",
+      "bodyNoQuestions": "From this photo a few groups look alike, so the read below is a first guess."
     },
     "readbackConfirm": {
       "prompt": "Does that match your skin?",
