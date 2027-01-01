@@ -590,7 +590,7 @@ export function BeDaLobby({
         <div className="beda-spa-entry" data-testid="beda-spa-entry">
           {activeRoom ? null : (
             <>
-          {myRooms.map((code) => (
+          {myRooms.slice(0, 1).map((code) => (
             <button
               key={code}
               type="button"

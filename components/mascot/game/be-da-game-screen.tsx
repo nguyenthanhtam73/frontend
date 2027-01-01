@@ -90,9 +90,8 @@ import { gameRoomView } from "@/lib/mascot/game/room-view";
 import {
   createSpaRoom,
   listMySpaRooms,
-  mergeSpaRoomCodes,
-  readRememberedSpaRooms,
   rememberSpaRoom,
+  syncSpaRoomsFromMine,
   roomLockFromError,
   spaProblemFromError,
 } from "@/lib/mascot/game/spa-room-api";
@@ -626,21 +625,15 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
   useEffect(() => {
     if (tab !== "lobby" || inSpa) return;
     let cancel = false;
-    const remembered = readRememberedSpaRooms(localStorage);
-    setMyRooms(remembered);
+    setMyRooms([]);
     void listMySpaRooms()
       .then((rooms) => {
         if (cancel) return;
         setRoomLock(pickActiveRoom(rooms));
-        const open = rooms.filter((room) => !room.endsAt || Date.parse(room.endsAt) > Date.now());
-        setMyRooms(
-          rooms.length === 0
-            ? readRememberedSpaRooms(localStorage)
-            : mergeSpaRoomCodes(localStorage, open.map((room) => room.code)),
-        );
+        setMyRooms(syncSpaRoomsFromMine(localStorage, rooms));
       })
       .catch(() => {
-        if (!cancel) setMyRooms(readRememberedSpaRooms(localStorage));
+        if (!cancel) setMyRooms([]);
       });
     return () => {
       cancel = true;
@@ -680,7 +673,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         return;
       }
       rememberSpaRoom(localStorage, next);
-      setMyRooms(readRememberedSpaRooms(localStorage));
+      setMyRooms(syncSpaRoomsFromMine(localStorage, [created]));
       router.push(roomInvitePath(next));
     } catch (err) {
       const problem = spaProblemFromError(err);
@@ -691,12 +684,12 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         try {
           const rooms = await listMySpaRooms();
           if (!lock) setRoomLock(pickActiveRoom(rooms));
-          setMyRooms(mergeSpaRoomCodes(localStorage, rooms.map((room) => room.code)));
+          setMyRooms(syncSpaRoomsFromMine(localStorage, rooms));
         } catch {
-          setMyRooms(readRememberedSpaRooms(localStorage));
+          setMyRooms([]);
         }
       } else {
-        setMyRooms(readRememberedSpaRooms(localStorage));
+        setMyRooms([]);
       }
     } finally {
       setCreatingRoom(false);
@@ -952,7 +945,7 @@ export function BeDaGameScreen({ roomCode = null }: { roomCode?: string | null }
         const next = normalizeRoomCode(created.code);
         if (!next) throw new Error("bad-room");
         rememberSpaRoom(localStorage, next);
-        setMyRooms(readRememberedSpaRooms(localStorage));
+        setMyRooms(syncSpaRoomsFromMine(localStorage, [created]));
         router.push(roomInvitePath(next));
       }}
       onLeaveSpa={() => leaveSpa("care")}

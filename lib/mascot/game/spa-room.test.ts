@@ -77,7 +77,11 @@ import {
   spreadSpaFeet,
   zaloShareUrl,
 } from "@/lib/mascot/game/spa-room";
-import { mergeSpaRoomCodes, readSpaRoom } from "@/lib/mascot/game/spa-room-api";
+import {
+  openSpaRooms,
+  readSpaRoom,
+  syncSpaRoomsFromMine,
+} from "@/lib/mascot/game/spa-room-api";
 import { ellipseContains, SPA_BOUNDS, SPA_TREE } from "@/lib/mascot/game/walk";
 
 /** Frame sizes with the pill row's top edge, as measured in the room. */
@@ -467,11 +471,45 @@ describe("spa join spots", () => {
 });
 
 describe("spa room list", () => {
-  it("uses the server list and keeps device memory when the server has none", () => {
-    const storage = memoryStorage({ "beda-spa-rooms": JSON.stringify(["DA7K2M"]) });
-    assert.deepEqual(mergeSpaRoomCodes(storage, []), ["DA7K2M"]);
-    assert.deepEqual(mergeSpaRoomCodes(storage, ["cu4p8r", "be3n9q", "nope", "cu4p8r"]), ["CU4P8R", "BE3N9Q"]);
-    assert.deepEqual(mergeSpaRoomCodes(memoryStorage(), []), []);
+  const row = (code: string, endsAt: string | null = null, createdAt: string | null = null) =>
+    readSpaRoom({
+      code,
+      cap: 8,
+      member_count: 1,
+      joined: true,
+      ends_at: endsAt,
+      created_at: createdAt,
+    })!;
+
+  const now = Date.parse("2026-11-10T03:00:00.000Z");
+
+  it("drops ended rooms, prunes storage, and shows at most one lobby chip", () => {
+    const storage = memoryStorage({ "beda-spa-rooms": JSON.stringify(["2W8BX8", "JJL564", "DA7K2M"]) });
+    const rooms = [
+      row("CU4P8R", "2026-10-01T03:00:00.000Z"),
+      row("AB3DEF", "2026-10-05T03:00:00.000Z"),
+      row("DA7K2M", "2026-11-15T03:00:00.000Z"),
+      row("BE3N9Q", "2026-12-01T03:00:00.000Z"),
+    ];
+    assert.deepEqual(
+      openSpaRooms(rooms, now).map((room) => room.code),
+      ["DA7K2M", "BE3N9Q"],
+    );
+    assert.deepEqual(syncSpaRoomsFromMine(storage, rooms, now), ["BE3N9Q"]);
+    assert.equal(storage.getItem("beda-spa-rooms"), JSON.stringify(["DA7K2M", "BE3N9Q"]));
+  });
+
+  it("clears storage when /mine returns none", () => {
+    const storage = memoryStorage({ "beda-spa-rooms": JSON.stringify(["2W8BX8", "JJL564"]) });
+    assert.deepEqual(syncSpaRoomsFromMine(storage, [], now), []);
+    assert.equal(storage.getItem("beda-spa-rooms"), JSON.stringify([]));
+  });
+
+  it("returns no lobby chips when every room has ended", () => {
+    const storage = memoryStorage({ "beda-spa-rooms": JSON.stringify(["BE3N9Q"]) });
+    const rooms = [row("BE3N9Q", "2026-10-01T03:00:00.000Z")];
+    assert.deepEqual(syncSpaRoomsFromMine(storage, rooms, now), []);
+    assert.equal(storage.getItem("beda-spa-rooms"), JSON.stringify([]));
   });
 });
 

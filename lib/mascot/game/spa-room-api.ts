@@ -3,6 +3,7 @@ import { readCompanion, type AiPersona } from "@/lib/mascot/game/companion";
 import {
   isAlreadyInRoomCode,
   normalizeRoomCode,
+  pickActiveRoom,
   readAlreadyInRoom,
   readSpaBoard,
   roomEndDate,
@@ -185,19 +186,31 @@ export function rememberSpaRoom(storage: Pick<Storage, "getItem" | "setItem">, c
   storage.setItem(MINE_KEY, JSON.stringify(codes));
 }
 
+/** Room still open for lobby chips: no end time, or end is in the future. */
+export function isOpenSpaRoom(room: SpaRoomRecord, now = Date.now()): boolean {
+  if (!room.endsAt) return true;
+  const end = Date.parse(room.endsAt);
+  return Number.isFinite(end) && end > now;
+}
+
+export function openSpaRooms(rooms: readonly SpaRoomRecord[], now = Date.now()): SpaRoomRecord[] {
+  return rooms.filter((room) => room && isOpenSpaRoom(room, now));
+}
+
 /**
- * Rooms from GET /mine are the list to show. An empty reply (including an older
- * server that has no /mine) keeps whatever this device already remembered.
+ * After a successful GET /mine: keep only open codes in `MINE_KEY` and return
+ * at most one lobby chip (the active open room).
  */
-export function mergeSpaRoomCodes(storage: Pick<Storage, "getItem" | "setItem">, codes: string[]): string[] {
-  const fromApi: string[] = [];
-  for (const item of codes) {
-    const code = normalizeRoomCode(item);
-    if (code && !fromApi.includes(code)) fromApi.push(code);
-  }
-  if (fromApi.length === 0) return readRememberedSpaRooms(storage);
-  for (const code of fromApi) rememberSpaRoom(storage, code);
-  return fromApi.slice(0, 8);
+export function syncSpaRoomsFromMine(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  rooms: readonly SpaRoomRecord[],
+  now = Date.now(),
+): string[] {
+  const open = openSpaRooms(rooms, now);
+  const codes = open.map((room) => room.code);
+  storage.setItem(MINE_KEY, JSON.stringify(codes.slice(0, 8)));
+  const active = pickActiveRoom(open, now);
+  return active ? [active.code] : [];
 }
 
 export function readMySpaRooms(data: unknown): SpaRoomRecord[] {
