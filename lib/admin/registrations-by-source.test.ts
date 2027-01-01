@@ -5,12 +5,16 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { registrationsBySourcePath } from "@/lib/api/admin-registrations";
+import type { AdminRegistrationSourceDay } from "@/lib/types/admin-registrations";
 
 import {
   defaultRegistrationsSince,
   isIsoDate,
+  registrationAdsCount,
   registrationDayTotal,
   registrationDaysNewestFirst,
+  registrationOrganicCount,
+  registrationThreadsCount,
   shiftIsoDate,
   vietnamCivilNoon,
 } from "./registrations-by-source";
@@ -34,15 +38,34 @@ describe("admin registrations-by-source", () => {
     assert.throws(() => shiftIsoDate("yesterday", -7), /invalid_since/);
   });
 
-  it("sums one day's buckets and keeps zero days at zero", () => {
-    assert.equal(
-      registrationDayTotal({ tiktok: 3, facebook: 2, other: 1, none: 1 }),
-      7,
-    );
-    assert.equal(
-      registrationDayTotal({ tiktok: 0, facebook: 0, other: 0, none: 0 }),
-      0,
-    );
+  it("sums one day's buckets including threads and keeps zero days at zero", () => {
+    const day = (partial: Omit<AdminRegistrationSourceDay, "date">): AdminRegistrationSourceDay => ({
+      date: "2026-12-29",
+      ...partial,
+    });
+    assert.equal(registrationDayTotal(day({ tiktok: 3, facebook: 2, threads: 2, other: 1, none: 1 })), 9);
+    assert.equal(registrationDayTotal(day({ tiktok: 3, facebook: 2, other: 1, none: 1 })), 7);
+    assert.equal(registrationDayTotal(day({ tiktok: 0, facebook: 0, other: 0, none: 0 })), 0);
+  });
+
+  it("treats missing organic and threads fields as zero", () => {
+    const legacy: AdminRegistrationSourceDay = {
+      date: "2026-12-29",
+      tiktok: 2,
+      facebook: 1,
+      other: 0,
+      none: 0,
+    };
+    assert.equal(registrationOrganicCount(legacy, "tiktok"), 0);
+    assert.equal(registrationOrganicCount(legacy, "facebook"), 0);
+    assert.equal(registrationThreadsCount(legacy), 0);
+    assert.equal(registrationDayTotal(legacy), 3);
+  });
+
+  it("never returns negative ads when organic exceeds the platform total", () => {
+    assert.equal(registrationAdsCount(5, 2), 3);
+    assert.equal(registrationAdsCount(2, 5), 0);
+    assert.equal(registrationOrganicCount({ tiktok_organic: -3 }, "tiktok"), 0);
   });
 
   it("lists days newest first without mutating the API array", () => {
@@ -102,6 +125,9 @@ describe("admin registrations-by-source", () => {
     assert.equal(vi.adminFunnel.sources.colDate, "Ngày");
     assert.equal(vi.adminFunnel.sources.colTiktok, "TikTok");
     assert.equal(vi.adminFunnel.sources.colFacebook, "Facebook");
+    assert.equal(vi.adminFunnel.sources.colThreads, "Threads");
+    assert.equal(vi.adminFunnel.sources.splitAds, "Quảng cáo");
+    assert.equal(vi.adminFunnel.sources.splitOrganic, "Tự nhiên");
     assert.equal(vi.adminFunnel.sources.colOther, "Nguồn khác");
     assert.equal(vi.adminFunnel.sources.colNone, "Không rõ");
     assert.equal(vi.adminFunnel.sources.colTotal, "Tổng");

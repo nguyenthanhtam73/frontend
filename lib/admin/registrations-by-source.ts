@@ -36,10 +36,36 @@ export function defaultRegistrationsSince(now: Date = new Date()): string {
   return shiftIsoDate(vietnamDateKey(now), -REGISTRATIONS_SINCE_DAYS_AGO);
 }
 
-export function registrationDayTotal(
-  day: Pick<AdminRegistrationSourceDay, "tiktok" | "facebook" | "other" | "none">,
+export function registrationOrganicCount(
+  day: Pick<AdminRegistrationSourceDay, "tiktok_organic" | "facebook_organic">,
+  platform: "tiktok" | "facebook",
 ): number {
-  return day.tiktok + day.facebook + day.other + day.none;
+  const raw = platform === "tiktok" ? day.tiktok_organic : day.facebook_organic;
+  if (raw == null || !Number.isFinite(raw)) return 0;
+  return Math.max(0, raw);
+}
+
+/** Paid portion of a platform bucket; never negative when organic exceeds total. */
+export function registrationAdsCount(total: number, organic: number): number {
+  return Math.max(0, total - organic);
+}
+
+export function registrationThreadsCount(
+  day: Pick<AdminRegistrationSourceDay, "threads">,
+): number {
+  const raw = day.threads;
+  if (raw == null || !Number.isFinite(raw)) return 0;
+  return Math.max(0, raw);
+}
+
+export function registrationDayTotal(day: AdminRegistrationSourceDay): number {
+  return (
+    day.tiktok +
+    day.facebook +
+    registrationThreadsCount(day) +
+    day.other +
+    day.none
+  );
 }
 
 /**

@@ -19,11 +19,17 @@ import {
   resolvePaywallViews7d,
 } from "@/lib/admin/funnel-stats";
 import {
+  RegistrationSourceChannelCell,
+  facebookOrganic,
+  tiktokOrganic,
+} from "@/components/admin/registration-source-channel-cell";
+import {
   defaultRegistrationsSince,
   isIsoDate,
   REGISTRATION_STATS_TZ,
   registrationDaysNewestFirst,
   registrationDayTotal,
+  registrationThreadsCount,
   vietnamCivilNoon,
 } from "@/lib/admin/registrations-by-source";
 import type { AdminRegistrationSourceDay } from "@/lib/types/admin-registrations";
@@ -329,13 +335,14 @@ function RegistrationsBySourceSection({
           ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("sources.empty")}</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-sm">
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className="w-full min-w-[36rem] text-left text-sm">
                 <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="px-2 py-2 font-medium">{t("sources.colDate")}</th>
                     <th className="px-2 py-2 text-right font-medium">{t("sources.colTiktok")}</th>
                     <th className="px-2 py-2 text-right font-medium">{t("sources.colFacebook")}</th>
+                    <th className="px-2 py-2 text-right font-medium">{t("sources.colThreads")}</th>
                     <th className="px-2 py-2 text-right font-medium">{t("sources.colOther")}</th>
                     <th className="px-2 py-2 text-right font-medium">{t("sources.colNone")}</th>
                     <th className="px-2 py-2 text-right font-medium">{t("sources.colTotal")}</th>
@@ -344,9 +351,20 @@ function RegistrationsBySourceSection({
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.date} className="border-b border-border/50">
-                      <td className="px-2 py-2.5">{formatDate(row.date)}</td>
-                      <td className="px-2 py-2.5 text-right tabular-nums">{row.tiktok}</td>
-                      <td className="px-2 py-2.5 text-right tabular-nums">{row.facebook}</td>
+                      <td className="px-2 py-2.5 whitespace-nowrap">{formatDate(row.date)}</td>
+                      <RegistrationSourceChannelCell
+                        total={row.tiktok}
+                        organic={tiktokOrganic(row)}
+                        adsLabel={t("sources.splitAds")}
+                        organicLabel={t("sources.splitOrganic")}
+                      />
+                      <RegistrationSourceChannelCell
+                        total={row.facebook}
+                        organic={facebookOrganic(row)}
+                        adsLabel={t("sources.splitAds")}
+                        organicLabel={t("sources.splitOrganic")}
+                      />
+                      <td className="px-2 py-2.5 text-right tabular-nums">{registrationThreadsCount(row)}</td>
                       <td className="px-2 py-2.5 text-right tabular-nums">{row.other}</td>
                       <td className="px-2 py-2.5 text-right tabular-nums">{row.none}</td>
                       <td className="px-2 py-2.5 text-right font-medium tabular-nums">

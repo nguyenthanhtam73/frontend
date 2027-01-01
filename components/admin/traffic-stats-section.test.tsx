@@ -67,13 +67,37 @@ const notDeployed = () =>
   new Response("Cannot GET /api/v1/admin/traffic-stats", { status: 404 });
 
 /** Replaces `fetch` for the rest of the test process; see `test/routine-harness`. */
-function fakeAdminApi(traffic: Traffic) {
+const REGISTRATIONS_FIXTURE = {
+  timezone: "Asia/Ho_Chi_Minh",
+  since: "2026-12-23",
+  days: [
+    {
+      date: "2026-12-29",
+      tiktok: 5,
+      tiktok_organic: 2,
+      facebook: 4,
+      facebook_organic: 1,
+      threads: 3,
+      other: 1,
+      none: 0,
+    },
+    {
+      date: "2026-12-28",
+      tiktok: 1,
+      facebook: 0,
+      other: 0,
+      none: 0,
+    },
+  ],
+};
+
+function fakeAdminApi(traffic: Traffic, registrations: unknown = { days: [] }) {
   const api = { traffic, requested: [] as string[] };
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = new URL(String(input));
     if (url.pathname === "/api/v1/me") return ok({ id: "a1", is_admin: true });
     if (url.pathname === "/api/v1/admin/funnel-stats") return ok({ signed_up_1d: 4711 });
-    if (url.pathname === "/api/v1/admin/stats/registrations-by-source") return ok({ days: [] });
+    if (url.pathname === "/api/v1/admin/stats/registrations-by-source") return ok(registrations);
     if (url.pathname === "/api/v1/admin/traffic-stats") {
       api.requested.push(url.search);
       return api.traffic(Number(url.searchParams.get("days")));
@@ -192,5 +216,20 @@ describe("traffic section on /admin/funnel", { concurrency: false }, () => {
     click(host, "traffic-retry");
     await shown(host, "traffic-report");
     assert.equal(byTestId(host, "traffic-error"), null);
+  });
+
+  it("shows Threads and organic splits in the sign-ups-by-source table", async () => {
+    fakeAdminApi(() => ok(EMPTY), REGISTRATIONS_FIXTURE);
+    const host = mount();
+    await until(
+      () => textOf(host).includes(vi.adminFunnel.sources.colThreads),
+      "registrations table",
+    );
+    const text = textOf(host);
+    assert.ok(text.includes("Threads"));
+    assert.ok(text.includes("Quảng cáo 3"));
+    assert.ok(text.includes("Tự nhiên 2"));
+    assert.ok(text.includes("Tự nhiên 1"));
+    assert.equal(text.includes("13"), true);
   });
 });
