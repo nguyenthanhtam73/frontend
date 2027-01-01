@@ -3088,6 +3088,26 @@
       "colNone": "Unknown",
       "colTotal": "Total"
     },
+    "newUserFunnel": {
+      "title": "Where new users drop off",
+      "hint": "Four steps from signup to second check-in for new users in the selected window.",
+      "range": "Time range",
+      "days": "{count} days",
+      "stepsAria": "New user funnel steps",
+      "people": "people",
+      "keptFromPrevious": "{pct}% kept from the previous step",
+      "ofSignups": "{pct}% of signups",
+      "biggestDrop": "Biggest drop",
+      "noteMaturedSecond": "Second check-in counts only people who signed up at least 2 days ago: {count} people.",
+      "noteOnboardingSkipped": "Skipped onboarding: {count} people (can still check in).",
+      "noteExcluded": "Excluded: {test} test accounts, {staff} staff.",
+      "colSource": "Source",
+      "empty": "No new signups in this window.",
+      "loadError": "Could not load new-user funnel stats.",
+      "notAvailable": "The server does not have this report yet.",
+      "retry": "Retry",
+      "asOf": "Updated {time}"
+    },
     "traffic": {
       "title": "Site traffic",
       "hint": "Vietnam days, today included.",
