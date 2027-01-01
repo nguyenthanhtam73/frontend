@@ -50,6 +50,20 @@ export function minimalJpegWithExifOrientation(orientation: number): Uint8Array 
   return out;
 }
 
+/** Minimal SOI+EOI JPEG with no Exif segment (orientation reads as upright). */
+export function minimalJpegWithoutExif(): Uint8Array {
+  return new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+}
+
+export function fileFromJpegWithoutExif(name: string, padBytes = 0): File {
+  const jpeg = minimalJpegWithoutExif();
+  const body =
+    padBytes > 0
+      ? new Uint8Array([...jpeg, ...new Uint8Array(padBytes)])
+      : jpeg;
+  return new File([Uint8Array.from(body)], name, { type: "image/jpeg" });
+}
+
 export function fileFromJpegFixture(
   name: string,
   orientation: number,
