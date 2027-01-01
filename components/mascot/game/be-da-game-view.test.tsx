@@ -475,7 +475,7 @@ describe("Bé Da game screen", () => {
     assert.match(html, /Tạo phòng/);
   });
 
-  it("shows the 3-room cap with a button for every room", () => {
+  it("shows the 3-room cap with one re-enter chip at most", () => {
     const html = renderGame({
       tab: "lobby",
       myRooms: ["DA7K2M", "BE3N9Q", "CU4P8R"],
@@ -483,9 +483,8 @@ describe("Bé Da game screen", () => {
     });
     assert.match(html, /Bạn đã có 3 phòng/);
     assert.match(html, /Vào phòng DA7K2M/);
-    assert.match(html, /Vào phòng BE3N9Q/);
-    assert.match(html, /Vào phòng CU4P8R/);
-    assert.equal((html.match(/data-testid="beda-reenter-room"/g) ?? []).length, 3);
+    assert.equal(html.includes("Vào phòng BE3N9Q"), false);
+    assert.equal((html.match(/data-testid="beda-reenter-room"/g) ?? []).length, 1);
   });
 
   it("shows a regular player the hall name without a headcount", () => {
