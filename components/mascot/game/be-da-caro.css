@@ -1782,6 +1782,7 @@ button.beda-caro-cell {
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .beda-caro-ranks-head > div {
@@ -1916,6 +1917,7 @@ button.beda-caro-cell {
 
 .beda-caro-ranks-me {
   flex: none;
+  margin-top: 12px;
   border: 1.5px solid var(--caro-accent);
   border-radius: 18px;
   background: var(--caro-card);

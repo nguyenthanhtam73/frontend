@@ -798,6 +798,11 @@ describe("the weekly leaderboard for an admin", () => {
     const [scrim] = findAll(docBody(host), ({ props }) => props["data-testid"] === "beda-caro-ranks-scrim");
     assert.equal(scrim?.node.parentNode, docBody(host));
     assert.ok(has(host, "beda-caro-ranks-body"));
+    const [dialog] = findAll(docBody(host), ({ props }) => props["data-testid"] === "beda-caro-ranks");
+    const [body] = findAll(docBody(host), ({ props }) => props["data-testid"] === "beda-caro-ranks-body");
+    const [me] = findAll(docBody(host), ({ props }) => props["data-testid"] === "beda-caro-ranks-me");
+    assert.equal(me?.node.parentNode, dialog?.node);
+    assert.notEqual(me?.node.parentNode, body?.node);
   });
 });
 

@@ -69,7 +69,7 @@ export function CaroLeaderboardModal({ onClose }: { onClose: () => void }) {
         </header>
         <div className="beda-caro-ranks-body" data-testid="beda-caro-ranks-body">
           {board.data ? (
-            <Board board={board.data} />
+            <BoardTop board={board.data} />
           ) : board.isError && !board.isFetching ? (
             <div className="beda-caro-ranks-state" role="alert" data-testid="beda-caro-ranks-error">
               <p>{t("game.caro.ranks.error")}</p>
@@ -86,6 +86,7 @@ export function CaroLeaderboardModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
         </div>
+        {board.data ? <BoardFooter me={board.data.me} /> : null}
       </div>
     </div>
   );
@@ -108,44 +109,48 @@ function ResetsIn({ resetsAt }: { resetsAt: string }) {
   );
 }
 
-function Board({ board }: { board: CaroLeaderboard }) {
+function BoardTop({ board }: { board: CaroLeaderboard }) {
   const t = useTranslations("mascot");
-  const { me } = board;
+  if (board.top.length === 0) {
+    return (
+      <p className="beda-caro-ranks-state" data-testid="beda-caro-ranks-empty">
+        {t("game.caro.ranks.empty")}
+      </p>
+    );
+  }
   return (
-    <>
-      {board.top.length === 0 ? (
-        <p className="beda-caro-ranks-state" data-testid="beda-caro-ranks-empty">
-          {t("game.caro.ranks.empty")}
-        </p>
-      ) : (
-        <ol className="beda-caro-ranks-list">
-          {board.top.map((row, index) => (
-            <Row key={`${row.rank}-${index}`} row={row} />
-          ))}
-        </ol>
-      )}
-      <footer className="beda-caro-ranks-me" data-testid="beda-caro-ranks-me" data-rank={me.rank}>
-        <p className="beda-caro-ranks-me-title">
-          <span>{t("game.caro.ranks.meTitle")}</span>
-          {me.rank > 0 ? <strong>#{me.rank}</strong> : null}
-        </p>
-        {me.rank > 0 ? null : <p className="beda-caro-ranks-unranked">{t("game.caro.ranks.unranked")}</p>}
-        <dl>
-          <div>
-            <dt>{t("game.caro.ranks.meWins")}</dt>
-            <dd data-testid="beda-caro-me-wins">{me.wins}</dd>
-          </div>
-          <div>
-            <dt>{t("game.caro.ranks.meStreak")}</dt>
-            <dd data-testid="beda-caro-me-streak">🔥{me.currentStreak}</dd>
-          </div>
-          <div>
-            <dt>{t("game.caro.ranks.meBest")}</dt>
-            <dd data-testid="beda-caro-me-best">{me.bestStreak}</dd>
-          </div>
-        </dl>
-      </footer>
-    </>
+    <ol className="beda-caro-ranks-list">
+      {board.top.map((row, index) => (
+        <Row key={`${row.rank}-${index}`} row={row} />
+      ))}
+    </ol>
+  );
+}
+
+function BoardFooter({ me }: { me: CaroLeaderboard["me"] }) {
+  const t = useTranslations("mascot");
+  return (
+    <footer className="beda-caro-ranks-me" data-testid="beda-caro-ranks-me" data-rank={me.rank}>
+      <p className="beda-caro-ranks-me-title">
+        <span>{t("game.caro.ranks.meTitle")}</span>
+        {me.rank > 0 ? <strong>#{me.rank}</strong> : null}
+      </p>
+      {me.rank > 0 ? null : <p className="beda-caro-ranks-unranked">{t("game.caro.ranks.unranked")}</p>}
+      <dl>
+        <div>
+          <dt>{t("game.caro.ranks.meWins")}</dt>
+          <dd data-testid="beda-caro-me-wins">{me.wins}</dd>
+        </div>
+        <div>
+          <dt>{t("game.caro.ranks.meStreak")}</dt>
+          <dd data-testid="beda-caro-me-streak">🔥{me.currentStreak}</dd>
+        </div>
+        <div>
+          <dt>{t("game.caro.ranks.meBest")}</dt>
+          <dd data-testid="beda-caro-me-best">{me.bestStreak}</dd>
+        </div>
+      </dl>
+    </footer>
   );
 }
 
