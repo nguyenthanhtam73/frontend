@@ -153,6 +153,7 @@ export function LobbyShot() {
           hallPickerOpen={picker}
           lobbyLive
           lobbySpawnSettled
+          plainRoom
           you={you}
         />
         {open ? <LobbyOpen /> : null}

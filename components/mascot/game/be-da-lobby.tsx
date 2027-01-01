@@ -572,7 +572,7 @@ export function BeDaLobby({
       <div className="beda-lobby-chrome">
         {activeRoom ? (
           <RoomPill
-            label={tLobby("game.spaGoRoomShort")}
+            label={tLobby("game.spaReenter", { code: activeRoom.code })}
             note={
               activeRoom.endsAt
                 ? tLobby("game.spaOneRoom", {

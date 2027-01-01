@@ -375,7 +375,8 @@ describe("Bé Da game screen", () => {
       myRooms: ["DA7K2M", "BE3N9Q"],
     });
     const text = visibleText(html);
-    assert.match(text, /Vào phòng/);
+    assert.match(text, /Vào phòng DA7K2M/);
+    assert.match(html, /data-testid="beda-current-room"[\s\S]*?DA7K2M/);
     assert.equal(text.includes("Mỗi người chỉ ở 1 phòng"), false);
     assert.match(
       html,
@@ -398,7 +399,7 @@ describe("Bé Da game screen", () => {
       "en",
     );
     const englishText = visibleText(english);
-    assert.match(englishText, /Go to room/);
+    assert.match(englishText, /Enter room DA7K2M/);
     assert.match(english, /aria-label="You are in room DA7K2M/);
     assert.match(english, /November 15, 2026/);
     assert.equal(englishText.includes("Go to this room"), false);
@@ -473,6 +474,16 @@ describe("Bé Da game screen", () => {
     assert.match(html, /data-testid="beda-reenter-room"/);
     assert.match(html, /Vào phòng DA7K2M/);
     assert.match(html, /Tạo phòng/);
+  });
+
+  it("prints the active room code on the lobby pill", () => {
+    const html = renderGame({
+      tab: "lobby",
+      activeRoom: { code: "2W8BX8", name: "Phòng bạn", endsAt: null },
+    });
+    assert.match(html, /data-testid="beda-one-room"/);
+    assert.match(html, /data-testid="beda-current-room"[^>]*>[\s\S]*?2W8BX8/);
+    assert.equal(html.includes('data-testid="beda-reenter-room"'), false);
   });
 
   it("shows the 3-room cap with one re-enter chip at most", () => {
