@@ -1,10 +1,10 @@
 /**
- * Embedded probe JPEG: 4×3 stored pixels, EXIF orientation 6 (90° CW).
- * Browsers that auto-orient `<img>` / `drawImage` report natural 3×4.
+ * Embedded probe JPEG: 4×2 stored pixels, EXIF orientation 6 (90° CW).
+ * Browsers that auto-orient `<img>` / `drawImage` report natural 2×4 (portrait).
  */
 export const IMG_EXIF_PROBE_STORED_WIDTH = 4;
-export const IMG_EXIF_PROBE_STORED_HEIGHT = 3;
-export const IMG_EXIF_PROBE_AUTO_ORIENTED_WIDTH = 3;
+export const IMG_EXIF_PROBE_STORED_HEIGHT = 2;
+export const IMG_EXIF_PROBE_AUTO_ORIENTED_WIDTH = 2;
 export const IMG_EXIF_PROBE_AUTO_ORIENTED_HEIGHT = 4;
 
 export const IMG_EXIF_PROBE_JPEG_BASE64 =
@@ -24,11 +24,11 @@ export function resetImgExifAutoOrientProbeCache(): void {
   memoized = null;
 }
 
+/**
+ * Probe stored pixels are landscape; orient 6 swaps dimensions when the browser uprights EXIF.
+ */
 export function imgReportsAutoOrientedDimensions(result: ImgExifAutoOrientProbeResult): boolean {
-  return (
-    result.naturalWidth === IMG_EXIF_PROBE_AUTO_ORIENTED_WIDTH &&
-    result.naturalHeight === IMG_EXIF_PROBE_AUTO_ORIENTED_HEIGHT
-  );
+  return result.naturalHeight > result.naturalWidth;
 }
 
 function defaultProbe(): Promise<ImgExifAutoOrientProbeResult | null> {
