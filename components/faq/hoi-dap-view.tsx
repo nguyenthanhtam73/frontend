@@ -44,6 +44,7 @@ export function HoiDapView({
         <h2 id="faq-scam" className="text-xl font-semibold tracking-tight text-balance">
           {t("faq.scam.question")}
         </h2>
+        <p className="text-sm font-semibold leading-relaxed text-foreground">{t("faq.scam.body.lead")}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">{t("faq.scam.body.who")}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t("faq.scam.body.contactBefore")}

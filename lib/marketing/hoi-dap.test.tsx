@@ -109,5 +109,6 @@ describe("Hỏi đáp /hoi-dap", () => {
     }
     const blob = lines.map((l) => l.text).join("\n");
     assert.match(blob, /bạn/i, "uses «bạn» in reader-facing copy");
+    assert.match(blob, /Không\. Bạn dùng miễn phí/);
   });
 });

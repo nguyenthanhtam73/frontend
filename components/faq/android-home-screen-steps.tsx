@@ -26,6 +26,25 @@ export function AndroidHomeScreenSteps() {
   );
 }
 
+function Step3Label({ label }: { label: string }) {
+  const words = label.split(/\s+/);
+  const splitAt = Math.ceil(words.length / 2);
+  const line1 = words.slice(0, splitAt).join(" ");
+  const line2 = words.slice(splitAt).join(" ");
+  return (
+    <text x="100" y="48" textAnchor="middle" className="fill-primary text-[11px] font-semibold">
+      <tspan x="100" dy="0">
+        {line1}
+      </tspan>
+      {line2 ? (
+        <tspan x="100" dy="13">
+          {line2}
+        </tspan>
+      ) : null}
+    </text>
+  );
+}
+
 function StepArt({ step, menuLabel }: { step: 1 | 2 | 3 | 4; menuLabel: string }) {
   return (
     <svg
@@ -54,23 +73,10 @@ function StepArt({ step, menuLabel }: { step: 1 | 2 | 3 | 4; menuLabel: string }
         </>
       ) : null}
       {step === 3 ? (
-        <rect x="28" y="36" width="144" height="22" rx="6" className="fill-primary/15 stroke-primary" strokeWidth="2" />
+        <rect x="16" y="32" width="168" height="36" rx="8" className="fill-primary/15 stroke-primary" strokeWidth="2" />
       ) : null}
       {step === 3 ? (
-        <text x="100" y="50" textAnchor="middle" className="fill-foreground text-[6px] font-medium">
-          {menuLabel.split(" ").length > 3 ? (
-            <>
-              <tspan x="100" dy="0">
-                {menuLabel.split(" ").slice(0, 3).join(" ")}
-              </tspan>
-              <tspan x="100" dy="7">
-                {menuLabel.split(" ").slice(3).join(" ")}
-              </tspan>
-            </>
-          ) : (
-            menuLabel
-          )}
-        </text>
+        <Step3Label label={menuLabel} />
       ) : null}
       {step === 4 ? (
         <>

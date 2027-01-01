@@ -4772,6 +4772,7 @@
       "scam": {
         "question": "DaDiary có phải lừa đảo không?",
         "body": {
+          "lead": "Không. Bạn dùng miễn phí, không cần nhập thẻ hay chuyển tiền.",
           "who": "DaDiary là nhật ký da trên web: bạn ghi da bằng ảnh và ghi chú, nhận gợi ý chăm da tham khảo từ AI và theo dõi da thay đổi theo thời gian.",
           "contactBefore": "Cần hỏi về dữ liệu của mình, bạn gửi email theo trang ",
           "contactAfter": ".",

@@ -4772,6 +4772,7 @@
       "scam": {
         "question": "Is DaDiary a scam?",
         "body": {
+          "lead": "No. You can use it for free, with no card or payment needed.",
           "who": "DaDiary is a web skin diary: you log your skin with photos and notes, get reference care suggestions from AI, and see how your skin changes over time.",
           "contactBefore": "If you need to ask about your data, email us via the ",
           "contactAfter": " page.",

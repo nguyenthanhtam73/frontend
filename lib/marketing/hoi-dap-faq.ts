@@ -18,6 +18,7 @@ export function buildVisibleScamAnswerText({
 }): string {
   const photoLines = tPrivacy("photos.body").split(/(?<=\.)\s+/);
   return [
+    t("faq.scam.body.lead"),
     t("faq.scam.body.who"),
     `${t("faq.scam.body.contactBefore")}${t("links.about")}${t("faq.scam.body.contactAfter")}`,
     ...photoLines,
