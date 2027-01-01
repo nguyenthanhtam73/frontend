@@ -2,8 +2,27 @@ import type { AdminFunnelStats } from "@/lib/types/admin-funnel";
 
 export type AdminFunnelLoadError = "auth" | "forbidden" | "unknown";
 
+export const ADMIN_FUNNEL_METRIC_DASH = "–";
+
+/** Metric tiles: never surface missing API fields as the string "undefined". */
+export function formatAdminMetricValue(value: number | null | undefined): string {
+  if (value == null || Number.isNaN(value)) return ADMIN_FUNNEL_METRIC_DASH;
+  return String(value);
+}
+
 /** D1 cards show `n / eligible` (who already reached the next Vietnam day). */
-export function formatEligibleRatio(count: number, eligible: number): string {
+export function formatEligibleRatio(
+  count: number | null | undefined,
+  eligible: number | null | undefined,
+): string {
+  if (
+    count == null ||
+    eligible == null ||
+    Number.isNaN(count) ||
+    Number.isNaN(eligible)
+  ) {
+    return ADMIN_FUNNEL_METRIC_DASH;
+  }
   return `${count} / ${eligible}`;
 }
 
@@ -35,7 +54,9 @@ export function adminFunnelLoadError(error: unknown): AdminFunnelLoadError {
   return "unknown";
 }
 
-export function d1Ratio(stats: Pick<AdminFunnelStats, "d1_checkin_users" | "d1_eligible_users">) {
+export function d1Ratio(
+  stats: Pick<AdminFunnelStats, "d1_checkin_users" | "d1_eligible_users">,
+) {
   return formatEligibleRatio(stats.d1_checkin_users, stats.d1_eligible_users);
 }
 

@@ -5,6 +5,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { NewUserFunnelSection } from "@/components/admin/new-user-funnel-section";
 import { RetentionStatsSection } from "@/components/admin/retention-stats-section";
 import { TrafficStatsSection } from "@/components/admin/traffic-stats-section";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   adminFunnelLoadError,
   d1Ratio,
   d1Ratio7d,
+  formatAdminMetricValue,
   formatPaywallCard,
   resolvePaywallViews7d,
 } from "@/lib/admin/funnel-stats";
@@ -140,13 +142,13 @@ export function FunnelAdminView() {
         <div className="grid gap-3 sm:grid-cols-2">
           <MetricCard
             label={t("cards.signedUp1d")}
-            value={data ? String(data.signed_up_1d) : "—"}
+            value={data ? formatAdminMetricValue(data.signed_up_1d) : "—"}
             hint={t("cards.signedUp1dHint")}
             loading={isLoading}
           />
           <MetricCard
             label={t("cards.signedUp7d")}
-            value={data ? String(data.signed_up_7d) : "—"}
+            value={data ? formatAdminMetricValue(data.signed_up_7d) : "—"}
             hint={t("cards.signedUp7dHint")}
             loading={isLoading}
           />
@@ -158,19 +160,19 @@ export function FunnelAdminView() {
         <div className="grid gap-3 sm:grid-cols-3">
           <MetricCard
             label={t("cards.checkInEver")}
-            value={data ? String(data.skin_check_users_ever) : "—"}
+            value={data ? formatAdminMetricValue(data.skin_check_users_ever) : "—"}
             hint={t("cards.checkInEverHint")}
             loading={isLoading}
           />
           <MetricCard
             label={t("cards.checkIn1d")}
-            value={data ? String(data.skin_check_users_1d) : "—"}
+            value={data ? formatAdminMetricValue(data.skin_check_users_1d) : "—"}
             hint={t("cards.checkIn1dHint")}
             loading={isLoading}
           />
           <MetricCard
             label={t("cards.checkIn7d")}
-            value={data ? String(data.skin_check_users_7d) : "—"}
+            value={data ? formatAdminMetricValue(data.skin_check_users_7d) : "—"}
             hint={t("cards.checkIn7dHint")}
             loading={isLoading}
           />
@@ -182,13 +184,13 @@ export function FunnelAdminView() {
         <div className="grid gap-3 sm:grid-cols-2">
           <MetricCard
             label={t("cards.d0")}
-            value={data ? String(data.d0_checkin_users) : "—"}
+            value={data ? formatAdminMetricValue(data.d0_checkin_users) : "—"}
             hint={t("cards.d0Hint")}
             loading={isLoading}
           />
           <MetricCard
             label={t("cards.d07d")}
-            value={data ? String(data.d0_checkin_users_7d) : "—"}
+            value={data ? formatAdminMetricValue(data.d0_checkin_users_7d) : "—"}
             hint={t("cards.d07dHint")}
             loading={isLoading}
           />
@@ -212,7 +214,7 @@ export function FunnelAdminView() {
         <div className="grid gap-3 sm:grid-cols-3">
           <MetricCard
             label={t("cards.paid7d")}
-            value={data ? String(data.paid_orders_7d) : "—"}
+            value={data ? formatAdminMetricValue(data.paid_orders_7d) : "—"}
             hint={t("cards.paid7dHint")}
             loading={isLoading}
           />
@@ -257,6 +259,8 @@ export function FunnelAdminView() {
         ) : null}
       </p>
       <p className="text-xs text-muted-foreground">{t("calendarNote")}</p>
+
+      <NewUserFunnelSection />
 
       <TrafficStatsSection />
 

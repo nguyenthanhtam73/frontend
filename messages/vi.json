@@ -3088,6 +3088,26 @@
       "colNone": "Không rõ",
       "colTotal": "Tổng"
     },
+    "newUserFunnel": {
+      "title": "Người mới bỏ ở bước nào",
+      "hint": "4 bước từ đăng ký đến check-in lần 2, theo người mới trong khoảng đã chọn.",
+      "range": "Khoảng thời gian",
+      "days": "{count} ngày",
+      "stepsAria": "Từng bước trong hành trình người mới",
+      "people": "người",
+      "keptFromPrevious": "giữ {pct} so với bước trước",
+      "ofSignups": "{pct} trên tổng đăng ký",
+      "biggestDrop": "Bỏ nhiều nhất",
+      "noteMaturedSecond": "Check-in lần 2 chỉ tính người đăng ký từ 2 ngày trước: {count} người.",
+      "noteOnboardingSkipped": "Bỏ qua phần giới thiệu: {count} người (vẫn check-in được).",
+      "noteExcluded": "Đã loại: {test} tài khoản thử, {staff} nhân viên.",
+      "colSource": "Nguồn",
+      "empty": "Chưa có đăng ký mới trong khoảng này.",
+      "loadError": "Không tải được số liệu người mới.",
+      "notAvailable": "Máy chủ chưa có báo cáo này.",
+      "retry": "Thử lại",
+      "asOf": "Cập nhật {time}"
+    },
     "traffic": {
       "title": "Lượt ghé trang",
       "hint": "Theo ngày Việt Nam, gồm cả hôm nay.",

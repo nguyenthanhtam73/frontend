@@ -5,6 +5,7 @@ import {
   adminFunnelLoadError,
   d1Ratio,
   d1Ratio7d,
+  formatAdminMetricValue,
   formatEligibleRatio,
   formatPaywallCard,
   isPaywallUntracked,
@@ -15,6 +16,8 @@ describe("admin funnel-stats display helpers", () => {
   it("formats D1 as n / eligible", () => {
     assert.equal(formatEligibleRatio(3, 10), "3 / 10");
     assert.equal(formatEligibleRatio(0, 0), "0 / 0");
+    assert.equal(formatEligibleRatio(undefined, 10), "–");
+    assert.equal(formatEligibleRatio(3, undefined), "–");
     assert.equal(
       d1Ratio({ d1_checkin_users: 2, d1_eligible_users: 8 }),
       "2 / 8",
@@ -23,6 +26,12 @@ describe("admin funnel-stats display helpers", () => {
       d1Ratio7d({ d1_checkin_users_7d: 1, d1_eligible_users_7d: 5 }),
       "1 / 5",
     );
+  });
+
+  it("never prints undefined for missing metric fields", () => {
+    assert.equal(formatAdminMetricValue(undefined), "–");
+    assert.equal(formatAdminMetricValue(null), "–");
+    assert.equal(formatAdminMetricValue(12), "12");
   });
 
   it("treats null paywall views as untracked (N/A)", () => {
