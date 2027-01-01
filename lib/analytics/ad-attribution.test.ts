@@ -42,7 +42,7 @@ describe("ad attribution storage", () => {
     delete (globalThis as { window?: unknown }).window;
   });
 
-  it("stores landing params and lets the latest non-empty click replace a field", () => {
+  it("stores a landing with click ids as a full set and replaces on the next click id", () => {
     installMemoryStorage();
     captureAdAttribution(
       "?utm_source=facebook&utm_medium=cpc&utm_campaign=spring&utm_content=video_tu_do&utm_term=mun&fbclid=fb.1&ttclid=tt.1",
@@ -52,11 +52,7 @@ describe("ad attribution storage", () => {
 
     assert.deepEqual(readStoredAdAttribution(T0 + DAY_MS), {
       utm_source: "tiktok",
-      utm_medium: "cpc",
       utm_campaign: "summer",
-      utm_content: "video_tu_do",
-      utm_term: "mun",
-      fbclid: "fb.1",
       ttclid: "tt.2",
     });
   });
@@ -235,9 +231,47 @@ describe("ad attribution storage", () => {
       utm_campaign: "x",
     });
   });
+
+  it("replaces TikTok ad with fbclid-only Facebook ad (no merged ttclid or TikTok UTMs)", () => {
+    installMemoryStorage();
+    captureAdAttribution("?utm_source=tiktok&utm_campaign=t&ttclid=A", T0);
+    captureAdAttribution("?fbclid=B", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), { fbclid: "B" });
+  });
+
+  it("replaces Facebook ad with ttclid-only TikTok ad", () => {
+    installMemoryStorage();
+    captureAdAttribution("?utm_source=facebook&utm_medium=paid&fbclid=B", T0);
+    captureAdAttribution("?ttclid=A", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), { ttclid: "A" });
+  });
+
+  it("replaces prior fbclid when a new landing brings fbclid and utm fields", () => {
+    installMemoryStorage();
+    captureAdAttribution("?fbclid=B", T0);
+    captureAdAttribution("?fbclid=C&utm_campaign=x", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), {
+      fbclid: "C",
+      utm_campaign: "x",
+    });
+  });
 });
 
 describe("register attribution payload", () => {
+  afterEach(() => {
+    delete (globalThis as { window?: unknown }).window;
+  });
+
+  it("sends only the new click id after TikTok is replaced by fbclid-only Facebook ad", () => {
+    installMemoryStorage();
+    captureAdAttribution("?utm_source=tiktok&utm_campaign=t&ttclid=A", T0);
+    captureAdAttribution("?fbclid=B", T0 + 1);
+    const attribution = buildRegisterAttribution(readStoredAdAttribution(T0 + 1));
+    assert.deepEqual(attribution, { fbclid: "B" });
+    assert.equal(Object.hasOwn(attribution ?? {}, "ttclid"), false);
+    assert.equal(Object.hasOwn(attribution ?? {}, "utm_source"), false);
+  });
+
   it("sends stored values under attribution with the backend field names and omits empties", () => {
     const attribution = buildRegisterAttribution({
       utm_source: "tiktok",

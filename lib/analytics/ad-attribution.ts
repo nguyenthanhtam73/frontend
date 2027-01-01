@@ -187,9 +187,16 @@ export function attributionKind(values: AdAttribution): AttributionKind {
  * Paid clicks beat organic: an organic landing does not overwrite stored ad
  * params; a later paid click replaces stored organic params (no merge, so a
  * bare fbclid does not keep organic UTMs).
- * Ad-to-ad and organic-to-organic landings still merge field by field.
+ * A landing with `fbclid` or `ttclid` replaces the stored set entirely so a
+ * new network click does not keep the previous click's ids or UTMs.
+ * Landings without a click id still merge field by field (paid utm-only over
+ * paid, organic over organic).
  * No-ops during SSR and when storage throws.
  */
+function landingHasClickId(values: AdAttribution): boolean {
+  return Boolean(values.fbclid?.trim() || values.ttclid?.trim());
+}
+
 export function captureAdAttribution(search: string, now = Date.now()): void {
   try {
     const incoming = paramsFromSearch(search);
@@ -201,7 +208,7 @@ export function captureAdAttribution(search: string, now = Date.now()): void {
     const incomingKind = attributionKind(incoming);
     if (incomingKind === "organic" && storedKind === "ad") return;
     const values: AdAttribution =
-      incomingKind === "ad" && storedKind === "organic"
+      landingHasClickId(incoming) || (incomingKind === "ad" && storedKind === "organic")
         ? { ...incoming }
         : { ...existing?.values, ...incoming };
     const record: StoredAttribution = { savedAt: now, values };
