@@ -185,7 +185,9 @@ export function attributionKind(values: AdAttribution): AttributionKind {
  * does not write. Expired storage is not merged.
  *
  * Paid clicks beat organic: an organic landing does not overwrite stored ad
- * params; a later paid click overwrites stored organic params.
+ * params; a later paid click replaces stored organic params (no merge, so a
+ * bare fbclid does not keep organic UTMs).
+ * Ad-to-ad and organic-to-organic landings still merge field by field.
  * No-ops during SSR and when storage throws.
  */
 export function captureAdAttribution(search: string, now = Date.now()): void {
@@ -198,7 +200,10 @@ export function captureAdAttribution(search: string, now = Date.now()): void {
     const storedKind = attributionKind(existing?.values ?? {});
     const incomingKind = attributionKind(incoming);
     if (incomingKind === "organic" && storedKind === "ad") return;
-    const values: AdAttribution = { ...existing?.values, ...incoming };
+    const values: AdAttribution =
+      incomingKind === "ad" && storedKind === "organic"
+        ? { ...incoming }
+        : { ...existing?.values, ...incoming };
     const record: StoredAttribution = { savedAt: now, values };
     storage.setItem(AD_ATTRIBUTION_STORAGE_KEY, JSON.stringify(record));
   } catch {

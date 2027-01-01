@@ -1,15 +1,15 @@
-# Liên kết ngắn cho bài đăng organic (TikTok / Facebook / Threads)
+# Liên kết ngắn cho bài đăng thường (TikTok / Facebook / Threads)
 
-Dùng các URL `https://dadiary.vn/l/...` trong **bài đăng không trả tiền** (bio, bình luận ghim, giới thiệu Fanpage, Threads). Mỗi lượt mở gắn `utm_medium=organic` để phân biệt với quảng cáo; **không dùng các link này trong ads**.
+Dùng các URL `https://dadiary.vn/l/...` trong **bài đăng không trả tiền** (bio, bình luận ghim, giới thiệu Fanpage, Threads) — **bài đăng thường (không phải quảng cáo)**. Mỗi lượt mở gắn `utm_medium=organic` để phân biệt với quảng cáo; **không dùng các link này trong ads**.
 
 | Link ngắn | Kênh (`utm_source`) | Trang đích (tiếng Việt) |
 | --- | --- | --- |
 | https://dadiary.vn/l/tt | TikTok | Trang chủ |
 | https://dadiary.vn/l/fb | Facebook (Fanpage Da Diary) | Trang chủ |
 | https://dadiary.vn/l/th | Threads | Trang chủ |
-| https://dadiary.vn/l/tt-tool | TikTok | Công cụ kiểm tra dung mỹ phẩm |
-| https://dadiary.vn/l/fb-tool | Facebook | Công cụ kiểm tra dung mỹ phẩm |
-| https://dadiary.vn/l/th-tool | Threads | Công cụ kiểm tra dung mỹ phẩm |
+| https://dadiary.vn/l/tt-tool | TikTok | Công cụ kiểm tra dùng chung mỹ phẩm |
+| https://dadiary.vn/l/fb-tool | Facebook | Công cụ kiểm tra dùng chung mỹ phẩm |
+| https://dadiary.vn/l/th-tool | Threads | Công cụ kiểm tra dùng chung mỹ phẩm |
 | https://dadiary.vn/l/tt-kho | TikTok | Hướng dẫn da khô mùa đông miền Bắc |
 | https://dadiary.vn/l/fb-kho | Facebook | Hướng dẫn da khô mùa đông miền Bắc |
 | https://dadiary.vn/l/th-kho | Threads | Hướng dẫn da khô mùa đông miền Bắc |

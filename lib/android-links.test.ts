@@ -7,6 +7,7 @@ import { getRedirectStatus } from "next/dist/lib/redirect-status.js";
 import { tryToParsePath } from "next/dist/lib/try-to-parse-path.js";
 
 import nextConfig from "../next.config";
+import { organicLinkRedirects } from "./marketing/organic-links";
 import { dashboardToCheckInRedirects } from "./dashboard-redirect";
 import { APEX_ORIGIN, WWW_HOST, wwwToApexRedirects } from "./www-redirect";
 
@@ -101,11 +102,11 @@ describe("www to apex redirect", () => {
 
   it("is the redirect next.config installs, and rewrites stay on /uploads", async () => {
     const redirects = await nextConfig.redirects!();
-    assert.deepEqual(redirects.slice(0, 3), [
+    assert.deepEqual(redirects, [
       ...wwwToApexRedirects(),
       ...dashboardToCheckInRedirects(),
-    ].slice(0, 3));
-    assert.ok(redirects.some((r) => r.source === "/l/tt-tool" && r.permanent === false));
+      ...organicLinkRedirects(),
+    ]);
     const rewrites = await nextConfig.rewrites!();
     assert.ok(Array.isArray(rewrites));
     assert.deepEqual(

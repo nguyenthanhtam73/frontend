@@ -218,6 +218,23 @@ describe("ad attribution storage", () => {
       ttclid: "tt.clid",
     });
   });
+
+  it("replaces stored organic with fbclid-only paid landing (no merged TikTok UTMs)", () => {
+    installMemoryStorage();
+    captureAdAttribution(`?${organicUtmSearch("tt-tool", "tiktok")}`, T0);
+    captureAdAttribution("?fbclid=fb.1", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), { fbclid: "fb.1" });
+  });
+
+  it("replaces stored organic with utm_source/campaign paid landing when medium is absent", () => {
+    installMemoryStorage();
+    captureAdAttribution(`?${organicUtmSearch("tt-tool", "tiktok")}`, T0);
+    captureAdAttribution("?utm_source=facebook&utm_campaign=x", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), {
+      utm_source: "facebook",
+      utm_campaign: "x",
+    });
+  });
 });
 
 describe("register attribution payload", () => {
