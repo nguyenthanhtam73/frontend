@@ -163,11 +163,31 @@ function readRecord(now: number): StoredAttribution | null {
   };
 }
 
+type AttributionKind = "none" | "organic" | "ad";
+
+/** Classify stored or landing params for organic-vs-paid merge rules. */
+export function attributionKind(values: AdAttribution): AttributionKind {
+  if (Object.keys(values).length === 0) return "none";
+  if (values.fbclid || values.ttclid) return "ad";
+  const medium = values.utm_medium?.trim().toLowerCase();
+  if (medium === "organic") return "organic";
+  if (medium) return "ad";
+  if (values.utm_source || values.utm_campaign || values.utm_content || values.utm_term) {
+    return "ad";
+  }
+  return "none";
+}
+
 /**
  * Merge this landing's non-empty ad params into the stored set.
  * A non-empty value replaces that field (last click). A missing or blank
  * value leaves the stored field in place. A landing with no ad params
  * does not write. Expired storage is not merged.
+ *
+ * Paid clicks beat organic: an organic landing does not overwrite stored ad
+ * params; a later paid click replaces stored organic params (no merge, so a
+ * bare fbclid does not keep organic UTMs).
+ * Ad-to-ad and organic-to-organic landings still merge field by field.
  * No-ops during SSR and when storage throws.
  */
 export function captureAdAttribution(search: string, now = Date.now()): void {
@@ -177,7 +197,13 @@ export function captureAdAttribution(search: string, now = Date.now()): void {
     const storage = storageOrNull();
     if (!storage) return;
     const existing = readRecord(now);
-    const values: AdAttribution = { ...existing?.values, ...incoming };
+    const storedKind = attributionKind(existing?.values ?? {});
+    const incomingKind = attributionKind(incoming);
+    if (incomingKind === "organic" && storedKind === "ad") return;
+    const values: AdAttribution =
+      incomingKind === "ad" && storedKind === "organic"
+        ? { ...incoming }
+        : { ...existing?.values, ...incoming };
     const record: StoredAttribution = { savedAt: now, values };
     storage.setItem(AD_ATTRIBUTION_STORAGE_KEY, JSON.stringify(record));
   } catch {
