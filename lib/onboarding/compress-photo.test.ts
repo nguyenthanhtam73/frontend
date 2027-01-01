@@ -37,8 +37,22 @@ describe("shouldSkipReencodeForFile", () => {
         mime: "image/jpeg",
         byteSize: 500_000,
         longEdge: 1280,
+        exifOrientation: 1,
       }),
       true,
+    );
+  });
+
+  it("never skips a small JPEG that still carries a non-upright EXIF orientation", () => {
+    assert.equal(
+      shouldSkipReencodeForFile({
+        ...onboarding,
+        mime: "image/jpeg",
+        byteSize: 100_000,
+        longEdge: 1000,
+        exifOrientation: 6,
+      }),
+      false,
     );
   });
 
@@ -49,6 +63,7 @@ describe("shouldSkipReencodeForFile", () => {
         mime: "image/jpeg",
         byteSize: 500_001,
         longEdge: 800,
+        exifOrientation: 1,
       }),
       false,
     );
@@ -58,6 +73,7 @@ describe("shouldSkipReencodeForFile", () => {
         mime: "image/jpeg",
         byteSize: 100_000,
         longEdge: 1281,
+        exifOrientation: 1,
       }),
       false,
     );
@@ -97,6 +113,7 @@ describe("shouldSkipReencodeForFile", () => {
         mime: "image/jpeg",
         byteSize: 200_000,
         longEdge: 1599,
+        exifOrientation: 1,
       }),
       true,
     );
@@ -187,8 +204,9 @@ describe("fileAfterCompressionFallback", () => {
     const bigger = fileOf("face.jpg", "image/jpeg", 101);
     const equal = fileOf("face.jpg", "image/jpeg", 100);
     const smaller = fileOf("face.jpg", "image/jpeg", 99);
-    assert.equal(fileAfterCompressionFallback(original, bigger, true), original);
-    assert.equal(fileAfterCompressionFallback(original, equal, true), equal);
-    assert.equal(fileAfterCompressionFallback(original, smaller, true), smaller);
+    assert.equal(fileAfterCompressionFallback(original, bigger, true, 1), original);
+    assert.equal(fileAfterCompressionFallback(original, equal, true, 1), equal);
+    assert.equal(fileAfterCompressionFallback(original, smaller, true, 1), smaller);
+    assert.equal(fileAfterCompressionFallback(original, bigger, true, 6), bigger);
   });
 });

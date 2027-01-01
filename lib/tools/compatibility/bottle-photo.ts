@@ -8,10 +8,10 @@ export const BOTTLE_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 
 export type BottlePhotoError = "invalid_type" | "unreadable" | "too_large";
 
-const PASSES: CompressPhotoOptions[] = [
-  { maxEdge: BOTTLE_PHOTO_MAX_EDGE, quality: BOTTLE_PHOTO_QUALITY },
-  { maxEdge: 1024, quality: 0.7 },
-];
+const BOTTLE_ENCODE_OPTIONS: CompressPhotoOptions = {
+  maxEdge: BOTTLE_PHOTO_MAX_EDGE,
+  quality: BOTTLE_PHOTO_QUALITY,
+};
 
 function isAcceptedType(file: File): boolean {
   if (file.type) return BOTTLE_PHOTO_ACCEPT.split(",").includes(file.type.toLowerCase());
@@ -26,16 +26,14 @@ export async function prepareBottlePhoto(
   if (file.size <= 0) return { error: "unreadable" };
   if (!isAcceptedType(file)) return { error: "invalid_type" };
   try {
-    for (const pass of PASSES) {
-      const encoded = await compress(file, {
-        ...pass,
-        allowSkip: false,
-        orientFromExif: true,
-        background: "#ffffff",
-        fallbackBaseName: "label",
-      });
-      if (encoded.size <= BOTTLE_PHOTO_MAX_BYTES) return { file: encoded };
-    }
+    const encoded = await compress(file, {
+      ...BOTTLE_ENCODE_OPTIONS,
+      allowSkip: false,
+      orientFromExif: true,
+      background: "#ffffff",
+      fallbackBaseName: "label",
+    });
+    if (encoded.size <= BOTTLE_PHOTO_MAX_BYTES) return { file: encoded };
     return { error: "too_large" };
   } catch {
     return { error: "unreadable" };

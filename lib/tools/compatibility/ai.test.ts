@@ -294,11 +294,7 @@ describe("bottle photo preparation", () => {
     ]);
   });
 
-  it("shrinks again, then gives up, rather than exceed the upload cap", async () => {
-    let pass = 0;
-    const smaller = await prepareBottlePhoto(photo, async () => jpeg(pass++ ? 100 : BOTTLE_PHOTO_MAX_BYTES + 1));
-    assert.ok("file" in smaller);
-    assert.equal(pass, 2);
+  it("gives up after one encode when the JPEG still exceeds the upload cap", async () => {
     assert.deepEqual(await prepareBottlePhoto(photo, async () => jpeg(BOTTLE_PHOTO_MAX_BYTES + 1)), {
       error: "too_large",
     });

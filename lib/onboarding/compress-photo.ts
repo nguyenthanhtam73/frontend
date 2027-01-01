@@ -1,3 +1,14 @@
+import {
+  drawImageUprightFromExif,
+  orientedPixelDimensions,
+} from "@/lib/photos/canvas-exif-draw";
+import type { JpegExifOrientation } from "@/lib/photos/jpeg-exif-orientation";
+import {
+  canUploadOriginalBytes,
+  exifOrientationForUpload,
+  shouldSkipReencodeWithOrientation,
+} from "@/lib/photos/photo-upload-orientation";
+
 /** Max long edge for onboarding face photos — enough detail for skin cues, much smaller than camera originals. */
 export const ONBOARDING_PHOTO_MAX_EDGE = 1280;
 
@@ -19,9 +30,8 @@ export type CompressPhotoOptions = {
   /** When false, always re-encode (HEIC must become JPEG even if the source is small). */
   allowSkip?: boolean;
   /**
-   * Decode with createImageBitmap({ imageOrientation: "from-image" }) so EXIF
-   * rotation is applied. Falls back to HTMLImageElement, which also honors EXIF.
-   * Onboarding leaves this off and keeps the existing Image() path.
+   * Decode with EXIF applied once: createImageBitmap({ imageOrientation: "from-image" })
+   * when supported, otherwise <img> with image-orientation:none and a manual canvas transform.
    */
   orientFromExif?: boolean;
   /** When false, skip the FileReader data-URL preview (check-in uses object URLs). */
@@ -67,12 +77,21 @@ export function shouldSkipReencodeForFile(input: {
   skipUnderBytes: number;
   skipOnlyJpeg: boolean;
   allowSkip: boolean;
+  /** Required for JPEG skip; only `1` or a parsed upright value may skip. */
+  exifOrientation?: number | null;
 }): boolean {
-  if (!input.allowSkip) return false;
-  if (input.skipOnlyJpeg && input.mime !== "image/jpeg") return false;
-  if (input.longEdge == null || input.longEdge < 1) return false;
-  if (input.byteSize <= 0) return false;
-  return input.byteSize <= input.skipUnderBytes && input.longEdge <= input.maxEdge;
+  return shouldSkipReencodeWithOrientation({
+    mime: input.mime,
+    byteSize: input.byteSize,
+    longEdge: input.longEdge,
+    maxEdge: input.maxEdge,
+    skipUnderBytes: input.skipUnderBytes,
+    skipOnlyJpeg: input.skipOnlyJpeg,
+    allowSkip: input.allowSkip,
+    exifOrientation:
+      input.exifOrientation ??
+      (input.mime === "image/jpeg" ? null : null),
+  });
 }
 
 /** Scale down so the long edge is at most `maxEdge`. Never upscales. */
@@ -100,8 +119,12 @@ export function fileAfterCompressionFallback(
   original: File,
   compressed: File,
   fallbackIfNotSmaller: boolean,
+  exifOrientation: number | null = null,
 ): File {
-  if (fallbackIfNotSmaller && compressed.size > original.size) return original;
+  if (fallbackIfNotSmaller && compressed.size > original.size) {
+    if (canUploadOriginalBytes(original.type, exifOrientation)) return original;
+    return compressed;
+  }
   return compressed;
 }
 
@@ -112,16 +135,23 @@ function resolveCompressOptions(options?: CompressPhotoOptions): ResolvedCompres
     skipUnderBytes: options?.skipUnderBytes ?? ONBOARDING_PHOTO_SKIP_UNDER_BYTES,
     skipOnlyJpeg: options?.skipOnlyJpeg ?? true,
     allowSkip: options?.allowSkip ?? true,
-    orientFromExif: options?.orientFromExif ?? false,
+    orientFromExif: options?.orientFromExif ?? true,
     fallbackBaseName: options?.fallbackBaseName ?? "onboarding",
     background: options?.background,
   };
 }
 
-function loadImageFromFile(file: File): Promise<HTMLImageElement> {
+/**
+ * IMG fallback: use image-orientation:none so browsers that auto-orient (Chrome/Safari
+ * default) do not rotate twice, then apply EXIF ourselves in drawImageUprightFromExif.
+ */
+function loadImageFromFile(file: File, disableAutoOrientation: boolean): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
+    if (disableAutoOrientation && "imageOrientation" in img.style) {
+      img.style.imageOrientation = "none";
+    }
     img.onload = () => {
       URL.revokeObjectURL(url);
       resolve(img);
@@ -141,7 +171,15 @@ type DecodedImage = {
   close?: () => void;
 };
 
-/** EXIF-aware decode. Returns null so the caller can fall back to HTMLImageElement. */
+/**
+ * EXIF-aware decode. Returns null so the caller can fall back to HTMLImageElement.
+ *
+ * Decode policy (no double orientation, no mirror flip):
+ * 1. Prefer createImageBitmap({ imageOrientation: "from-image" }) — one EXIF apply in the bitmap.
+ * 2. Else <img> with style.imageOrientation = "none" plus manual canvas transform from the JPEG
+ *    EXIF parser (browsers that auto-orient <img> by default would rotate twice otherwise).
+ * 3. Front-camera pixels are never mirrored in our pipeline; we keep the stored sensor mirroring.
+ */
 async function decodeWithExifOrientation(file: File): Promise<DecodedImage | null> {
   if (typeof createImageBitmap !== "function") return null;
   try {
@@ -165,12 +203,37 @@ async function decodeWithExifOrientation(file: File): Promise<DecodedImage | nul
   }
 }
 
-async function decodeImage(file: File, orientFromExif: boolean): Promise<DecodedImage> {
+async function decodeImage(
+  file: File,
+  orientFromExif: boolean,
+  exifOrientation: number | null,
+): Promise<DecodedImage> {
   if (orientFromExif) {
     const oriented = await decodeWithExifOrientation(file);
     if (oriented) return oriented;
+    const orient = (exifOrientation ?? 1) as JpegExifOrientation;
+    const img = await loadImageFromFile(file, true);
+    if (img.naturalWidth < 1 || img.naturalHeight < 1) {
+      throw new Error("empty image");
+    }
+    const sized = orientedPixelDimensions(img.naturalWidth, img.naturalHeight, orient);
+    return {
+      width: sized.width,
+      height: sized.height,
+      draw: (ctx, width, height) => {
+        drawImageUprightFromExif(
+          ctx,
+          img,
+          img.naturalWidth,
+          img.naturalHeight,
+          orient,
+          width,
+          height,
+        );
+      },
+    };
   }
-  const img = await loadImageFromFile(file);
+  const img = await loadImageFromFile(file, false);
   if (img.naturalWidth < 1 || img.naturalHeight < 1) {
     throw new Error("empty image");
   }
@@ -217,7 +280,8 @@ export async function compressPhotoFile(
     throw new Error("no document");
   }
   const resolved = resolveCompressOptions(options);
-  const decoded = await decodeImage(file, resolved.orientFromExif);
+  const exifOrientation = await exifOrientationForUpload(file);
+  const decoded = await decodeImage(file, resolved.orientFromExif, exifOrientation);
   try {
     const longEdge = Math.max(decoded.width, decoded.height);
     if (
@@ -229,6 +293,7 @@ export async function compressPhotoFile(
         skipUnderBytes: resolved.skipUnderBytes,
         skipOnlyJpeg: resolved.skipOnlyJpeg,
         allowSkip: resolved.allowSkip,
+        exifOrientation,
       })
     ) {
       return file;
@@ -274,17 +339,23 @@ export async function compressOnboardingPhoto(
 
   const includePreview = options?.includePreview !== false;
 
+  const exifOrientation = await exifOrientationForUpload(file);
+
   try {
     const encoded = await compressPhotoFile(file, options);
     const chosen = fileAfterCompressionFallback(
       file,
       encoded,
       options?.fallbackIfNotSmaller === true,
+      exifOrientation,
     );
     if (!includePreview) return { file: chosen, preview: "" };
     return { file: chosen, preview: await fileToDataUrl(chosen) };
   } catch (error) {
     if (options?.throwOnFailure) throw error;
+    if (!canUploadOriginalBytes(file.type, exifOrientation)) {
+      throw error;
+    }
     if (!includePreview) return { file, preview: "" };
     return { file, preview: await fileToDataUrl(file) };
   }
