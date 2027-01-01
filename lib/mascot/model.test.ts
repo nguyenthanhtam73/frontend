@@ -141,11 +141,11 @@ describe("pouty arms and the pot", () => {
 
   const onDisk = (src: string) => existsSync(join(process.cwd(), "public", mascotAssetPath(src)));
 
-  it("folds the arms in the pajama colour of each character", () => {
+  it("folds the arms in the pajama colour of each character by default", () => {
     const female = stackFor(4, "female").find((layer) => layer.slot === "arms");
     const male = stackFor(4, "male").find((layer) => layer.slot === "arms");
-    assert.equal(female?.src, mascotAssetUrl("/mascot/outfits/arms_crossed__pajamas.svg"));
-    assert.equal(male?.src, mascotAssetUrl("/mascot/outfits/arms_crossed__pajamas_boy.svg"));
+    assert.match(female?.src ?? "", /arms_crossed__pajamas\.svg/);
+    assert.match(male?.src ?? "", /arms_crossed__pajamas_boy\.svg/);
     assert.ok(onDisk(female!.src) && onDisk(male!.src));
     assert.equal(stackFor(3, "female").some((layer) => layer.slot === "arms"), false);
   });

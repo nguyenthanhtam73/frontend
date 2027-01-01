@@ -241,7 +241,11 @@ export function mascotStack(
 
   const dressed = options.dress ? applyGameDress(layers, options.dress) : layers;
   const gifted = applyGiftWear(dressed, withoutShopGear(view.loadout), options.dress?.pose ?? null);
-  let posed = mood === "pouty_arms_crossed" ? applyCrossedArms(gifted, view.loadout.top) : gifted;
+  const armsOutfitId = view.loadout.outfit.id || outfit.id;
+  let posed =
+    mood === "pouty_arms_crossed"
+      ? applyCrossedArms(gifted, view.loadout.top, armsOutfitId, view.gender)
+      : gifted;
   if (moodLayer(view.mood) === "waiting_door_sign" && view.sign === "abandoned") {
     posed = applyHugSignArms(posed, view.gender);
   }
@@ -268,13 +272,38 @@ function applyHugSignArms(layers: StackLayer[], gender: BeDaGender): StackLayer[
   return next;
 }
 
-function applyCrossedArms(layers: StackLayer[], giftTop: string | undefined): StackLayer[] {
+/** Outfit file key for `arms_crossed__<key>.svg`, including Nam `_boy` variants. */
+export function crossedArmsOutfitKey(outfitId: string, gender: BeDaGender): string {
+  let key = outfitId.replace(/^outfit_/, "");
+  if (key === "cozy_pajamas") key = "pajamas";
+  if (gender === "male") {
+    if (key.startsWith("boy_") || key.endsWith("_boy")) return key;
+    const mapped = MALE_SLEEVE[key];
+    if (mapped) return mapped;
+  }
+  return key;
+}
+
+export function crossedArmsSrc(
+  giftTop: string | undefined,
+  outfitId: string,
+  gender: BeDaGender,
+): string {
+  if (giftTop) return `/mascot/gift/top/arms_crossed__${giftFileId(giftTop)}.svg`;
+  const key = crossedArmsOutfitKey(outfitId, gender);
+  return `/mascot/outfits/arms_crossed__${key}.svg`;
+}
+
+function applyCrossedArms(
+  layers: StackLayer[],
+  giftTop: string | undefined,
+  outfitId: string,
+  gender: BeDaGender,
+): StackLayer[] {
   const next = layers.filter(
     (layer) => layer.slot !== "arms" && layer.slot !== "gift-sleeve" && layer.slot !== "gift-bracelet",
   );
-  const src = giftTop
-    ? `/mascot/gift/top/arms_crossed__${giftFileId(giftTop)}.svg`
-    : "/mascot/outfits/arms_crossed__pajamas.svg";
+  const src = crossedArmsSrc(giftTop, outfitId, gender);
   const at = next.findIndex((layer) => layer.slot === "glow-front" || layer.slot.startsWith("fx-"));
   next.splice(at >= 0 ? at : next.length, 0, { slot: "arms", src, opacity: 1 });
   return next;
