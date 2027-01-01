@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img">
+  <rect width="800" height="480" rx="28" fill="#E8F5F3"/>
+  <rect x="18" y="18" width="764" height="444" rx="22" fill="#FFFFFF" opacity="0.55"/>
+  <text x="400" y="56" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="700" fill="#0F2E2C">Mỗi giai đoạn một việc rõ</text>
+  <rect x="90" y="110" width="620" height="70" rx="14" fill="#D8F0EE"/>
+  <text x="110" y="152" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" fill="#1A4A44">Giữ routine ngắn đã quen · chụp ảnh so sánh</text>
+  <rect x="90" y="200" width="620" height="70" rx="14" fill="#E8EEF8"/>
+  <text x="110" y="242" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" fill="#2C4A66">Thử mới chỉ vùng nhỏ · một thay đổi</text>
+  <rect x="90" y="290" width="620" height="70" rx="14" fill="#F8EDE0"/>
+  <text x="110" y="332" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" fill="#6A5040">Không peel mạnh · tẩy trang kỹ</text>
+  <rect x="90" y="380" width="620" height="56" rx="14" fill="#F8E8EC"/>
+  <text x="110" y="414" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" fill="#8A3040">Ăn uống vừa · về nhà rửa và dưỡng</text>
+</svg>

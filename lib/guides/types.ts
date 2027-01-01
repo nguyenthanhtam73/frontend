@@ -12,6 +12,8 @@ export const LONG_GUIDE_SLUGS = [
   "kich-ung-adapalene",
   "tham-vs-nam",
   "mun-an",
+  "da-kho-mua-dong-mien-bac",
+  "cham-da-truoc-tet",
 ] as const;
 
 /** One-habit guides read in a minute or two: a do/avoid box, short steps, warning signs. */
@@ -46,10 +48,16 @@ export type GuideClusterDef = {
 /** Every article slug appears in exactly one cluster. */
 export const GUIDE_CLUSTERS: readonly GuideClusterDef[] = [
   { id: "habits", slugs: QUICK_GUIDE_SLUGS },
-  { id: "skinTypes", slugs: ["da-dau", "da-kho", "da-nhay-cam"] },
+  {
+    id: "skinTypes",
+    slugs: ["da-dau", "da-kho", "da-nhay-cam", "da-kho-mua-dong-mien-bac"],
+  },
   { id: "concerns", slugs: ["mun", "mun-an", "tham-mun", "tham-vs-nam", "kich-ung-adapalene"] },
   { id: "sunOffice", slugs: ["kem-chong-nang", "da-dau-van-phong"] },
-  { id: "startHere", slugs: ["routine-cham-da", "retinol-cho-nguoi-moi"] },
+  {
+    id: "startHere",
+    slugs: ["routine-cham-da", "retinol-cho-nguoi-moi", "cham-da-truoc-tet"],
+  },
 ] as const;
 
 export type GuideLocale = "vi" | "en";

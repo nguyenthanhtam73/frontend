@@ -57,6 +57,8 @@ describe("guide catalog", () => {
       "kich-ung-adapalene",
       "tham-vs-nam",
       "mun-an",
+      "da-kho-mua-dong-mien-bac",
+      "cham-da-truoc-tet",
       ...QUICK_GUIDE_SLUGS,
     ]);
     assert.deepEqual(guidePublicPaths(), [
@@ -74,6 +76,8 @@ describe("guide catalog", () => {
       "/guides/kich-ung-adapalene",
       "/guides/tham-vs-nam",
       "/guides/mun-an",
+      "/guides/da-kho-mua-dong-mien-bac",
+      "/guides/cham-da-truoc-tet",
       ...QUICK_GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
     ]);
     assert.equal(isGuideSlug("da-nong-am"), false);
@@ -108,8 +112,8 @@ describe("guide catalog", () => {
         }
       }
     }
-    assert.equal(listGuideArticles("vi").length, 17);
-    assert.equal(listGuideArticles("en").length, 17);
+    assert.equal(listGuideArticles("vi").length, 19);
+    assert.equal(listGuideArticles("en").length, 19);
   });
 
   it("publishes the three wave-2 high-intent URLs in both locales", () => {
@@ -151,7 +155,7 @@ describe("guide catalog", () => {
 
     const indexLd = guidesIndexCollectionJsonLd("vi", chrome, listGuideArticles("vi"));
     assert.equal(indexLd["@type"], "CollectionPage");
-    assert.equal(indexLd.mainEntity.numberOfItems, 17);
+    assert.equal(indexLd.mainEntity.numberOfItems, 19);
   });
 
   it("publishes the three FAQ-theme URLs in both locales", () => {
@@ -176,7 +180,7 @@ describe("guide catalog", () => {
     }
     assert.equal(
       GUIDE_CLUSTERS.reduce((n, cluster) => n + cluster.slugs.length, 0),
-      17,
+      19,
     );
 
     for (const locale of ["vi", "en"] as const) {
@@ -189,7 +193,7 @@ describe("guide catalog", () => {
       assert.ok(hub.faqs.length >= 3);
       assert.equal(
         hub.clusters.reduce((n, cluster) => n + cluster.articles.length, 0),
-        17,
+        19,
       );
       assert.equal(hub.ogImage.url, climateHubOgPath());
       assert.equal(existsSync(path.join(OG_DIR, "da-nong-am.png")), true);
@@ -199,7 +203,7 @@ describe("guide catalog", () => {
       const hubFaq = climateHubFaqJsonLd(hub);
       const hubCrumbs = climateHubBreadcrumbJsonLd(locale, guideChrome(locale));
       assert.equal(hubLd["@type"], "CollectionPage");
-      assert.equal(hubLd.mainEntity.numberOfItems, 17);
+      assert.equal(hubLd.mainEntity.numberOfItems, 19);
       assert.equal(hubFaq.mainEntity.length, hub.faqs.length);
       assert.equal(hubCrumbs.itemListElement.length, 3);
       assert.ok(String(hubCrumbs.itemListElement[2]?.item).includes("/guides/da-nong-am"));

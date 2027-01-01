@@ -126,7 +126,14 @@ const HUB: Record<
         need: "Bóng vùng chữ T",
         read: "[Da dầu nóng ẩm](/guides/da-dau) hoặc [da dầu văn phòng](/guides/da-dau-van-phong)",
       },
-      { need: "Má căng, nẻ khóe miệng", read: "[Da khô](/guides/da-kho)" },
+      {
+        need: "Má căng, nẻ khóe miệng",
+        read: "[Da khô](/guides/da-kho) hoặc [mùa đông miền Bắc](/guides/da-kho-mua-dong-mien-bac)",
+      },
+      {
+        need: "Sắp Tết, muốn lịch nhẹ",
+        read: "[Chăm da trước Tết](/guides/cham-da-truoc-tet) — không thử chai mạnh tuần cuối",
+      },
       { need: "Dễ rát sau chai mới", read: "[Da nhạy cảm](/guides/da-nhay-cam), tạm lùi hoạt chất" },
       {
         need: "Mụn đang viêm hoặc hay nặn",
@@ -196,7 +203,14 @@ const HUB: Record<
         need: "Shiny T-zone",
         read: "[Oily skin](/guides/da-dau) or [office oily skin](/guides/da-dau-van-phong)",
       },
-      { need: "Tight cheeks, cracked corners", read: "[Dry skin](/guides/da-kho)" },
+      {
+        need: "Tight cheeks, cracked corners",
+        read: "[Dry skin](/guides/da-kho) or [northern winter](/guides/da-kho-mua-dong-mien-bac)",
+      },
+      {
+        need: "Tet is coming — a calm plan",
+        read: "[Skincare before Tet](/guides/cham-da-truoc-tet) — no harsh new bottles in the last week",
+      },
       { need: "Sting after a new bottle", read: "[Sensitive skin](/guides/da-nhay-cam), and pause actives" },
       {
         need: "Inflamed spots or picking",
