@@ -52,6 +52,17 @@ export function pctOfSignups(count: number, cohort: number): number | null {
   return roundOneDecimal((count / cohort) * 100);
 }
 
+/** One decimal + `%`, using the active locale (Vi: `61,9%`). */
+export function formatFunnelPercentOneDecimal(
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+  value: number,
+): string {
+  return `${formatNumber(value, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}%`;
+}
+
 export function barWidthPercent(count: number, cohort: number): number {
   if (cohort <= 0 || count <= 0) return 0;
   return Math.max(0, Math.min(100, (count / cohort) * 100));

@@ -14,15 +14,15 @@ const FUNNEL = {
   days: 14,
   timezone: "Asia/Ho_Chi_Minh",
   as_of: "2026-01-01T10:00:00Z",
-  cohort: 100,
+  cohort: 120,
   excluded: { test: 2, staff: 1 },
   onboarding_skipped: 6,
   matured_for_second: 72,
   steps: [
-    { key: "signed_up", label_vi: "Đăng ký", count: 100 },
-    { key: "onboarding_complete", label_vi: "Xong phần giới thiệu", count: 60, pct_from_previous: 60 },
-    { key: "first_checkin", label_vi: "Check-in lần 1", count: 30, pct_from_previous: 50 },
-    { key: "second_checkin", label_vi: "Check-in lần 2", count: 12, pct_from_previous: 40 },
+    { key: "signed_up", label_vi: "Đăng ký", count: 120 },
+    { key: "onboarding_complete", label_vi: "Xong phần giới thiệu", count: 84, pct_from_previous: 70 },
+    { key: "first_checkin", label_vi: "Check-in lần 1", count: 52, pct_from_previous: 61.9 },
+    { key: "second_checkin", label_vi: "Check-in lần 2", count: 28, pct_from_previous: 53.8 },
   ],
   by_source: [
     {
@@ -86,6 +86,10 @@ describe("new-user funnel section on /admin/funnel", { concurrency: false }, () 
     assert.ok(textOf(host).includes("Bỏ nhiều nhất"));
     assert.ok(textOf(host).includes("Check-in lần 2 chỉ tính"));
     assert.ok(textOf(host).includes("Facebook"));
+    assert.ok(textOf(host).includes("tài khoản thử"));
+    assert.ok(!textOf(host).includes("61.9%"));
+    assert.match(textOf(host), /giữ 61,9% so với bước trước/);
+    assert.match(textOf(host), /43,3% trên tổng đăng ký/);
   });
 
   it("switches to 30 days when the toggle is pressed", async () => {

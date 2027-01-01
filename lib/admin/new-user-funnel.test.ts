@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   biggestFunnelDropStepIndex,
+  formatFunnelPercentOneDecimal,
   funnelStepLossPct,
   parseAdminNewUserFunnel,
   pctOfSignups,
@@ -19,7 +20,14 @@ function step(
   };
 }
 
+const viFormatNumber = (value: number, options?: Intl.NumberFormatOptions) =>
+  new Intl.NumberFormat("vi-VN", options).format(value);
+
 describe("new-user funnel drop helpers", () => {
+  it("formats funnel percents with one comma decimal and a percent sign", () => {
+    assert.equal(formatFunnelPercentOneDecimal(viFormatNumber, 61.9), "61,9%");
+    assert.equal(formatFunnelPercentOneDecimal(viFormatNumber, 43.3), "43,3%");
+  });
   it("computes loss as 100 minus retention from the previous step", () => {
     assert.equal(funnelStepLossPct(step({ key: "a", count: 1, pct_from_previous: 70 })), 30);
     assert.equal(funnelStepLossPct(step({ key: "b", count: 1 })), null);

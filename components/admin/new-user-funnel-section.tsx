@@ -15,6 +15,7 @@ import {
   isNewUserFunnelEmpty,
   NEW_USER_FUNNEL_DAY_OPTIONS,
   newUserFunnelSourceLabel,
+  formatFunnelPercentOneDecimal,
   pctOfSignups,
   type NewUserFunnelDays,
 } from "@/lib/admin/new-user-funnel";
@@ -88,7 +89,11 @@ export function NewUserFunnelSection() {
   }
 
   return (
-    <section className="space-y-3" aria-labelledby="new-user-funnel-title">
+    <section
+      className="space-y-3"
+      aria-labelledby="new-user-funnel-title"
+      data-testid="new-user-funnel-section"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h2 id="new-user-funnel-title" className="text-lg font-semibold tracking-tight">
@@ -136,6 +141,11 @@ function NewUserFunnelReport({ stats }: { stats: AdminNewUserFunnelStats }) {
   const dropIndex = biggestFunnelDropStepIndex(stats.steps);
   const cohort = stats.cohort;
   const stepHeaders = stats.steps.map((s) => s.label_vi);
+  const formatPct = (value: number) =>
+    formatFunnelPercentOneDecimal(
+      (n) => formatter.number(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      value,
+    );
 
   return (
     <div className="space-y-4" data-testid="new-user-funnel-report">
@@ -181,19 +191,13 @@ function NewUserFunnelReport({ stats }: { stats: AdminNewUserFunnelStats }) {
                 {index > 0 && step.pct_from_previous != null ? (
                   <>
                     {" · "}
-                    {t("keptFromPrevious", {
-                      pct: formatter.number(step.pct_from_previous, {
-                        maximumFractionDigits: 1,
-                      }),
-                    })}
+                    {t("keptFromPrevious", { pct: formatPct(step.pct_from_previous) })}
                   </>
                 ) : null}
                 {ofSignups != null ? (
                   <>
                     {" · "}
-                    {t("ofSignups", {
-                      pct: formatter.number(ofSignups, { maximumFractionDigits: 1 }),
-                    })}
+                    {t("ofSignups", { pct: formatPct(ofSignups) })}
                   </>
                 ) : null}
               </p>
