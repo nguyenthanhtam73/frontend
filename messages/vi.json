@@ -364,7 +364,7 @@
     "guideTitle": "Cài DaDiary lên iPhone / iPad",
     "guideIntro": "Chỉ 3 bước, mất chưa tới 10 giây:",
     "step1": "Bấm nút Chia sẻ trên thanh công cụ Safari (ô vuông có mũi tên hướng lên).",
-    "step2": "Kéo xuống và chọn “Thêm vào MH chính” (Add to Home Screen).",
+    "step2": "Kéo xuống và chọn “Thêm vào Màn hình chính”.",
     "step3": "Bấm “Thêm” — DaDiary sẽ hiện như một app trên màn hình chính.",
     "guideClose": "Đóng"
   },
@@ -4772,11 +4772,13 @@
       "scam": {
         "question": "DaDiary có phải lừa đảo không?",
         "body": {
-          "who": "DaDiary là dịch vụ nhật ký da kèm gợi ý AI trên web, như trang Điều khoản mô tả.",
-          "contact": "Bạn có thể xem thêm trên trang Về DaDiary hoặc gửi email liên hệ nếu cần hỏi về dữ liệu của mình.",
-          "notSold": "Theo Chính sách quyền riêng tư: mình không bán email, ảnh, token thông báo hay giờ nhắc.",
-          "free": "Gói Free cho phép bạn ghi nhật ký da mỗi ngày và dùng nhiều tính năng cốt lõi.",
-          "freeExtra": "Bạn có thể nâng cấp Premium theo giá và điều kiện trên trang Bảng giá và Điều khoản (thanh toán qua SePay khi cổng đang mở)."
+          "who": "DaDiary là nhật ký da trên web: bạn ghi da bằng ảnh và ghi chú, nhận gợi ý chăm da tham khảo từ AI và theo dõi da thay đổi theo thời gian.",
+          "contactBefore": "Cần hỏi về dữ liệu của mình, bạn gửi email theo trang ",
+          "contactAfter": ".",
+          "notSold": "DaDiary không bán email, ảnh da hay thông tin nhắc nhở của bạn (theo Chính sách quyền riêng tư).",
+          "free": "Gói miễn phí cho bạn ghi nhật ký da mỗi ngày và dùng các tính năng chính.",
+          "freeExtraBefore": "Nếu muốn dùng thêm, bạn xem gói Premium ở trang ",
+          "freeExtraAfter": "."
         }
       },
       "install": {
@@ -4794,7 +4796,8 @@
       "step1": "Mở trang dadiary.vn bằng Chrome trên điện thoại.",
       "step2": "Chạm biểu tượng menu (ba chấm) ở góc trên.",
       "step3": "Chọn «Cài đặt ứng dụng» hoặc «Thêm vào màn hình chính» (tùy máy).",
-      "step4": "Bấm «Cài đặt» hoặc «Thêm» — DaDiary sẽ có biểu tượng trên màn hình chính."
+      "step4": "Bấm «Cài đặt» hoặc «Thêm» — DaDiary sẽ có biểu tượng trên màn hình chính.",
+      "menuIllustrationLabel": "Thêm vào màn hình chính"
     },
     "ios": {
       "heading": "iPhone / iPad (Safari)"

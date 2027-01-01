@@ -8,6 +8,26 @@ export type HoiDapFaqKey = (typeof HOI_DAP_FAQ_KEYS)[number];
 
 type Translate = (key: string) => string;
 
+/** Plain-text scam answer as shown on the page (no HTML links). */
+export function buildVisibleScamAnswerText({
+  t,
+  tPrivacy,
+}: {
+  t: Translate;
+  tPrivacy: Translate;
+}): string {
+  const photoLines = tPrivacy("photos.body").split(/(?<=\.)\s+/);
+  return [
+    t("faq.scam.body.who"),
+    `${t("faq.scam.body.contactBefore")}${t("links.about")}${t("faq.scam.body.contactAfter")}`,
+    ...photoLines,
+    tPrivacy("ai.body"),
+    t("faq.scam.body.notSold"),
+    t("faq.scam.body.free"),
+    `${t("faq.scam.body.freeExtraBefore")}${t("links.pricing")}${t("faq.scam.body.freeExtraAfter")}`,
+  ].join("\n\n");
+}
+
 export function buildHoiDapFaqJsonLd({
   t,
   tPrivacy,
@@ -19,14 +39,7 @@ export function buildHoiDapFaqJsonLd({
   tIos: Translate;
   tAndroid: Translate;
 }) {
-  const photoLines = tPrivacy("photos.body").split(/(?<=\.)\s+/);
-  const scamAnswer = [
-    `${t("faq.scam.body.who")} ${t("faq.scam.body.contact")}`,
-    ...photoLines,
-    tPrivacy("ai.body"),
-    t("faq.scam.body.notSold"),
-    `${t("faq.scam.body.free")} ${t("faq.scam.body.freeExtra")}`,
-  ].join("\n\n");
+  const scamAnswer = buildVisibleScamAnswerText({ t, tPrivacy });
 
   const installAnswer = [
     t("faq.install.body.intro"),

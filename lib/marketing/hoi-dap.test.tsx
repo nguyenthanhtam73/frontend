@@ -7,13 +7,19 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { HoiDapView } from "@/components/faq/hoi-dap-view";
-import { buildHoiDapFaqJsonLd, HOI_DAP_FAQ_KEYS, HOI_DAP_PATH } from "@/lib/marketing/hoi-dap-faq";
+import {
+  buildHoiDapFaqJsonLd,
+  buildVisibleScamAnswerText,
+  HOI_DAP_FAQ_KEYS,
+  HOI_DAP_PATH,
+} from "@/lib/marketing/hoi-dap-faq";
 import { buildSitemapEntries } from "@/lib/seo";
 import { isMarketingPath } from "@/lib/site-nav";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 
-const BANNED_VI = /\bhàng rào\b|\bkỵ nhau\b|(?<![\p{L}])(mày|tao)(?![\p{L}])|\bBeta\b|\bPWA\b|\bSPF\b|serum|peel|viral/iu;
+const BANNED_VI =
+  /\bhàng rào\b|\bkỵ nhau\b|(?<![\p{L}])(mày|tao)(?![\p{L}])|\bBeta\b|\bPWA\b|\bSPF\b|serum|peel|viral|\bMH chính\b|\bFree\b|token|SePay/iu;
 
 const withLocale = (locale: "vi" | "en", children: ReactNode) => (
   <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : vi} timeZone="Asia/Ho_Chi_Minh">
@@ -84,6 +90,13 @@ describe("Hỏi đáp /hoi-dap", () => {
         assert.ok(entity, `${locale} ld ${key}`);
         assert.equal(entity?.name, question);
         assert.ok(entity?.acceptedAnswer.text.length > 40);
+        if (key === "scam") {
+          const visible = buildVisibleScamAnswerText({
+            t: (k) => t(k as never),
+            tPrivacy: (k) => tPrivacy(k as never),
+          });
+          assert.equal(entity?.acceptedAnswer.text, visible);
+        }
       }
     }
   });

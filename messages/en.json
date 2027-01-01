@@ -4772,11 +4772,13 @@
       "scam": {
         "question": "Is DaDiary a scam?",
         "body": {
-          "who": "DaDiary is a web skin diary with AI suggestions, as described in the Terms.",
-          "contact": "Read more on About DaDiary or email us if you have data questions.",
-          "notSold": "Per the Privacy policy: we do not sell your email, photos, push tokens, or reminder times.",
-          "free": "The Free plan lets you log your skin daily and use core features.",
-          "freeExtra": "You can upgrade to Premium per Pricing and Terms (SePay checkout when enabled)."
+          "who": "DaDiary is a web skin diary: you log your skin with photos and notes, get reference care suggestions from AI, and see how your skin changes over time.",
+          "contactBefore": "If you need to ask about your data, email us via the ",
+          "contactAfter": " page.",
+          "notSold": "DaDiary does not sell your email, skin photos, or reminder information (per the Privacy policy).",
+          "free": "You can log your skin daily and use core features at no cost.",
+          "freeExtraBefore": "To do more, see Premium on the ",
+          "freeExtraAfter": " page."
         }
       },
       "install": {
@@ -4794,7 +4796,8 @@
       "step1": "Open dadiary.vn in Chrome on your phone.",
       "step2": "Tap the menu icon (three dots) at the top.",
       "step3": "Choose Install app or Add to home screen (wording may vary).",
-      "step4": "Tap Install or Add — DaDiary gets a home-screen icon."
+      "step4": "Tap Install or Add — DaDiary gets a home-screen icon.",
+      "menuIllustrationLabel": "Add to home screen"
     },
     "ios": {
       "heading": "iPhone / iPad (Safari)"

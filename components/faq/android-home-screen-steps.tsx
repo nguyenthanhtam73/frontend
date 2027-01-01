@@ -18,7 +18,7 @@ export function AndroidHomeScreenSteps() {
           </span>
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-sm leading-relaxed text-foreground">{t(`android.step${n}`)}</p>
-            <StepArt step={n} />
+            <StepArt step={n} menuLabel={t("android.menuIllustrationLabel")} />
           </div>
         </li>
       ))}
@@ -26,7 +26,7 @@ export function AndroidHomeScreenSteps() {
   );
 }
 
-function StepArt({ step }: { step: 1 | 2 | 3 | 4 }) {
+function StepArt({ step, menuLabel }: { step: 1 | 2 | 3 | 4; menuLabel: string }) {
   return (
     <svg
       viewBox="0 0 200 120"
@@ -57,8 +57,19 @@ function StepArt({ step }: { step: 1 | 2 | 3 | 4 }) {
         <rect x="28" y="36" width="144" height="22" rx="6" className="fill-primary/15 stroke-primary" strokeWidth="2" />
       ) : null}
       {step === 3 ? (
-        <text x="100" y="51" textAnchor="middle" className="fill-foreground text-[9px] font-medium">
-          + MH chính
+        <text x="100" y="50" textAnchor="middle" className="fill-foreground text-[6px] font-medium">
+          {menuLabel.split(" ").length > 3 ? (
+            <>
+              <tspan x="100" dy="0">
+                {menuLabel.split(" ").slice(0, 3).join(" ")}
+              </tspan>
+              <tspan x="100" dy="7">
+                {menuLabel.split(" ").slice(3).join(" ")}
+              </tspan>
+            </>
+          ) : (
+            menuLabel
+          )}
         </text>
       ) : null}
       {step === 4 ? (

@@ -44,12 +44,13 @@ export function HoiDapView({
         <h2 id="faq-scam" className="text-xl font-semibold tracking-tight text-balance">
           {t("faq.scam.question")}
         </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t("faq.scam.body.who")}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {t("faq.scam.body.who")}{" "}
+          {t("faq.scam.body.contactBefore")}
           <Link href={ABOUT_PATH} className="font-medium text-primary underline underline-offset-4">
             {t("links.about")}
           </Link>
-          . {t("faq.scam.body.contact")}
+          {t("faq.scam.body.contactAfter")}
         </p>
         <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4">
           <h3 className="flex items-center gap-2 text-base font-semibold tracking-tight">
@@ -75,12 +76,13 @@ export function HoiDapView({
           </div>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground">{t("faq.scam.body.notSold")}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t("faq.scam.body.free")}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {t("faq.scam.body.free")}{" "}
+          {t("faq.scam.body.freeExtraBefore")}
           <Link href="/pricing" className="font-medium text-primary underline underline-offset-4">
             {t("links.pricing")}
           </Link>
-          . {t("faq.scam.body.freeExtra")}
+          {t("faq.scam.body.freeExtraAfter")}
         </p>
       </section>
 
