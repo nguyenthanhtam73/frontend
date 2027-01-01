@@ -6,6 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import {
   ABOUT_PATH,
   BE_DA_INTRO_PATH,
+  HOI_DAP_PATH,
   hidesFunnelMarketingNav,
   normalizePath,
 } from "@/lib/site-nav";
@@ -36,6 +37,7 @@ export function SiteFooterNav() {
   const aboutLinks = [
     { href: BE_DA_INTRO_PATH, label: t("footer.beDaIntro") },
     { href: ABOUT_PATH, label: t("footer.about") },
+    { href: HOI_DAP_PATH, label: t("footer.hoiDap") },
   ];
 
   const guestLinks = [

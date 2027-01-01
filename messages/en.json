@@ -20,6 +20,10 @@
       "title": "About DaDiary — your skin diary · DaDiary",
       "description": "DaDiary is a skin diary: log your skin with photos and notes, get reference care suggestions from AI, and see how your skin changes over time."
     },
+    "hoiDapPage": {
+      "title": "Q&A about DaDiary",
+      "description": "Is DaDiary trustworthy? Is there an app, and how do you install it? Short answers based on our About, Privacy, and Pricing pages."
+    },
     "root": {
       "title": "DaDiary — Skin diary · Your own assistant",
       "description": "DaDiary is an AI skin diary: snap a photo, follow your skin day by day, and get gentle morning and evening care tips. Free to start; not a diagnosis."
@@ -277,6 +281,7 @@
     "footer": {
       "beDaIntro": "Meet Bé Da",
       "about": "About DaDiary",
+      "hoiDap": "Q&A",
       "tagline": "Skin diary · Your own assistant",
       "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
@@ -4748,6 +4753,51 @@
     "final": {
       "title": "Bé Da is waiting for you",
       "about": "What is DaDiary?"
+    }
+  },
+  "hoiDap": {
+    "pill": "Q&A",
+    "title": "Q&A about DaDiary",
+    "sub": "Two common questions: whether you can trust it, and how to use it on your phone.",
+    "cta": "Try it free",
+    "ctaMember": "Open skin diary",
+    "ctaTitle": "Start your skin diary",
+    "links": {
+      "about": "About DaDiary",
+      "privacy": "Privacy policy",
+      "deleteAccount": "Delete account",
+      "pricing": "Pricing"
+    },
+    "faq": {
+      "scam": {
+        "question": "Is DaDiary a scam?",
+        "body": {
+          "who": "DaDiary is a web skin diary with AI suggestions, as described in the Terms.",
+          "contact": "Read more on About DaDiary or email us if you have data questions.",
+          "notSold": "Per the Privacy policy: we do not sell your email, photos, push tokens, or reminder times.",
+          "free": "The Free plan lets you log your skin daily and use core features.",
+          "freeExtra": "You can upgrade to Premium per Pricing and Terms (SePay checkout when enabled)."
+        }
+      },
+      "install": {
+        "question": "Is there a DaDiary app? How do I install it?",
+        "body": {
+          "intro": "There is no separate App Store or Play Store app to download today. Use dadiary.vn in Chrome or Safari and add DaDiary to your home screen for a quick icon.",
+          "inApp": "If the link opens inside TikTok, Facebook, or Zalo’s browser, choose open in an external browser (Chrome or Safari) before adding to your home screen.",
+          "androidIntro": "On Android with Chrome:",
+          "iosIntro": "On iPhone or iPad with Safari:"
+        }
+      }
+    },
+    "android": {
+      "heading": "Android (Chrome)",
+      "step1": "Open dadiary.vn in Chrome on your phone.",
+      "step2": "Tap the menu icon (three dots) at the top.",
+      "step3": "Choose Install app or Add to home screen (wording may vary).",
+      "step4": "Tap Install or Add — DaDiary gets a home-screen icon."
+    },
+    "ios": {
+      "heading": "iPhone / iPad (Safari)"
     }
   },
   "aboutDaDiary": {

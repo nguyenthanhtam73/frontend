@@ -23,6 +23,9 @@ export const SHELL_MESSAGE_NAMESPACES = [
 /** Home client islands (beta signup form). */
 export const HOME_MESSAGE_NAMESPACES = ["betaSignup"] as const;
 
+/** FAQ page client islands (install steps, in-app browser hint). */
+export const HOI_DAP_MESSAGE_NAMESPACES = ["hoiDap", "handoff"] as const;
+
 export const PRICING_MESSAGE_NAMESPACES = ["pricing", "payment"] as const;
 
 /** Register/login need plan names + prices when arriving from pricing CTAs; login also the email-code steps. */
@@ -67,6 +70,7 @@ export const APP_CLIENT_MESSAGE_NAMESPACES = [
 export const ALL_CLIENT_MESSAGE_NAMESPACES = [
   ...SHELL_MESSAGE_NAMESPACES,
   ...HOME_MESSAGE_NAMESPACES,
+  ...HOI_DAP_MESSAGE_NAMESPACES,
   ...PRICING_MESSAGE_NAMESPACES,
   ...AUTH_FUNNEL_MESSAGE_NAMESPACES,
   ...SHARE_MESSAGE_NAMESPACES,

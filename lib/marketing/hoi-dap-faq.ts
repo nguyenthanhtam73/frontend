@@ -1,0 +1,57 @@
+/** Public path (no locale prefix). */
+export const HOI_DAP_PATH = "/hoi-dap";
+
+/** FAQ entries — keep in sync with visible headings and FAQPage JSON-LD. */
+export const HOI_DAP_FAQ_KEYS = ["scam", "install"] as const;
+
+export type HoiDapFaqKey = (typeof HOI_DAP_FAQ_KEYS)[number];
+
+type Translate = (key: string) => string;
+
+export function buildHoiDapFaqJsonLd({
+  t,
+  tPrivacy,
+  tIos,
+  tAndroid,
+}: {
+  t: Translate;
+  tPrivacy: Translate;
+  tIos: Translate;
+  tAndroid: Translate;
+}) {
+  const photoLines = tPrivacy("photos.body").split(/(?<=\.)\s+/);
+  const scamAnswer = [
+    `${t("faq.scam.body.who")} ${t("faq.scam.body.contact")}`,
+    ...photoLines,
+    tPrivacy("ai.body"),
+    t("faq.scam.body.notSold"),
+    `${t("faq.scam.body.free")} ${t("faq.scam.body.freeExtra")}`,
+  ].join("\n\n");
+
+  const installAnswer = [
+    t("faq.install.body.intro"),
+    t("faq.install.body.inApp"),
+    t("faq.install.body.androidIntro"),
+    [1, 2, 3, 4].map((n) => tAndroid(`step${n}`)).join(" "),
+    t("faq.install.body.iosIntro"),
+    [tIos("step1"), tIos("step2"), tIos("step3")].join(" "),
+  ].join("\n\n");
+
+  const answers: Record<HoiDapFaqKey, string> = {
+    scam: scamAnswer,
+    install: installAnswer,
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HOI_DAP_FAQ_KEYS.map((key) => ({
+      "@type": "Question",
+      name: t(`faq.${key}.question`),
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answers[key],
+      },
+    })),
+  };
+}
