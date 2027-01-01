@@ -18,6 +18,7 @@ export const CHECKIN_PHOTO_ACCEPT =
 
 export type PhotoValidationError =
   | "empty"
+  | "decode_failed"
   | "invalid_type"
   | "too_large"
   | "heic_convert_failed";

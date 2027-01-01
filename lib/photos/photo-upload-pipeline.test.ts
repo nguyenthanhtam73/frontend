@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
 import { fileFromJpegFixture } from "@/lib/photos/jpeg-exif-fixtures";
+import { resetImgExifAutoOrientProbeCache } from "@/lib/photos/img-exif-auto-orient";
 import { prepareCheckInPhoto, resolveCheckInPreparedFile } from "@/lib/check-in/prepare-check-in-photo";
 import {
   compressPhotoFile,
@@ -28,6 +29,7 @@ describe("photo upload pipeline (single encode + orientation)", () => {
 
   afterEach(() => {
     encodeCalls = 0;
+    resetImgExifAutoOrientProbeCache();
     globalThis.document = originalDocument;
     globalThis.createImageBitmap = originalCreateImageBitmap;
     globalThis.Image = originalImage;
@@ -56,6 +58,7 @@ describe("photo upload pipeline (single encode + orientation)", () => {
       rotate() {},
       translate() {},
       scale() {},
+      transform() {},
     };
     const canvas = {
       width: 0,
@@ -141,7 +144,7 @@ describe("photo upload pipeline (single encode + orientation)", () => {
         heic: false,
         originalExifOrientation: 3,
       }),
-      { error: "empty" },
+      { error: "decode_failed" },
     );
   });
 

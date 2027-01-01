@@ -235,12 +235,18 @@ export function UploadPhotos({
       switch (code) {
         case "empty":
           return t("photoErrorEmpty");
+        case "decode_failed":
+          return t("photoErrorDecodeFailed");
         case "invalid_type":
           return t("photoErrorInvalidTypeShort");
         case "too_large":
           return t("photoErrorTooLargeShort", { maxMb: CHECKIN_PHOTO_MAX_MB });
         case "heic_convert_failed":
           return t("photoErrorHeicConvert");
+        default: {
+          const _exhaustive: never = code;
+          return _exhaustive;
+        }
       }
     },
     [t],

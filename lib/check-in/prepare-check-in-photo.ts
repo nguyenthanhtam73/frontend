@@ -66,7 +66,7 @@ export function resolveCheckInPreparedFile(input: {
   prepared: File | null;
   heic: boolean;
   originalExifOrientation?: number | null;
-}): { file: File } | { error: "heic_convert_failed" | "empty" | "too_large" } {
+}): { file: File } | { error: "heic_convert_failed" | "empty" | "decode_failed" | "too_large" } {
   const { original, prepared, heic } = input;
   const upright = canUploadOriginalBytes(original.type, input.originalExifOrientation ?? null);
   if (heic) {
@@ -76,7 +76,8 @@ export function resolveCheckInPreparedFile(input: {
     return { file: prepared };
   }
   if (!prepared || prepared.size <= 0) {
-    return upright ? { file: original } : { error: "empty" };
+    if (!upright) return { error: "decode_failed" };
+    return { file: original };
   }
   if (prepared.size > original.size) {
     return upright ? { file: original } : { file: prepared };

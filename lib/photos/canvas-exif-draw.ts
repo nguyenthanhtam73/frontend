@@ -1,5 +1,23 @@
 import type { JpegExifOrientation } from "@/lib/photos/jpeg-exif-orientation";
 
+/** Canvas 2D transform matrix (same order as `CanvasRenderingContext2D.transform`). */
+export type ExifCanvasMatrix = readonly [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+];
+
+export type ExifOrientDrawSpec = {
+  matrix: ExifCanvasMatrix;
+  /** Width of the stored pixel rectangle passed to `drawImage`. */
+  drawWidth: number;
+  /** Height of the stored pixel rectangle passed to `drawImage`. */
+  drawHeight: number;
+};
+
 /** Display size after applying EXIF orientation to stored pixel dimensions. */
 export function orientedPixelDimensions(
   storedWidth: number,
@@ -13,63 +31,62 @@ export function orientedPixelDimensions(
 }
 
 /**
- * Draw a decoded image (no orientation applied) into an upright canvas.
- * Used when createImageBitmap is unavailable and the <img> has image-orientation:none.
+ * EXIF orientation → canvas transform + draw box.
+ * `canvasWidth` / `canvasHeight` are the upright (oriented) output size (W, H).
+ */
+export function exifOrientCanvasDrawSpec(
+  orientation: JpegExifOrientation,
+  canvasWidth: number,
+  canvasHeight: number,
+): ExifOrientDrawSpec {
+  const W = canvasWidth;
+  const H = canvasHeight;
+  const swaps = orientation >= 5 && orientation <= 8;
+  const drawWidth = swaps ? H : W;
+  const drawHeight = swaps ? W : H;
+
+  const matrixByOrientation: Record<JpegExifOrientation, ExifCanvasMatrix> = {
+    1: [1, 0, 0, 1, 0, 0],
+    2: [-1, 0, 0, 1, W, 0],
+    3: [-1, 0, 0, -1, W, H],
+    4: [1, 0, 0, -1, 0, H],
+    5: [0, 1, 1, 0, 0, 0],
+    6: [0, 1, -1, 0, W, 0],
+    7: [0, -1, -1, 0, W, H],
+    8: [0, -1, 1, 0, 0, H],
+  };
+
+  return {
+    matrix: matrixByOrientation[orientation],
+    drawWidth,
+    drawHeight,
+  };
+}
+
+/** Map a stored-image corner through the draw spec (before scaling to a smaller canvas). */
+export function mapStoredPointThroughExifDraw(
+  storedX: number,
+  storedY: number,
+  spec: ExifOrientDrawSpec,
+): readonly [number, number] {
+  const [a, b, c, d, e, f] = spec.matrix;
+  return [a * storedX + c * storedY + e, b * storedX + d * storedY + f];
+}
+
+/**
+ * Draw stored pixels upright using the standard EXIF matrices (see `exifOrientCanvasDrawSpec`).
  */
 export function drawImageUprightFromExif(
   ctx: CanvasRenderingContext2D,
   img: CanvasImageSource,
-  storedWidth: number,
-  storedHeight: number,
   orientation: JpegExifOrientation,
   canvasWidth: number,
   canvasHeight: number,
 ): void {
+  const spec = exifOrientCanvasDrawSpec(orientation, canvasWidth, canvasHeight);
   ctx.save();
-  switch (orientation) {
-    case 1:
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 2:
-      ctx.translate(canvasWidth, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 3:
-      ctx.translate(canvasWidth, canvasHeight);
-      ctx.rotate(Math.PI);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 4:
-      ctx.translate(0, canvasHeight);
-      ctx.scale(1, -1);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 5:
-      ctx.rotate(0.5 * Math.PI);
-      ctx.scale(1, -1);
-      ctx.drawImage(img, 0, 0, canvasHeight, canvasWidth);
-      break;
-    case 6:
-      ctx.rotate(0.5 * Math.PI);
-      ctx.translate(0, -canvasHeight);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 7:
-      ctx.rotate(0.5 * Math.PI);
-      ctx.translate(canvasWidth, -canvasHeight);
-      ctx.scale(-1, 1);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    case 8:
-      ctx.rotate(-0.5 * Math.PI);
-      ctx.translate(-canvasWidth, 0);
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-      break;
-    default:
-      ctx.drawImage(img, 0, 0, canvasWidth, canvasHeight);
-  }
+  const [a, b, c, d, e, f] = spec.matrix;
+  ctx.transform(a, b, c, d, e, f);
+  ctx.drawImage(img, 0, 0, spec.drawWidth, spec.drawHeight);
   ctx.restore();
-  void storedWidth;
-  void storedHeight;
 }

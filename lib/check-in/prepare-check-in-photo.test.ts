@@ -98,7 +98,7 @@ describe("resolveCheckInPreparedFile", () => {
         heic: false,
         originalExifOrientation: 6,
       }),
-      { error: "empty" },
+      { error: "decode_failed" },
     );
     const bigger = fileOf("rotated.jpg", "image/jpeg", original.size + 1);
     assert.deepEqual(

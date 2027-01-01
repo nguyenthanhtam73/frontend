@@ -2,6 +2,7 @@ import {
   drawImageUprightFromExif,
   orientedPixelDimensions,
 } from "@/lib/photos/canvas-exif-draw";
+import { imgElementAutoAppliesExif } from "@/lib/photos/img-exif-auto-orient";
 import type { JpegExifOrientation } from "@/lib/photos/jpeg-exif-orientation";
 import {
   canUploadOriginalBytes,
@@ -141,17 +142,10 @@ function resolveCompressOptions(options?: CompressPhotoOptions): ResolvedCompres
   };
 }
 
-/**
- * IMG fallback: use image-orientation:none so browsers that auto-orient (Chrome/Safari
- * default) do not rotate twice, then apply EXIF ourselves in drawImageUprightFromExif.
- */
-function loadImageFromFile(file: File, disableAutoOrientation: boolean): Promise<HTMLImageElement> {
+function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    if (disableAutoOrientation && "imageOrientation" in img.style) {
-      img.style.imageOrientation = "none";
-    }
     img.onload = () => {
       URL.revokeObjectURL(url);
       resolve(img);
@@ -176,8 +170,8 @@ type DecodedImage = {
  *
  * Decode policy (no double orientation, no mirror flip):
  * 1. Prefer createImageBitmap({ imageOrientation: "from-image" }) — one EXIF apply in the bitmap.
- * 2. Else <img> with style.imageOrientation = "none" plus manual canvas transform from the JPEG
- *    EXIF parser (browsers that auto-orient <img> by default would rotate twice otherwise).
+ * 2. Else probe whether `<img>` already uprights EXIF (tiny embedded orientation-6 JPEG); if so,
+ *    drawImage once. Otherwise apply `exifOrientCanvasDrawSpec` manual transforms.
  * 3. Front-camera pixels are never mirrored in our pipeline; we keep the stored sensor mirroring.
  */
 async function decodeWithExifOrientation(file: File): Promise<DecodedImage | null> {
@@ -211,29 +205,31 @@ async function decodeImage(
   if (orientFromExif) {
     const oriented = await decodeWithExifOrientation(file);
     if (oriented) return oriented;
-    const orient = (exifOrientation ?? 1) as JpegExifOrientation;
-    const img = await loadImageFromFile(file, true);
+    const img = await loadImageFromFile(file);
     if (img.naturalWidth < 1 || img.naturalHeight < 1) {
       throw new Error("empty image");
     }
+    const imgAutoOrient = await imgElementAutoAppliesExif();
+    if (imgAutoOrient) {
+      return {
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        draw: (ctx, width, height) => {
+          ctx.drawImage(img, 0, 0, width, height);
+        },
+      };
+    }
+    const orient = (exifOrientation ?? 1) as JpegExifOrientation;
     const sized = orientedPixelDimensions(img.naturalWidth, img.naturalHeight, orient);
     return {
       width: sized.width,
       height: sized.height,
       draw: (ctx, width, height) => {
-        drawImageUprightFromExif(
-          ctx,
-          img,
-          img.naturalWidth,
-          img.naturalHeight,
-          orient,
-          width,
-          height,
-        );
+        drawImageUprightFromExif(ctx, img, orient, width, height);
       },
     };
   }
-  const img = await loadImageFromFile(file, false);
+  const img = await loadImageFromFile(file);
   if (img.naturalWidth < 1 || img.naturalHeight < 1) {
     throw new Error("empty image");
   }

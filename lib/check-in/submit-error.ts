@@ -38,7 +38,13 @@ export function checkInPhotoErrorText(code: PrepareCheckInPhotoError, t: CheckIn
       return t("photoErrorTooLargeShort", { maxMb: CHECKIN_PHOTO_MAX_MB });
     case "heic_convert_failed":
       return t("photoErrorHeicConvert");
-    default:
+    case "decode_failed":
+      return t("photoErrorDecodeFailed");
+    case "invalid_type":
       return t("photoErrorInvalidTypeShort");
+    default: {
+      const _exhaustive: never = code;
+      return _exhaustive;
+    }
   }
 }
