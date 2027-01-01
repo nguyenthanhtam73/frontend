@@ -3,6 +3,9 @@
  * No `React.act`: the build runs these tests with NODE_ENV=production.
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
@@ -41,7 +44,7 @@ import {
   caroResultWire,
   caroStatusWire,
 } from "@/test/caro-fixtures";
-import { byTestId, click, installMiniDom, settle, type MiniNode } from "@/test/mini-dom";
+import { byTestId, installMiniDom, settle, type MiniNode } from "@/test/mini-dom";
 import { findAll } from "@/test/react-tree";
 
 type Reply = { status?: number; data?: unknown; error?: Record<string, unknown> };
@@ -104,17 +107,26 @@ async function mount(status: Record<string, unknown> = {}) {
   return host;
 }
 
-const has = (host: MiniNode, testId: string) => byTestId(host, testId) != null;
+const docBody = (host: MiniNode) => (host.ownerDocument as { body: MiniNode }).body;
+
+const has = (host: MiniNode, testId: string) => byTestId(docBody(host), testId) != null;
 const prop = (host: MiniNode, testId: string, name: string) =>
-  (byTestId(host, testId) as Record<string, unknown> | null)?.[name];
+  (byTestId(docBody(host), testId) as Record<string, unknown> | null)?.[name];
 const textOf = (host: MiniNode, testId: string): string => {
-  const [found] = findAll(host, ({ props }) => props["data-testid"] === testId);
+  const [found] = findAll(docBody(host), ({ props }) => props["data-testid"] === testId);
   const read = (node: MiniNode): string =>
     // React updates a live text node through `nodeValue`.
     node.nodeType === 3 ? String(node.nodeValue ?? node.textContent) : node.childNodes.map(read).join("") || String(node.textContent ?? "");
   return found ? read(found.node) : "";
 };
 const posts = (path: string) => calls.filter((call) => call.method === "POST" && call.path === path);
+
+function tap(host: MiniNode, testId: string): void {
+  const props = byTestId(docBody(host), testId);
+  if (!props?.onClick) throw new Error(`nothing to click: ${testId}`);
+  if (props.disabled) throw new Error(`disabled: ${testId}`);
+  props.onClick();
+}
 
 async function until(check: () => boolean, label: string) {
   await settle(check);
@@ -144,9 +156,9 @@ describe("the challenge sheet", () => {
     assert.match(textOf(host, "beda-caro-balance"), /40/);
     assert.match(textOf(host, "beda-caro-daily"), /10\/60 xu/);
 
-    click(host, "beda-caro-stake-10");
+    tap(host, "beda-caro-stake-10");
     await until(() => prop(host, "beda-caro-stake-10", "aria-checked") === true, "selected");
-    click(host, "beda-caro-submit");
+    tap(host, "beda-caro-submit");
     await until(() => has(host, "beda-caro-match"), "match opens");
     assert.deepEqual(posts("/matches")[0]?.body, { persona: "be_may", stake: 10 });
     assert.match(textOf(host, "beda-caro-pot"), /Hũ 20 xu/);
@@ -160,11 +172,11 @@ describe("the challenge sheet", () => {
     const host = await mount();
     caro.open({ kind: "player", id: "abcdefghjkmn", name: "Lan", gender: "female", look: DEFAULT_GAME_LOOK });
     await until(() => has(host, "beda-caro-sheet"), "sheet");
-    click(host, "beda-caro-submit");
+    tap(host, "beda-caro-submit");
     await until(() => has(host, "beda-caro-outgoing"), "waiting");
     assert.deepEqual(posts("/challenges")[0]?.body, { target: "abcdefghjkmn", stake: 0 });
     assert.equal(caroHoldsSeat(), true);
-    click(host, "beda-caro-cancel");
+    tap(host, "beda-caro-cancel");
     await until(() => !has(host, "beda-caro-outgoing"), "cancelled");
     assert.ok(calls.some((call) => call.method === "DELETE" && call.path === "/challenges/c1"));
   });
@@ -175,7 +187,7 @@ describe("the challenge sheet", () => {
     assert.equal(has(host, "beda-caro-problem"), false);
     assert.equal(prop(host, "beda-caro-stake-10", "data-short"), "true");
 
-    click(host, "beda-caro-stake-10");
+    tap(host, "beda-caro-stake-10");
     await until(() => has(host, "beda-caro-problem"), "banner");
     assert.equal(prop(host, "beda-caro-submit", "disabled"), true);
     assert.match(textOf(host, "beda-caro-problem"), /Thiếu xu rồi! Chăm da hoặc check-in hôm nay/);
@@ -185,7 +197,7 @@ describe("the challenge sheet", () => {
     assert.match(textOf(host, "beda-caro-earn-routine"), /Chăm da sáng tối →/);
     assert.match(textOf(host, "beda-caro-earn-checkin"), /Check-in hôm nay →/);
 
-    click(host, "beda-caro-casual");
+    tap(host, "beda-caro-casual");
     await until(() => prop(host, "beda-caro-stake-0", "aria-checked") === true, "0 xu");
     assert.equal(has(host, "beda-caro-problem"), false);
     assert.equal(posts("/matches").length, 0);
@@ -207,10 +219,10 @@ describe("the challenge sheet", () => {
     const host = await mount();
     caro.open({ kind: "player", id: "abcdefghjkmn", name: "Lan", gender: "female", look: DEFAULT_GAME_LOOK }, 5);
     await until(() => has(host, "beda-caro-sheet"), "sheet");
-    click(host, "beda-caro-submit");
+    tap(host, "beda-caro-submit");
     await until(() => has(host, "beda-caro-casual"), "casual button");
     assert.match(textOf(host, "beda-caro-problem"), /đủ 3 ván góp xu/);
-    click(host, "beda-caro-casual");
+    tap(host, "beda-caro-casual");
     await until(() => prop(host, "beda-caro-stake-0", "aria-checked") === true, "0 xu");
     assert.equal(has(host, "beda-caro-problem"), false);
   });
@@ -222,10 +234,10 @@ describe("the challenge sheet", () => {
     };
     const host = await mount();
     await openSheet(host);
-    click(host, "beda-caro-submit");
+    tap(host, "beda-caro-submit");
     await until(() => has(host, "beda-caro-resume-problem"), "resume offer");
     assert.equal(has(host, "beda-caro-match"), false);
-    click(host, "beda-caro-resume-problem");
+    tap(host, "beda-caro-resume-problem");
     await until(() => has(host, "beda-caro-match"), "resumed");
   });
 });
@@ -251,7 +263,7 @@ describe("incoming challenges", () => {
     caro.onEvent({ op: "caro_challenge", challenge: challenge() });
     await until(() => has(host, "beda-caro-incoming"), "banner");
     assert.match(textOf(host, "beda-caro-incoming-seconds"), /^(29|30)s$/);
-    click(host, "beda-caro-accept");
+    tap(host, "beda-caro-accept");
     await until(() => has(host, "beda-caro-match"), "match");
     assert.equal(has(host, "beda-caro-incoming"), false);
   });
@@ -262,7 +274,7 @@ describe("incoming challenges", () => {
     assert.equal(caro.keepSocket, false);
     caro.onEvent({ op: "caro_challenge", challenge: challenge() });
     await until(() => caro.keepSocket, "kept for the banner");
-    click(host, "beda-caro-decline");
+    tap(host, "beda-caro-decline");
     await until(() => !caro.keepSocket, "released");
   });
 
@@ -277,13 +289,13 @@ describe("incoming challenges", () => {
     const host = await mount();
     caro.onEvent({ op: "caro_challenge", challenge: challenge() });
     await until(() => has(host, "beda-caro-incoming"), "banner");
-    click(host, "beda-caro-decline");
+    tap(host, "beda-caro-decline");
     await until(() => !has(host, "beda-caro-incoming"), "declined");
     assert.equal(posts("/challenges/c1/decline").length, 1);
 
     caro.onEvent({ op: "caro_challenge", challenge: { ...challenge(), challengeId: "c2" } });
     await until(() => has(host, "beda-caro-incoming"), "second banner");
-    click(host, "beda-caro-accept");
+    tap(host, "beda-caro-accept");
     await until(() => has(host, "beda-caro-earn-routine"), "earn links in the toast");
     assert.ok(has(host, "beda-caro-earn-checkin"));
   });
@@ -304,7 +316,7 @@ describe("incoming challenges", () => {
     assert.ok(has(host, "beda-caro-earn-checkin"));
     assert.match(textOf(host, "beda-caro-casual"), /Rủ lại ván vui 0 xu/);
 
-    click(host, "beda-caro-casual");
+    tap(host, "beda-caro-casual");
     await until(() => has(host, "beda-caro-outgoing"), "0 xu challenge sent");
     assert.equal(posts("/challenges/c1/decline").length, 1);
     assert.deepEqual(posts("/challenges")[0]?.body, { target: "abcdefghjkmn", stake: 0 });
@@ -321,7 +333,7 @@ describe("incoming challenges", () => {
 
     caro.open({ kind: "player", id: "zzzzzzzzzzzz", name: "Bạn", gender: "female", look: DEFAULT_GAME_LOOK });
     await until(() => has(host, "beda-caro-sheet"), "sheet");
-    click(host, "beda-caro-submit");
+    tap(host, "beda-caro-submit");
     await until(() => has(host, "beda-caro-outgoing"), "waiting");
     caro.onEvent({ op: "caro_challenge_declined", challenge: challenge() });
     await until(() => has(host, "beda-caro-toast"), "notice");
@@ -365,8 +377,8 @@ describe("the standard board", () => {
     assert.match(textOf(host, "beda-caro-pot"), /Ván vui · 0 xu/);
     assert.equal(caroHoldsSeat(), true);
 
-    click(host, "beda-caro-cell-4-4");
-    click(host, "beda-caro-cell-0-0");
+    tap(host, "beda-caro-cell-4-4");
+    tap(host, "beda-caro-cell-0-0");
     await until(() => prop(host, "beda-caro-cell-0-0", "data-stone") === "x", "stone placed");
     assert.deepEqual(posts("/matches/m1/moves").map((call) => call.body), [{ row: 0, col: 0 }]);
     assert.match(textOf(host, "beda-caro-status"), /Bé Mây đang nghĩ/);
@@ -375,16 +387,16 @@ describe("the standard board", () => {
   it("needs two taps on the same square when the 2-tap mode is on", async () => {
     const host = await playing();
     routes["POST /matches/m1/moves"] = () => ({ data: caroMatchWire({ stones: { "2,3": "x" }, turn: "o", turn_deadline: null }) });
-    click(host, "beda-caro-two-tap");
+    tap(host, "beda-caro-two-tap");
     await until(() => prop(host, "beda-caro-two-tap", "aria-checked") === true, "switch on");
     assert.equal(localStorage.getItem(CARO_TWO_TAP_KEY), "1");
 
-    click(host, "beda-caro-cell-1-1");
+    tap(host, "beda-caro-cell-1-1");
     await settle();
-    click(host, "beda-caro-cell-2-3");
+    tap(host, "beda-caro-cell-2-3");
     await until(() => String(prop(host, "beda-caro-cell-2-3", "className")).includes("is-aimed"), "aimed");
     assert.equal(posts("/matches/m1/moves").length, 0);
-    click(host, "beda-caro-cell-2-3");
+    tap(host, "beda-caro-cell-2-3");
     await until(() => posts("/matches/m1/moves").length === 1, "sent");
     assert.deepEqual(posts("/matches/m1/moves")[0]?.body, { row: 2, col: 3 });
   });
@@ -392,12 +404,12 @@ describe("the standard board", () => {
   it("opens and closes the ? rules without leaving the board", async () => {
     const host = await playing();
     assert.equal(has(host, "beda-caro-rules"), false);
-    click(host, "beda-caro-rules-toggle");
+    tap(host, "beda-caro-rules-toggle");
     await until(() => has(host, "beda-caro-rules"), "rules");
     const rules = textOf(host, "beda-caro-rules");
     for (const part of [/5 quân liên tiếp/, /20 giây/, /2 lượt liên tiếp/, /60 xu/]) assert.match(rules, part);
     assert.ok(has(host, "beda-caro-board"));
-    click(host, "beda-caro-rules-close");
+    tap(host, "beda-caro-rules-close");
     await until(() => !has(host, "beda-caro-rules"), "closed");
   });
 
@@ -407,21 +419,21 @@ describe("the standard board", () => {
       data: caroMatchWire({ status: "finished", winner: "o", end_reason: "forfeit" }),
     });
     assert.ok(has(host, "beda-caro-warning"));
-    click(host, "beda-caro-forfeit");
+    tap(host, "beda-caro-forfeit");
     await until(() => has(host, "beda-caro-forfeit-confirm"), "confirm");
     assert.equal(posts("/matches/m1/forfeit").length, 0);
-    click(host, "beda-caro-forfeit-yes");
+    tap(host, "beda-caro-forfeit-yes");
     await until(() => has(host, "beda-caro-result"), "result");
     assert.equal(prop(host, "beda-caro-result", "data-outcome"), "loss");
   });
 
   it("minimizes to a resume pill and keeps holding the seat", async () => {
     const host = await playing();
-    click(host, "beda-caro-minimize");
+    tap(host, "beda-caro-minimize");
     await until(() => has(host, "beda-caro-resume"), "pill");
     assert.equal(has(host, "beda-caro-match"), false);
     assert.equal(caroHoldsSeat(), true);
-    click(host, "beda-caro-resume");
+    tap(host, "beda-caro-resume");
     await until(() => has(host, "beda-caro-match"), "back");
   });
 
@@ -444,7 +456,7 @@ describe("the standard board", () => {
     assert.match(String(prop(host, "beda-caro-cell-0-0", "className")), /is-win/);
     assert.match(textOf(host, "beda-caro-payout"), /\+10 xu/);
     assert.equal(caroHoldsSeat(), false);
-    click(host, "beda-caro-close");
+    tap(host, "beda-caro-close");
     await until(() => !has(host, "beda-caro-match"), "closed");
   });
 });
@@ -542,7 +554,7 @@ describe("the daily quest", () => {
   it("spells out the reward on the lobby bar and opens the sheet on tap", async () => {
     const host = await mount({ daily_quest: caroQuestWire() });
     assert.equal(textOf(host, "beda-caro-hud-quest"), "🎁 Thắng 1 ván +10 xu");
-    click(host, "beda-caro-hud-quest");
+    tap(host, "beda-caro-hud-quest");
     await until(() => has(host, "beda-caro-sheet"), "sheet");
     assert.equal(caro.sheet?.opponent.kind, "bot");
     assert.equal(posts("/matches").length, 0);
@@ -567,7 +579,7 @@ describe("the daily quest", () => {
     assert.equal(prop(host, "beda-caro-quest", "data-state"), "ready");
     assert.match(textOf(host, "beda-caro-claim"), /Nhận \+10 xu/);
 
-    click(host, "beda-caro-claim");
+    tap(host, "beda-caro-claim");
     void caro.claimQuest();
     await until(() => prop(host, "beda-caro-quest", "data-state") === "claimed", "claimed");
     assert.equal(posts("/daily-quest/claim").length, 1);
@@ -589,7 +601,7 @@ describe("the daily quest", () => {
     };
     const host = await mount({ daily_quest: ready });
     assert.equal(textOf(host, "beda-caro-hud-claim"), "🎁 Nhận +10 xu");
-    click(host, "beda-caro-hud-claim");
+    tap(host, "beda-caro-hud-claim");
     await until(() => caro.status?.balanceXu === 50, "wallet");
     assert.equal(caro.status?.dailyQuest?.claimed, true);
     await until(() => !has(host, "beda-caro-hud-claim"), "claim pill gone");
@@ -615,7 +627,7 @@ describe("the daily quest", () => {
       },
     };
     const host = await mount();
-    click(host, "beda-caro-hud-claim");
+    tap(host, "beda-caro-hud-claim");
     await until(() => has(host, "beda-caro-toast"), "notice");
     assert.match(textOf(host, "beda-caro-toast"), /đã nhận xu nhiệm vụ/);
     assert.equal(caro.status?.dailyQuest?.claimed, true);
@@ -652,7 +664,7 @@ describe("the daily quest", () => {
     await until(() => has(host, "beda-caro-result-claim"), "claim on the result");
     assert.match(textOf(host, "beda-caro-result-claim"), /🎁 Hoàn thành nhiệm vụ ngày · Nhận \+10 xu/);
 
-    click(host, "beda-caro-result-claim");
+    tap(host, "beda-caro-result-claim");
     await until(() => has(host, "beda-caro-result-claimed"), "claimed on the result");
     assert.equal(posts("/daily-quest/claim").length, 1);
     assert.match(textOf(host, "beda-caro-payout"), /60/);
@@ -735,7 +747,7 @@ describe("the weekly leaderboard for an admin", () => {
       }),
     };
     const host = await mount();
-    click(host, "beda-caro-ranks-open");
+    tap(host, "beda-caro-ranks-open");
     await until(() => has(host, "beda-caro-rank-1"), "rows");
     assert.match(textOf(host, "beda-caro-ranks"), /Bảng xếp hạng Caro tuần/);
     assert.match(textOf(host, "beda-caro-ranks"), /Làm mới Thứ Hai 00:00 giờ VN/);
@@ -746,7 +758,7 @@ describe("the weekly leaderboard for an admin", () => {
     assert.equal(prop(host, "beda-caro-rank-4", "data-you"), true);
     assert.equal(prop(host, "beda-caro-rank-1", "data-you"), false);
     assert.equal(prop(host, "beda-caro-ranks-me", "data-rank"), 4);
-    click(host, "beda-caro-ranks-close");
+    tap(host, "beda-caro-ranks-close");
     await until(() => !has(host, "beda-caro-ranks"), "closed");
   });
 
@@ -754,7 +766,7 @@ describe("the weekly leaderboard for an admin", () => {
     routes = { "GET /leaderboard": () => ({ data: caroLeaderboardWire() }) };
     const host = await mount();
     await openSheet(host);
-    click(host, "beda-caro-sheet-ranks");
+    tap(host, "beda-caro-sheet-ranks");
     await until(() => has(host, "beda-caro-ranks-empty"), "empty");
     assert.match(textOf(host, "beda-caro-ranks-me"), /Chưa xếp hạng — thắng 1 ván để lên bảng!/);
     assert.equal(textOf(host, "beda-caro-me-wins"), "0");
@@ -770,12 +782,36 @@ describe("the weekly leaderboard for an admin", () => {
         failing ? { status: 500, error: { code: "internal" } } : { data: caroLeaderboardWire() },
     };
     const host = await mount();
-    click(host, "beda-caro-ranks-open");
+    tap(host, "beda-caro-ranks-open");
     assert.equal(has(host, "beda-caro-ranks-error"), false);
     await until(() => has(host, "beda-caro-ranks-error"), "error");
     failing = false;
-    click(host, "beda-caro-ranks-retry");
+    tap(host, "beda-caro-ranks-retry");
     await until(() => has(host, "beda-caro-ranks-empty"), "loaded");
+  });
+
+  it("portals the ranks scrim onto the document body", async () => {
+    routes = { "GET /leaderboard": () => ({ data: caroLeaderboardWire() }) };
+    const host = await mount();
+    tap(host, "beda-caro-ranks-open");
+    await until(() => has(host, "beda-caro-ranks-scrim"), "scrim");
+    const [scrim] = findAll(docBody(host), ({ props }) => props["data-testid"] === "beda-caro-ranks-scrim");
+    assert.equal(scrim?.node.parentNode, docBody(host));
+    assert.ok(has(host, "beda-caro-ranks-body"));
+  });
+});
+
+describe("caro modal layout css", () => {
+  const css = fs.readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), "be-da-caro.css"),
+    "utf8",
+  );
+
+  it("centers sheets from 720px width without a min-height gate and scrolls rank rows in the body", () => {
+    assert.doesNotMatch(css, /@media \(min-width: 720px\) and \(min-height: 720px\)/);
+    assert.match(css, /\.beda-caro-ranks-body[\s\S]*overflow-y: auto/);
+    assert.match(css, /\.beda-caro-ranks[\s\S]*max-height: calc\(100dvh - 32px\)/);
+    assert.match(css, /\.beda-caro-sheet[\s\S]*max-height: calc\(100dvh - 32px\)/);
   });
 });
 

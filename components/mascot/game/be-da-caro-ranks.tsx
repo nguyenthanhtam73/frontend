@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
@@ -15,12 +16,17 @@ const HOUR = 3_600_000;
 export function CaroLeaderboardModal({ onClose }: { onClose: () => void }) {
   const t = useTranslations("mascot");
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [portaled, setPortaled] = useState(false);
   const board = useQuery({
     queryKey: CARO_LEADERBOARD_QUERY_KEY,
     queryFn: () => getCaroLeaderboard(),
     staleTime: 0,
     retry: false,
   });
+
+  useEffect(() => {
+    setPortaled(true);
+  }, []);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -31,7 +37,7 @@ export function CaroLeaderboardModal({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  const sheet = (
     <div className="beda-caro-ranks-scrim" data-testid="beda-caro-ranks-scrim" onClick={onClose}>
       <div
         className="beda-caro-ranks"
@@ -61,26 +67,31 @@ export function CaroLeaderboardModal({ onClose }: { onClose: () => void }) {
             ×
           </button>
         </header>
-        {board.data ? (
-          <Board board={board.data} />
-        ) : board.isError && !board.isFetching ? (
-          <div className="beda-caro-ranks-state" role="alert" data-testid="beda-caro-ranks-error">
-            <p>{t("game.caro.ranks.error")}</p>
-            <button type="button" data-testid="beda-caro-ranks-retry" onClick={() => void board.refetch()}>
-              {t("game.caro.ranks.retry")}
-            </button>
-          </div>
-        ) : (
-          <div className="beda-caro-ranks-skeleton" role="status" data-testid="beda-caro-ranks-loading">
-            <span className="sr-only">{t("game.caro.ranks.loading")}</span>
-            {[0, 1, 2, 3, 4].map((row) => (
-              <span key={row} aria-hidden />
-            ))}
-          </div>
-        )}
+        <div className="beda-caro-ranks-body" data-testid="beda-caro-ranks-body">
+          {board.data ? (
+            <Board board={board.data} />
+          ) : board.isError && !board.isFetching ? (
+            <div className="beda-caro-ranks-state" role="alert" data-testid="beda-caro-ranks-error">
+              <p>{t("game.caro.ranks.error")}</p>
+              <button type="button" data-testid="beda-caro-ranks-retry" onClick={() => void board.refetch()}>
+                {t("game.caro.ranks.retry")}
+              </button>
+            </div>
+          ) : (
+            <div className="beda-caro-ranks-skeleton" role="status" data-testid="beda-caro-ranks-loading">
+              <span className="sr-only">{t("game.caro.ranks.loading")}</span>
+              {[0, 1, 2, 3, 4].map((row) => (
+                <span key={row} aria-hidden />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
+
+  if (!portaled) return null;
+  return createPortal(sheet, document.body);
 }
 
 function ResetsIn({ resetsAt }: { resetsAt: string }) {

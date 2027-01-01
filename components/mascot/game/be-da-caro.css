@@ -155,13 +155,15 @@
   padding: 10px 18px 16px;
 }
 
-@media (min-width: 720px) and (min-height: 720px) {
+@media (min-width: 720px) {
   .beda-caro-scrim {
     align-items: center;
+    padding: 16px;
   }
 
   .beda-caro-sheet {
     width: min(468px, calc(100% - 48px));
+    max-height: calc(100dvh - 32px);
     gap: 16px;
     border-bottom: 1.5px solid var(--caro-surface-line);
     border-radius: 28px;
@@ -1716,6 +1718,7 @@ button.beda-caro-cell {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding: 0;
   background: var(--caro-backdrop);
   color: var(--caro-ink);
 }
@@ -1727,7 +1730,7 @@ button.beda-caro-cell {
   width: min(440px, 100%);
   max-height: 92dvh;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
   border: 1.5px solid var(--caro-surface-line);
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
@@ -1749,13 +1752,15 @@ button.beda-caro-cell {
   padding: 16px 16px 14px;
 }
 
-@media (min-width: 720px) and (min-height: 720px) {
+@media (min-width: 720px) {
   .beda-caro-ranks-scrim {
     align-items: center;
+    padding: 16px;
   }
 
   .beda-caro-ranks {
     width: min(468px, calc(100% - 48px));
+    max-height: calc(100dvh - 32px);
     border-bottom: 1.5px solid var(--caro-surface-line);
     border-radius: 28px;
     padding: 0 22px 22px;
@@ -1765,6 +1770,18 @@ button.beda-caro-cell {
     margin: 0 -22px;
     padding: 20px 22px 18px;
   }
+}
+
+.beda-caro-ranks-body {
+  display: flex;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
 }
 
 .beda-caro-ranks-head > div {
@@ -1806,10 +1823,7 @@ button.beda-caro-cell {
 
 .beda-caro-ranks-list {
   display: flex;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  min-height: 0;
-  flex: 0 1 auto;
+  flex: none;
   flex-direction: column;
   gap: 6px;
   margin: 0;
