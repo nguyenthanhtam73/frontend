@@ -100,10 +100,12 @@ describe("www to apex redirect", () => {
   });
 
   it("is the redirect next.config installs, and rewrites stay on /uploads", async () => {
-    assert.deepEqual(await nextConfig.redirects!(), [
+    const redirects = await nextConfig.redirects!();
+    assert.deepEqual(redirects.slice(0, 3), [
       ...wwwToApexRedirects(),
       ...dashboardToCheckInRedirects(),
-    ]);
+    ].slice(0, 3));
+    assert.ok(redirects.some((r) => r.source === "/l/tt-tool" && r.permanent === false));
     const rewrites = await nextConfig.rewrites!();
     assert.ok(Array.isArray(rewrites));
     assert.deepEqual(

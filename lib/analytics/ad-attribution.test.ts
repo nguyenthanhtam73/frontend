@@ -10,10 +10,12 @@ import {
   REGISTER_ATTRIBUTION_FIELDS,
   TTCLID_MAX_LENGTH,
   UTM_MAX_RUNES,
+  attributionKind,
   buildRegisterAttribution,
   captureAdAttribution,
   readStoredAdAttribution,
 } from "./ad-attribution";
+import { organicUtmSearch } from "@/lib/marketing/organic-links";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const T0 = 1_700_000_000_000;
@@ -166,6 +168,55 @@ describe("ad attribution storage", () => {
     mem.set(AD_ATTRIBUTION_STORAGE_KEY, "{not-json");
     assert.deepEqual(readStoredAdAttribution(T0), {});
     assert.equal(mem.has(AD_ATTRIBUTION_STORAGE_KEY), false);
+  });
+
+  it("captures organic short-link UTMs from the landing query", () => {
+    installMemoryStorage();
+    const query = `?${organicUtmSearch("tt-tool", "tiktok")}`;
+    captureAdAttribution(query, T0);
+    assert.deepEqual(readStoredAdAttribution(T0), {
+      utm_source: "tiktok",
+      utm_medium: "organic",
+      utm_campaign: "tt-tool",
+    });
+    assert.equal(attributionKind(readStoredAdAttribution(T0)), "organic");
+
+    captureAdAttribution(`?${organicUtmSearch("fb-kho", "facebook")}`, T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), {
+      utm_source: "facebook",
+      utm_medium: "organic",
+      utm_campaign: "fb-kho",
+    });
+
+    captureAdAttribution(`?${organicUtmSearch("th-tet", "threads")}`, T0 + 2);
+    assert.equal(readStoredAdAttribution(T0 + 2).utm_source, "threads");
+    assert.equal(readStoredAdAttribution(T0 + 2).utm_campaign, "th-tet");
+  });
+
+  it("does not let a later organic link replace stored paid attribution", () => {
+    const mem = installMemoryStorage();
+    captureAdAttribution("?utm_source=facebook&utm_medium=cpc&utm_campaign=ad&fbclid=fb.1", T0);
+    const paid = mem.get(AD_ATTRIBUTION_STORAGE_KEY);
+    captureAdAttribution(`?${organicUtmSearch("tt-tool", "tiktok")}`, T0 + 1);
+    assert.equal(mem.get(AD_ATTRIBUTION_STORAGE_KEY), paid);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), {
+      utm_source: "facebook",
+      utm_medium: "cpc",
+      utm_campaign: "ad",
+      fbclid: "fb.1",
+    });
+  });
+
+  it("lets a later paid click replace stored organic attribution", () => {
+    installMemoryStorage();
+    captureAdAttribution(`?${organicUtmSearch("tt", "tiktok")}`, T0);
+    captureAdAttribution("?utm_source=facebook&utm_medium=cpc&utm_campaign=paid&ttclid=tt.clid", T0 + 1);
+    assert.deepEqual(readStoredAdAttribution(T0 + 1), {
+      utm_source: "facebook",
+      utm_medium: "cpc",
+      utm_campaign: "paid",
+      ttclid: "tt.clid",
+    });
   });
 });
 
