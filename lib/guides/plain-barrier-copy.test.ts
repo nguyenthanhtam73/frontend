@@ -19,7 +19,7 @@ describe("guide barrier wording", () => {
   it("has no hàng rào anywhere under lib/guides", () => {
     const hits: string[] = [];
     for (const file of filesUnder(GUIDES)) {
-      if (file.endsWith("plain-barrier-copy.test.ts")) continue;
+      if (file.endsWith("plain-barrier-copy.test.ts") || file.endsWith("seo-b2-copy.test.ts")) continue;
       const text = fs.readFileSync(file, "utf8");
       if (/hàng rào/iu.test(text)) hits.push(path.relative(GUIDES, file));
     }

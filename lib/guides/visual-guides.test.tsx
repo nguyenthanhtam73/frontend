@@ -145,6 +145,24 @@ const VISUAL: Partial<
       en: [/2–3 nights/, /prescription/, /trouble breathing/, /emergency/, /blisters/, /blurred vision/, /scars/, /wash it off, stop/, /rosacea/, /clay masks/],
     },
   },
+  "da-kho-mua-dong-mien-bac": {
+    published: "2026-12-31",
+    modified: "2026-12-31",
+    links: ["da-kho", "da-nhay-cam", "kem-chong-nang", "da-dau-van-phong"],
+    safety: {
+      vi: [/ngưng hoạt chất/, /nứt chảy máu/i, /bác sĩ da liễu/, /không chẩn đoán/],
+      en: [/stop actives/, /Bleeding cracks/, /dermatologist/, /not a diagnosis/],
+    },
+  },
+  "cham-da-truoc-tet": {
+    published: "2026-12-31",
+    modified: "2026-12-31",
+    links: ["routine-cham-da", "da-nhay-cam", "kem-chong-nang", "da-kho", "da-kho-mua-dong-mien-bac"],
+    safety: {
+      vi: [/ngưng/, /không lột da/i, /bác sĩ/, /không chẩn đoán/i],
+      en: [/stop actives/, /No scrubs/, /dermatologist/, /does not diagnose/],
+    },
+  },
 };
 
 const SLUGS = Object.keys(VISUAL) as GuideSlug[];
@@ -338,8 +356,10 @@ describe("retinoid pregnancy wording", () => {
       assert.deepEqual(
         [...mentioning].sort(),
         [
+          "cham-da-truoc-tet",
           "da-dau",
           "da-kho",
+          "da-kho-mua-dong-mien-bac",
           "da-nhay-cam",
           "kich-ung-adapalene",
           "mun",

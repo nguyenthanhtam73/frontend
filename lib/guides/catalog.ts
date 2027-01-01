@@ -1,7 +1,9 @@
 import { baoQuanMyPham } from "./articles/bao-quan-my-pham";
 import { daDau } from "./articles/da-dau";
 import { daDauVanPhong } from "./articles/da-dau-van-phong";
+import { chamDaTruocTet } from "./articles/cham-da-truoc-tet";
 import { daKho } from "./articles/da-kho";
+import { daKhoMuaDongMienBac } from "./articles/da-kho-mua-dong-mien-bac";
 import { daNhayCam } from "./articles/da-nhay-cam";
 import { giayThamDau } from "./articles/giay-tham-dau";
 import { kemChongNang } from "./articles/kem-chong-nang";
@@ -105,6 +107,8 @@ const ARTICLES: Record<GuideSlug, Record<GuideLocale, GuideArticleCopy>> = {
   "kich-ung-adapalene": kichUngAdapalene,
   "tham-vs-nam": thamVsNam,
   "mun-an": munAn,
+  "da-kho-mua-dong-mien-bac": daKhoMuaDongMienBac,
+  "cham-da-truoc-tet": chamDaTruocTet,
   "bao-quan-my-pham": baoQuanMyPham,
   "mun-cam-mu-bao-hiem": munCamMuBaoHiem,
   "ong-nho-giot-serum": ongNhoGiotSerum,
@@ -128,6 +132,8 @@ export const GUIDE_VISUAL_BATCH1_REVISED = "2026-12-30";
 export const GUIDE_VISUAL_BATCH2_REVISED = "2026-12-30";
 /** Last batch of visual rewrites and the climate hub layout. */
 export const GUIDE_VISUAL_BATCH3_REVISED = "2026-12-30";
+/** Seasonal SEO guides: northern winter dryness and pre-Tết countdown (B2). */
+export const GUIDE_SEO_B2_PUBLISHED = "2026-12-31";
 
 const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> = {
   "da-dau": { datePublished: GUIDE_PILLAR_PUBLISHED, dateModified: GUIDE_VISUAL_BATCH1_REVISED },
@@ -172,6 +178,14 @@ const DATES: Record<GuideSlug, { datePublished: string; dateModified: string }> 
     datePublished: GUIDE_WAVE3_PUBLISHED,
     dateModified: GUIDE_VISUAL_BATCH2_REVISED,
   },
+  "da-kho-mua-dong-mien-bac": {
+    datePublished: GUIDE_SEO_B2_PUBLISHED,
+    dateModified: GUIDE_SEO_B2_PUBLISHED,
+  },
+  "cham-da-truoc-tet": {
+    datePublished: GUIDE_SEO_B2_PUBLISHED,
+    dateModified: GUIDE_SEO_B2_PUBLISHED,
+  },
   "bao-quan-my-pham": {
     datePublished: GUIDE_WAVE4_PUBLISHED,
     dateModified: GUIDE_WAVE4_PUBLISHED,
@@ -198,10 +212,10 @@ const RELATED: Record<GuideSlug, GuideSlug[]> = {
   "da-dau": ["da-dau-van-phong", "mun-an", "mun"],
   mun: ["mun-an", "tham-mun", "kich-ung-adapalene"],
   "kem-chong-nang": ["tham-vs-nam", "tham-mun", "da-dau"],
-  "routine-cham-da": ["kem-chong-nang", "da-dau", "retinol-cho-nguoi-moi"],
+  "routine-cham-da": ["cham-da-truoc-tet", "kem-chong-nang", "retinol-cho-nguoi-moi"],
   "tham-mun": ["tham-vs-nam", "mun", "kem-chong-nang"],
   "da-dau-van-phong": ["da-dau", "kem-chong-nang", "da-kho"],
-  "da-kho": ["da-dau-van-phong", "routine-cham-da", "da-nhay-cam"],
+  "da-kho": ["da-kho-mua-dong-mien-bac", "da-nhay-cam", "kem-chong-nang"],
   "da-nhay-cam": ["kich-ung-adapalene", "da-kho", "mun"],
   "retinol-cho-nguoi-moi": ["kich-ung-adapalene", "da-nhay-cam", "tham-mun"],
   "kich-ung-adapalene": ["da-nhay-cam", "mun-an", "retinol-cho-nguoi-moi"],
@@ -212,6 +226,8 @@ const RELATED: Record<GuideSlug, GuideSlug[]> = {
   "ong-nho-giot-serum": ["bao-quan-my-pham", "da-nhay-cam", "routine-cham-da"],
   "mieng-dan-mun": ["mun", "tham-mun", "mun-cam-mu-bao-hiem"],
   "giay-tham-dau": ["da-dau-van-phong", "da-dau", "mun-cam-mu-bao-hiem"],
+  "da-kho-mua-dong-mien-bac": ["da-kho", "da-nhay-cam", "kem-chong-nang"],
+  "cham-da-truoc-tet": ["routine-cham-da", "kem-chong-nang", "da-kho"],
 };
 
 export function isGuideSlug(value: string): value is GuideSlug {

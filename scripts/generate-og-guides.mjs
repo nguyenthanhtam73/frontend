@@ -145,6 +145,20 @@ const GUIDES = [
     wash: "#E7F3EA",
   },
   {
+    slug: "da-kho-mua-dong-mien-bac",
+    kicker: "Mùa đông miền Bắc",
+    title: "Da khô, căng: dưỡng khi ẩm",
+    accent: "#4A6A88",
+    wash: "#E6F0F8",
+  },
+  {
+    slug: "cham-da-truoc-tet",
+    kicker: "Trước Tết",
+    title: "Đếm ngược nhẹ, không vội",
+    accent: "#8A5A30",
+    wash: "#F8F0E4",
+  },
+  {
     slug: "da-nong-am",
     kicker: "Da nóng ẩm · Việt Nam",
     title: "Đọc bài, rồi chụp ảnh",

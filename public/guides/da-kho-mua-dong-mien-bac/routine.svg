@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img">
+  <rect width="800" height="480" rx="28" fill="#F6EDE0"/>
+  <rect x="18" y="18" width="764" height="444" rx="22" fill="#FFFFFF" opacity="0.55"/>
+  <text x="400" y="68" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="700" fill="#5A4030">Sáng và tối</text>
+  <rect x="40" y="168" width="200" height="108" rx="54" fill="#D8F0EE" stroke="#2A8F88" stroke-width="4"/>
+  <text x="140" y="228" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="700" fill="#2A8F88">Sáng</text>
+  <text x="140" y="320" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">Rửa dịu</text>
+  <text x="140" y="362" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">chống nắng</text>
+  <rect x="300" y="168" width="200" height="108" rx="54" fill="#E8EEF4" stroke="#6A8A9A" stroke-width="4"/>
+  <text x="400" y="228" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="38" font-weight="700" fill="#4A6A78">Tối</text>
+  <text x="400" y="320" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">Kem dày</text>
+  <text x="400" y="362" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">son dưỡng</text>
+  <rect x="548" y="168" width="212" height="108" rx="54" fill="#F8E8EC" stroke="#C45C74" stroke-width="4"/>
+  <text x="654" y="228" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="700" fill="#C45C74">Tạm dừng</text>
+  <text x="654" y="320" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">Tẩy mạnh</text>
+  <text x="654" y="362" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#5A4030">nhiều acid</text>
+  <text x="400" y="440" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="600" fill="#6A5040">Nước ấm vừa</text>
+</svg>
