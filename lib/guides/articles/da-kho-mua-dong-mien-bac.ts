@@ -20,7 +20,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     "/guides/da-kho-mua-dong-mien-bac/routine.svg",
     {
       vi: {
-        alt: "Ba vòng tròn: sáng rửa dịu dưỡng và chống nắng, tối kem dày hơn, dấu tạm dừng tẩy mạnh.",
+        alt: "Ba vòng: sáng rửa dịu và chống nắng, tối kem dày và son dưỡng, tạm dừng tẩy mạnh và nhiều acid.",
         caption: "Giữ nền đơn giản trước khi thêm hoạt chất.",
       },
       en: {
@@ -44,7 +44,11 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
         summary: {
           doItems: ["Rửa dịu, nước ấm vừa", "Dưỡng ngay khi da còn ẩm", "Chống nắng và son môi mỗi ngày"],
-          avoidItems: ["Tẩy hạt, gội đầu quá nóng sát da", "Chồng nhiều acid hoặc retinol", "Bỏ dưỡng vì trời lạnh"],
+          avoidItems: [
+            "Tẩy hạt, gội đầu quá nóng sát da",
+            "Bôi nhiều loại acid/retinol cùng lúc",
+            "Bỏ dưỡng vì trời lạnh",
+          ],
         },
         sections: [
           {
@@ -65,7 +69,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
               },
             ],
             checklist: [
-              "Da dễ đỏ rát: đọc [da nhạy cảm](/guides/da-nhay-cam) trước khi mua thêm serum.",
+              "Da dễ đỏ rát: đọc [da nhạy cảm](/guides/da-nhay-cam) trước khi mua thêm tinh chất.",
               "So với hè: nền [da khô](/guides/da-kho) vẫn hữu ích, nhưng mùa đông cần kem đặc hơn và son dưỡng.",
             ],
           },
@@ -82,12 +86,12 @@ function copy(locale: GuideLocale): GuideArticleCopy {
               {
                 title: "Tối",
                 detail:
-                  "Tẩy trang nhẹ nếu có makeup hoặc kem chống nắng, rửa nước ấm vừa, thoa kem dưỡng đêm dày hơn trên má, khóe miệng và cằm. Tay cũng cần kem nếu hay rửa nhiều.",
+                  "Tẩy trang nhẹ nếu có trang điểm hoặc kem chống nắng, rửa nước ấm vừa, thoa kem dưỡng đêm dày hơn trên má, khóe miệng và cằm. Tay cũng cần kem nếu hay rửa nhiều.",
               },
               {
                 title: "Tạm dừng",
                 detail:
-                  "Bỏ tẩy tế bào chết mạnh, không chồng retinol với nhiều acid cùng lúc. Da đang nẻ thì chỉ rửa, dưỡng và chống nắng.",
+                  "Bỏ tẩy tế bào chết mạnh, không bôi retinol cùng lúc với nhiều loại acid. Da đang nẻ thì chỉ rửa, dưỡng và chống nắng.",
               },
             ],
           },
@@ -111,7 +115,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         safety: {
           stop: [
             "Ban đỏ lan sau kem mới: ngưng hoạt chất, chỉ rửa dịu và dưỡng.",
-            "Da nứt chảy máu: không tẩy chà, không peel.",
+            "Da nứt chảy máu: không tẩy chà, không lột da mạnh.",
           ],
           doctor: [
             "Mảng da nứt chảy máu, đau, có mủ hoặc ngứa dữ không ngủ được.",
@@ -144,7 +148,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         {
           question: "Phòng sưởi hoặc máy lạnh nóng có cần thoa lại dưỡng không?",
           answer:
-            "Nên. Không khí trong phòng làm da khô nhanh hơn ngoài trời. Một lớp mỏng sau khi rửa tay hoặc giữa buổi thường đủ, không cần skincare lại cả mặt mỗi giờ.",
+            "Nên. Không khí trong phòng làm da khô nhanh hơn ngoài trời. Một lớp mỏng sau khi rửa tay hoặc giữa buổi thường đủ, không cần bôi lại cả mặt mỗi giờ.",
         },
       ],
     };

@@ -2,15 +2,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img">
   <rect width="800" height="480" rx="28" fill="#E6F0F8"/>
   <rect x="18" y="18" width="764" height="444" rx="22" fill="#FFFFFF" opacity="0.6"/>
-  <text x="400" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="24" font-weight="700" fill="#2C4A66">Không khí khô, da dễ căng</text>
-  <rect x="60" y="100" width="280" height="300" rx="18" fill="#DCE8F4"/>
-  <text x="200" y="145" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#4A6A88">Gió lạnh · máy sưởi</text>
-  <ellipse cx="200" cy="240" rx="62" ry="78" fill="#F0D8CE"/>
-  <path d="M175 268 Q200 252 225 268" stroke="#8AA4BC" stroke-width="5" stroke-linecap="round"/>
-  <line x1="150" y1="200" x2="250" y2="200" stroke="#8AA4BC" stroke-width="3" stroke-dasharray="8 6"/>
-  <rect x="460" y="100" width="280" height="300" rx="18" fill="#D8F0EC"/>
-  <text x="600" y="145" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#2A8F88">Dưỡng khi da còn ẩm</text>
-  <ellipse cx="600" cy="240" rx="62" ry="78" fill="#F7D4C8"/>
-  <path d="M575 272 Q600 286 625 272" stroke="#2A8F88" stroke-width="5" stroke-linecap="round"/>
-  <rect x="540" y="300" width="120" height="56" rx="12" fill="#FFF8F0" stroke="#B8864A" stroke-width="2"/>
+  <text x="400" y="72" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="40" font-weight="700" fill="#2C4A66">Không khí khô</text>
+  <rect x="48" y="110" width="330" height="320" rx="20" fill="#DCE8F4"/>
+  <text x="213" y="200" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="700" fill="#4A6A88">Gió lạnh</text>
+  <text x="213" y="248" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="700" fill="#4A6A88">máy sưởi</text>
+  <ellipse cx="213" cy="330" rx="56" ry="70" fill="#F0D8CE"/>
+  <path d="M188 358 Q213 344 238 358" stroke="#8AA4BC" stroke-width="5" stroke-linecap="round"/>
+  <rect x="422" y="110" width="330" height="320" rx="20" fill="#D8F0EC"/>
+  <text x="587" y="200" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="700" fill="#2A8F88">Dưỡng khi</text>
+  <text x="587" y="248" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="700" fill="#2A8F88">da còn ẩm</text>
+  <ellipse cx="587" cy="330" rx="56" ry="70" fill="#F7D4C8"/>
+  <path d="M562 362 Q587 376 612 362" stroke="#2A8F88" stroke-width="5" stroke-linecap="round"/>
 </svg>

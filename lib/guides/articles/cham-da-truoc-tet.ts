@@ -6,7 +6,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     "/guides/cham-da-truoc-tet/hero.svg",
     {
       vi: {
-        alt: "Thanh đếm ngược bốn giai đoạn: khoảng bốn tuần, hai tuần, tuần cuối và ngày Tết, kèm lời nhắc ngủ nước và SPF.",
+        alt: "Bốn bước đếm ngược xếp dọc: khoảng bốn tuần, hai tuần, tuần cuối và ngày Tết.",
         caption: "Mùng 1 Tết 2027 là 6/2: đếm ngược nhẹ, không hứa «da mới» sau vài ngày.",
       },
       en: {
@@ -20,7 +20,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     "/guides/cham-da-truoc-tet/calendar.svg",
     {
       vi: {
-        alt: "Bốn dải ngang gợi ý: giữ routine quen, thử một thay đổi, không peel mạnh, tẩy trang sau tiệc.",
+        alt: "Bốn dải dọc: giữ routine quen, một thay đổi, không lột da mạnh, tẩy trang sau tiệc.",
         caption: "Mỗi giai đoạn một việc rõ — không dồn hết vào tuần cuối.",
       },
       en: {
@@ -35,16 +35,20 @@ function copy(locale: GuideLocale): GuideArticleCopy {
     return {
       title: "Chăm da trước Tết: lịch nhẹ từ 4 tuần đến ngày vui",
       description:
-        "Mùng 1 Tết 2027 là 6/2. Ngủ, uống nước, ăn vừa, không thử chai mạnh sát Tết, tẩy trang dịu sau tiệc và SPF khi ra đường. Không hứa da đổi sau vài ngày.",
+        "Mùng 1 Tết 2027 là 6/2. Ngủ, uống nước, ăn vừa, không thử chai mạnh sát Tết, tẩy trang sau tiệc và kem chống nắng khi đi. Không hứa da đổi sau vài ngày.",
       kicker: "Trước Tết",
       lede:
-        "Bạn không cần routine mười bước trước ngày vui. Chia nhỏ theo tuần giúp da ổn định hơn là gấp đôi peel hay serum đêm sát mùng một.",
+        "Bạn không cần routine mười bước trước ngày vui. Chia nhỏ theo tuần giúp da ổn định hơn là gấp đôi lột da hay tinh chất bôi tối sát mùng một.",
       visual: {
         icon: "routine",
         caution: "Đang mang thai, cho con bú hoặc chuẩn bị có thai: không dùng retinol.",
         summary: {
           doItems: ["Giữ routine ngắn đã quen", "Ngủ đủ và uống nước đều", "Chống nắng và son môi khi đi"],
-          avoidItems: ["Thử nhiều chai mạnh trong tuần cuối", "Peel hoặc retinol dồn một lúc", "Đổi cả routine vì clip viral"],
+          avoidItems: [
+            "Thử nhiều chai mạnh trong tuần cuối",
+            "Lột da hoặc retinol dồn một lúc",
+            "Đổi cả routine vì clip trên mạng",
+          ],
         },
         sections: [
           {
@@ -55,18 +59,18 @@ function copy(locale: GuideLocale): GuideArticleCopy {
             checklist: [
               "Chụp một ảnh cùng ánh sáng làm mốc — không cần da đẹp, chỉ cần trung thực.",
               "Xem [routine cơ bản](/guides/routine-cham-da) nếu bạn mới bắt đầu.",
-              "Ghép nhiều lớp trong tủ? Mở công cụ kiểm tra dùng chung mỹ phẩm miễn phí trước khi chồng serum.",
+              "Ghép nhiều lớp trong tủ? Mở công cụ kiểm tra dùng chung mỹ phẩm miễn phí trước khi bôi nhiều lớp tinh chất.",
             ],
           },
           {
             heading: "Khoảng 2 tuần trước Tết",
             figure: calendarFig,
-            intro: "Không thêm peel mạnh hay laser tại nhà. Tập trung ngủ đủ và ăn uống vừa phải.",
+            intro: "Không thêm lột da mạnh hay laser tại nhà. Tập trung ngủ đủ và ăn uống vừa phải.",
             cards: [
               {
                 title: "Ngủ và nước",
                 detail:
-                  "Thức khuya liên tục làm da trông mệt và dễ kích ứng makeup. Uống nước đều trong ngày, không thay bằng chỉ trà ngọt.",
+                  "Thức khuya liên tục làm da trông mệt và dễ kích ứng trang điểm. Uống nước đều trong ngày, không thay bằng chỉ trà ngọt.",
               },
               {
                 title: "Ăn uống",
@@ -86,12 +90,12 @@ function copy(locale: GuideLocale): GuideArticleCopy {
               {
                 title: "Tránh",
                 detail:
-                  "Không mở chai acid mạnh, mask peel hoặc combo retinol + peel sát Tết. Da cần thời gian dịu nếu có chút đỏ.",
+                  "Không mở chai acid mạnh, mặt nạ lột da hoặc vừa retinol vừa lột da sát Tết. Da cần thời gian dịu nếu có chút đỏ.",
               },
               {
                 title: "Sau tiệc",
                 detail:
-                  "Tẩy trang dịu, rửa nước ấm vừa, thoa dưỡng — kể cả khi về muộn. Không ngủ với makeup.",
+                  "Tẩy trang dịu, rửa nước ấm vừa, thoa dưỡng — kể cả khi về muộn. Không ngủ còn trang điểm.",
               },
             ],
             checklist: [
@@ -101,9 +105,9 @@ function copy(locale: GuideLocale): GuideArticleCopy {
           },
           {
             heading: "Ba ngày Tết (từ mùng 1, 6/2/2027)",
-            intro: "Ưu tiên nghỉ, nước và dưỡng tối thiểu — không «cấp cứu» peel hay mặt nạ mạnh.",
+            intro: "Ưu tiên nghỉ, nước và dưỡng tối thiểu — không «cấp cứu» lột da hay mặt nạ mạnh.",
             checklist: [
-              "Một lớp dưỡng mỏng + SPF khi đi chúc Tết ngoài trời.",
+              "Một lớp dưỡng mỏng và kem chống nắng khi đi chúc Tết ngoài trời.",
               "Không so gương từng giờ — ánh sáng tiệc và camera khác nhau.",
               "Nếu mụn căng đau: tham khảo bác sĩ sau Tết, không nặn mạnh tại nhà.",
             ],
@@ -112,7 +116,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         safety: {
           stop: [
             "Mặt đỏ rát sau sản phẩm mới trước Tết: ngưng, chỉ rửa dịu và dưỡng.",
-            "Không peel hoặc gội tẩy da khi đang nứt hoặc chảy máu nhẹ.",
+            "Không lột da hoặc gội tẩy da khi đang nứt hoặc chảy máu nhẹ.",
           ],
           doctor: [
             "Mụn viêm nhiều, đau, sưng nhanh trước ngày quan trọng — đặt lịch bác sĩ thay vì tự trộn thuốc.",
@@ -128,7 +132,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
       },
       faqs: [
         {
-          question: "Có nên facial hoặc peel spa trước Tết không?",
+          question: "Có nên đi spa chăm mặt hoặc lột da trước Tết không?",
           answer:
             "Nếu làm, nên trước ít nhất hai tuần và với cơ sở bạn tin. Không thử dịch vụ lần đầu ngay tuần cuối — da đỏ sát ngày vui rất khó trang điểm.",
         },
@@ -145,7 +149,7 @@ function copy(locale: GuideLocale): GuideArticleCopy {
         {
           question: "Đi tiệc nhiều, tẩy trang có cần khác ngày thường không?",
           answer:
-            "Không cần chai mới. Oil hoặc sữa tẩy bạn đã quen, rửa lại một lần dịu, rồi dưỡng. Tránh chà mạnh vì sợ còn kem — da dễ đỏ hơn là «sạch hơn».",
+            "Không cần chai mới. Dầu hoặc sữa tẩy trang bạn đã quen, rửa lại một lần dịu, rồi dưỡng. Tránh chà mạnh vì sợ còn kem — da dễ đỏ hơn là «sạch hơn».",
         },
       ],
     };

@@ -4,7 +4,17 @@ import { describe, it } from "node:test";
 import { getGuideArticle } from "./catalog";
 
 const B2_SLUGS = ["da-kho-mua-dong-mien-bac", "cham-da-truoc-tet"] as const;
-const BANNED = [/kỵ nhau/iu, /hàng rào/iu, /beta/i, /mày/iu];
+const BANNED = [
+  /kỵ nhau/iu,
+  /hàng rào/iu,
+  /beta/i,
+  /mày/iu,
+  /peel/i,
+  /SPF/,
+  /viral/i,
+  /serum đêm/i,
+  /chồng nhiều acid/i,
+];
 
 describe("SEO B2 guide copy", () => {
   for (const slug of B2_SLUGS) {

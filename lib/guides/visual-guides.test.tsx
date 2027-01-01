@@ -159,7 +159,7 @@ const VISUAL: Partial<
     modified: "2026-12-31",
     links: ["routine-cham-da", "da-nhay-cam", "kem-chong-nang", "da-kho", "da-kho-mua-dong-mien-bac"],
     safety: {
-      vi: [/ngưng/, /không peel/i, /bác sĩ/, /không chẩn đoán/i],
+      vi: [/ngưng/, /không lột da/i, /bác sĩ/, /không chẩn đoán/i],
       en: [/stop actives/, /No scrubs/, /dermatologist/, /does not diagnose/],
     },
   },
