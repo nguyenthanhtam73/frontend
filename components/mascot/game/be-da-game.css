@@ -7683,6 +7683,7 @@ html.dark .beda-spa-shadow {
   gap: 6px;
   min-height: 44px;
   width: auto;
+  max-width: 100%;
   border: 0;
   border-radius: 999px;
   background: #2f9e8f;
@@ -7691,7 +7692,22 @@ html.dark .beda-spa-shadow {
   font: inherit;
   font-size: 14px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   box-shadow: 0 4px 0 #1d6e62;
+}
+
+@media (width < 25rem) {
+  .beda-room-pill-btn {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .beda-room-pill-btn .beda-ico-sm {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 .beda-room-pill-btn .beda-ico-sm {
