@@ -7,6 +7,7 @@ import path from "node:path";
 
 const OUT = "/opt/cursor/artifacts/onboarding-v3";
 const BASE = process.env.E2E_WEB_URL || "http://127.0.0.1:3001";
+const VIEWPORT = { width: 390, height: 844 };
 
 async function hideDevChrome(page) {
   await page.addStyleTag({
@@ -16,8 +17,8 @@ async function hideDevChrome(page) {
   });
 }
 
-async function shotPage(page, name, viewport) {
-  await page.setViewportSize(viewport);
+async function shotPage(page, name) {
+  await page.setViewportSize(VIEWPORT);
   await hideDevChrome(page);
   await page.waitForTimeout(400);
   const file = path.join(OUT, `${name}.png`);
@@ -32,40 +33,40 @@ async function shotPage(page, name, viewport) {
   return file;
 }
 
+const SHOTS = [
+  ["goal-empty", "/vi/dev/onboarding-v3?screen=goal"],
+  ["goal-selected-glow", "/vi/dev/onboarding-v3?screen=goal&pick=glow"],
+  ["concerns-three", "/vi/dev/onboarding-v3?screen=concerns&pick=acne,dryness,redness"],
+  ["skin-selected-combo", "/vi/dev/onboarding-v3?screen=skin-type&pick=combo"],
+];
+
 fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ locale: "vi-VN", colorScheme: "light" });
-const page = await context.newPage();
 
-const shots = [
-  ["goal-empty", "/vi/dev/onboarding-v3?screen=goal", { width: 390, height: 844 }],
-  ["goal-clear-acne", "/vi/dev/onboarding-v3?screen=goal&pick=clear_acne", { width: 390, height: 844 }],
-  ["concerns-one", "/vi/dev/onboarding-v3?screen=concerns&pick=acne", { width: 390, height: 844 }],
-  [
-    "concerns-three",
-    "/vi/dev/onboarding-v3?screen=concerns&pick=acne,dryness,redness",
-    { width: 390, height: 844 },
-  ],
-  ["skin-combo", "/vi/dev/onboarding-v3?screen=skin-type&pick=combo", { width: 390, height: 844 }],
-  ["skin-prefer-ai", "/vi/dev/onboarding-v3?screen=skin-type&pick=prefer_not", { width: 390, height: 844 }],
-  ["skin-type-tall-360", "/vi/dev/onboarding-v3?screen=skin-type&pick=combo", { width: 360, height: 740 }],
-];
+for (const scheme of ["light", "dark"]) {
+  const context = await browser.newContext({ locale: "vi-VN", colorScheme: scheme });
+  const page = await context.newPage();
+  if (scheme === "dark") {
+    await page.emulateMedia({ colorScheme: "dark" });
+  }
 
-for (const [name, pathSuffix, viewport] of shots) {
-  await page.goto(`${BASE}${pathSuffix}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
-  await page.getByTestId("onboarding-v3-shell").waitFor({ timeout: 60_000 });
-  await shotPage(page, name, viewport);
-}
+  for (const [name, pathSuffix] of SHOTS) {
+    await page.goto(`${BASE}${pathSuffix}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await page.waitForFunction(
+      () => document.body.getAttribute("data-onboarding-v3-preview") === "1",
+      { timeout: 60_000 },
+    );
+    if (scheme === "dark") {
+      await page.evaluate(() => document.documentElement.classList.add("dark"));
+    } else {
+      await page.evaluate(() => document.documentElement.classList.remove("dark"));
+    }
+    await page.getByTestId("onboarding-v3-shell").waitFor({ timeout: 60_000 });
+    await shotPage(page, `${name}-${scheme}`);
+  }
 
-{
-  const pageDark = await context.newPage();
-  await pageDark.goto(`${BASE}/vi/dev/onboarding-v3?screen=goal&pick=glow`, {
-    waitUntil: "domcontentloaded",
-  });
-  await pageDark.getByTestId("onboarding-v3-shell").waitFor();
-  await pageDark.emulateMedia({ colorScheme: "dark" });
-  await shotPage(pageDark, "goal-glow-dark-390", { width: 390, height: 844 });
+  await context.close();
 }
 
 await browser.close();

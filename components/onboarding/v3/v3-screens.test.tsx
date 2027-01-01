@@ -17,6 +17,19 @@ function textOf(node: MiniNode): string {
   return String(node.nodeValue ?? node.textContent ?? "");
 }
 
+function nodeByTestId(root: MiniNode, testId: string): MiniNode | null {
+  for (const key of Object.keys(root)) {
+    if (key.startsWith("__reactProps$") && (root[key] as Record<string, string>)["data-testid"] === testId) {
+      return root;
+    }
+  }
+  for (const child of root.childNodes) {
+    const found = nodeByTestId(child, testId);
+    if (found) return found;
+  }
+  return null;
+}
+
 let root: Root | null = null;
 
 function ConcernsHarness() {
@@ -42,6 +55,24 @@ function SkinHarness() {
       onBack={() => {}}
       onContinue={() => {}}
       onPreferAiGuess={() => {}}
+    />
+  );
+}
+
+function SkinPreferAdvanceHarness() {
+  const [advanced, setAdvanced] = useState(false);
+  const [skinType, setSkinType] = useState<V3SkinTypeId | null>(null);
+  if (advanced) {
+    return <div data-testid="v3-advanced-after-prefer" />;
+  }
+  return (
+    <V3SkinTypeScreen
+      locale="vi"
+      value={skinType}
+      onChange={setSkinType}
+      onBack={() => {}}
+      onContinue={() => setAdvanced(true)}
+      onPreferAiGuess={() => setAdvanced(true)}
     />
   );
 }
@@ -90,12 +121,36 @@ describe("onboarding v3 screens", { concurrency: false }, () => {
   it("sets prefer_not when choosing the AI guess link", async () => {
     const host = mount(<SkinHarness />);
     await until(() => Boolean(byTestId(host, "onboarding-v3-skin-prefer-ai")), "ai link");
-    click(host, "onboarding-v3-skin-combo");
-    await until(() => Boolean(byTestId(host, "onboarding-v3-skin-combo")), "combo");
     click(host, "onboarding-v3-skin-prefer-ai");
     await until(
       () => byTestId(host, "onboarding-v3-skin-prefer-ai")?.["data-selected"] === "true",
       "prefer_not selected",
     );
+  });
+
+  it("advances when prefer AI is tapped (same as continue)", async () => {
+    const host = mount(<SkinPreferAdvanceHarness />);
+    await until(() => Boolean(byTestId(host, "onboarding-v3-skin-prefer-ai")), "ai link");
+    click(host, "onboarding-v3-skin-prefer-ai");
+    await until(() => Boolean(byTestId(host, "v3-advanced-after-prefer")), "advanced");
+  });
+
+  it("renders goal cards in approved grid order", async () => {
+    const host = mount(<GoalHarness />);
+    await until(() => Boolean(byTestId(host, "onboarding-v3-goal-grid")), "goal grid");
+    const grid = nodeByTestId(host, "onboarding-v3-goal-grid");
+    assert.ok(grid);
+    const ids = grid.childNodes
+      .map((node) => {
+        for (const key of Object.keys(node)) {
+          if (key.startsWith("__reactProps$")) {
+            return (node[key] as Record<string, string>)["data-testid"];
+          }
+        }
+        return undefined;
+      })
+      .filter((id): id is string => Boolean(id))
+      .map((id) => id.replace("onboarding-v3-goal-", ""));
+    assert.deepEqual(ids, ["glow", "clear_acne", "even_tone", "barrier"]);
   });
 });

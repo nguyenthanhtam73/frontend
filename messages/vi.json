@@ -2001,6 +2001,12 @@
           "normal": { "name": "Da thường", "hint": "Không dầu, không khô" },
           "sensitive": { "name": "Da nhạy cảm", "hint": "Dễ đỏ, dễ rát" }
         }
+      },
+      "preview": {
+        "placeholderBubble": "Sắp có thêm bước nha!",
+        "placeholderTitle": "Bước tiếp theo",
+        "placeholderSubtitle": "Chỉ trong bản dev",
+        "placeholderBody": "Bước 4 sẽ làm ở PR sau"
       }
     },
     "skipToApp": "Bỏ qua — vào ứng dụng",

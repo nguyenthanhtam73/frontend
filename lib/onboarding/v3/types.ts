@@ -1,4 +1,4 @@
-export const V3_GOAL_IDS = ["glow", "clear_acne", "barrier", "even_tone"] as const;
+export const V3_GOAL_IDS = ["glow", "clear_acne", "even_tone", "barrier"] as const;
 export type V3GoalId = (typeof V3_GOAL_IDS)[number];
 
 export const V3_CONCERN_IDS = [

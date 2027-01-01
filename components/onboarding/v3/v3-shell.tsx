@@ -3,26 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { BeDaFigure } from "@/components/mascot/be-da-figure";
-import { resolveBeDaView, defaultSnapshot, parseMascot } from "@/lib/mascot/model";
 import { cn } from "@/lib/utils";
-
-function guideBeDaView(locale: string) {
-  return resolveBeDaView({
-    snapshot: parseMascot({
-      mood: "happy",
-      missed_days: 0,
-      loadout: {
-        body: "body_chibi",
-        hair: "hair_sleep_buns",
-        outfit: "outfit_cozy_pajamas",
-      },
-    }),
-    missedDays: 0,
-    sessionHappy: true,
-    locale,
-  });
-}
 
 export function V3Shell({
   step,
@@ -36,7 +17,6 @@ export function V3Shell({
   primaryLabel,
   primaryDisabled,
   onPrimary,
-  locale,
 }: {
   step: number;
   totalSteps?: number;
@@ -49,15 +29,13 @@ export function V3Shell({
   primaryLabel: string;
   primaryDisabled: boolean;
   onPrimary: () => void;
-  locale: string;
 }) {
   const t = useTranslations("onboarding.v3");
   const progress = Math.round((step / totalSteps) * 100);
-  const beDa = guideBeDaView(locale);
 
   return (
     <div
-      className="onboarding-v3-shell flex h-[100dvh] w-full flex-col overflow-hidden px-5 pb-[18px] pt-3 text-[#0F3F3B] dark:text-[#E8F5F2]"
+      className="onboarding-v3-shell fixed inset-0 z-40 flex w-full flex-col overflow-hidden px-5 pb-[18px] pt-3 text-[#0F3F3B] dark:text-[#E8F5F2]"
       data-testid="onboarding-v3-shell"
     >
       <div
@@ -69,19 +47,17 @@ export function V3Shell({
         aria-hidden
       />
       <header className="flex h-11 shrink-0 items-center gap-2">
-        <div className="w-11 shrink-0">
-          {showBack ? (
-            <button
-              type="button"
-              aria-label={t("back")}
-              data-testid="onboarding-v3-back"
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-[0_4px_14px_rgba(15,95,88,.12)] dark:bg-[#1a2f2c]"
-              onClick={onBack}
-            >
-              <ChevronLeft className="size-5 text-[#0F5F58]" strokeWidth={2.5} />
-            </button>
-          ) : null}
-        </div>
+        {showBack ? (
+          <button
+            type="button"
+            aria-label={t("back")}
+            data-testid="onboarding-v3-back"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_4px_14px_rgba(15,95,88,.12)] dark:bg-[#1a2f2c]"
+            onClick={onBack}
+          >
+            <ChevronLeft className="size-5 text-[#0F5F58]" strokeWidth={2.5} />
+          </button>
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/dadiary-logo.svg"
@@ -90,13 +66,12 @@ export function V3Shell({
           height={34}
           className="h-[34px] w-[34px] shrink-0 rounded-lg"
         />
-        <div className="relative mx-1 h-2 min-w-0 flex-1 rounded-full bg-white/90 p-px dark:bg-white/10">
+        <div className="relative mx-1 h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-white/90 dark:bg-white/10">
           <div
             className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6]"
             style={{ width: `${progress}%` }}
             data-testid="onboarding-v3-progress"
           />
-          <div className="pointer-events-none absolute inset-[3px] rounded-full border border-[#DCEBE8]/80 dark:border-[#DCEBE8]/30" />
         </div>
         <span className="shrink-0 text-sm font-extrabold text-[#0F766E] dark:text-teal-300">
           {step}/{totalSteps}
@@ -104,9 +79,17 @@ export function V3Shell({
       </header>
 
       <div className="mt-2 flex shrink-0 items-end gap-2">
-        <p className="h-[76px] w-[76px] shrink-0" aria-hidden>
-          <BeDaFigure view={beDa} locale={locale} className="h-[76px] w-[76px]" imageLoading="eager" />
-        </p>
+        <div
+          className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full bg-white shadow-[0_4px_14px_rgba(15,95,88,.1)] ring-2 ring-white/80"
+          aria-hidden
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/mascot/body/body_chibi_head.svg"
+            alt=""
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
         <div className="relative min-w-0 flex-1 rounded-[18px] border-[1.5px] border-[#D7EFE9] bg-white px-4 py-2.5 text-base font-extrabold leading-snug text-[#0F5F58] shadow-[0_6px_18px_rgba(15,95,88,.08)] dark:border-teal-800 dark:bg-[#1a2f2c] dark:text-teal-50">
           <span
             className="absolute -left-1.5 bottom-4 h-3 w-3 rotate-45 border-b-[1.5px] border-l-[1.5px] border-[#D7EFE9] bg-white dark:border-teal-800 dark:bg-[#1a2f2c]"
@@ -147,7 +130,7 @@ export function V3Shell({
 export function V3SelectedBadge() {
   return (
     <span
-      className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#0F766E] text-white shadow-[0_0_0_3px_white]"
+      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#0F766E] text-white ring-2 ring-white"
       aria-hidden
     >
       <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none">

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { V3ConcernIcon } from "@/components/onboarding/v3/v3-face-icons";
+import { V3ConcernIcon } from "@/components/onboarding/v3/v3-icons";
 import { V3SelectedBadge, V3Shell } from "@/components/onboarding/v3/v3-shell";
 import { toggleV3Concern } from "@/lib/onboarding/v3/concerns-selection";
 import { V3_CONCERN_IDS, V3_MAX_CONCERNS, type V3ConcernId } from "@/lib/onboarding/v3/types";
@@ -19,7 +19,6 @@ const CARD_BG: Record<V3ConcernId, string> = {
 };
 
 export function V3ConcernsScreen({
-  locale,
   value,
   onChange,
   onBack,
@@ -39,7 +38,6 @@ export function V3ConcernsScreen({
       step={2}
       showBack
       onBack={onBack}
-      locale={locale}
       bubbleText={t("concerns.bubble")}
       title={t("concerns.title")}
       primaryLabel={t("continue")}
@@ -54,7 +52,7 @@ export function V3ConcernsScreen({
       </p>
       <div
         className={cn(
-          "grid flex-1 grid-cols-2 gap-3 content-center",
+          "grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-3",
           shake && "animate-[v3-shake_0.35s_ease-in-out]",
         )}
         role="group"
@@ -70,7 +68,7 @@ export function V3ConcernsScreen({
               aria-pressed={selected}
               data-testid={`onboarding-v3-concern-${id}`}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-1.5 rounded-3xl border-[2.5px] px-2 py-3 shadow-[0_6px_16px_rgba(15,63,59,.07)]",
+                "relative flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-3xl border-[2.5px] px-2 py-2 shadow-[0_6px_16px_rgba(15,63,59,.07)]",
                 CARD_BG[id],
                 selected
                   ? "border-[#0F766E] shadow-[0_0_0_4px_rgba(20,184,166,.20)]"
@@ -88,11 +86,9 @@ export function V3ConcernsScreen({
             >
               {selected ? <V3SelectedBadge /> : null}
               <span className="flex h-[68px] w-[68px] items-center justify-center rounded-full bg-white">
-                <V3ConcernIcon id={id} />
+                <V3ConcernIcon id={id} className="h-14 w-14" />
               </span>
-              <span className="text-lg font-extrabold text-[#0F3F3B] dark:text-teal-50">
-                {t(`concerns.options.${id}`)}
-              </span>
+              <span className="text-lg font-extrabold text-teal-950">{t(`concerns.options.${id}`)}</span>
             </button>
           );
         })}

@@ -1387,10 +1387,16 @@ body[data-game-embed="1"] [data-site-header],
 body[data-game-embed="1"] [data-site-footer],
 body[data-game-embed="1"] [data-activation-banner],
 body[data-game-embed="1"] [data-install-strip],
+body[data-onboarding-v3-preview="1"] {
+  overflow: hidden;
+  height: 100dvh;
+}
+
 body[data-onboarding-v3-preview="1"] [data-site-header],
 body[data-onboarding-v3-preview="1"] [data-site-footer],
 body[data-onboarding-v3-preview="1"] [data-activation-banner],
-body[data-onboarding-v3-preview="1"] [data-install-strip] {
+body[data-onboarding-v3-preview="1"] [data-install-strip],
+body[data-onboarding-v3-preview="1"] .be-da-diary-chip {
   display: none !important;
 }
 

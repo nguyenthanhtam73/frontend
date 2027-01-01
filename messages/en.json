@@ -1997,10 +1997,16 @@
         "options": {
           "oily": { "name": "Oily", "hint": "Shiny after a few hours" },
           "dry": { "name": "Dry", "hint": "Tight, light flaking" },
-          "combo": { "name": "Combination", "hint": "Oily T-zone, dry cheeks" },
+          "combo": { "name": "Combination", "hint": "Oily forehead and nose, dry cheeks" },
           "normal": { "name": "Normal", "hint": "Not too oily or dry" },
           "sensitive": { "name": "Sensitive", "hint": "Easily red or stingy" }
         }
+      },
+      "preview": {
+        "placeholderBubble": "More steps coming soon!",
+        "placeholderTitle": "Next step",
+        "placeholderSubtitle": "Dev preview only",
+        "placeholderBody": "Step 4 will ship in a follow-up PR"
       }
     },
     "skipToApp": "Skip for now — enter the app",

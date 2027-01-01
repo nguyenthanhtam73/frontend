@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { V3GoalIcon } from "@/components/onboarding/v3/v3-face-icons";
+import { V3GoalIcon } from "@/components/onboarding/v3/v3-icons";
 import { V3SelectedBadge, V3Shell } from "@/components/onboarding/v3/v3-shell";
 import { V3_GOAL_IDS, type V3GoalId } from "@/lib/onboarding/v3/types";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,6 @@ const CARD_BG: Record<V3GoalId, string> = {
 };
 
 export function V3GoalScreen({
-  locale,
   value,
   onChange,
   onContinue,
@@ -31,7 +30,6 @@ export function V3GoalScreen({
     <V3Shell
       step={1}
       showBack={false}
-      locale={locale}
       bubbleText={t("goal.bubble")}
       title={t("goal.title")}
       subtitle={t("goal.subtitle")}
@@ -40,7 +38,7 @@ export function V3GoalScreen({
       onPrimary={onContinue}
     >
       <div
-        className="grid flex-1 grid-cols-2 gap-3.5 content-center"
+        className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3.5"
         role="listbox"
         aria-label={t("goal.title")}
         data-testid="onboarding-v3-goal-grid"
@@ -55,7 +53,7 @@ export function V3GoalScreen({
               aria-selected={selected}
               data-testid={`onboarding-v3-goal-${id}`}
               className={cn(
-                "relative flex min-h-0 flex-col items-center justify-center gap-2 rounded-3xl border-[2.5px] p-3 shadow-[0_8px_20px_rgba(15,63,59,.08)] transition",
+                "relative flex h-full min-h-0 flex-col items-center justify-center gap-2 rounded-3xl border-[2.5px] p-3 shadow-[0_8px_20px_rgba(15,63,59,.08)] transition",
                 CARD_BG[id],
                 selected
                   ? "border-[#0F766E] shadow-[0_0_0_4px_rgba(20,184,166,.20)]"
@@ -65,12 +63,12 @@ export function V3GoalScreen({
             >
               {selected ? <V3SelectedBadge /> : null}
               <span className="flex h-[92px] w-[92px] items-center justify-center rounded-full bg-white shadow-inner">
-                <V3GoalIcon id={id} />
+                <V3GoalIcon id={id} className="h-[72px] w-[72px]" />
               </span>
               <span
                 className={cn(
-                  "text-[21px] font-extrabold leading-tight",
-                  selected ? "text-[#0F5F58]" : "text-[#0F3F3B]",
+                  "text-[21px] font-extrabold leading-tight text-teal-950",
+                  selected && "text-[#0F5F58]",
                 )}
               >
                 {t(`goal.options.${id}`)}
