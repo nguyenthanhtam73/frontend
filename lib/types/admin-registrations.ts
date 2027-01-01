@@ -3,7 +3,13 @@ export type AdminRegistrationSourceDay = {
   /** Civil date YYYY-MM-DD in the response timezone. */
   date: string;
   tiktok: number;
+  /** Signups with utm_source=tiktok and utm_medium=organic, no click id. Omitted on older API builds. */
+  tiktok_organic?: number;
   facebook: number;
+  /** Signups with utm_source=facebook and utm_medium=organic, no click id. */
+  facebook_organic?: number;
+  /** Signups with utm_source=threads, no click id. */
+  threads?: number;
   other: number;
   none: number;
 };
