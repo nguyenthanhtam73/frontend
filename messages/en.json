@@ -3268,6 +3268,7 @@
     "removePhoto": "Remove photo",
     "needOnePhoto": "Upload 1 skin photo before analyzing.",
     "photoErrorEmpty": "That file is empty.",
+    "photoErrorDecodeFailed": "We could not read this photo. Take a new one or pick a different image.",
     "photoErrorType": "Use a JPEG, PNG, WebP, or GIF image.",
     "photoErrorSize": "Each photo must be under {mb} MB.",
     "photoErrorMax": "Maximum {max} photos.",
