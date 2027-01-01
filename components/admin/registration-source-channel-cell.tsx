@@ -22,7 +22,12 @@ export function RegistrationSourceChannelCell({
       <div className="tabular-nums">{total}</div>
       {showSplit ? (
         <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
-          {adsLabel} {ads} · {organicLabel} {organic}
+          <div className="whitespace-nowrap">
+            {adsLabel} {ads}
+          </div>
+          <div className="whitespace-nowrap">
+            {organicLabel} {organic}
+          </div>
         </div>
       ) : null}
     </td>

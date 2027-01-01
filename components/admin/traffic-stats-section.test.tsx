@@ -229,7 +229,7 @@ describe("traffic section on /admin/funnel", { concurrency: false }, () => {
     assert.ok(text.includes("Threads"));
     assert.ok(text.includes("Quảng cáo 3"));
     assert.ok(text.includes("Tự nhiên 2"));
-    assert.ok(text.includes("Quảng cáo 3 · Tự nhiên 1"));
+    assert.ok(text.includes("Tự nhiên 1"));
     assert.equal(text.includes("13"), true);
   });
 });
