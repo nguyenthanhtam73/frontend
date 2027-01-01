@@ -6,7 +6,8 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { V3ConcernsScreen } from "@/components/onboarding/v3/v3-concerns-screen";
 import { V3GoalScreen } from "@/components/onboarding/v3/v3-goal-screen";
-import { V3SkinTypeScreen } from "@/components/onboarding/v3/v3-skin-type-screen";
+import { V3_PICKABLE_SKIN_TYPES, V3SkinTypeScreen } from "@/components/onboarding/v3/v3-skin-type-screen";
+import { V3_ONBOARDING_SCROLL_AREA_CLASS } from "@/lib/onboarding/v3/viewport-layout";
 import type { V3ConcernId, V3GoalId, V3SkinTypeId } from "@/lib/onboarding/v3/types";
 import vi from "@/messages/vi.json";
 import { byTestId, click, installMiniDom, type MiniNode } from "@/test/mini-dom";
@@ -28,6 +29,20 @@ function nodeByTestId(root: MiniNode, testId: string): MiniNode | null {
     if (found) return found;
   }
   return null;
+}
+
+function hasClassInTree(root: MiniNode, classToken: string): boolean {
+  for (const key of Object.keys(root)) {
+    if (!key.startsWith("__reactProps$")) continue;
+    const props = root[key] as { className?: string };
+    if (typeof props.className === "string" && props.className.split(/\s+/).includes(classToken)) {
+      return true;
+    }
+  }
+  for (const child of root.childNodes) {
+    if (hasClassInTree(child, classToken)) return true;
+  }
+  return false;
 }
 
 let root: Root | null = null;
@@ -152,5 +167,15 @@ describe("onboarding v3 screens", { concurrency: false }, () => {
       .filter((id): id is string => Boolean(id))
       .map((id) => id.replace("onboarding-v3-goal-", ""));
     assert.deepEqual(ids, ["glow", "clear_acne", "even_tone", "barrier"]);
+  });
+
+  it("renders all five skin-type rows and uses the scroll fallback wrapper", async () => {
+    const host = mount(<SkinHarness />);
+    await until(() => Boolean(byTestId(host, "onboarding-v3-skin-type-list")), "skin list");
+    for (const id of V3_PICKABLE_SKIN_TYPES) {
+      assert.ok(byTestId(host, `onboarding-v3-skin-${id}`), id);
+    }
+    assert.ok(hasClassInTree(host, V3_ONBOARDING_SCROLL_AREA_CLASS), "scroll area");
+    assert.ok(hasClassInTree(host, "onboarding-v3-skin-row"), "compact row class");
   });
 });

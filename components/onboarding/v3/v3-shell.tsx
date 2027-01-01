@@ -23,7 +23,7 @@ export function V3ShellBedaBust({ locale }: { locale: string }) {
 
   return (
     <div
-      className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-white shadow-[0_4px_14px_rgba(15,95,88,.1)] ring-2 ring-white/80"
+      className="onboarding-v3-beda-frame relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-white shadow-[0_4px_14px_rgba(15,95,88,.1)] ring-2 ring-white/80"
       data-testid="onboarding-v3-beda"
       aria-hidden
     >
@@ -119,7 +119,7 @@ export function V3Shell({
 
       <div className="mt-2 flex shrink-0 items-end gap-2">
         <V3ShellBedaBust locale={locale} />
-        <div className="relative min-w-0 flex-1 rounded-[18px] border-[1.5px] border-[#D7EFE9] bg-white px-4 py-2.5 text-base font-extrabold leading-snug text-[#0F5F58] shadow-[0_6px_18px_rgba(15,95,88,.08)]">
+        <div className="onboarding-v3-bubble-wrap relative min-w-0 flex-1 rounded-[18px] border-[1.5px] border-[#D7EFE9] bg-white px-4 py-2.5 text-base font-extrabold leading-snug text-[#0F5F58] shadow-[0_6px_18px_rgba(15,95,88,.08)]">
           <span
             className="absolute -left-1.5 bottom-4 h-3 w-3 rotate-45 border-b-[1.5px] border-l-[1.5px] border-[#D7EFE9] bg-white"
             aria-hidden
@@ -129,9 +129,9 @@ export function V3Shell({
       </div>
 
       <div className="mt-3 flex min-h-0 flex-1 flex-col items-center text-center">
-        <h1 className="text-[26px] font-extrabold leading-tight text-[#0F3F3B]">{title}</h1>
+        <h1 className="onboarding-v3-title text-[26px] font-extrabold leading-tight text-[#0F3F3B]">{title}</h1>
         {subtitle ? (
-          <p className="mt-1 text-[15px] font-semibold text-[#5B7A76]">{subtitle}</p>
+          <p className="onboarding-v3-subtitle mt-1 text-[15px] font-semibold text-[#5B7A76]">{subtitle}</p>
         ) : null}
         <div className="mt-3 flex w-full min-h-0 flex-1 flex-col">{children}</div>
       </div>
@@ -142,7 +142,7 @@ export function V3Shell({
         disabled={primaryDisabled}
         onClick={onPrimary}
         className={cn(
-          "mt-2 h-14 w-full shrink-0 rounded-[20px] text-lg font-extrabold text-white shadow-[0_10px_24px_rgba(15,118,110,.28)] transition",
+          "onboarding-v3-primary mt-2 h-14 w-full shrink-0 rounded-[20px] text-lg font-extrabold text-white shadow-[0_10px_24px_rgba(15,118,110,.28)] transition",
           primaryDisabled
             ? "cursor-not-allowed bg-gradient-to-r from-[#0F766E]/35 to-[#14B8A6]/35 opacity-70"
             : "bg-gradient-to-r from-[#0F766E] to-[#14B8A6] active:scale-[0.99]",
@@ -154,15 +154,30 @@ export function V3Shell({
   );
 }
 
-export function V3SelectedBadge() {
+export function V3SelectedBadge({ placement = "card" }: { placement?: "card" | "inline" }) {
+  const mark = (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none">
+      <path d="M3 8.5 L6.5 12 L13 4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+
+  if (placement === "inline") {
+    return (
+      <span
+        className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#0F766E] text-white ring-2 ring-white"
+        aria-hidden
+      >
+        {mark}
+      </span>
+    );
+  }
+
   return (
     <span
       className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#0F766E] text-white ring-2 ring-white"
       aria-hidden
     >
-      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none">
-        <path d="M3 8.5 L6.5 12 L13 4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      {mark}
     </span>
   );
 }
