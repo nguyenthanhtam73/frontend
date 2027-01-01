@@ -30,7 +30,7 @@ describe("tryReplaceOnboardingPhotoAt", () => {
     store.reset();
   });
 
-  it("keeps the old photo when decode fails", async () => {
+  it("keeps the old photo when compress fails before replace", async () => {
     const store = useOnboardingStore.getState();
     store.reset();
     store.addPhoto(item("keep"));
@@ -43,32 +43,6 @@ describe("tryReplaceOnboardingPhotoAt", () => {
         replaceCalls += 1;
       },
       {
-        decodeImageFile: async () => {
-          throw new Error("decode failed");
-        },
-        compressPhoto: async () => item("never"),
-      },
-    );
-    assert.equal(result.status, "failed");
-    assert.equal(replaceCalls, 0);
-    assert.deepEqual(useOnboardingStore.getState().photos[0], before);
-    store.reset();
-  });
-
-  it("keeps the old photo when compress fails after decode", async () => {
-    const store = useOnboardingStore.getState();
-    store.reset();
-    store.addPhoto(item("keep"));
-    const before = useOnboardingStore.getState().photos[0]!;
-    let replaceCalls = 0;
-    const result = await tryReplaceOnboardingPhotoAt(
-      0,
-      new File(["bad"], "bad.jpg", { type: "image/jpeg" }),
-      () => {
-        replaceCalls += 1;
-      },
-      {
-        decodeImageFile: async () => {},
         compressPhoto: async () => {
           throw new Error("compress failed");
         },
@@ -80,7 +54,31 @@ describe("tryReplaceOnboardingPhotoAt", () => {
     store.reset();
   });
 
-  it("replaces in place when decode and compress succeed", async () => {
+  it("keeps the old photo when compress throws", async () => {
+    const store = useOnboardingStore.getState();
+    store.reset();
+    store.addPhoto(item("keep"));
+    const before = useOnboardingStore.getState().photos[0]!;
+    let replaceCalls = 0;
+    const result = await tryReplaceOnboardingPhotoAt(
+      0,
+      new File(["bad"], "bad.jpg", { type: "image/jpeg" }),
+      () => {
+        replaceCalls += 1;
+      },
+      {
+        compressPhoto: async () => {
+          throw new Error("compress failed");
+        },
+      },
+    );
+    assert.equal(result.status, "failed");
+    assert.equal(replaceCalls, 0);
+    assert.deepEqual(useOnboardingStore.getState().photos[0], before);
+    store.reset();
+  });
+
+  it("replaces in place when compress succeeds", async () => {
     const store = useOnboardingStore.getState();
     store.reset();
     store.addPhoto(item("old"));
@@ -89,7 +87,6 @@ describe("tryReplaceOnboardingPhotoAt", () => {
       new File(["n"], "new.jpg", { type: "image/jpeg" }),
       (i, it) => store.replacePhotoAt(i, it),
       {
-        decodeImageFile: async () => {},
         compressPhoto: async () => item("new"),
       },
     );

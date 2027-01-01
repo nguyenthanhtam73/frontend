@@ -32,7 +32,6 @@ export async function tryReplaceOnboardingPhotoAt(
     return { status: "ignored_non_image" };
   }
   try {
-    await decodeImageFile(file);
     const item = await compressPhoto(file);
     replacePhotoAt(index, item);
     return { status: "replaced", item };

@@ -7,6 +7,10 @@ import {
   compressOnboardingPhoto,
   type CompressPhotoOptions,
 } from "@/lib/onboarding/compress-photo";
+import {
+  canUploadOriginalBytes,
+  exifOrientationForUpload,
+} from "@/lib/photos/photo-upload-orientation";
 
 /**
  * Check-in long-edge cap. Matches the Android app (1600px, JPEG 0.85) so AI
@@ -61,16 +65,22 @@ export function resolveCheckInPreparedFile(input: {
   original: File;
   prepared: File | null;
   heic: boolean;
-}): { file: File } | { error: "heic_convert_failed" | "empty" | "too_large" } {
+  originalExifOrientation?: number | null;
+}): { file: File } | { error: "heic_convert_failed" | "empty" | "decode_failed" | "too_large" } {
   const { original, prepared, heic } = input;
+  const upright = canUploadOriginalBytes(original.type, input.originalExifOrientation ?? null);
   if (heic) {
     if (!prepared || isHeicLikeFile(prepared)) return { error: "heic_convert_failed" };
     if (prepared.size <= 0) return { error: "empty" };
     if (prepared.size > CHECKIN_PHOTO_MAX_BYTES) return { error: "too_large" };
     return { file: prepared };
   }
-  if (!prepared || prepared.size <= 0 || prepared.size > original.size) {
+  if (!prepared || prepared.size <= 0) {
+    if (!upright) return { error: "decode_failed" };
     return { file: original };
+  }
+  if (prepared.size > original.size) {
+    return upright ? { file: original } : { file: prepared };
   }
   return { file: prepared };
 }
@@ -90,13 +100,24 @@ export async function prepareCheckInPhoto(
   if (validation) return { error: validation };
 
   const heic = isHeicLikeFile(file);
+  const originalExifOrientation = heic ? null : await exifOrientationForUpload(file);
   try {
     const { file: prepared } = await compressOnboardingPhoto(
       file,
       checkInCompressOptions(heic),
     );
-    return resolveCheckInPreparedFile({ original: file, prepared, heic });
+    return resolveCheckInPreparedFile({
+      original: file,
+      prepared,
+      heic,
+      originalExifOrientation,
+    });
   } catch {
-    return resolveCheckInPreparedFile({ original: file, prepared: null, heic });
+    return resolveCheckInPreparedFile({
+      original: file,
+      prepared: null,
+      heic,
+      originalExifOrientation,
+    });
   }
 }

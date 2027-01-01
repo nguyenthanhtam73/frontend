@@ -294,14 +294,34 @@ describe("bottle photo preparation", () => {
     ]);
   });
 
-  it("shrinks again, then gives up, rather than exceed the upload cap", async () => {
-    let pass = 0;
-    const smaller = await prepareBottlePhoto(photo, async () => jpeg(pass++ ? 100 : BOTTLE_PHOTO_MAX_BYTES + 1));
-    assert.ok("file" in smaller);
-    assert.equal(pass, 2);
-    assert.deepEqual(await prepareBottlePhoto(photo, async () => jpeg(BOTTLE_PHOTO_MAX_BYTES + 1)), {
-      error: "too_large",
+  it("re-encodes from the original on a 1024px fallback when the first pass exceeds the cap", async () => {
+    const sources: File[] = [];
+    const result = await prepareBottlePhoto(photo, async (file, options) => {
+      sources.push(file);
+      if (sources.length === 1) {
+        return jpeg(BOTTLE_PHOTO_MAX_BYTES + 1);
+      }
+      assert.deepEqual(options, {
+        maxEdge: 1024,
+        quality: 0.7,
+        allowSkip: false,
+        orientFromExif: true,
+        background: "#ffffff",
+        fallbackBaseName: "label",
+      });
+      return jpeg(100);
     });
+    assert.ok("file" in result);
+    assert.equal(sources.length, 2);
+    assert.equal(sources[0], photo);
+    assert.equal(sources[1], photo);
+  });
+
+  it("gives up when both encode passes exceed the upload cap", async () => {
+    assert.deepEqual(
+      await prepareBottlePhoto(photo, async () => jpeg(BOTTLE_PHOTO_MAX_BYTES + 1)),
+      { error: "too_large" },
+    );
   });
 
   it("rejects other formats and unreadable files", async () => {

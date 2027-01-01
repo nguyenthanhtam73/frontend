@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CHECKIN_PHOTO_MAX_BYTES } from "./photo-upload-validation";
+import { fileFromJpegFixture } from "@/lib/photos/jpeg-exif-fixtures";
+
 import {
   CHECKIN_HEIC_JPEG_QUALITY,
   CHECKIN_HEIC_MAX_EDGE,
@@ -65,6 +67,7 @@ describe("resolveCheckInPreparedFile", () => {
       original,
       prepared: null,
       heic: false,
+      originalExifOrientation: 1,
     });
     assert.deepEqual(thrown, { file: original });
 
@@ -72,6 +75,7 @@ describe("resolveCheckInPreparedFile", () => {
       original,
       prepared: fileOf("face.jpg", "image/jpeg", 0),
       heic: false,
+      originalExifOrientation: 1,
     });
     assert.deepEqual(empty, { file: original });
 
@@ -80,8 +84,32 @@ describe("resolveCheckInPreparedFile", () => {
       original,
       prepared: bigger,
       heic: false,
+      originalExifOrientation: 1,
     });
     assert.deepEqual(grew, { file: original });
+  });
+
+  it("does not return sideways originals when compression fails or the JPEG grows", () => {
+    const original = fileOf("rotated.jpg", "image/jpeg", 2_000_000);
+    assert.deepEqual(
+      resolveCheckInPreparedFile({
+        original,
+        prepared: null,
+        heic: false,
+        originalExifOrientation: 6,
+      }),
+      { error: "decode_failed" },
+    );
+    const bigger = fileOf("rotated.jpg", "image/jpeg", original.size + 1);
+    assert.deepEqual(
+      resolveCheckInPreparedFile({
+        original,
+        prepared: bigger,
+        heic: false,
+        originalExifOrientation: 6,
+      }),
+      { file: bigger },
+    );
   });
 
   it("uploads the compressed file when it is smaller or the same size", () => {
@@ -138,8 +166,8 @@ describe("resolveCheckInPreparedFile", () => {
 });
 
 describe("prepareCheckInPhoto", () => {
-  it("passes jpeg/png through unchanged", async () => {
-    const jpeg = fileOf("face.jpg", "image/jpeg");
+  it("passes upright jpeg/png through unchanged when the browser cannot re-encode in tests", async () => {
+    const jpeg = fileFromJpegFixture("face.jpg", 1);
     const png = fileOf("face.png", "image/png");
     assert.deepEqual(await prepareCheckInPhoto(jpeg), { file: jpeg });
     assert.deepEqual(await prepareCheckInPhoto(png), { file: png });

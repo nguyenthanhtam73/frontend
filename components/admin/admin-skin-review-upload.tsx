@@ -47,6 +47,8 @@ export function AdminSkinReviewUpload({ photos, onChange, disabled }: Props) {
       switch (code) {
         case "empty":
           return t("photoErrorEmpty");
+        case "decode_failed":
+          return t("photoErrorDecodeFailed");
         case "invalid_type":
           return t("photoErrorType");
         case "too_large":
