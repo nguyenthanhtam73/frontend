@@ -1,14 +1,16 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { V3Shell } from "@/components/onboarding/v3/v3-shell";
 
 export function V3PreviewPlaceholder({ onBack }: { onBack: () => void }) {
+  const locale = useLocale();
   const t = useTranslations("onboarding.v3");
 
   return (
     <V3Shell
+      locale={locale}
       step={4}
       showBack
       onBack={onBack}

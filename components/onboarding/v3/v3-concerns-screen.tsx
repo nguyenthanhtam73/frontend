@@ -19,6 +19,7 @@ const CARD_BG: Record<V3ConcernId, string> = {
 };
 
 export function V3ConcernsScreen({
+  locale,
   value,
   onChange,
   onBack,
@@ -35,6 +36,7 @@ export function V3ConcernsScreen({
 
   return (
     <V3Shell
+      locale={locale}
       step={2}
       showBack
       onBack={onBack}
@@ -45,7 +47,7 @@ export function V3ConcernsScreen({
       onPrimary={onContinue}
     >
       <p
-        className="mx-auto mb-2 inline-flex rounded-full bg-white px-4 py-1.5 text-[15px] font-extrabold text-[#0F766E] shadow-sm dark:bg-[#1a2f2c] dark:text-teal-300"
+        className="mx-auto mb-2 inline-flex rounded-full bg-white px-4 py-1.5 text-[15px] font-extrabold text-[#0F766E] shadow-sm"
         data-testid="onboarding-v3-concerns-counter"
       >
         {t("concerns.counter", { count: value.length, max: V3_MAX_CONCERNS })}

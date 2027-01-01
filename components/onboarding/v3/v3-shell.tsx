@@ -2,10 +2,48 @@
 
 import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
+import { BeDaFigure } from "@/components/mascot/be-da-figure";
+import { defaultSnapshot, resolveBeDaView } from "@/lib/mascot/model";
 import { cn } from "@/lib/utils";
 
+/** Approved mockup is light-only — keep palette fixed even when `html` has `.dark`. */
+export function V3ShellBedaBust({ locale }: { locale: string }) {
+  const view = useMemo(
+    () =>
+      resolveBeDaView({
+        snapshot: defaultSnapshot(),
+        missedDays: 0,
+        sessionHappy: true,
+        locale,
+      }),
+    [locale],
+  );
+
+  return (
+    <div
+      className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-white shadow-[0_4px_14px_rgba(15,95,88,.1)] ring-2 ring-white/80"
+      data-testid="onboarding-v3-beda"
+      aria-hidden
+    >
+      <BeDaFigure
+        view={view}
+        locale={locale}
+        draw="character"
+        blink
+        interactive={false}
+        celebrate={false}
+        glowCelebrate={false}
+        dress={null}
+        className="pointer-events-none absolute left-1/2 top-[58%] w-[9.75rem] max-w-none -translate-x-1/2 -translate-y-1/2 [&_[data-slot=fx-yawn]]:hidden"
+      />
+    </div>
+  );
+}
+
 export function V3Shell({
+  locale,
   step,
   totalSteps = 5,
   showBack,
@@ -18,6 +56,7 @@ export function V3Shell({
   primaryDisabled,
   onPrimary,
 }: {
+  locale: string;
   step: number;
   totalSteps?: number;
   showBack: boolean;
@@ -35,7 +74,7 @@ export function V3Shell({
 
   return (
     <div
-      className="onboarding-v3-shell fixed inset-0 z-40 flex w-full flex-col overflow-hidden px-5 pb-[18px] pt-3 text-[#0F3F3B] dark:text-[#E8F5F2]"
+      className="onboarding-v3-shell fixed inset-0 z-40 flex w-full flex-col overflow-hidden px-5 pb-[18px] pt-3 text-[#0F3F3B]"
       data-testid="onboarding-v3-shell"
     >
       <div
@@ -52,7 +91,7 @@ export function V3Shell({
             type="button"
             aria-label={t("back")}
             data-testid="onboarding-v3-back"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_4px_14px_rgba(15,95,88,.12)] dark:bg-[#1a2f2c]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_4px_14px_rgba(15,95,88,.12)]"
             onClick={onBack}
           >
             <ChevronLeft className="size-5 text-[#0F5F58]" strokeWidth={2.5} />
@@ -66,33 +105,23 @@ export function V3Shell({
           height={34}
           className="h-[34px] w-[34px] shrink-0 rounded-lg"
         />
-        <div className="relative mx-1 h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-white/90 dark:bg-white/10">
+        <div className="relative mx-1 h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-white/90">
           <div
             className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6]"
             style={{ width: `${progress}%` }}
             data-testid="onboarding-v3-progress"
           />
         </div>
-        <span className="shrink-0 text-sm font-extrabold text-[#0F766E] dark:text-teal-300">
+        <span className="shrink-0 text-sm font-extrabold text-[#0F766E]">
           {step}/{totalSteps}
         </span>
       </header>
 
       <div className="mt-2 flex shrink-0 items-end gap-2">
-        <div
-          className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full bg-white shadow-[0_4px_14px_rgba(15,95,88,.1)] ring-2 ring-white/80"
-          aria-hidden
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mascot/body/body_chibi_head.svg"
-            alt=""
-            className="h-full w-full object-cover object-top"
-          />
-        </div>
-        <div className="relative min-w-0 flex-1 rounded-[18px] border-[1.5px] border-[#D7EFE9] bg-white px-4 py-2.5 text-base font-extrabold leading-snug text-[#0F5F58] shadow-[0_6px_18px_rgba(15,95,88,.08)] dark:border-teal-800 dark:bg-[#1a2f2c] dark:text-teal-50">
+        <V3ShellBedaBust locale={locale} />
+        <div className="relative min-w-0 flex-1 rounded-[18px] border-[1.5px] border-[#D7EFE9] bg-white px-4 py-2.5 text-base font-extrabold leading-snug text-[#0F5F58] shadow-[0_6px_18px_rgba(15,95,88,.08)]">
           <span
-            className="absolute -left-1.5 bottom-4 h-3 w-3 rotate-45 border-b-[1.5px] border-l-[1.5px] border-[#D7EFE9] bg-white dark:border-teal-800 dark:bg-[#1a2f2c]"
+            className="absolute -left-1.5 bottom-4 h-3 w-3 rotate-45 border-b-[1.5px] border-l-[1.5px] border-[#D7EFE9] bg-white"
             aria-hidden
           />
           <p data-testid="onboarding-v3-bubble">{bubbleText}</p>
@@ -100,11 +129,9 @@ export function V3Shell({
       </div>
 
       <div className="mt-3 flex min-h-0 flex-1 flex-col items-center text-center">
-        <h1 className="text-[26px] font-extrabold leading-tight text-[#0F3F3B] dark:text-teal-50">
-          {title}
-        </h1>
+        <h1 className="text-[26px] font-extrabold leading-tight text-[#0F3F3B]">{title}</h1>
         {subtitle ? (
-          <p className="mt-1 text-[15px] font-semibold text-[#5B7A76] dark:text-teal-200/80">{subtitle}</p>
+          <p className="mt-1 text-[15px] font-semibold text-[#5B7A76]">{subtitle}</p>
         ) : null}
         <div className="mt-3 flex w-full min-h-0 flex-1 flex-col">{children}</div>
       </div>

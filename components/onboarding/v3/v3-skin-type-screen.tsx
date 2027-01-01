@@ -22,6 +22,7 @@ const PICKABLE_TYPES = V3_SKIN_TYPE_IDS.filter((id) => id !== "prefer_not") as E
 >[];
 
 export function V3SkinTypeScreen({
+  locale,
   value,
   onChange,
   onBack,
@@ -44,6 +45,7 @@ export function V3SkinTypeScreen({
 
   return (
     <V3Shell
+      locale={locale}
       step={3}
       showBack
       onBack={onBack}
@@ -99,7 +101,7 @@ export function V3SkinTypeScreen({
         data-testid="onboarding-v3-skin-prefer-ai"
         data-selected={value === "prefer_not" ? "true" : undefined}
         className={cn(
-          "mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-[15px] font-extrabold text-[#0F766E] underline underline-offset-2 dark:text-teal-300",
+          "mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-[15px] font-extrabold text-[#0F766E] underline underline-offset-2",
           value === "prefer_not" && "ring-2 ring-[#14B8A6]/40",
         )}
         onClick={pickPreferNot}

@@ -1392,6 +1392,10 @@ body[data-onboarding-v3-preview="1"] {
   height: 100dvh;
 }
 
+.onboarding-v3-shell {
+  color-scheme: light;
+}
+
 body[data-onboarding-v3-preview="1"] [data-site-header],
 body[data-onboarding-v3-preview="1"] [data-site-footer],
 body[data-onboarding-v3-preview="1"] [data-activation-banner],

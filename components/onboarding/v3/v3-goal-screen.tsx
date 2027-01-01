@@ -15,6 +15,7 @@ const CARD_BG: Record<V3GoalId, string> = {
 };
 
 export function V3GoalScreen({
+  locale,
   value,
   onChange,
   onContinue,
@@ -28,6 +29,7 @@ export function V3GoalScreen({
 
   return (
     <V3Shell
+      locale={locale}
       step={1}
       showBack={false}
       bubbleText={t("goal.bubble")}
