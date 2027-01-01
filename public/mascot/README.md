@@ -38,7 +38,7 @@ Hair art must leave the eye, brow, mouth, cheek, and accessory-clip anchors clea
 12. `faces/<mood>/eyes.svg`
 13. `faces/<mood>/mouth.svg`
 14. `accessory/<other>` — star clip (from glow level 4, or sooner with a shop grant) and later shop clips
-15. `outfits/arms_crossed__<pajamas>.svg` or `gift/top/arms_crossed__<top>.svg` — `pouty_arms_crossed` only. Written by `scripts/generate-arms-crossed.mjs`; run it after adding a gift top
+15. `outfits/arms_crossed__<outfit>.svg` (same keys as `arm_chin__*`) or `gift/top/arms_crossed__<top>.svg` — `pouty_arms_crossed` only. Written by `scripts/generate-arms-crossed.mjs`; run it after adding an outfit or gift top
 16. `glow/level_N_front.svg` — sparkles over the mouth and clips, under foreground props. Back view keeps this layer
 17. Foreground props (`mirror`, `suitcase`, `pot`, `door`, `sign_*`, `zzz`, `sparkles`, `pose_*`)
 18. `fx/eyelids.svg` — blink

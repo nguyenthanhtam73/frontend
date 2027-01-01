@@ -1,7 +1,6 @@
 /**
- * Writes the folded-arm sleeves for `pouty_arms_crossed`: one file per home
- * pajama set and one per gift-box top. Same 220×250 viewBox and shoulder
- * points (82,158 / 138,158) as the outfit files. Colours match each top.
+ * Folded-arm sleeves for `pouty_arms_crossed`. Same 220×250 viewBox; shoulder
+ * points ~82,157 / 137.5,157. Colours come from each outfit's arm_chin file.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -9,51 +8,57 @@ import path from "node:path";
 const LINE = "#B37E6A";
 const SKIN = "#FFE4DA";
 
-const gift = path.resolve("public/mascot/gift/top");
+const outfitsDir = path.resolve("public/mascot/outfits");
+const giftDir = path.resolve("public/mascot/gift/top");
 
-/** The gift sleeve files already carry each top's sleeve and cuff colour. */
-function giftColours(id) {
-  const svg = fs.readFileSync(path.join(gift, `arm_chin__${id}.svg`), "utf8");
+/** Sleeve and cuff from an existing bent-arm drawing (not skin tones). */
+function coloursFromChin(svgPath) {
+  const svg = fs.readFileSync(svgPath, "utf8");
   const colours = (attr) =>
     [...svg.matchAll(new RegExp(`${attr}="(#[0-9A-Fa-f]{6})"`, "g"))]
       .map((match) => match[1])
       .filter((colour) => colour.toUpperCase() !== SKIN);
   const stops = colours("stop-color");
   const fills = colours("fill");
-  const sleeve = stops[0] ?? fills[0];
+  const sleeve = stops[0] ?? fills[0] ?? "#FFC2D6";
   const cuff = [...fills, ...stops].find((colour) => colour !== sleeve) ?? sleeve;
   return { sleeve, cuff };
 }
 
-/** The outline starts below the shoulder so each sleeve blends into the top, and rounds off at the wrist. */
 const stroke = (d, colour, width, cap = "round") =>
   `<path d="${d}" stroke="${colour}" stroke-width="${width}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
 
 function sleevePath({ d, outlineD, wrist: [x, y], cuffD, seamD }, { sleeve, cuff }) {
-  return `<circle cx="${x}" cy="${y}" r="8" fill="${LINE}"/>` + stroke(outlineD, LINE, 16, "butt") + stroke(d, sleeve, 11.6) + stroke(cuffD, cuff, 11.6, "butt") + stroke(seamD, LINE, 1.8);
+  return (
+    `<circle cx="${x}" cy="${y}" r="7" fill="${LINE}"/>` +
+    stroke(outlineD, LINE, 14, "butt") +
+    stroke(d, sleeve, 10.8) +
+    stroke(cuffD, cuff, 10.8, "butt") +
+    stroke(seamD, LINE, 1.6)
+  );
 }
 
 const hand = ([x, y]) =>
-  `<ellipse cx="${x}" cy="${y}" rx="6.2" ry="5.6" fill="${SKIN}" stroke="${LINE}" stroke-width="2.2"/>`;
+  `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="5.2" fill="${SKIN}" stroke="${LINE}" stroke-width="2"/>`;
 
+/** Shorter fold: wrists stay inside the torso, hands meet near the sternum. */
 const UNDER = {
-  d: "M82.5 157 C76 166 76 175 86 177.5 C99 180.5 115 173 128 167",
-  outlineD: "M78.2 166.2 C77.2 171.5 79.5 175.9 86 177.5 C99 180.5 115 173 128 167",
-  wrist: [128, 167],
-  cuffD: "M121 170.2 L126 167.9",
-  seamD: "M118.6 165 L123.4 175.4",
-  hand: [130, 166],
+  d: "M82.5 157 C79.5 162 80 168 89 170.5 C96.5 172 103 170.5 107.5 168.5",
+  outlineD: "M78.5 163.5 C78 167.5 81 170.5 89 170.5 C96.5 172 103 170.5 107.5 168.5",
+  wrist: [107.5, 168.5],
+  cuffD: "M103.8 169.8 L107.2 168.6",
+  seamD: "M102 164.5 L105.5 172",
+  hand: [106, 167.5],
 };
 const OVER = {
-  d: "M137.5 157 C144 166 144 176 134 178.5 C121 181.5 105 174 92 168",
-  outlineD: "M141.8 166.4 C142.8 172.1 140.5 176.9 134 178.5 C121 181.5 105 174 92 168",
-  wrist: [92, 168],
-  cuffD: "M99 171.2 L94 168.9",
-  seamD: "M101.4 166 L96.6 176.4",
-  hand: [90, 167],
+  d: "M137.5 157 C140.5 162 140 168 131 170.5 C123.5 172 117 170.5 112.5 168.5",
+  outlineD: "M141.5 163.5 C142 167.5 139 170.5 131 170.5 C123.5 172 117 170.5 112.5 168.5",
+  wrist: [112.5, 168.5],
+  cuffD: "M116.2 169.8 L112.8 168.6",
+  seamD: "M118 164.5 L114.5 172",
+  hand: [114, 167.5],
 };
 
-/** Both hands go on last so neither is half-covered by the other sleeve. */
 function crossed(colours) {
   const art = sleevePath(UNDER, colours) + sleevePath(OVER, colours) + hand(UNDER.hand) + hand(OVER.hand);
   return (
@@ -64,11 +69,16 @@ function crossed(colours) {
 
 const write = (file, colours) => fs.writeFileSync(path.resolve(file), crossed(colours));
 
-write("public/mascot/outfits/arms_crossed__pajamas.svg", { sleeve: "#FFC2D6", cuff: "#FFE3EC" });
-write("public/mascot/outfits/arms_crossed__pajamas_boy.svg", { sleeve: "#CDE5FF", cuff: "#F2F8FF" });
+for (const name of fs.readdirSync(outfitsDir)) {
+  if (!name.startsWith("arm_chin__") || !name.endsWith(".svg")) continue;
+  const key = name.slice("arm_chin__".length, -".svg".length);
+  write(`public/mascot/outfits/arms_crossed__${key}.svg`, coloursFromChin(path.join(outfitsDir, name)));
+}
 
-for (const name of fs.readdirSync(gift)) {
-  if (!name.startsWith("top_")) continue;
+for (const name of fs.readdirSync(giftDir)) {
+  if (!name.startsWith("top_") || !name.endsWith(".svg")) continue;
   const id = name.replace(/\.svg$/, "");
-  write(`public/mascot/gift/top/arms_crossed__${id}.svg`, giftColours(id));
+  const chin = path.join(giftDir, `arm_chin__${id}.svg`);
+  if (!fs.existsSync(chin)) continue;
+  write(`public/mascot/gift/top/arms_crossed__${id}.svg`, coloursFromChin(chin));
 }

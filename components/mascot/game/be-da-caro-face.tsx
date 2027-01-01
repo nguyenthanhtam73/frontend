@@ -35,8 +35,6 @@ const BOY_CUT: Record<string, string> = {
 
 function outfitId(expression: CaroExpression | null, gender: CompanionGender, look: GameLook): string {
   const male = gender === "male";
-  // Folded sleeves are only drawn for the pajamas.
-  if (expression === "pouty") return male ? "pajamas_boy" : "pajamas";
   const id = look.outfit.replace(/^outfit_/, "");
   const cut = male ? (BOY_CUT[id] ?? id) : id;
   return SLEEVED.has(cut) ? cut : male ? "pajamas_boy" : "pajamas";
