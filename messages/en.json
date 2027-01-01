@@ -34,7 +34,7 @@
     },
     "onboarding": {
       "title": "Get to know your skin · DaDiary",
-      "description": "Two quick steps: pick skin concerns, preview your starter routine — no account yet."
+      "description": "Two quick steps: pick skin concerns, preview your starter routine."
     },
     "progress": {
       "title": "See how your skin changes · DaDiary",
@@ -1961,7 +1961,48 @@
   "onboarding": {
     "sectionLabel": "Get to know your skin",
     "title": "Starter routine",
-    "intro": "Two steps — under 60 seconds. Pick concerns, see your routine right away — no account yet.",
+    "intro": "Two steps — under 60 seconds. Pick concerns, see your routine right away.",
+    "v3": {
+      "continue": "Continue",
+      "back": "Back",
+      "goal": {
+        "bubble": "Hi! I'm Bé Da 🌱",
+        "title": "What do you want for your skin?",
+        "subtitle": "Pick one goal",
+        "options": {
+          "glow": "Healthy glow",
+          "clear_acne": "Fewer breakouts",
+          "even_tone": "Even tone",
+          "barrier": "Calm skin"
+        }
+      },
+      "concerns": {
+        "bubble": "Pick up to 3",
+        "title": "What worries you most?",
+        "counter": "Selected {count}/{max}",
+        "options": {
+          "acne": "Breakouts",
+          "hyperpigmentation": "Dark marks",
+          "large_pores": "Large pores",
+          "dryness": "Dryness",
+          "redness": "Redness",
+          "oiliness": "Oiliness"
+        }
+      },
+      "skinType": {
+        "bubble": "Not sure? I can guess",
+        "title": "What is your skin type?",
+        "subtitle": "Pick the closest match",
+        "preferAi": "Not sure? Let AI guess from a photo",
+        "options": {
+          "oily": { "name": "Oily", "hint": "Shiny after a few hours" },
+          "dry": { "name": "Dry", "hint": "Tight, light flaking" },
+          "combo": { "name": "Combination", "hint": "Oily T-zone, dry cheeks" },
+          "normal": { "name": "Normal", "hint": "Not too oily or dry" },
+          "sensitive": { "name": "Sensitive", "hint": "Easily red or stingy" }
+        }
+      }
+    },
     "skipToApp": "Skip for now — enter the app",
     "progress": {
       "stepOf": "Step {current} of {total}",

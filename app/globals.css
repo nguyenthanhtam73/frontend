@@ -1386,12 +1386,29 @@ body[data-beda-game="on"] [data-install-strip],
 body[data-game-embed="1"] [data-site-header],
 body[data-game-embed="1"] [data-site-footer],
 body[data-game-embed="1"] [data-activation-banner],
-body[data-game-embed="1"] [data-install-strip] {
+body[data-game-embed="1"] [data-install-strip],
+body[data-onboarding-v3-preview="1"] [data-site-header],
+body[data-onboarding-v3-preview="1"] [data-site-footer],
+body[data-onboarding-v3-preview="1"] [data-activation-banner],
+body[data-onboarding-v3-preview="1"] [data-install-strip] {
   display: none !important;
 }
 
 body[data-game-embed="1"] {
   touch-action: none;
+}
+
+@keyframes v3-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
 
 /* Bé Da loading screen. Lives here because the gate draws before the game CSS loads. */

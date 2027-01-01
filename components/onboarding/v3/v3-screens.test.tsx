@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { afterEach, describe, it } from "node:test";
+import { NextIntlClientProvider } from "next-intl";
+import { useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+
+import { V3ConcernsScreen } from "@/components/onboarding/v3/v3-concerns-screen";
+import { V3GoalScreen } from "@/components/onboarding/v3/v3-goal-screen";
+import { V3SkinTypeScreen } from "@/components/onboarding/v3/v3-skin-type-screen";
+import type { V3ConcernId, V3GoalId, V3SkinTypeId } from "@/lib/onboarding/v3/types";
+import vi from "@/messages/vi.json";
+import { byTestId, click, installMiniDom, type MiniNode } from "@/test/mini-dom";
+import { until } from "@/test/routine-harness";
+
+function textOf(node: MiniNode): string {
+  if (node.childNodes.length > 0) return node.childNodes.map(textOf).join("");
+  return String(node.nodeValue ?? node.textContent ?? "");
+}
+
+let root: Root | null = null;
+
+function ConcernsHarness() {
+  const [concerns, setConcerns] = useState<V3ConcernId[]>(["acne"]);
+  return (
+    <V3ConcernsScreen
+      locale="vi"
+      value={concerns}
+      onChange={setConcerns}
+      onBack={() => {}}
+      onContinue={() => {}}
+    />
+  );
+}
+
+function SkinHarness() {
+  const [skinType, setSkinType] = useState<V3SkinTypeId | null>(null);
+  return (
+    <V3SkinTypeScreen
+      locale="vi"
+      value={skinType}
+      onChange={setSkinType}
+      onBack={() => {}}
+      onContinue={() => {}}
+      onPreferAiGuess={() => {}}
+    />
+  );
+}
+
+function GoalHarness() {
+  const [goal, setGoal] = useState<V3GoalId | null>(null);
+  return (
+    <V3GoalScreen locale="vi" value={goal} onChange={setGoal} onContinue={() => {}} />
+  );
+}
+
+describe("onboarding v3 screens", { concurrency: false }, () => {
+  afterEach(() => {
+    root?.unmount();
+    root = null;
+  });
+
+  function mount(ui: React.ReactNode): MiniNode {
+    const host = installMiniDom();
+    root = createRoot(host as unknown as HTMLElement);
+    root.render(
+      <NextIntlClientProvider locale="vi" messages={vi}>
+        {ui}
+      </NextIntlClientProvider>,
+    );
+    return host;
+  }
+
+  it("renders goal screen and selects one goal", async () => {
+    const host = mount(<GoalHarness />);
+    await until(() => Boolean(byTestId(host, "onboarding-v3-goal-grid")), "goal grid");
+    assert.ok(textOf(host).includes("Bạn muốn da thế nào?"));
+    click(host, "onboarding-v3-goal-clear_acne");
+    await until(() => textOf(host).includes("Giảm mụn"), "selected card");
+  });
+
+  it("shows concern counter and updates after selection", async () => {
+    const host = mount(<ConcernsHarness />);
+    await until(() => textOf(host).includes("Đã chọn 1/3"), "counter");
+    click(host, "onboarding-v3-concern-dryness");
+    await until(() => textOf(host).includes("Đã chọn 2/3"), "two picked");
+    click(host, "onboarding-v3-concern-acne");
+    await until(() => textOf(host).includes("Đã chọn 1/3"), "deselect to one");
+  });
+
+  it("sets prefer_not when choosing the AI guess link", async () => {
+    const host = mount(<SkinHarness />);
+    await until(() => Boolean(byTestId(host, "onboarding-v3-skin-prefer-ai")), "ai link");
+    click(host, "onboarding-v3-skin-combo");
+    await until(() => Boolean(byTestId(host, "onboarding-v3-skin-combo")), "combo");
+    click(host, "onboarding-v3-skin-prefer-ai");
+    await until(
+      () => byTestId(host, "onboarding-v3-skin-prefer-ai")?.["data-selected"] === "true",
+      "prefer_not selected",
+    );
+  });
+});
