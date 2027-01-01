@@ -207,7 +207,14 @@ describe("About DaDiary page", () => {
 describe("site chrome", () => {
   it("lists both pages in the sitemap for both languages", () => {
     const urls = buildSitemapEntries().map((entry) => entry.url.replace(/^https?:\/\/[^/]+/, ""));
-    for (const url of ["/gioi-thieu-be-da", "/en/gioi-thieu-be-da", "/ve-dadiary", "/en/ve-dadiary"]) {
+    for (const url of [
+      "/gioi-thieu-be-da",
+      "/en/gioi-thieu-be-da",
+      "/ve-dadiary",
+      "/en/ve-dadiary",
+      "/hoi-dap",
+      "/en/hoi-dap",
+    ]) {
       assert.ok(urls.includes(url), url);
     }
   });

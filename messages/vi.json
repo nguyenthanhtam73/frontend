@@ -20,6 +20,10 @@
       "title": "Về DaDiary — nhật ký da của bạn · DaDiary",
       "description": "DaDiary là nhật ký da: ghi da bằng ảnh và ghi chú, nhận gợi ý chăm da tham khảo từ AI và theo dõi da thay đổi theo thời gian."
     },
+    "hoiDapPage": {
+      "title": "Hỏi đáp về DaDiary",
+      "description": "DaDiary có phải lừa đảo không? Có app không và cài thế nào? Câu trả lời ngắn dựa trên trang Về DaDiary, quyền riêng tư và bảng giá."
+    },
     "root": {
       "title": "DaDiary — Nhật ký da · Trợ lý của riêng bạn",
       "description": "DaDiary là nhật ký da có AI đồng hành: chụp ảnh, theo dõi tình trạng da hằng ngày và nhận gợi ý chăm sáng tối. Bắt đầu miễn phí, không chẩn đoán y khoa."
@@ -277,6 +281,7 @@
     "footer": {
       "beDaIntro": "Gặp Bé Da",
       "about": "Về DaDiary",
+      "hoiDap": "Hỏi đáp",
       "tagline": "Nhật ký da · Trợ lý của riêng bạn",
       "copyright": "© {year} DaDiary.",
       "copyrightPlain": "© {year} DaDiary.",
@@ -359,7 +364,7 @@
     "guideTitle": "Cài DaDiary lên iPhone / iPad",
     "guideIntro": "Chỉ 3 bước, mất chưa tới 10 giây:",
     "step1": "Bấm nút Chia sẻ trên thanh công cụ Safari (ô vuông có mũi tên hướng lên).",
-    "step2": "Kéo xuống và chọn “Thêm vào MH chính” (Add to Home Screen).",
+    "step2": "Kéo xuống và chọn “Thêm vào Màn hình chính”.",
     "step3": "Bấm “Thêm” — DaDiary sẽ hiện như một app trên màn hình chính.",
     "guideClose": "Đóng"
   },
@@ -4748,6 +4753,55 @@
     "final": {
       "title": "Bé Da đang chờ bạn",
       "about": "DaDiary là gì?"
+    }
+  },
+  "hoiDap": {
+    "pill": "Hỏi đáp",
+    "title": "Hỏi đáp về DaDiary",
+    "sub": "Hai câu hỏi hay gặp: có đáng tin không, và dùng trên điện thoại thế nào.",
+    "cta": "Dùng thử miễn phí",
+    "ctaMember": "Ghi nhật ký da",
+    "ctaTitle": "Bắt đầu nhật ký da của bạn",
+    "links": {
+      "about": "Về DaDiary",
+      "privacy": "Chính sách quyền riêng tư",
+      "deleteAccount": "Cách xoá tài khoản",
+      "pricing": "Bảng giá"
+    },
+    "faq": {
+      "scam": {
+        "question": "DaDiary có phải lừa đảo không?",
+        "body": {
+          "lead": "Không. Bạn dùng miễn phí, không cần nhập thẻ hay chuyển tiền.",
+          "who": "DaDiary là nhật ký da trên web: bạn ghi da bằng ảnh và ghi chú, nhận gợi ý chăm da tham khảo từ AI và theo dõi da thay đổi theo thời gian.",
+          "contactBefore": "Cần hỏi về dữ liệu của mình, bạn gửi email theo trang ",
+          "contactAfter": ".",
+          "notSold": "DaDiary không bán email, ảnh da hay thông tin nhắc nhở của bạn (theo Chính sách quyền riêng tư).",
+          "free": "Gói miễn phí cho bạn ghi nhật ký da mỗi ngày và dùng các tính năng chính.",
+          "freeExtraBefore": "Nếu muốn dùng thêm, bạn xem gói Premium ở trang ",
+          "freeExtraAfter": "."
+        }
+      },
+      "install": {
+        "question": "DaDiary có app không? Cài thế nào?",
+        "body": {
+          "intro": "Hiện chưa có ứng dụng riêng trên App Store hay CH Play để bạn tải như app quen thuộc. Bạn dùng trang web dadiary.vn trên Chrome hoặc Safari và có thể thêm DaDiary vào màn hình chính để mở nhanh từ biểu tượng.",
+          "inApp": "Nếu link mở trong trình duyệt của TikTok, Facebook hoặc Zalo, hãy chọn mở bằng trình duyệt bên ngoài (Chrome hoặc Safari) rồi mới thêm vào màn hình chính.",
+          "androidIntro": "Trên Android, dùng Chrome:",
+          "iosIntro": "Trên iPhone hoặc iPad, dùng Safari:"
+        }
+      }
+    },
+    "android": {
+      "heading": "Android (Chrome)",
+      "step1": "Mở trang dadiary.vn bằng Chrome trên điện thoại.",
+      "step2": "Chạm biểu tượng menu (ba chấm) ở góc trên.",
+      "step3": "Chọn «Cài đặt ứng dụng» hoặc «Thêm vào màn hình chính» (tùy máy).",
+      "step4": "Bấm «Cài đặt» hoặc «Thêm» — DaDiary sẽ có biểu tượng trên màn hình chính.",
+      "menuIllustrationLabel": "Thêm vào màn hình chính"
+    },
+    "ios": {
+      "heading": "iPhone / iPad (Safari)"
     }
   },
   "aboutDaDiary": {

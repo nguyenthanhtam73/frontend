@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { guidePublicPaths, listGuideArticles } from "@/lib/guides/catalog";
 import { GUIDE_CLIMATE_HUB_MODIFIED, GUIDE_CLIMATE_HUB_PATH } from "@/lib/guides/hub";
+import { HOI_DAP_PATH } from "@/lib/marketing/hoi-dap-faq";
 import { ABOUT_PATH, BE_DA_INTRO_PATH } from "@/lib/site-nav";
 import { COMPATIBILITY_TOOL_PATH, TOOLS_INDEX_PATH } from "@/lib/tools/compatibility/copy";
 import { listPairPages } from "@/lib/tools/compatibility/pair-pages";
@@ -221,6 +222,7 @@ export const SITEMAP_PUBLIC_PATHS = [
   ...listPairPages().map((page) => page.path),
   BE_DA_INTRO_PATH,
   ABOUT_PATH,
+  HOI_DAP_PATH,
   "/privacy",
   "/terms",
   "/delete-account",
@@ -241,6 +243,7 @@ const STATIC_PAGE_MODIFIED: Record<string, string> = {
   "/delete-account": "2026-10-23",
   [BE_DA_INTRO_PATH]: "2026-12-29",
   [ABOUT_PATH]: "2026-12-29",
+  [HOI_DAP_PATH]: "2027-01-01",
 };
 
 function sitemapLastModified(path: string): string | undefined {

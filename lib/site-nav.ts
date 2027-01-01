@@ -2,6 +2,9 @@
 
 export const BE_DA_INTRO_PATH = "/gioi-thieu-be-da";
 export const ABOUT_PATH = "/ve-dadiary";
+import { HOI_DAP_PATH } from "@/lib/marketing/hoi-dap-faq";
+
+export { HOI_DAP_PATH };
 
 export function normalizePath(path: string) {
   const trimmed = path.split("?")[0].replace(/\/$/, "");
@@ -78,6 +81,7 @@ export function isMarketingPath(pathname: string) {
     p === "/delete-account" ||
     p === BE_DA_INTRO_PATH ||
     p === ABOUT_PATH ||
+    p === HOI_DAP_PATH ||
     p.startsWith("/payment") ||
     p.startsWith("/share")
   );
