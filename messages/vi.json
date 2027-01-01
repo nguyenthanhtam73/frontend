@@ -34,7 +34,7 @@
     },
     "onboarding": {
       "title": "Làm quen với da bạn · DaDiary",
-      "description": "2 bước nhanh: chọn vấn đề da, xem lịch chăm da khởi đầu — chưa cần tài khoản."
+      "description": "2 bước nhanh: chọn vấn đề da, xem lịch chăm da khởi đầu."
     },
     "progress": {
       "title": "Xem da thay đổi · DaDiary",
@@ -1961,7 +1961,54 @@
   "onboarding": {
     "sectionLabel": "Làm quen với da bạn",
     "title": "Chăm da khởi đầu",
-    "intro": "2 bước — dưới 60 giây. Chọn vấn đề da, xem lịch chăm da ngay — chưa cần tài khoản.",
+    "intro": "2 bước — dưới 60 giây. Chọn vấn đề da, xem lịch chăm da ngay.",
+    "v3": {
+      "continue": "Tiếp tục",
+      "back": "Quay lại",
+      "goal": {
+        "bubble": "Chào bạn! Mình là Bé Da 🌱",
+        "title": "Bạn muốn da thế nào?",
+        "subtitle": "Chọn 1 mục tiêu",
+        "options": {
+          "glow": "Sáng khoẻ",
+          "clear_acne": "Giảm mụn",
+          "even_tone": "Đều màu",
+          "barrier": "Dịu da"
+        }
+      },
+      "concerns": {
+        "bubble": "Chọn tối đa 3 nha",
+        "title": "Da bạn đang lo gì?",
+        "counter": "Đã chọn {count}/{max}",
+        "options": {
+          "acne": "Mụn",
+          "hyperpigmentation": "Thâm",
+          "large_pores": "Lỗ chân lông",
+          "dryness": "Khô",
+          "redness": "Đỏ",
+          "oiliness": "Dầu"
+        }
+      },
+      "skinType": {
+        "bubble": "Không chắc thì để mình đoán",
+        "title": "Da bạn thuộc loại nào?",
+        "subtitle": "Chọn 1 loại gần đúng nhất",
+        "preferAi": "Không chắc? Để AI đoán từ ảnh",
+        "options": {
+          "oily": { "name": "Da dầu", "hint": "Bóng sau vài giờ" },
+          "dry": { "name": "Da khô", "hint": "Căng, hay bong nhẹ" },
+          "combo": { "name": "Da hỗn hợp", "hint": "Trán mũi dầu, má khô" },
+          "normal": { "name": "Da thường", "hint": "Không dầu, không khô" },
+          "sensitive": { "name": "Da nhạy cảm", "hint": "Dễ đỏ, dễ rát" }
+        }
+      },
+      "preview": {
+        "placeholderBubble": "Sắp có thêm bước nha!",
+        "placeholderTitle": "Bước tiếp theo",
+        "placeholderSubtitle": "Chỉ trong bản dev",
+        "placeholderBody": "Bước 4 sẽ làm ở PR sau"
+      }
+    },
     "skipToApp": "Bỏ qua — vào ứng dụng",
     "progress": {
       "stepOf": "Bước {current}/{total}",
